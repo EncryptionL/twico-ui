@@ -438,8 +438,13 @@ export const VARIATIONS = [
   },
   {
     "component": "Checkbox",
-    "title": "All props",
+    "title": "Refused, with a reason (#585)",
     "i": 5
+  },
+  {
+    "component": "Checkbox",
+    "title": "All props",
+    "i": 6
   },
   {
     "component": "Code",

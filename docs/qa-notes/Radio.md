@@ -10,6 +10,8 @@ None identified.
 
 - [x] **[#454] the unchecked radio border was 1.49:1** - now `--color-control-border` (see Checkbox). `Radio.jsx:37` - fixed 2026-10-07
 
+- [x] **[#585] same as Checkbox** - `focusableWhenDisabled` added for parity; a refused radio in a group now takes focus so its reason can be announced. `name` is deliberately kept when soft-disabled, because dropping it would break the group's mutual exclusivity. `Radio.jsx:98` - fixed 2026-12-09
+
 ## Verified OK
 
 - Controlled/uncontrolled with value/name/defaultChecked/onChange

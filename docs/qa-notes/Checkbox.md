@@ -10,6 +10,8 @@ None identified.
 
 - [x] **[#454] the unchecked box border was 1.49:1** - the boundary is the only indication the control exists, so SC 1.4.11 asks 3:1 of it, and `--color-border-strong` (tuned for card/divider edges) did not deliver. Added `--color-control-border` (4.76:1 on white, 6.96:1 on the dark surface) and used it here. `Checkbox.jsx:36` - fixed 2026-10-07
 
+- [x] **[#585] a disabled Checkbox could not carry a keyboard-reachable reason** - `disabled` was always the native attribute, so an input refused by a host-drawn selection control (CardGrid with `selectionPlacement="none"`) could not be focused and a wrapping Tooltip's reason was pointer-only. Added `focusableWhenDisabled` (aria-disabled + click/onChange guards + native `required` dropped), matching Button/IconButton since #398. `Checkbox.jsx:106` - fixed 2026-12-09
+
 ## Verified OK
 
 - Controlled/uncontrolled dual mode works correctly (checked + defaultChecked + onChange)

@@ -10,11 +10,13 @@ export const Switch = /*#__PURE__*/ React.forwardRef(function Switch({
   defaultChecked,
   required = false,
   disabled = false,
+  focusableWhenDisabled = false,
   size = "md",
   tone = "primary",
   id,
   className = "",
   onChange,
+  onClick,
   ...rest
 }, ref) {
   const __twcStyles = useScopedStyles("twc-switch-styles", `
@@ -52,7 +54,9 @@ export const Switch = /*#__PURE__*/ React.forwardRef(function Switch({
 .twc-switch__input:checked + .twc-switch__track .twc-switch__thumb { background: var(--_accent-fg); }
 .twc-switch__input:checked + .twc-switch__track .twc-switch__thumb { transform: translateX(calc((var(--_w) - var(--_h)) * var(--_tx))); }
 .twc-switch__input:focus-visible + .twc-switch__track { box-shadow: var(--ring); }
-.twc-switch__input:active + .twc-switch__track .twc-switch__thumb { width: calc(var(--_h) - var(--_pad) * 2 + 4px); }
+/* #585: focusableWhenDisabled leaves the input live enough to focus, so :active still fires on a
+   refused control - without this the press-squish would animate a toggle that cannot happen. */
+.twc-switch__input:active:not([aria-disabled="true"]) + .twc-switch__track .twc-switch__thumb { width: calc(var(--_h) - var(--_pad) * 2 + 4px); }
 .twc-switch[data-invalid="true"] .twc-switch__track { box-shadow: inset 0 0 0 var(--border-medium) var(--color-danger); }
 /* Pre-existing, found while reviewing #454: the rule above and the :focus-visible rule both set
    box-shadow at (0,3,0) and this one is later, so an invalid Switch lost its focus ring entirely - a
@@ -93,6 +97,31 @@ export const Switch = /*#__PURE__*/ React.forwardRef(function Switch({
 
   const describedBy = [rest["aria-describedby"], error ? errId : null].filter(Boolean).join(" ") || undefined;
 
+  // #585: a disabled control can stay focusable - aria-disabled instead of native disabled - so a
+  // wrapping Tooltip's "why it is refused" reason is reachable from the keyboard. Same contract
+  // Button and IconButton have carried since #398.
+  //
+  // Pointer and Space both reach the control as a click (Enter never toggles a checkbox), so
+  // cancelling the click stops the toggle: the DOM's cancelled activation steps put the previous
+  // checkedness back. React's onChange is NOT part of that rollback - React synthesises it from the
+  // same native click and fires it with the already-toggled value - so it is guarded separately.
+  // Without that second guard a controlled consumer would flip the state it had just refused.
+  const softDisabled = disabled && focusableWhenDisabled;
+
+  function handleClick(e) {
+    if (softDisabled) { e.preventDefault(); return; }
+    onClick?.(e);
+  }
+  function handleChange(e) {
+    if (softDisabled) return;
+    onChange?.(e);
+  }
+  // Substitute a wrapper only when there is something to forward or something to block, so a
+  // controlled `checked` with no onChange still earns React's "field without an onChange handler"
+  // warning instead of having it swallowed by a no-op.
+  const changeHandler = (onChange || softDisabled) ? handleChange : undefined;
+  const clickHandler = (onClick || softDisabled) ? handleClick : undefined;
+
   const control = (
     <label className={`twc-switch ${className}`} data-size={size} data-tone={tone} data-invalid={invalid || undefined} data-disabled={disabled || undefined} htmlFor={fieldId}>
       {__twcStyles}
@@ -104,10 +133,18 @@ export const Switch = /*#__PURE__*/ React.forwardRef(function Switch({
         className="twc-switch__input"
         checked={checked}
         defaultChecked={defaultChecked}
-        disabled={disabled}
-        onChange={onChange}
+        disabled={disabled && !softDisabled}
+        /* Before the spread, so a caller passing aria-disabled directly - as CardGrid does for a
+           refused card (#582) - still wins, exactly as it did before this prop existed. */
+        aria-disabled={softDisabled || undefined}
+        onChange={changeHandler}
+        onClick={clickHandler}
         {...rest}
-        required={required || undefined}
+        /* #585: a natively disabled control is barred from constraint validation, so a soft-disabled
+           one drops the native `required` as well - otherwise the form refuses to submit and points
+           its validation bubble at a control the user is not allowed to check. `aria-required` is
+           left alone, so what assistive tech reports is exactly what it reported before. */
+        required={(required && !softDisabled) || undefined}
         aria-required={required || undefined}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}

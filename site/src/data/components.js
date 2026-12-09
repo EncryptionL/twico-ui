@@ -4165,6 +4165,13 @@ export const components = [
         "description": "Blocks interaction and dims the control when true, signaling the option is currently unavailable to the user."
       },
       {
+        "prop": "focusableWhenDisabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Keeps a disabled control in the tab order via aria-disabled, so a Tooltip explaining why it is refused stays keyboard-reachable."
+      },
+      {
         "prop": "onChange",
         "type": "React.ChangeEventHandler<HTMLInputElement>",
         "required": false,
@@ -10577,6 +10584,13 @@ export const components = [
         "description": "Disables the control — no interaction and a dimmed appearance."
       },
       {
+        "prop": "focusableWhenDisabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Keeps a disabled control in the tab order via aria-disabled, so a Tooltip explaining why it is refused stays keyboard-reachable."
+      },
+      {
         "prop": "readOnly",
         "type": "boolean",
         "required": false,
@@ -12099,6 +12113,13 @@ export const components = [
         "required": false,
         "default": "false",
         "description": "Disables the control — no interaction and a dimmed appearance."
+      },
+      {
+        "prop": "focusableWhenDisabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Keeps a disabled control in the tab order via aria-disabled, so a Tooltip explaining why it is refused stays keyboard-reachable."
       },
       {
         "prop": "readOnly",
