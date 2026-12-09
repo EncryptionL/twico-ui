@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":3,"namespace":"TwicoUiDesignSystem_f2f16a","components":[{"name":"Breadcrumb","sourcePath":"components/navigation/Breadcrumb.jsx"},{"name":"Button","sourcePath":"components/buttons/Button.jsx"},{"name":"IconButton","sourcePath":"components/buttons/IconButton.jsx"},{"name":"Carousel","sourcePath":"components/data-display/Carousel.jsx"},{"name":"Chart","sourcePath":"components/data-display/Chart.jsx"},{"name":"ColorPicker","sourcePath":"components/inputs/ColorPicker.jsx"},{"name":"CommandPalette","sourcePath":"components/overlay/CommandPalette.jsx"},{"name":"Avatar","sourcePath":"components/data-display/Avatar.jsx"},{"name":"AvatarMenu","sourcePath":"components/data-display/AvatarMenu.jsx"},{"name":"Badge","sourcePath":"components/data-display/Badge.jsx"},{"name":"Card","sourcePath":"components/data-display/Card.jsx"},{"name":"Tag","sourcePath":"components/data-display/Tag.jsx"},{"name":"Datatable","sourcePath":"components/data-display/Datatable.jsx"},{"name":"DateRangePicker","sourcePath":"components/inputs/DateRangePicker.jsx"},{"name":"DatePicker","sourcePath":"components/inputs/DatePicker.jsx"},{"name":"Divider","sourcePath":"components/layout/Divider.jsx"},{"name":"Drawer","sourcePath":"components/overlay/Drawer.jsx"},{"name":"EmptyState","sourcePath":"components/feedback/EmptyState.jsx"},{"name":"Alert","sourcePath":"components/feedback/Alert.jsx"},{"name":"Progress","sourcePath":"components/feedback/Progress.jsx"},{"name":"Skeleton","sourcePath":"components/feedback/Skeleton.jsx"},{"name":"Spinner","sourcePath":"components/feedback/Spinner.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"ToastViewport","sourcePath":"components/feedback/Toast.jsx"},{"name":"FileUpload","sourcePath":"components/inputs/FileUpload.jsx"},{"name":"CURRENCIES","sourcePath":"components/inputs/Currency.jsx"},{"name":"CURRENCY_OPTIONS","sourcePath":"components/inputs/Currency.jsx"},{"name":"Currency","sourcePath":"components/inputs/Currency.jsx"},{"name":"CurrencyField","sourcePath":"components/inputs/CurrencyField.jsx"},{"name":"Input","sourcePath":"components/inputs/Input.jsx"},{"name":"Textarea","sourcePath":"components/inputs/Textarea.jsx"},{"name":"Kanban","sourcePath":"components/data-display/Kanban.jsx"},{"name":"List","sourcePath":"components/data-display/List.jsx"},{"name":"Navbar","sourcePath":"components/navigation/Navbar.jsx"},{"name":"Accordion","sourcePath":"components/navigation/Accordion.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Dialog","sourcePath":"components/overlay/Dialog.jsx"},{"name":"Menu","sourcePath":"components/overlay/Menu.jsx"},{"name":"Tooltip","sourcePath":"components/overlay/Tooltip.jsx"},{"name":"Popover","sourcePath":"components/overlay/Popover.jsx"},{"name":"Rating","sourcePath":"components/inputs/Rating.jsx"},{"name":"Combobox","sourcePath":"components/inputs/Combobox.jsx"},{"name":"MultiSelect","sourcePath":"components/inputs/MultiSelect.jsx"},{"name":"Select","sourcePath":"components/inputs/Select.jsx"},{"name":"Sidebar","sourcePath":"components/navigation/Sidebar.jsx"},{"name":"Slider","sourcePath":"components/inputs/Slider.jsx"},{"name":"Stat","sourcePath":"components/data-display/Stat.jsx"},{"name":"Stepper","sourcePath":"components/navigation/Stepper.jsx"},{"name":"Pagination","sourcePath":"components/data-display/Pagination.jsx"},{"name":"Table","sourcePath":"components/data-display/Table.jsx"},{"name":"Timeline","sourcePath":"components/data-display/Timeline.jsx"},{"name":"Checkbox","sourcePath":"components/inputs/Checkbox.jsx"},{"name":"Radio","sourcePath":"components/inputs/Radio.jsx"},{"name":"Switch","sourcePath":"components/inputs/Switch.jsx"},{"name":"TreeView","sourcePath":"components/navigation/TreeView.jsx"}],"sourceHashes":{"components/TwicoProvider.jsx":"62b3dee5a483","components/buttons/Button.jsx":"cba4ca6bac13","components/buttons/IconButton.jsx":"9625cb6f6231","components/buttons/ToggleGroup.jsx":"dfd6ec02e607","components/data-display/Avatar.jsx":"19fb80348fc4","components/data-display/AvatarMenu.jsx":"88d8f92a0e72","components/data-display/Badge.jsx":"da9e94aaad2f","components/data-display/Boxplot.jsx":"2238629e229e","components/data-display/BubbleChart.jsx":"7e5e9c5f55a8","components/data-display/Candlestick.jsx":"aeb17bb3a03c","components/data-display/Card.jsx":"2a04c008b8a7","components/data-display/CardGrid.jsx":"88badc7b73ff","components/data-display/Carousel.jsx":"663301f5f002","components/data-display/Chart.jsx":"ed918e115072","components/data-display/Datatable.jsx":"0e192789825c","components/data-display/DiffTable.jsx":"556beb2d7089","components/data-display/DonutChart.jsx":"2acda70aae2b","components/data-display/FunnelChart.jsx":"3794f273e39b","components/data-display/Gauge.jsx":"9cf38a78f6c3","components/data-display/Heatmap.jsx":"674d25706b6b","components/data-display/Image.jsx":"79c72470804e","components/data-display/ImageViewer.jsx":"c0e5bd3a59ef","components/data-display/Kanban.jsx":"c1c54a97fa4b","components/data-display/List.jsx":"4b911e7e6211","components/data-display/Pagination.jsx":"d416e6d6435b","components/data-display/PieChart.jsx":"0ba2bb0aceef","components/data-display/PolarAreaChart.jsx":"62e59743dd72","components/data-display/RadarChart.jsx":"47e2064bebc3","components/data-display/RangeChart.jsx":"036f8a9b1ce1","components/data-display/ScatterChart.jsx":"d24f08403615","components/data-display/Sparkline.jsx":"12e9c8142f7d","components/data-display/Stat.jsx":"2fa0e2d767f0","components/data-display/Table.jsx":"83b2fb40d7b6","components/data-display/Tag.jsx":"ec36b46f99e4","components/data-display/Timeline.jsx":"8d43346e2b60","components/data-display/Treemap.jsx":"669553f2c7d3","components/feedback/Alert.jsx":"bfeea0edbf52","components/feedback/EmptyState.jsx":"1e1093812348","components/feedback/Progress.jsx":"24b5c2cca6b0","components/feedback/Skeleton.jsx":"1e6493f826fd","components/feedback/Spinner.jsx":"ac147d577015","components/feedback/Toast.jsx":"09486e872aa9","components/feedback/ToastProvider.jsx":"60da6c16b038","components/inputs/Checkbox.jsx":"26b57d1bfa85","components/inputs/ColorPicker.jsx":"deae0cb20d21","components/inputs/Combobox.jsx":"693e0ffdb064","components/inputs/Currency.jsx":"186e8743dfc7","components/inputs/CurrencyField.jsx":"6117a20400b6","components/inputs/DatePicker.jsx":"e4efd6090473","components/inputs/DateRangePicker.jsx":"d9d283b9e420","components/inputs/DateTimePicker.jsx":"10eb35093dbd","components/inputs/Field.jsx":"ba5ab4960818","components/inputs/FieldRow.jsx":"a44ad0193fe9","components/inputs/FileUpload.jsx":"a592a63ebacb","components/inputs/FilterBar.jsx":"df6872b9005d","components/inputs/Form.jsx":"36b87e621b74","components/inputs/Input.jsx":"519e936f4099","components/inputs/Label.jsx":"dfdad32670fd","components/inputs/MultiSelect.jsx":"d9acf11680a5","components/inputs/Radio.jsx":"ab3754d3dbac","components/inputs/RadioGroup.jsx":"40bb7800dc90","components/inputs/Rating.jsx":"eb841fc84469","components/inputs/Select.jsx":"17de649cfc27","components/inputs/Slider.jsx":"a6937b91154b","components/inputs/Switch.jsx":"436f5880e67d","components/inputs/Textarea.jsx":"6b6f8f5d2642","components/inputs/TimePicker.jsx":"f3c3ee758f8f","components/layout/AppShell.jsx":"6d922b91f5ba","components/layout/Box.jsx":"724003a42299","components/layout/ColorSchemeScript.jsx":"d26533a93034","components/layout/Container.jsx":"baa21c063fe4","components/layout/Divider.jsx":"eb122a52126f","components/layout/Grid.jsx":"cac42c569080","components/layout/Portal.jsx":"4760a37d634a","components/layout/Stack.jsx":"b0045c78a736","components/layout/ThemeProvider.jsx":"5939adede045","components/layout/VisuallyHidden.jsx":"57ea77870c8d","components/navigation/Accordion.jsx":"620239f7f59d","components/navigation/Anchor.jsx":"e5c9a898a0d7","components/navigation/Breadcrumb.jsx":"81da7c00cd34","components/navigation/Navbar.jsx":"8102bd5a45d7","components/navigation/Sidebar.jsx":"381c26969813","components/navigation/Stepper.jsx":"60ba7ccbd1c8","components/navigation/Tabs.jsx":"c8931a9dc92f","components/navigation/TreeView.jsx":"ea74f166fbe5","components/overlay/CommandPalette.jsx":"9d90aa90091d","components/overlay/Dialog.jsx":"87c40d5fc8ed","components/overlay/Drawer.jsx":"9ee607766262","components/overlay/Menu.jsx":"2c9ec395a8e0","components/overlay/Popover.jsx":"fa5d8e2b7023","components/overlay/Tooltip.jsx":"0c81df406763","components/typography/Code.jsx":"a6a74f93cb2b","components/typography/Heading.jsx":"851279ac7563","components/typography/Kbd.jsx":"ff96e9dbdbe0","components/typography/Pre.jsx":"97379158f0ce","components/typography/Text.jsx":"0c8ada482c42","src/index.ts":"a1cfc15ff82f"},"inlinedExternals":[],"builtBy":"scripts/gen-ds-bundle.mjs"} */
+/* @ds-bundle: {"format":3,"namespace":"TwicoUiDesignSystem_f2f16a","components":[{"name":"Breadcrumb","sourcePath":"components/navigation/Breadcrumb.jsx"},{"name":"Button","sourcePath":"components/buttons/Button.jsx"},{"name":"IconButton","sourcePath":"components/buttons/IconButton.jsx"},{"name":"Carousel","sourcePath":"components/data-display/Carousel.jsx"},{"name":"Chart","sourcePath":"components/data-display/Chart.jsx"},{"name":"ColorPicker","sourcePath":"components/inputs/ColorPicker.jsx"},{"name":"CommandPalette","sourcePath":"components/overlay/CommandPalette.jsx"},{"name":"Avatar","sourcePath":"components/data-display/Avatar.jsx"},{"name":"AvatarMenu","sourcePath":"components/data-display/AvatarMenu.jsx"},{"name":"Badge","sourcePath":"components/data-display/Badge.jsx"},{"name":"Card","sourcePath":"components/data-display/Card.jsx"},{"name":"Tag","sourcePath":"components/data-display/Tag.jsx"},{"name":"Datatable","sourcePath":"components/data-display/Datatable.jsx"},{"name":"DateRangePicker","sourcePath":"components/inputs/DateRangePicker.jsx"},{"name":"DatePicker","sourcePath":"components/inputs/DatePicker.jsx"},{"name":"Divider","sourcePath":"components/layout/Divider.jsx"},{"name":"Drawer","sourcePath":"components/overlay/Drawer.jsx"},{"name":"EmptyState","sourcePath":"components/feedback/EmptyState.jsx"},{"name":"Alert","sourcePath":"components/feedback/Alert.jsx"},{"name":"Progress","sourcePath":"components/feedback/Progress.jsx"},{"name":"Skeleton","sourcePath":"components/feedback/Skeleton.jsx"},{"name":"Spinner","sourcePath":"components/feedback/Spinner.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"ToastViewport","sourcePath":"components/feedback/Toast.jsx"},{"name":"FileUpload","sourcePath":"components/inputs/FileUpload.jsx"},{"name":"CURRENCIES","sourcePath":"components/inputs/Currency.jsx"},{"name":"CURRENCY_OPTIONS","sourcePath":"components/inputs/Currency.jsx"},{"name":"Currency","sourcePath":"components/inputs/Currency.jsx"},{"name":"CurrencyField","sourcePath":"components/inputs/CurrencyField.jsx"},{"name":"Input","sourcePath":"components/inputs/Input.jsx"},{"name":"Textarea","sourcePath":"components/inputs/Textarea.jsx"},{"name":"Kanban","sourcePath":"components/data-display/Kanban.jsx"},{"name":"List","sourcePath":"components/data-display/List.jsx"},{"name":"Navbar","sourcePath":"components/navigation/Navbar.jsx"},{"name":"Accordion","sourcePath":"components/navigation/Accordion.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Dialog","sourcePath":"components/overlay/Dialog.jsx"},{"name":"Menu","sourcePath":"components/overlay/Menu.jsx"},{"name":"Tooltip","sourcePath":"components/overlay/Tooltip.jsx"},{"name":"Popover","sourcePath":"components/overlay/Popover.jsx"},{"name":"Rating","sourcePath":"components/inputs/Rating.jsx"},{"name":"Combobox","sourcePath":"components/inputs/Combobox.jsx"},{"name":"MultiSelect","sourcePath":"components/inputs/MultiSelect.jsx"},{"name":"Select","sourcePath":"components/inputs/Select.jsx"},{"name":"Sidebar","sourcePath":"components/navigation/Sidebar.jsx"},{"name":"Slider","sourcePath":"components/inputs/Slider.jsx"},{"name":"Stat","sourcePath":"components/data-display/Stat.jsx"},{"name":"Stepper","sourcePath":"components/navigation/Stepper.jsx"},{"name":"Pagination","sourcePath":"components/data-display/Pagination.jsx"},{"name":"Table","sourcePath":"components/data-display/Table.jsx"},{"name":"Timeline","sourcePath":"components/data-display/Timeline.jsx"},{"name":"Checkbox","sourcePath":"components/inputs/Checkbox.jsx"},{"name":"Radio","sourcePath":"components/inputs/Radio.jsx"},{"name":"Switch","sourcePath":"components/inputs/Switch.jsx"},{"name":"TreeView","sourcePath":"components/navigation/TreeView.jsx"}],"sourceHashes":{"components/TwicoProvider.jsx":"62b3dee5a483","components/buttons/Button.jsx":"cba4ca6bac13","components/buttons/IconButton.jsx":"9625cb6f6231","components/buttons/ToggleGroup.jsx":"dfd6ec02e607","components/data-display/Avatar.jsx":"19fb80348fc4","components/data-display/AvatarMenu.jsx":"88d8f92a0e72","components/data-display/Badge.jsx":"dc673ae02f51","components/data-display/Boxplot.jsx":"2238629e229e","components/data-display/BubbleChart.jsx":"7e5e9c5f55a8","components/data-display/Candlestick.jsx":"aeb17bb3a03c","components/data-display/Card.jsx":"2a04c008b8a7","components/data-display/CardGrid.jsx":"dc9ce59e633d","components/data-display/Carousel.jsx":"663301f5f002","components/data-display/Chart.jsx":"ed918e115072","components/data-display/Datatable.jsx":"6e478d020076","components/data-display/DiffTable.jsx":"556beb2d7089","components/data-display/DonutChart.jsx":"2acda70aae2b","components/data-display/FunnelChart.jsx":"3794f273e39b","components/data-display/Gauge.jsx":"9cf38a78f6c3","components/data-display/Heatmap.jsx":"674d25706b6b","components/data-display/Image.jsx":"79c72470804e","components/data-display/ImageViewer.jsx":"c0e5bd3a59ef","components/data-display/Kanban.jsx":"c1c54a97fa4b","components/data-display/List.jsx":"4b911e7e6211","components/data-display/Pagination.jsx":"d416e6d6435b","components/data-display/PieChart.jsx":"0ba2bb0aceef","components/data-display/PolarAreaChart.jsx":"62e59743dd72","components/data-display/RadarChart.jsx":"47e2064bebc3","components/data-display/RangeChart.jsx":"036f8a9b1ce1","components/data-display/ScatterChart.jsx":"d24f08403615","components/data-display/Sparkline.jsx":"12e9c8142f7d","components/data-display/Stat.jsx":"2fa0e2d767f0","components/data-display/Table.jsx":"83b2fb40d7b6","components/data-display/Tag.jsx":"61622439802e","components/data-display/Timeline.jsx":"8d43346e2b60","components/data-display/Treemap.jsx":"669553f2c7d3","components/feedback/Alert.jsx":"bfeea0edbf52","components/feedback/EmptyState.jsx":"1e1093812348","components/feedback/Progress.jsx":"24b5c2cca6b0","components/feedback/Skeleton.jsx":"1e6493f826fd","components/feedback/Spinner.jsx":"ac147d577015","components/feedback/Toast.jsx":"09486e872aa9","components/feedback/ToastProvider.jsx":"60da6c16b038","components/inputs/Checkbox.jsx":"26b57d1bfa85","components/inputs/ColorPicker.jsx":"deae0cb20d21","components/inputs/Combobox.jsx":"693e0ffdb064","components/inputs/Currency.jsx":"186e8743dfc7","components/inputs/CurrencyField.jsx":"6117a20400b6","components/inputs/DatePicker.jsx":"e4efd6090473","components/inputs/DateRangePicker.jsx":"d9d283b9e420","components/inputs/DateTimePicker.jsx":"10eb35093dbd","components/inputs/Field.jsx":"ba5ab4960818","components/inputs/FieldRow.jsx":"a44ad0193fe9","components/inputs/FileUpload.jsx":"a592a63ebacb","components/inputs/FilterBar.jsx":"df6872b9005d","components/inputs/Form.jsx":"36b87e621b74","components/inputs/Input.jsx":"519e936f4099","components/inputs/Label.jsx":"dfdad32670fd","components/inputs/MultiSelect.jsx":"d9acf11680a5","components/inputs/Radio.jsx":"ab3754d3dbac","components/inputs/RadioGroup.jsx":"40bb7800dc90","components/inputs/Rating.jsx":"eb841fc84469","components/inputs/Select.jsx":"17de649cfc27","components/inputs/Slider.jsx":"a6937b91154b","components/inputs/Switch.jsx":"436f5880e67d","components/inputs/Textarea.jsx":"6b6f8f5d2642","components/inputs/TimePicker.jsx":"f3c3ee758f8f","components/layout/AppShell.jsx":"6d922b91f5ba","components/layout/Box.jsx":"724003a42299","components/layout/ColorSchemeScript.jsx":"d26533a93034","components/layout/Container.jsx":"baa21c063fe4","components/layout/Divider.jsx":"eb122a52126f","components/layout/Grid.jsx":"cac42c569080","components/layout/Portal.jsx":"4760a37d634a","components/layout/Stack.jsx":"b0045c78a736","components/layout/ThemeProvider.jsx":"5939adede045","components/layout/VisuallyHidden.jsx":"57ea77870c8d","components/navigation/Accordion.jsx":"620239f7f59d","components/navigation/Anchor.jsx":"e5c9a898a0d7","components/navigation/Breadcrumb.jsx":"81da7c00cd34","components/navigation/Navbar.jsx":"8102bd5a45d7","components/navigation/Sidebar.jsx":"381c26969813","components/navigation/Stepper.jsx":"60ba7ccbd1c8","components/navigation/Tabs.jsx":"c8931a9dc92f","components/navigation/TreeView.jsx":"ea74f166fbe5","components/overlay/CommandPalette.jsx":"9d90aa90091d","components/overlay/Dialog.jsx":"87c40d5fc8ed","components/overlay/Drawer.jsx":"9ee607766262","components/overlay/Menu.jsx":"2c9ec395a8e0","components/overlay/Popover.jsx":"fa5d8e2b7023","components/overlay/Tooltip.jsx":"0c81df406763","components/typography/Code.jsx":"a6a74f93cb2b","components/typography/Heading.jsx":"851279ac7563","components/typography/Kbd.jsx":"ff96e9dbdbe0","components/typography/Pre.jsx":"97379158f0ce","components/typography/Text.jsx":"0c8ada482c42","src/index.ts":"8853b7c5495c"},"inlinedExternals":[],"builtBy":"scripts/gen-ds-bundle.mjs"} */
 "use strict";
 "use client";
 var TwicoUiDesignSystem_f2f16a = (() => {
@@ -372,9 +372,9 @@ var TwicoUiDesignSystem_f2f16a = (() => {
   var VH_CSS = `
 .twc-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 `;
-  var VisuallyHidden = /* @__PURE__ */ import_react.default.forwardRef(function VisuallyHidden2({ as: Tag2 = "span", className = "", children, ...rest }, ref) {
+  var VisuallyHidden = /* @__PURE__ */ import_react.default.forwardRef(function VisuallyHidden2({ as: Tag3 = "span", className = "", children, ...rest }, ref) {
     const __twcStyles = useScopedStyles("twc-visually-hidden-styles", VH_CSS);
-    return /* @__PURE__ */ jsxs(Tag2, { ref, className: `twc-visually-hidden ${className}`.trim(), ...rest, children: [
+    return /* @__PURE__ */ jsxs(Tag3, { ref, className: `twc-visually-hidden ${className}`.trim(), ...rest, children: [
       __twcStyles,
       children
     ] });
@@ -564,10 +564,10 @@ transition: color var(--duration-fast) var(--ease-standard); }
     const s = String(url).replace(/[\x00-\x20]+/g, "").toLowerCase();
     return s.startsWith("javascript:") || s.startsWith("data:") || s.startsWith("vbscript:") ? void 0 : url;
   }
-  var Anchor = /* @__PURE__ */ import_react.default.forwardRef(function Anchor2({ as: Tag2 = "a", href, external = false, className = "", children, ...rest }, ref) {
+  var Anchor = /* @__PURE__ */ import_react.default.forwardRef(function Anchor2({ as: Tag3 = "a", href, external = false, className = "", children, ...rest }, ref) {
     const __twcStyles = useScopedStyles("twc-anchor-styles", ANCHOR_CSS);
     const extra = external ? { target: "_blank", rel: "noopener noreferrer" } : {};
-    return /* @__PURE__ */ jsxs(Tag2, { ref, className: `twc-anchor ${className}`.trim(), href: Tag2 === "a" ? safeHref(href) : href, ...extra, ...rest, children: [
+    return /* @__PURE__ */ jsxs(Tag3, { ref, className: `twc-anchor ${className}`.trim(), href: Tag3 === "a" ? safeHref(href) : href, ...extra, ...rest, children: [
       __twcStyles,
       children,
       external ? /* @__PURE__ */ jsx("span", { className: "twc-anchor__ext", "aria-hidden": "true", children: "\u2197" }) : null
@@ -740,11 +740,11 @@ transform var(--duration-fast) var(--ease-spring);
     ...rest
   }, ref) {
     const __twcStyles = useScopedStyles("twc-iconbtn-styles", ICONBTN_CSS);
-    const Tag2 = as;
-    const inert = Tag2 === "a" && disabled;
-    const softDisabled = disabled && focusableWhenDisabled && Tag2 === "button";
+    const Tag3 = as;
+    const inert = Tag3 === "a" && disabled;
+    const softDisabled = disabled && focusableWhenDisabled && Tag3 === "button";
     return /* @__PURE__ */ jsxs(
-      Tag2,
+      Tag3,
       {
         ref,
         className: `twc-iconbtn ${className}`,
@@ -752,9 +752,9 @@ transform var(--duration-fast) var(--ease-spring);
         "data-tone": tone,
         "data-size": size,
         "data-round": round || void 0,
-        disabled: Tag2 === "button" ? disabled && !softDisabled : void 0,
-        type: Tag2 === "button" ? "button" : void 0,
-        href: Tag2 === "a" && !inert ? safeHref2(href) : void 0,
+        disabled: Tag3 === "button" ? disabled && !softDisabled : void 0,
+        type: Tag3 === "button" ? "button" : void 0,
+        href: Tag3 === "a" && !inert ? safeHref2(href) : void 0,
         "aria-disabled": inert || softDisabled || void 0,
         "aria-pressed": pressed,
         "data-pressed-tone": pressedTone ?? (pressed !== void 0 ? tone : void 0),
@@ -1720,9 +1720,9 @@ transition: background-color var(--duration-fast) var(--ease-standard);
             if (it.separator) return /* @__PURE__ */ jsx("div", { className: "twc-menu__sep", role: "separator" }, `s${i}`);
             if (it.label && it.heading) return /* @__PURE__ */ jsx("div", { className: "twc-menu__label", children: it.label }, `h${i}`);
             const href = !it.disabled ? safeHref3(it.href) : void 0;
-            const Tag2 = href ? "a" : "button";
+            const Tag3 = href ? "a" : "button";
             return /* @__PURE__ */ jsxs(
-              Tag2,
+              Tag3,
               {
                 id: `${menuId}-item-${i}`,
                 className: "twc-menu__item",
@@ -1738,7 +1738,7 @@ transition: background-color var(--duration-fast) var(--ease-standard);
                   it.onClick?.();
                   setOpen(false);
                 },
-                ...Tag2 === "button" ? { type: "button", disabled: it.disabled } : { href, target: it.target, rel: it.rel },
+                ...Tag3 === "button" ? { type: "button", disabled: it.disabled } : { href, target: it.target, rel: it.rel },
                 children: [
                   it.icon,
                   /* @__PURE__ */ jsx("span", { className: "twc-menu__item-label", children: it.label }),
@@ -1888,8 +1888,14 @@ border: var(--border-thin) solid transparent; white-space: nowrap;
 .twc-badge[data-variant="outline"][data-tone="danger"]  { color: var(--color-danger-subtle-fg); border-color: var(--color-danger); }
 .twc-badge[data-variant="outline"][data-tone="info"]    { color: var(--color-info-subtle-fg); border-color: var(--color-info); }
 .twc-badge[data-variant="outline"][data-tone="neutral"] { color: var(--color-text-muted); border-color: var(--color-border-strong); }
+
+.twc-badge { text-decoration: none; }
+a.twc-badge, button.twc-badge, .twc-badge[role="button"], .twc-badge[role="link"] { cursor: pointer; }
+button.twc-badge { font: inherit; appearance: none; -webkit-appearance: none; text-align: inherit; }
+.twc-badge:focus-visible { outline: none; box-shadow: var(--ring); }
 `;
-  function Badge({
+  var Badge = /* @__PURE__ */ import_react.default.forwardRef(function Badge2({
+    as: El = "span",
     children,
     tone = "primary",
     variant = "soft",
@@ -1897,14 +1903,14 @@ border: var(--border-thin) solid transparent; white-space: nowrap;
     dot = false,
     className = "",
     ...rest
-  }) {
+  }, ref) {
     const __twcStyles = useScopedStyles("twc-badge-styles", BADGE_CSS);
-    return /* @__PURE__ */ jsxs("span", { className: `twc-badge ${className}`, "data-tone": tone, "data-variant": variant, "data-size": size, ...rest, children: [
+    return /* @__PURE__ */ jsxs(El, { ref, className: `twc-badge ${className}`, "data-tone": tone, "data-variant": variant, "data-size": size, ...rest, children: [
       __twcStyles,
       dot ? /* @__PURE__ */ jsx("span", { className: "twc-badge__dot" }) : null,
       children
     ] });
-  }
+  });
   var BREADCRUMB_CSS = `
 .twc-breadcrumb { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; font-size: var(--text-sm); }
 .twc-breadcrumb__item { display: inline-flex; align-items: center; gap: 6px; color: var(--color-text-muted); text-decoration: none; padding: 3px 7px; border: 0; background: transparent; font: inherit; border-radius: var(--radius-sm); transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
@@ -2122,9 +2128,9 @@ animation: twico-ripple var(--duration-slow) var(--ease-out) forwards;
   }, ref) {
     const __twcStyles = useScopedStyles("twc-btn-styles", CSS2);
     const [ripples, setRipples] = import_react.default.useState([]);
-    const Tag2 = as;
-    const inert = Tag2 === "a" && (disabled || loading);
-    const softDisabled = disabled && focusableWhenDisabled && !loading && Tag2 === "button";
+    const Tag3 = as;
+    const inert = Tag3 === "a" && (disabled || loading);
+    const softDisabled = disabled && focusableWhenDisabled && !loading && Tag3 === "button";
     function handleClick(e) {
       if (disabled || loading) {
         if (inert || softDisabled) e.preventDefault();
@@ -2141,7 +2147,7 @@ animation: twico-ripple var(--duration-slow) var(--ease-out) forwards;
       onClick?.(e);
     }
     return /* @__PURE__ */ jsxs(
-      Tag2,
+      Tag3,
       {
         ref,
         className: `twc-btn ${className}`,
@@ -2150,8 +2156,8 @@ animation: twico-ripple var(--duration-slow) var(--ease-out) forwards;
         "data-size": size,
         "data-loading": loading || void 0,
         "data-block": fullWidth || void 0,
-        disabled: Tag2 === "button" ? (disabled || loading) && !softDisabled : void 0,
-        type: Tag2 === "button" ? "button" : void 0,
+        disabled: Tag3 === "button" ? (disabled || loading) && !softDisabled : void 0,
+        type: Tag3 === "button" ? "button" : void 0,
         href: inert ? void 0 : safeHref5(href),
         "aria-disabled": inert || softDisabled || void 0,
         "aria-pressed": pressed,
@@ -9421,6 +9427,8 @@ transition: background-color var(--duration-fast), color var(--duration-fast); }
 .twc-dt__row[data-row-dropbefore] > .twc-dt__td { box-shadow: inset 0 3px 0 var(--color-primary); }
 .twc-dt__row[data-row-dropafter] > .twc-dt__td { box-shadow: inset 0 -3px 0 var(--color-primary); }
 
+.twc-dt__row[data-row-dropinto] > .twc-dt__td { background: var(--color-primary-subtle); box-shadow: inset 0 1px 0 var(--color-primary), inset 0 -1px 0 var(--color-primary); }
+
 .twc-dt__row[data-row-grabbed] > .twc-dt__td { background: var(--color-primary-subtle); box-shadow: inset 0 0 0 2px var(--color-primary); }
 .twc-dt__row[data-row-grabtarget] > .twc-dt__td { box-shadow: inset 0 3px 0 var(--color-primary); }
 .twc-dt__row[data-row-grabtarget="after"] > .twc-dt__td { box-shadow: inset 0 -3px 0 var(--color-primary); }
@@ -10262,6 +10270,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       filterFieldMaxWidth,
       rowPinning = false,
       rowReorder = false,
+      rowDropInto = false,
       rowResize = false,
       onRowOrderChange,
       persistRowHeights = false,
@@ -10610,8 +10619,12 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
     const effHeight = gridH == null ? height : clampNum(gridH, H_MIN, heightCeil);
     const [kbResizing, setKbResizing] = import_react.default.useState(false);
     const kbTimerRef = import_react.default.useRef(0);
+    const flushStoreRef = import_react.default.useRef(null);
     import_react.default.useEffect(() => () => {
-      if (kbTimerRef.current) clearTimeout(kbTimerRef.current);
+      if (!kbTimerRef.current) return;
+      clearTimeout(kbTimerRef.current);
+      kbTimerRef.current = 0;
+      flushStoreRef.current?.();
     }, []);
     const markKbResize = () => {
       setKbResizing(true);
@@ -10621,7 +10634,8 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
         setKbResizing(false);
       }, KB_GESTURE_MS);
     };
-    const [rowDrag, setRowDrag] = import_react.default.useState({ from: null, over: null, after: false });
+    const [resizing, setResizing] = import_react.default.useState(false);
+    const [rowDrag, setRowDrag] = import_react.default.useState({ from: null, over: null, after: false, into: false });
     const [rowGrab, setRowGrab] = import_react.default.useState(null);
     const [reorderMsg, setReorderMsg] = import_react.default.useState("");
     const rowFocusRef = import_react.default.useRef(null);
@@ -10745,10 +10759,9 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
     const stateRestoredRef = import_react.default.useRef(false);
     const onStateChangeRef = import_react.default.useRef(onStateChange);
     onStateChangeRef.current = onStateChange;
-    import_react.default.useEffect(() => {
-      if (!stateReadyRef.current) return void 0;
-      if (!stateKey && !onStateChange) return void 0;
-      if (hResizing || rowResizing != null || kbResizing) return void 0;
+    const writeStore = () => {
+      if (!stateReadyRef.current) return;
+      if (!stateKey && !onStateChange) return;
       const state = serializeState();
       onStateChangeRef.current?.(state);
       if (stateKey) {
@@ -10757,8 +10770,15 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
         } catch {
         }
       }
+    };
+    flushStoreRef.current = writeStore;
+    import_react.default.useEffect(() => {
+      if (!stateReadyRef.current) return void 0;
+      if (!stateKey && !onStateChange) return void 0;
+      if (hResizing || rowResizing != null || resizing || kbResizing) return void 0;
+      writeStore();
       return void 0;
-    }, [filters, filterLogic, sort, quick, pageVal, sizeVal, order, widths, hidden, pins, density, fWidths, fPanelSize, popSizes, userCombine, batchNameW, stateKey, groupBy, collapsedKey, dragRowH, rowHeights, persistRowHeights, gridH, hResizing, rowResizing, kbResizing]);
+    }, [filters, filterLogic, sort, quick, pageVal, sizeVal, order, widths, hidden, pins, density, fWidths, fPanelSize, popSizes, userCombine, batchNameW, stateKey, groupBy, collapsedKey, dragRowH, rowHeights, persistRowHeights, gridH, hResizing, rowResizing, resizing, kbResizing]);
     const restoreState = () => {
       let saved = null;
       if (stateKey) {
@@ -11302,7 +11322,8 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
     const canReorderRows = rowReorder && !activeGroupBy.length && !sort;
     function onRowDrop(targetKey) {
       const fromKey = rowDrag.from;
-      setRowDrag({ from: null, over: null, after: false });
+      const after = rowDrag.after, into = rowDrag.into;
+      setRowDrag({ from: null, over: null, after: false, into: false });
       if (fromKey == null || fromKey === targetKey) return;
       const base = rowOrder && rowOrder.length ? rowOrder.slice() : processed.map((r2) => keyOf(r2));
       for (const r2 of processed) {
@@ -11312,10 +11333,10 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       const next = base.filter((k) => k !== fromKey);
       let idx = next.indexOf(targetKey);
       if (idx === -1) return;
-      if (rowDrag.after) idx += 1;
+      if (after || into) idx += 1;
       next.splice(idx, 0, fromKey);
       setRowOrder(next);
-      onRowOrderChange?.(next);
+      onRowOrderChange?.(next, { moved: fromKey, over: targetKey, after: after || into, position: into ? "into" : after ? "after" : "before" });
     }
     const dragsRef = import_react.default.useRef(/* @__PURE__ */ new Set());
     import_react.default.useEffect(() => () => {
@@ -11402,6 +11423,12 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       });
     }
     function onRowResizeKey(e, key, current) {
+      if (e.key === "Enter" || e.key === " " || e.key === "Backspace") {
+        e.preventDefault();
+        e.stopPropagation();
+        resetRowHeight(key);
+        return;
+      }
       let next = null;
       if (e.key === "ArrowDown") next = current + 8;
       else if (e.key === "ArrowUp") next = current - 8;
@@ -11456,13 +11483,19 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       });
     }
     function onHeightResizeKey(e) {
+      if (e.key === "Enter" || e.key === " " || e.key === "Backspace") {
+        e.preventDefault();
+        e.stopPropagation();
+        resetGridHeight();
+        return;
+      }
       let next = null;
       if (e.key === "ArrowDown") next = effHeight + 16;
       else if (e.key === "ArrowUp") next = effHeight - 16;
       else if (e.key === "PageDown") next = effHeight + 80;
       else if (e.key === "PageUp") next = effHeight - 80;
       else if (e.key === "Home") next = H_MIN;
-      else if (e.key === "End") next = heightCeil;
+      else if (e.key === "End") next = Math.min(heightCeil, viewportCeil);
       if (next == null) return;
       e.preventDefault();
       e.stopPropagation();
@@ -11472,7 +11505,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       setGridH(h);
       if (h !== effHeight) onHeightResize?.(h);
     }
-    function commitRowMove(fromKey, targetIndex) {
+    function commitRowMove(fromKey, targetIndex, into = false) {
       const targetRow = middleRows[Math.max(0, Math.min(targetIndex, middleRows.length - 1))];
       const targetKey = targetRow ? keyOf(targetRow, keyIndex.get(keyOf(targetRow)) ?? 0) : null;
       const base = rowOrder && rowOrder.length ? rowOrder.slice() : processed.map((r2) => keyOf(r2));
@@ -11486,31 +11519,38 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       let insertAt = targetKey == null ? base.length : base.indexOf(targetKey);
       if (insertAt === -1) insertAt = base.length;
       const fromMid = keyIndexMid.get(fromKey);
-      if (fromMid != null && targetIndex > fromMid) insertAt += 1;
+      const after = into || fromMid != null && targetIndex > fromMid;
+      if (after) insertAt += 1;
       base.splice(insertAt, 0, fromKey);
       setRowOrder(base);
-      onRowOrderChange?.(base);
+      onRowOrderChange?.(base, { moved: fromKey, over: targetKey, after, position: into ? "into" : after ? "after" : "before" });
     }
     function onRowHandleKey(e, key, currentIdx, rowLabel) {
       const grabbed = rowGrab && rowGrab.key === key;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         if (!grabbed) {
-          setRowGrab({ key, index: currentIdx });
-          setReorderMsg(`${rowLabel} grabbed, row ${currentIdx + 1} of ${middleRows.length}. Use the up and down arrow keys to move, Enter to drop, Escape to cancel.`);
+          setRowGrab({ key, index: currentIdx, into: false });
+          setReorderMsg(`${rowLabel} grabbed, row ${currentIdx + 1} of ${middleRows.length}. Use the up and down arrow keys to move, ${rowDropInto ? "the right arrow key to drop inside a row, " : ""}Enter to drop, Escape to cancel.`);
         } else {
           rowFocusRef.current = key;
-          commitRowMove(key, rowGrab.index);
-          setReorderMsg(`${rowLabel} dropped at row ${rowGrab.index + 1} of ${middleRows.length}.`);
+          commitRowMove(key, rowGrab.index, !!rowGrab.into);
+          setReorderMsg(rowGrab.into ? `${rowLabel} dropped inside row ${rowGrab.index + 1} of ${middleRows.length}.` : `${rowLabel} dropped at row ${rowGrab.index + 1} of ${middleRows.length}.`);
           setRowGrab(null);
         }
       } else if (grabbed && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
         e.preventDefault();
         const next = Math.max(0, Math.min(rowGrab.index + (e.key === "ArrowDown" ? 1 : -1), middleRows.length - 1));
         if (next !== rowGrab.index) {
-          setRowGrab({ key, index: next });
+          setRowGrab({ key, index: next, into: false });
           setReorderMsg(`${rowLabel} moved to row ${next + 1} of ${middleRows.length}. Press Enter to drop.`);
         }
+      } else if (grabbed && rowDropInto && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+        e.preventDefault();
+        const nest = isRtl() ? e.key === "ArrowLeft" : e.key === "ArrowRight";
+        if (!!rowGrab.into === nest) return;
+        setRowGrab({ key, index: rowGrab.index, into: nest });
+        setReorderMsg(nest ? `${rowLabel} will drop inside row ${rowGrab.index + 1} of ${middleRows.length}. Press Enter to drop, or the left arrow key to go back to reordering.` : `${rowLabel} will drop between rows, at row ${rowGrab.index + 1} of ${middleRows.length}. Press Enter to drop.`);
       } else if (grabbed && e.key === "Escape") {
         e.preventDefault();
         rowFocusRef.current = key;
@@ -11698,7 +11738,6 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       }
       return [...seen2.values()].sort((a, b) => String(a.label).localeCompare(String(b.label)));
     }
-    const [resizing, setResizing] = import_react.default.useState(false);
     function startResize(e, field) {
       e.preventDefault();
       e.stopPropagation();
@@ -13043,7 +13082,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       const a11y = focusable ? {
         role: "separator",
         "aria-orientation": "horizontal",
-        "aria-label": `${hint} (double-click to reset)`,
+        "aria-label": `${hint} (Enter or double-click to reset)`,
         "aria-valuenow": now,
         "aria-valuemin": ROW_H_MIN,
         "aria-valuemax": ROW_H_MAX
@@ -13125,7 +13164,9 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       };
       const reorderable = canReorderRows && !pinSide;
       const grabbed = rowGrab && rowGrab.key === k;
-      const grabTarget = rowGrab && !grabbed && midIdx != null && rowGrab.index === midIdx ? rowGrab.index >= keyIndexMid.get(rowGrab.key) ? "after" : "before" : void 0;
+      const grabAtSlot = !!(rowGrab && !grabbed && midIdx != null && rowGrab.index === midIdx);
+      const grabInto = grabAtSlot && !!rowGrab.into;
+      const grabTarget = grabAtSlot && !grabInto ? rowGrab.index >= keyIndexMid.get(rowGrab.key) ? "after" : "before" : void 0;
       return /* @__PURE__ */ jsxs(import_react.default.Fragment, { children: [
         /* @__PURE__ */ jsxs(
           "tr",
@@ -13142,29 +13183,32 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
             "data-row-dragging": rowDrag.from === k || void 0,
             "data-row-grabbed": grabbed || void 0,
             "data-row-grabtarget": grabTarget,
-            "data-row-dropbefore": reorderable && rowDrag.over === k && !rowDrag.after || void 0,
-            "data-row-dropafter": reorderable && rowDrag.over === k && rowDrag.after || void 0,
+            "data-row-dropbefore": reorderable && rowDrag.over === k && !rowDrag.after && !rowDrag.into || void 0,
+            "data-row-dropafter": reorderable && rowDrag.over === k && rowDrag.after && !rowDrag.into || void 0,
+            "data-row-dropinto": reorderable && (rowDrag.over === k && rowDrag.into || grabInto) || void 0,
             "data-vrow": virtualizing && midIdx != null ? String(k) : void 0,
             "data-row-resizable": resizeCi >= 0 || resizeInChk ? "" : void 0,
             "data-selectable": selectionMode !== "none" || void 0,
             style: Object.keys(rowStyle).length ? rowStyle : void 0,
             draggable: reorderable || void 0,
             onDragStart: reorderable ? (e) => {
-              setRowDrag({ from: k, over: null, after: false });
+              setRowDrag({ from: k, over: null, after: false, into: false });
               e.dataTransfer.effectAllowed = "move";
               e.dataTransfer.setData("text/plain", String(k));
             } : void 0,
             onDragOver: reorderable && rowDrag.from != null ? (e) => {
               e.preventDefault();
               const r2 = e.currentTarget.getBoundingClientRect();
-              const after = e.clientY > r2.top + r2.height / 2;
-              setRowDrag((d) => d.over === k && d.after === after ? d : { ...d, over: k, after });
+              const rel = r2.height ? (e.clientY - r2.top) / r2.height : 0;
+              const into = rowDropInto && rel >= 0.25 && rel < 0.75;
+              const after = into ? false : rel >= 0.5;
+              setRowDrag((d) => d.over === k && d.after === after && d.into === into ? d : { ...d, over: k, after, into });
             } : void 0,
             onDrop: reorderable && rowDrag.from != null ? (e) => {
               e.preventDefault();
               onRowDrop(k);
             } : void 0,
-            onDragEnd: reorderable ? () => setRowDrag({ from: null, over: null, after: false }) : void 0,
+            onDragEnd: reorderable ? () => setRowDrag({ from: null, over: null, after: false, into: false }) : void 0,
             onClick: (e) => handleRowClick(e, k, row),
             children: [
               hasExpandCol ? /* @__PURE__ */ jsx("td", { className: "twc-dt__td twc-dt__expand-cell", role: "gridcell", "data-pin": "left", "data-pin-edge": checkboxSelection || showRowNum || visLeft.length ? void 0 : "left", style: { insetInlineStart: 0, width: EXP_W }, children: expandable ? /* @__PURE__ */ jsx("button", { type: "button", className: "twc-dt__expand-btn", "aria-expanded": open, "aria-controls": open && detail != null ? `${gridId}-detail-${ri}` : void 0, "aria-label": open ? "Collapse row" : "Expand row", onClick: (e) => {
@@ -13878,7 +13922,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
           "data-active": hResizing || void 0,
           role: "separator",
           "aria-orientation": "horizontal",
-          "aria-label": "Resize the table height (double-click to reset)",
+          "aria-label": "Resize the table height (Enter or double-click to reset)",
           "aria-valuenow": effHeight,
           "aria-valuemin": H_MIN,
           "aria-valuemax": heightCeil,
@@ -14814,7 +14858,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
     return s.startsWith("javascript:") || s.startsWith("data:") || s.startsWith("vbscript:") ? void 0 : url;
   }
   var Grid = /* @__PURE__ */ import_react.default.forwardRef(function Grid2({
-    as: Tag2 = "div",
+    as: Tag3 = "div",
     columns,
     minChildWidth,
     gap = 4,
@@ -14847,9 +14891,9 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
     }
     const __twcStyles = useScopedStyles(gridId ? `twc-grid-${gridId}` : "twc-grid", css);
     const templateColumns = minChildWidth ? `repeat(auto-fill, minmax(min(${len(minChildWidth)}, 100%), 1fr))` : responsive ? `repeat(var(--twc-grid-cols, ${columns.base ?? 1}), minmax(0, 1fr))` : `repeat(${columns || 1}, minmax(0, 1fr))`;
-    if (Tag2 === "a" && rest.href != null) rest.href = safeHref7(rest.href);
+    if (Tag3 === "a" && rest.href != null) rest.href = safeHref7(rest.href);
     return /* @__PURE__ */ jsxs(
-      Tag2,
+      Tag3,
       {
         ref,
         className: `twc-grid ${className}`.trim(),
@@ -14882,6 +14926,9 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
   var CARDGRID_CSS = `
 .twc-cardgrid { display: flex; flex-direction: column; gap: var(--space-3); }
 .twc-cardgrid__label { font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--color-text); }
+
+.twc-cardgrid__pick[data-disabled] { opacity: 0.55; cursor: not-allowed; }
+.twc-cardgrid__pick[data-disabled] * { cursor: not-allowed; }
 .twc-cardgrid__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .twc-cardgrid__search { flex: 1 1 200px; min-width: 160px; }
 .twc-cardgrid__spacer { flex: 1 1 auto; }
@@ -14974,6 +15021,11 @@ border: none; background: transparent; color: var(--color-primary-subtle-fg); cu
       // one - a card grid is the surface where "pick several of these and do one thing to them" is close to
       // the whole point, and it was the only Datatable affordance CardGrid lacked.
       checkboxSelection = false,
+      // #582: the two props #540 gave Datatable, with the same signatures and the same semantics. The
+      // asymmetry was a trap in its own right - a reader who knows isRowSelectable from Datatable reaches
+      // for it here, and the fix they then reach for is a silent re-implementation rather than a prop.
+      isRowSelectable,
+      rowSelectionDisabledReason,
       // #541: a controlled selection, the same split page/onPageChange has.
       selectedKeys,
       onSelectionChange,
@@ -15065,11 +15117,32 @@ border: none; background: transparent; color: var(--color-primary-subtle-fg); cu
     const selKeysSig = selControlled ? JSON.stringify(selectedKeys) : "";
     const selectedKeysRef = import_react.default.useRef(selectedKeys);
     selectedKeysRef.current = selectedKeys;
-    const selected = import_react.default.useMemo(
+    const selectedRaw = import_react.default.useMemo(
       () => selControlled ? new Set(selectedKeysRef.current) : internalSelected,
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [selControlled, selKeysSig, internalSelected]
     );
+    const unselectable = import_react.default.useMemo(() => {
+      if (typeof isRowSelectable !== "function") return null;
+      const set = /* @__PURE__ */ new Set();
+      rows.forEach((r2, i) => {
+        if (!isRowSelectable(r2, i)) set.add(keyOf(r2, i));
+      });
+      return set;
+    }, [rows, isRowSelectable, rowKey]);
+    const canSelectRow = import_react.default.useCallback((k) => !unselectable || !unselectable.has(k), [unselectable]);
+    const selected = import_react.default.useMemo(() => {
+      if (!unselectable || unselectable.size === 0) return selectedRaw;
+      let dirty = false;
+      for (const k of selectedRaw) if (unselectable.has(k)) {
+        dirty = true;
+        break;
+      }
+      if (!dirty) return selectedRaw;
+      const n = /* @__PURE__ */ new Set();
+      for (const k of selectedRaw) if (!unselectable.has(k)) n.add(k);
+      return n;
+    }, [selectedRaw, unselectable]);
     const onSelectionChangeRef = import_react.default.useRef(onSelectionChange);
     onSelectionChangeRef.current = onSelectionChange;
     const selectedRef = import_react.default.useRef(null);
@@ -15096,6 +15169,7 @@ border: none; background: transparent; color: var(--color-primary-subtle-fg); cu
       commitSelection(() => /* @__PURE__ */ new Set());
     }, [commitSelection]);
     const toggleKey = import_react.default.useCallback((key, row) => {
+      if (!canSelectRow(key)) return;
       commitSelection((next) => {
         if (next.has(key)) {
           next.delete(key);
@@ -15106,7 +15180,7 @@ border: none; background: transparent; color: var(--color-primary-subtle-fg); cu
         }
         return next;
       });
-    }, [retainCap, commitSelection]);
+    }, [retainCap, commitSelection, canSelectRow]);
     import_react.default.useEffect(() => {
       const m = retainedRef.current;
       for (const k of [...m.keys()]) if (!selected.has(k)) m.delete(k);
@@ -15116,13 +15190,15 @@ border: none; background: transparent; color: var(--color-primary-subtle-fg); cu
       });
     }, [selected, pageRows]);
     const pageKeys = pageRows.map((r2, i) => keyOf(r2, i));
-    const pageSelectedCount = pageKeys.filter((k) => selected.has(k)).length;
-    const allPageSelected = pageKeys.length > 0 && pageSelectedCount === pageKeys.length;
+    const pickableKeys = pageKeys.filter((k) => canSelectRow(k));
+    const pageSelectedCount = pickableKeys.filter((k) => selected.has(k)).length;
+    const allPageSelected = pickableKeys.length > 0 && pageSelectedCount === pickableKeys.length;
     const somePageSelected = pageSelectedCount > 0 && !allPageSelected;
     const togglePage = () => {
       commitSelection((next) => {
         pageRows.forEach((r2, i) => {
           const k = keyOf(r2, i);
+          if (!canSelectRow(k)) return;
           if (allPageSelected) {
             next.delete(k);
             retainedRef.current.delete(k);
@@ -15197,7 +15273,7 @@ border: none; background: transparent; color: var(--color-primary-subtle-fg); cu
           )
         ] }) : null
       ] }) : null,
-      checkboxSelection && showSelectAll && pageRows.length > 0 && selected.size === 0 ? /* @__PURE__ */ jsxs("label", { className: "twc-cardgrid__selall", children: [
+      checkboxSelection && showSelectAll && pickableKeys.length > 0 && selected.size === 0 ? /* @__PURE__ */ jsxs("label", { className: "twc-cardgrid__selall", children: [
         /* @__PURE__ */ jsx(
           Checkbox,
           {
@@ -15216,7 +15292,7 @@ border: none; background: transparent; color: var(--color-primary-subtle-fg); cu
           " selected"
         ] }),
         selectionSummary != null ? /* @__PURE__ */ jsx("span", { className: "twc-cardgrid__batch-summary", children: typeof selectionSummary === "function" ? selectionSummary(selKeys, selectedRows) : selectionSummary }) : null,
-        showSelectAll && pageRows.length > 0 ? /* @__PURE__ */ jsxs("label", { className: "twc-cardgrid__selall", children: [
+        showSelectAll && pickableKeys.length > 0 ? /* @__PURE__ */ jsxs("label", { className: "twc-cardgrid__selall", children: [
           /* @__PURE__ */ jsx(
             Checkbox,
             {
@@ -15270,6 +15346,20 @@ border: none; background: transparent; color: var(--color-primary-subtle-fg); cu
             children: pageRows.map((row, i) => {
               const k = keyOf(row, i);
               const isSel = checkboxSelection && selected.has(k);
+              const can = !checkboxSelection || canSelectRow(k);
+              const why = !can && typeof rowSelectionDisabledReason === "function" ? rowSelectionDisabledReason(row, i) : void 0;
+              let pick = checkboxSelection && selectionPlacement !== "none" ? /* @__PURE__ */ jsx("span", { className: "twc-cardgrid__pick", "data-disabled": can ? void 0 : "", children: /* @__PURE__ */ jsx(
+                Checkbox,
+                {
+                  checked: isSel,
+                  onChange: can ? () => toggleKey(k, row) : void 0,
+                  readOnly: can ? void 0 : true,
+                  "aria-disabled": can ? void 0 : true,
+                  onClick: can ? void 0 : (e) => e.preventDefault(),
+                  "aria-label": selectionLabel ? selectionLabel(row, i) : "Select item"
+                }
+              ) }) : null;
+              if (pick && why != null) pick = /* @__PURE__ */ jsx(Tooltip, { label: why, placement: "top", children: pick });
               return /* @__PURE__ */ jsxs(
                 "div",
                 {
@@ -15278,15 +15368,8 @@ border: none; background: transparent; color: var(--color-primary-subtle-fg); cu
                   "data-selected": isSel || void 0,
                   "data-place": checkboxSelection ? selectionPlacement : void 0,
                   children: [
-                    checkboxSelection && selectionPlacement !== "none" ? /* @__PURE__ */ jsx("span", { className: "twc-cardgrid__pick", children: /* @__PURE__ */ jsx(
-                      Checkbox,
-                      {
-                        checked: isSel,
-                        onChange: () => toggleKey(k, row),
-                        "aria-label": selectionLabel ? selectionLabel(row, i) : "Select item"
-                      }
-                    ) }) : null,
-                    renderCard(row, i, checkboxSelection ? { selected: isSel, toggle: () => toggleKey(k, row) } : void 0)
+                    pick,
+                    renderCard(row, i, checkboxSelection ? { selected: isSel, toggle: () => toggleKey(k, row), selectable: can, disabledReason: why } : void 0)
                   ]
                 },
                 k ?? i
@@ -18466,7 +18549,7 @@ transition: background-color var(--duration-fast) var(--ease-standard); }
         items.length === 0 ? /* @__PURE__ */ jsx("li", { role: "presentation", style: { display: "contents" }, children: /* @__PURE__ */ jsx("div", { className: "twc-list__empty", children: emptyMessage ?? "Nothing here yet" }) }) : items.map((it, i) => {
           const href = safeHref15(it.href);
           const interactive = Boolean(it.onClick || href);
-          const Tag2 = href ? "a" : interactive ? "button" : "div";
+          const Tag3 = href ? "a" : interactive ? "button" : "div";
           const content = /* @__PURE__ */ jsxs(Fragment, { children: [
             it.leading ? /* @__PURE__ */ jsx("span", { className: "twc-list__lead", "aria-hidden": "true", children: it.leading }) : null,
             /* @__PURE__ */ jsxs("span", { className: "twc-list__main", children: [
@@ -18476,14 +18559,14 @@ transition: background-color var(--duration-fast) var(--ease-standard); }
             it.trailing ? /* @__PURE__ */ jsx("span", { className: "twc-list__trail", children: it.trailing }) : null
           ] });
           return /* @__PURE__ */ jsx("li", { role: "listitem", style: { display: "contents" }, children: /* @__PURE__ */ jsx(
-            Tag2,
+            Tag3,
             {
               className: "twc-list__item",
               "data-interactive": interactive || void 0,
               "data-active": it.active || void 0,
               "aria-current": it.active ? "page" : void 0,
               href,
-              type: Tag2 === "button" ? "button" : void 0,
+              type: Tag3 === "button" ? "button" : void 0,
               onClick: it.onClick,
               children: content
             }
@@ -20435,6 +20518,7 @@ top: auto; inset-inline-end: 4px; inset-inline-start: 4px; width: auto;
       panelRendered ? /* @__PURE__ */ jsx("div", { className: "twc-tabs__panel", role: "tabpanel", id: panelId, "aria-labelledby": activeIndex >= 0 ? tabIdAt(activeIndex) : void 0, tabIndex: 0, children: activeItem.content }, active) : null
     ] });
   }
+  var FOCUSABLE_AS = /* @__PURE__ */ new Set(["a", "button", "summary", "input", "select", "textarea"]);
   var TAG_CSS = `
 .twc-tag {
 display: inline-flex; align-items: center; gap: 6px;
@@ -20467,8 +20551,15 @@ transition: background-color var(--duration-fast) var(--ease-standard), color va
 .twc-tag__remove:hover { background: var(--color-danger-subtle); color: var(--color-danger-subtle-fg); }
 .twc-tag__remove:active { transform: scale(0.85); }
 .twc-tag__remove svg { width: 13px; height: 13px; }
+
+.twc-tag { text-decoration: none; }
+a.twc-tag, button.twc-tag, .twc-tag[role="button"], .twc-tag[role="link"] { cursor: pointer; }
+button.twc-tag { font: inherit; appearance: none; -webkit-appearance: none; text-align: inherit; }
+.twc-tag:focus-visible { outline: none; box-shadow: var(--ring); }
+.twc-tag__remove:focus-visible { outline: none; box-shadow: var(--ring); }
 `;
-  function Tag({
+  var Tag = /* @__PURE__ */ import_react.default.forwardRef(function Tag2({
+    as: El = "span",
     children,
     onRemove,
     leftIcon,
@@ -20477,10 +20568,13 @@ transition: background-color var(--duration-fast) var(--ease-standard), color va
     removeLabel,
     className = "",
     ...rest
-  }) {
+  }, ref) {
     const __twcStyles = useScopedStyles("twc-tag-styles", TAG_CSS);
     const _removeLabel = removeLabel ?? (typeof children === "string" ? `Remove ${children}` : "Remove");
-    return /* @__PURE__ */ jsxs("span", { className: `twc-tag ${className}`, "data-tone": tone, "data-variant": variant, "data-no-remove": !onRemove || void 0, ...rest, children: [
+    if (onRemove && typeof El === "string" && FOCUSABLE_AS.has(El)) {
+      warnOnce(`tag-as-${El}-onRemove`, `twico-ui: <Tag as="${El}"> with onRemove nests a <button> inside a focusable element, which is invalid HTML and creates a tab stop inside a tab stop. Use a non-focusable \`as\` with onRemove, or drop onRemove and let the host own removal.`);
+    }
+    return /* @__PURE__ */ jsxs(El, { ref, className: `twc-tag ${className}`, "data-tone": tone, "data-variant": variant, "data-no-remove": !onRemove || void 0, ...rest, children: [
       __twcStyles,
       leftIcon,
       children,
@@ -20489,7 +20583,7 @@ transition: background-color var(--duration-fast) var(--ease-standard), color va
         onRemove(e);
       }, "aria-label": _removeLabel, type: "button", children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "M18 6 6 18M6 6l12 12" }) }) }) : null
     ] });
-  }
+  });
   var useIso = typeof document !== "undefined" ? import_react.default.useLayoutEffect : import_react.default.useEffect;
   var TEXTAREA_CSS = `
 .twc-field { display: flex; flex-direction: column; gap: var(--space-1-5); }
@@ -21165,7 +21259,7 @@ min-height: 60px; padding-inline: var(--space-5); border-bottom: var(--border-th
     return s.startsWith("javascript:") || s.startsWith("data:") || s.startsWith("vbscript:") ? void 0 : url;
   }
   var Box = /* @__PURE__ */ import_react.default.forwardRef(function Box2({
-    as: Tag2 = "div",
+    as: Tag3 = "div",
     p,
     px,
     py,
@@ -21207,8 +21301,8 @@ min-height: 60px; padding-inline: var(--space-5); border-bottom: var(--border-th
       ...style,
       ...flatStyle
     };
-    if (Tag2 === "a" && rest.href != null) rest.href = safeHref9(rest.href);
-    return /* @__PURE__ */ jsxs(Tag2, { ref, className: `twc-box ${className}`.trim(), style: s, "data-twc-sx": sxAttr, ...rest, children: [
+    if (Tag3 === "a" && rest.href != null) rest.href = safeHref9(rest.href);
+    return /* @__PURE__ */ jsxs(Tag3, { ref, className: `twc-box ${className}`.trim(), style: s, "data-twc-sx": sxAttr, ...rest, children: [
       styleNode,
       children
     ] });
@@ -21220,7 +21314,7 @@ min-height: 60px; padding-inline: var(--space-5); border-bottom: var(--border-th
     return s.startsWith("javascript:") || s.startsWith("data:") || s.startsWith("vbscript:") ? void 0 : url;
   }
   var Container = /* @__PURE__ */ import_react.default.forwardRef(function Container2({
-    as: Tag2 = "div",
+    as: Tag3 = "div",
     size = "lg",
     padded = true,
     sx,
@@ -21231,9 +21325,9 @@ min-height: 60px; padding-inline: var(--space-5); border-bottom: var(--border-th
   }, ref) {
     const { flatStyle, styleNode, sxAttr } = useSx(sx);
     const max = SIZES[size] ?? size;
-    if (Tag2 === "a" && rest.href != null) rest.href = safeHref10(rest.href);
+    if (Tag3 === "a" && rest.href != null) rest.href = safeHref10(rest.href);
     return /* @__PURE__ */ jsxs(
-      Tag2,
+      Tag3,
       {
         ref,
         className: `twc-container ${className}`.trim(),
@@ -21267,7 +21361,7 @@ min-height: 60px; padding-inline: var(--space-5); border-bottom: var(--border-th
     return s.startsWith("javascript:") || s.startsWith("data:") || s.startsWith("vbscript:") ? void 0 : url;
   }
   var Stack = /* @__PURE__ */ import_react.default.forwardRef(function Stack2({
-    as: Tag2 = "div",
+    as: Tag3 = "div",
     direction = "column",
     gap = 4,
     align,
@@ -21289,10 +21383,10 @@ min-height: 60px; padding-inline: var(--space-5); border-bottom: var(--border-th
     ...rest
   }, ref) {
     const { flatStyle, styleNode, sxAttr } = useSx(sx);
-    if (Tag2 === "a" && rest.href != null) rest.href = safeHref11(rest.href);
+    if (Tag3 === "a" && rest.href != null) rest.href = safeHref11(rest.href);
     const kids = divider != null ? import_react.default.Children.toArray(children).flatMap((child, i, arr) => i < arr.length - 1 ? [child, /* @__PURE__ */ jsx(import_react.default.Fragment, { children: divider }, `twc-stack-div-${i}`)] : [child]) : children;
     return /* @__PURE__ */ jsxs(
-      Tag2,
+      Tag3,
       {
         ref,
         className: `twc-stack ${className}`.trim(),
@@ -21359,8 +21453,8 @@ transition: color var(--duration-fast), background-color var(--duration-fast);
     ...rest
   }, ref) {
     const __twcStyles = useScopedStyles("twc-code-styles", CODE_CSS);
-    const Tag2 = as ?? (block ? "pre" : "code");
-    if (Tag2 === "a" && rest.href != null) rest.href = safeHref12(rest.href);
+    const Tag3 = as ?? (block ? "pre" : "code");
+    if (Tag3 === "a" && rest.href != null) rest.href = safeHref12(rest.href);
     const rootRef = import_react.default.useRef(null);
     const setRootRef = useMergedRef(rootRef, ref);
     const [copied, setCopied] = import_react.default.useState(false);
@@ -21398,7 +21492,7 @@ transition: color var(--duration-fast), background-color var(--duration-fast);
       }
       execFallback();
     };
-    return /* @__PURE__ */ jsxs(Tag2, { ref: setRootRef, className: `twc-code ${className}`.trim(), "data-block": block || void 0, ...rest, children: [
+    return /* @__PURE__ */ jsxs(Tag3, { ref: setRootRef, className: `twc-code ${className}`.trim(), "data-block": block || void 0, ...rest, children: [
       __twcStyles,
       copyable ? /* @__PURE__ */ jsx("button", { type: "button", className: "twc-code__copy", "aria-label": copied ? copiedLabel : copyLabel, onClick: doCopy, children: copied ? /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "m20 6-11 11-5-5" }) }) : /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", children: [
         /* @__PURE__ */ jsx("rect", { x: "9", y: "9", width: "13", height: "13", rx: "2" }),
@@ -21434,11 +21528,11 @@ letter-spacing: var(--tracking-heading, -0.02em); }
   }, ref) {
     const { flatStyle, styleNode, sxAttr } = useSx(sx);
     const __twcStyles = useScopedStyles("twc-heading-styles", HEADING_CSS);
-    const Tag2 = as || `h${level}`;
+    const Tag3 = as || `h${level}`;
     const sz = size || (display ? "display" : LEVEL_SIZE[level]) || "2xl";
-    if (Tag2 === "a" && rest.href != null) rest.href = safeHref13(rest.href);
+    if (Tag3 === "a" && rest.href != null) rest.href = safeHref13(rest.href);
     return /* @__PURE__ */ jsxs(
-      Tag2,
+      Tag3,
       {
         ref,
         className: `twc-heading ${className}`.trim(),
@@ -21483,7 +21577,7 @@ letter-spacing: var(--tracking-heading, -0.02em); }
     return s.startsWith("javascript:") || s.startsWith("data:") || s.startsWith("vbscript:") ? void 0 : url;
   }
   var Text = /* @__PURE__ */ import_react.default.forwardRef(function Text2({
-    as: Tag2 = "p",
+    as: Tag3 = "p",
     size = "base",
     tone = "default",
     weight,
@@ -21498,10 +21592,10 @@ letter-spacing: var(--tracking-heading, -0.02em); }
   }, ref) {
     const { flatStyle, styleNode, sxAttr } = useSx(sx);
     const __twcStyles = useScopedStyles("twc-text-styles", TEXT_CSS);
-    if (Tag2 === "a" && rest.href != null) rest.href = safeHref14(rest.href);
+    if (Tag3 === "a" && rest.href != null) rest.href = safeHref14(rest.href);
     const toneToken = TONE[tone] || TONE.default;
     return /* @__PURE__ */ jsxs(
-      Tag2,
+      Tag3,
       {
         ref,
         className: `twc-text ${className}`.trim(),

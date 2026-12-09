@@ -364,6 +364,9 @@ const DT_CSS = `
 .twc-dt__diff-toggle input { width: 15px; height: 15px; accent-color: var(--color-primary); cursor: pointer; margin: 0; }
 .twc-dt__row[data-row-dropbefore] > .twc-dt__td { box-shadow: inset 0 3px 0 var(--color-primary); }
 .twc-dt__row[data-row-dropafter] > .twc-dt__td { box-shadow: inset 0 -3px 0 var(--color-primary); }
+/* #583: the "into" band reads as a FILL, deliberately unlike the before/after edge lines - the
+   gesture means "inside this row", not "at this edge", so an edge line would be the wrong picture. */
+.twc-dt__row[data-row-dropinto] > .twc-dt__td { background: var(--color-primary-subtle); box-shadow: inset 0 1px 0 var(--color-primary), inset 0 -1px 0 var(--color-primary); }
 /* Keyboard row reorder (grabbed) */
 .twc-dt__row[data-row-grabbed] > .twc-dt__td { background: var(--color-primary-subtle); box-shadow: inset 0 0 0 2px var(--color-primary); }
 .twc-dt__row[data-row-grabtarget] > .twc-dt__td { box-shadow: inset 0 3px 0 var(--color-primary); }
@@ -1255,7 +1258,7 @@ export function Datatable(twcProps) {
   resizableFilters = true,
   resizablePopovers = true, // #314: default-on (matches resizableFilters) — set false to opt a grid out
   filterFieldMaxWidth,
-  rowPinning = false, rowReorder = false, rowResize = false, onRowOrderChange,
+  rowPinning = false, rowReorder = false, rowDropInto = false, rowResize = false, onRowOrderChange,
   persistRowHeights = false, onRowResize,
   pivot = null, pivotMode = false,
   virtualized = false, overscan = 8, rowHeight,
@@ -1700,6 +1703,13 @@ export function Datatable(twcProps) {
   // gates the restore on the prop, `gridH` can only be set while `heightResize` is true, and
   // measuring from mount means a restored height is already viewport-clamped on its FIRST paint
   // rather than painting once at full size on a small screen.
+  //
+  // #573 also asked whether this should additionally be gated on `heightMax === undefined`, since the
+  // ternary above discards `viewportCeil` whenever a host sets `heightMax` - one setVhCap and one
+  // re-render per window-resize event for a value nothing read. It should NOT be, and the issue was
+  // right that the two halves had to be decided together: now that End resolves to
+  // min(heightCeil, viewportCeil), the measurement is load-bearing for EVERY value of heightMax, so
+  // adding that guard would break End in exactly the `heightMax={false}` case the issue was about.
   React.useEffect(() => {
     if (!heightResize) return undefined;
     const measure = () => setVhCap(Math.max(240, Math.round(window.innerHeight * 0.95)));
@@ -1743,14 +1753,40 @@ export function Datatable(twcProps) {
   // so a later `const` put every Datatable render into a temporal-dead-zone ReferenceError.
   const [kbResizing, setKbResizing] = React.useState(false);
   const kbTimerRef = React.useRef(0);
-  React.useEffect(() => () => { if (kbTimerRef.current) clearTimeout(kbTimerRef.current); }, []);
+  // #571: this cleanup used to CANCEL the pending commit. The keyboard path debounces its store
+  // write (#566), so a height or width set by the keyboard was silently LOST whenever the grid
+  // unmounted inside the window - a route change, a closing dialog. The pointer path was never
+  // exposed to it, because pointerup commits immediately: it was specifically the path that exists
+  // for users who cannot drag that discarded its last gesture, which is the wrong way round.
+  //
+  // Flush instead of cancel. The writer lives in a ref reassigned on every render so this runs the
+  // LATEST closure - `serializeState` has to read the state as of the final render, not mount's.
+  const flushStoreRef = React.useRef(null);
+  React.useEffect(() => () => {
+    if (!kbTimerRef.current) return;
+    clearTimeout(kbTimerRef.current);
+    kbTimerRef.current = 0;
+    flushStoreRef.current?.();
+  }, []);
   const markKbResize = () => {
     setKbResizing(true);
     if (kbTimerRef.current) clearTimeout(kbTimerRef.current);
     kbTimerRef.current = setTimeout(() => { kbTimerRef.current = 0; setKbResizing(false); }, KB_GESTURE_MS);
   };
+  // #570: the COLUMN drag's flag. 1.55.0 gated the persist effect on the row-height, grid-height and
+  // keyboard flags and left this one out, while the d.ts told hosts "the same gate covers [...] a
+  // column resize" - so the commonest of the three gestures (every grid with resizable columns has
+  // it; the row and height grips are opt-in) still emitted a full serializeState + JSON.stringify +
+  // onStateChange per pointermove. One of the two had to change and the docs were the better claim.
+  //
+  // Declared HERE rather than at the column-resize section below, for the same reason kbResizing is:
+  // the persist effect lists it as a dependency, dependency arrays are evaluated during RENDER, and a
+  // `const` declared later put every Datatable render into a temporal-dead-zone ReferenceError.
+  const [resizing, setResizing] = React.useState(false);
 
-  const [rowDrag, setRowDrag] = React.useState({ from: null, over: null, after: false });
+  // #583: `into` is the third drop zone - the middle band of a row, meaning "inside this one"
+  // rather than "at this boundary". Off unless `rowDropInto` is set, so nothing changes by default.
+  const [rowDrag, setRowDrag] = React.useState({ from: null, over: null, after: false, into: false });
   // Keyboard row reorder ("grab" mode): { key, index } where index is the live target slot among middleRows.
   const [rowGrab, setRowGrab] = React.useState(null);
   const [reorderMsg, setReorderMsg] = React.useState("");
@@ -1905,6 +1941,18 @@ export function Datatable(twcProps) {
   const stateRestoredRef = React.useRef(false); // #298: restore applied at most once (survives a Strict Mode remount)
   const onStateChangeRef = React.useRef(onStateChange);
   onStateChangeRef.current = onStateChange;
+  // The store write itself, factored out so the unmount flush (#571) runs the same code the persist
+  // effect does rather than a second copy of it. Declared BEFORE the effect on purpose: `const`
+  // arrows are not hoisted, and relying on "the effect body runs after render, so it is assigned by
+  // then" is the same trap that put `resizing` in a TDZ above.
+  const writeStore = () => {
+    if (!stateReadyRef.current) return;
+    if (!stateKey && !onStateChange) return;
+    const state = serializeState();
+    onStateChangeRef.current?.(state);
+    if (stateKey) { try { window.localStorage.setItem(stateKey, JSON.stringify(state)); } catch { /* storage unavailable/full */ } }
+  };
+  flushStoreRef.current = writeStore;
   // Persist effect — declared BEFORE the restore effect so on MOUNT it runs first (ready=false → skips),
   // then restore applies the saved state, then this re-runs once with the restored state. Prevents the
   // default state from being written over the saved one on mount.
@@ -1919,13 +1967,12 @@ export function Datatable(twcProps) {
     // opposite. Gating on the live-drag flags is what makes the claim true, for the row height as
     // well as the new grid height: the flag clearing on pointerup re-runs this effect exactly once,
     // with the settled value.
-    if (hResizing || rowResizing != null || kbResizing) return undefined;
-    const state = serializeState();
-    onStateChangeRef.current?.(state);
-    if (stateKey) { try { window.localStorage.setItem(stateKey, JSON.stringify(state)); } catch { /* storage unavailable/full */ } }
+    // #570 adds `resizing` - the column drag - to the three 1.55.0 shipped with.
+    if (hResizing || rowResizing != null || resizing || kbResizing) return undefined;
+    writeStore();
     return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters, filterLogic, sort, quick, pageVal, sizeVal, order, widths, hidden, pins, density, fWidths, fPanelSize, popSizes, userCombine, batchNameW, stateKey, groupBy, collapsedKey, dragRowH, rowHeights, persistRowHeights, gridH, hResizing, rowResizing, kbResizing]);
+  }, [filters, filterLogic, sort, quick, pageVal, sizeVal, order, widths, hidden, pins, density, fWidths, fPanelSize, popSizes, userCombine, batchNameW, stateKey, groupBy, collapsedKey, dragRowH, rowHeights, persistRowHeights, gridH, hResizing, rowResizing, resizing, kbResizing]);
   // Reads localStorage[stateKey] (else initialState) and applies it. Cheap to call more than once —
   // applyState is idempotent for a given snapshot — but callers gate it (see the two effects below).
   const restoreState = () => {
@@ -2478,16 +2525,24 @@ export function Datatable(twcProps) {
   const canReorderRows = rowReorder && !activeGroupBy.length && !sort;
   function onRowDrop(targetKey) {
     const fromKey = rowDrag.from;
-    setRowDrag({ from: null, over: null, after: false });
+    // Read the zone BEFORE clearing it. `rowDrag` is this render's value either way, but relying on
+    // that while the line above resets the state is the kind of ordering nobody should have to check.
+    const after = rowDrag.after, into = rowDrag.into;
+    setRowDrag({ from: null, over: null, after: false, into: false });
     if (fromKey == null || fromKey === targetKey) return;
     const base = (rowOrder && rowOrder.length ? rowOrder.slice() : processed.map((r) => keyOf(r)));
     for (const r of processed) { const k = keyOf(r); if (!base.includes(k)) base.push(k); }
     const next = base.filter((k) => k !== fromKey);
     let idx = next.indexOf(targetKey);
     if (idx === -1) return;
-    if (rowDrag.after) idx += 1;
+    // "into" lands in the flat slot a FIRST CHILD occupies - immediately after its new parent. The
+    // component has no idea what nesting means for this data; it reports `position` and the host
+    // re-parents. That is the whole point of #583: the key array alone cannot say which happened,
+    // because dropping onto a leaf and dropping just below it produce identical arrays.
+    if (after || into) idx += 1;
     next.splice(idx, 0, fromKey);
-    setRowOrder(next); onRowOrderChange?.(next);
+    setRowOrder(next);
+    onRowOrderChange?.(next, { moved: fromKey, over: targetKey, after: after || into, position: into ? "into" : after ? "after" : "before" });
   }
   // Both resize gestures attach window listeners for their duration. If the grid unmounts mid-drag
   // - a route change, a dialog closing - those listeners outlived it (measured: 1 pointermove added,
@@ -2608,6 +2663,17 @@ export function Datatable(twcProps) {
   // guard in onGridKeyDown above - an unbound End did not do nothing, it ejected focus out of the
   // handle into a grid cell. Bound is better than absent, and Home undoes it in one keystroke.
   function onRowResizeKey(e, key, current) {
+    // #572: the aria-label has always said "double-click to reset" and no key implemented one, so a
+    // screen-reader user was told about a gesture they have no way to perform - on a grip whose whole
+    // reason for existing is that the pointer gesture is not available to everyone.
+    //
+    // Enter / Space / Backspace, which is what the filter-panel field resizer (onFieldResizeKey) and
+    // the batch-name resizer (onBeNameResizeKey) already bind, rather than a fourth convention. The
+    // reset deliberately does NOT call markKbResize: a reset is one discrete action, not a run of
+    // steps, so its store write should land immediately rather than 180ms later.
+    if (e.key === "Enter" || e.key === " " || e.key === "Backspace") {
+      e.preventDefault(); e.stopPropagation(); resetRowHeight(key); return;
+    }
     let next = null;
     if (e.key === "ArrowDown") next = current + 8;
     else if (e.key === "ArrowUp") next = current - 8;
@@ -2666,13 +2732,26 @@ export function Datatable(twcProps) {
   // Arrows step, PageUp/PageDown step coarsely, and here End IS a useful destination, unlike on a
   // row: the ceiling is the viewport, so "as tall as my screen" is one keystroke.
   function onHeightResizeKey(e) {
+    if (e.key === "Enter" || e.key === " " || e.key === "Backspace") { // #572, as onRowResizeKey
+      e.preventDefault(); e.stopPropagation(); resetGridHeight(); return;
+    }
     let next = null;
     if (e.key === "ArrowDown") next = effHeight + 16;
     else if (e.key === "ArrowUp") next = effHeight - 16;
     else if (e.key === "PageDown") next = effHeight + 80;
     else if (e.key === "PageUp") next = effHeight - 80;
     else if (e.key === "Home") next = H_MIN;
-    else if (e.key === "End") next = heightCeil;
+    // #573: End resolves to the VIEWPORT, not the ceiling. Under the default ceiling those are the
+    // same number, so this changes nothing for most grids - but with `heightMax={false}` the ceiling
+    // is H_SANITY, and one End keystroke made the grid 10000px tall: nine and a half screens, which
+    // is not what anybody means by End. The viewport is a destination ("as tall as my window"); the
+    // sanity bound is a guard rail. Drag and the arrow keys are still free to go past it.
+    //
+    // aria-valuemax stays `heightCeil`, because it describes the control's RANGE, which really does
+    // extend that far - End simply is not bound to the maximum here. That is the opposite call to the
+    // one made for the ROW grip's End, and deliberately: a row has no natural destination to prefer
+    // over its bound, whereas the window is this control's own default ceiling.
+    else if (e.key === "End") next = Math.min(heightCeil, viewportCeil);
     if (next == null) return;
     e.preventDefault(); e.stopPropagation();
     markKbResize(); // #566
@@ -2685,7 +2764,7 @@ export function Datatable(twcProps) {
   // Commit a keyboard reorder that moves `fromKey` to the slot occupied by `middleRows[targetIndex]`,
   // sharing the same persistence path as drag-drop (setRowOrder/onRowOrderChange). Targeting by the
   // neighbor's key (not a raw index) keeps it correct when pinned rows are interleaved.
-  function commitRowMove(fromKey, targetIndex) {
+  function commitRowMove(fromKey, targetIndex, into = false) {
     const targetRow = middleRows[Math.max(0, Math.min(targetIndex, middleRows.length - 1))];
     const targetKey = targetRow ? keyOf(targetRow, keyIndex.get(keyOf(targetRow)) ?? 0) : null;
     const base = (rowOrder && rowOrder.length ? rowOrder.slice() : processed.map((r) => keyOf(r)));
@@ -2695,11 +2774,17 @@ export function Datatable(twcProps) {
     base.splice(fromIdx, 1);
     let insertAt = targetKey == null ? base.length : base.indexOf(targetKey);
     if (insertAt === -1) insertAt = base.length;
-    // Moving down past the target lands after it; moving up lands before it.
+    // Moving down past the target lands after it; moving up lands before it. An "into" drop always
+    // lands after the target, because that is the first-child slot.
     const fromMid = keyIndexMid.get(fromKey);
-    if (fromMid != null && targetIndex > fromMid) insertAt += 1;
+    const after = into || (fromMid != null && targetIndex > fromMid);
+    if (after) insertAt += 1;
     base.splice(insertAt, 0, fromKey);
-    setRowOrder(base); onRowOrderChange?.(base);
+    setRowOrder(base);
+    // #583: `moved` is the half that resolves the adjacent-swap ambiguity on its own - "the upper
+    // moved down" and "the lower moved up" are one outcome for a flat list and two different trees
+    // for a nested one. Hosts were reading it back out of the DOM for want of this argument.
+    onRowOrderChange?.(base, { moved: fromKey, over: targetKey, after, position: into ? "into" : after ? "after" : "before" });
   }
   // Keyboard reorder on a row drag handle: Enter/Space grabs & drops, ArrowUp/Down move, Escape cancels.
   function onRowHandleKey(e, key, currentIdx, rowLabel) {
@@ -2707,18 +2792,31 @@ export function Datatable(twcProps) {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       if (!grabbed) {
-        setRowGrab({ key, index: currentIdx });
-        setReorderMsg(`${rowLabel} grabbed, row ${currentIdx + 1} of ${middleRows.length}. Use the up and down arrow keys to move, Enter to drop, Escape to cancel.`);
+        setRowGrab({ key, index: currentIdx, into: false });
+        setReorderMsg(`${rowLabel} grabbed, row ${currentIdx + 1} of ${middleRows.length}. Use the up and down arrow keys to move, ${rowDropInto ? "the right arrow key to drop inside a row, " : ""}Enter to drop, Escape to cancel.`);
       } else {
         rowFocusRef.current = key;
-        commitRowMove(key, rowGrab.index);
-        setReorderMsg(`${rowLabel} dropped at row ${rowGrab.index + 1} of ${middleRows.length}.`);
+        commitRowMove(key, rowGrab.index, !!rowGrab.into);
+        setReorderMsg(rowGrab.into
+          ? `${rowLabel} dropped inside row ${rowGrab.index + 1} of ${middleRows.length}.`
+          : `${rowLabel} dropped at row ${rowGrab.index + 1} of ${middleRows.length}.`);
         setRowGrab(null);
       }
     } else if (grabbed && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
       e.preventDefault();
       const next = Math.max(0, Math.min(rowGrab.index + (e.key === "ArrowDown" ? 1 : -1), middleRows.length - 1));
-      if (next !== rowGrab.index) { setRowGrab({ key, index: next }); setReorderMsg(`${rowLabel} moved to row ${next + 1} of ${middleRows.length}. Press Enter to drop.`); }
+      if (next !== rowGrab.index) { setRowGrab({ key, index: next, into: false }); setReorderMsg(`${rowLabel} moved to row ${next + 1} of ${middleRows.length}. Press Enter to drop.`); }
+    } else if (grabbed && rowDropInto && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      // #583: the pointer gets a third drop zone, so the keyboard needs one too - a gesture only a
+      // mouse can perform is exactly the fault #572 was about. Right nests, Left comes back out,
+      // mirrored under RTL, which is the direction pair every tree widget uses for depth.
+      e.preventDefault();
+      const nest = isRtl() ? e.key === "ArrowLeft" : e.key === "ArrowRight";
+      if (!!rowGrab.into === nest) return;
+      setRowGrab({ key, index: rowGrab.index, into: nest });
+      setReorderMsg(nest
+        ? `${rowLabel} will drop inside row ${rowGrab.index + 1} of ${middleRows.length}. Press Enter to drop, or the left arrow key to go back to reordering.`
+        : `${rowLabel} will drop between rows, at row ${rowGrab.index + 1} of ${middleRows.length}. Press Enter to drop.`);
     } else if (grabbed && e.key === "Escape") {
       e.preventDefault();
       rowFocusRef.current = key;
@@ -2914,7 +3012,6 @@ export function Datatable(twcProps) {
   }
 
   // ---- Column resize (pointer drag on the right edge) ----
-  const [resizing, setResizing] = React.useState(false);
   // #567: the column resizer was the one of the three that had carried role="separator" longest and
   // ended up the least accessible of them - no aria-valuemax, no coarse step, no bounds keys - so it
   // now shares the row grip's harness and contract. It also shared #562's stuck-flag shape (its flag
@@ -4174,7 +4271,7 @@ export function Datatable(twcProps) {
     // draggable and are hidden from assistive tech.
     const a11y = focusable
       ? {
-        role: "separator", "aria-orientation": "horizontal", "aria-label": `${hint} (double-click to reset)`,
+        role: "separator", "aria-orientation": "horizontal", "aria-label": `${hint} (Enter or double-click to reset)`,
         "aria-valuenow": now, "aria-valuemin": ROW_H_MIN, "aria-valuemax": ROW_H_MAX,
       }
       : { "aria-hidden": "true" };
@@ -4298,7 +4395,9 @@ export function Datatable(twcProps) {
     const reorderable = canReorderRows && !pinSide;
     const grabbed = rowGrab && rowGrab.key === k;
     // The grabbed row's live target slot lights up the row currently occupying that index.
-    const grabTarget = rowGrab && !grabbed && midIdx != null && rowGrab.index === midIdx
+    const grabAtSlot = !!(rowGrab && !grabbed && midIdx != null && rowGrab.index === midIdx);
+    const grabInto = grabAtSlot && !!rowGrab.into;
+    const grabTarget = grabAtSlot && !grabInto
       ? (rowGrab.index >= keyIndexMid.get(rowGrab.key) ? "after" : "before") : undefined;
     return (
       <React.Fragment key={(pinSide ? "p-" : "") + k}>
@@ -4311,17 +4410,31 @@ export function Datatable(twcProps) {
         data-row-dragging={rowDrag.from === k || undefined}
         data-row-grabbed={grabbed || undefined}
         data-row-grabtarget={grabTarget}
-        data-row-dropbefore={(reorderable && rowDrag.over === k && !rowDrag.after) || undefined}
-        data-row-dropafter={(reorderable && rowDrag.over === k && rowDrag.after) || undefined}
+        data-row-dropbefore={(reorderable && rowDrag.over === k && !rowDrag.after && !rowDrag.into) || undefined}
+        data-row-dropafter={(reorderable && rowDrag.over === k && rowDrag.after && !rowDrag.into) || undefined}
+        data-row-dropinto={(reorderable && ((rowDrag.over === k && rowDrag.into) || grabInto)) || undefined}
         data-vrow={virtualizing && midIdx != null ? String(k) : undefined}
         data-row-resizable={resizeCi >= 0 || resizeInChk ? "" : undefined}
         data-selectable={selectionMode !== "none" || undefined}
         style={Object.keys(rowStyle).length ? rowStyle : undefined}
         draggable={reorderable || undefined}
-        onDragStart={reorderable ? (e) => { setRowDrag({ from: k, over: null, after: false }); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(k)); } : undefined}
-        onDragOver={reorderable && rowDrag.from != null ? (e) => { e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); const after = e.clientY > r.top + r.height / 2; setRowDrag((d) => (d.over === k && d.after === after ? d : { ...d, over: k, after })); } : undefined}
+        onDragStart={reorderable ? (e) => { setRowDrag({ from: k, over: null, after: false, into: false }); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(k)); } : undefined}
+        onDragOver={reorderable && rowDrag.from != null ? (e) => {
+          e.preventDefault();
+          const r = e.currentTarget.getBoundingClientRect();
+          // #583: with rowDropInto the row splits 25 / 50 / 25 into before / into / after - the usual
+          // tree split, and wide enough in the middle that "onto this row" is the easy gesture rather
+          // than a sliver. Without the prop it stays the original midpoint test, unchanged.
+          // A zero-height rect or an event with no coordinates (jsdom has no DragEvent, so the
+          // synthetic one carries none) resolves to the first band rather than to NaN - relying on
+          // NaN comparisons being false is not a decision, it is an accident that happens to work.
+          const rel = r.height && Number.isFinite(e.clientY) ? (e.clientY - r.top) / r.height : 0;
+          const into = rowDropInto && rel >= 0.25 && rel < 0.75;
+          const after = into ? false : rel >= 0.5;
+          setRowDrag((d) => (d.over === k && d.after === after && d.into === into ? d : { ...d, over: k, after, into }));
+        } : undefined}
         onDrop={reorderable && rowDrag.from != null ? (e) => { e.preventDefault(); onRowDrop(k); } : undefined}
-        onDragEnd={reorderable ? () => setRowDrag({ from: null, over: null, after: false }) : undefined}
+        onDragEnd={reorderable ? () => setRowDrag({ from: null, over: null, after: false, into: false }) : undefined}
         onClick={(e) => handleRowClick(e, k, row)}>
         {hasExpandCol ? (
           <td className="twc-dt__td twc-dt__expand-cell" role="gridcell" data-pin="left" data-pin-edge={(checkboxSelection || showRowNum || visLeft.length) ? undefined : "left"} style={{ insetInlineStart: 0, width: EXP_W }}>
@@ -4875,7 +4988,7 @@ export function Datatable(twcProps) {
       {heightResize ? (
         <span className="twc-dt__hgrip" data-active={hResizing || undefined}
           role="separator" aria-orientation="horizontal"
-          aria-label="Resize the table height (double-click to reset)"
+          aria-label="Resize the table height (Enter or double-click to reset)"
           aria-valuenow={effHeight} aria-valuemin={H_MIN} aria-valuemax={heightCeil}
           tabIndex={0}
           onPointerDown={startHeightResize} onKeyDown={onHeightResizeKey}

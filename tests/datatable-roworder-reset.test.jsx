@@ -53,7 +53,14 @@ describe("Datatable serverMode rowReorder overlay resets on rows change (#296)",
 
     // Optimistic overlay applied: [b, a, c].
     expect(rowNames(container)).toEqual(["Liam", "Ava", "Cara"]);
-    expect(onRowOrderChange).toHaveBeenCalledWith(["b", "a", "c"]);
+    // #583: the callback now carries a second argument saying what the drag actually WAS. Ava was
+    // the row moved and Cara the row dropped on; "before" is the zone, since jsdom's all-zero rect
+    // puts clientY 0 in the upper half. The key array alone cannot distinguish this from dropping
+    // Ava onto Liam, which is the whole reason the context exists.
+    expect(onRowOrderChange).toHaveBeenCalledWith(
+      ["b", "a", "c"],
+      { moved: "a", over: "c", after: false, position: "before" },
+    );
 
     // Parent reloads the authoritative order (rejected reorder / server correction) — a NEW rows array
     // in the original order. The overlay must clear so the fresh rows win (snap back, no remount).

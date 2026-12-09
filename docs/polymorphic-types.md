@@ -1,8 +1,24 @@
 # Polymorphic component types (`as`)
 
-Six primitives change their rendered element via an `as` prop: **Box**, **Stack**, **Grid**,
-**Container** (layout) and **Text**, **Heading** (typography). Since #55 the TypeScript types are
-fully **polymorphic** — the accepted props and the `ref` type are inferred from `as`.
+Eight components change their rendered element via an `as` prop: **Box**, **Stack**, **Grid**,
+**Container** (layout), **Text**, **Heading** (typography) and — since #574 — **Badge**, **Tag** (the two
+status primitives). Since #55 the TypeScript types are fully **polymorphic** — the accepted props and the
+`ref` type are inferred from `as`.
+
+Badge and Tag joined late because they read as an oversight rather than a decision: a badge is very often
+the clickable thing in a cell — a version chip, a record id, a status that links to what it describes — and
+`<span>`-only meant every such site grew a wrapper. Three costs, and the third is the one that is hard to
+get right by hand: an extra DOM node per badge in cells that already hold several; two non-obvious resets
+(`display: inline-flex` and `text-decoration: none`, or the anchor's own layout and underline leak
+through); and **no focus ring of its own**, because the focusable element was the wrapper, not the badge.
+A design system should own that, and with `as` it does — `.twc-badge:focus-visible` and
+`.twc-tag:focus-visible` now live in the component's own stylesheet.
+
+One pairing is worth knowing about: `Tag` renders its remove control as a nested `<button>`, so a
+**focusable** `as` (`as="button"` above all) nests interactive content — invalid HTML, and a tab stop
+inside a tab stop. A dev-only `warnOnce` fires for the intrinsic cases. It is not refused, because the
+pairing still renders and refusing would turn a working-looking call site into a runtime hole;
+`as={Link}` is the common case and composes with the remove button.
 
 ```tsx
 <Box as="a" href="/docs" ref={anchorRef} p={4} />   // href/target/rel typed; ref is HTMLAnchorElement

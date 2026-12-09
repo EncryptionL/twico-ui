@@ -119,7 +119,20 @@ batch both read the same set and the second dropped the first. The last set comm
 held in a ref and used as the base. See the `Datatable` note for the measurement; it was found in
 the browser, not by any jsdom test.
 
-`isRowSelectable` (#540) was scoped to `Datatable`, where it was filed. `CardGrid` has the same
-shape and does not have it yet.
+`isRowSelectable` (#540) was scoped to `Datatable`, where it was filed; **#582 brought it and
+`rowSelectionDisabledReason` here**, same signatures, same semantics.
 
-Tests: [`tests/issues-540-541-542.test.jsx`](../../tests/issues-540-541-542.test.jsx).
+One difference from `Datatable` worth recording, because it changes what is testable. On `Datatable` the
+write-path guard in `toggleRow` is documented as unreachable — both callers are the checkbox's own gated
+handlers, so no test can isolate it. On `CardGrid` it **is** reachable: with `selectionPlacement="none"` a
+host draws its own control and calls `toggle` from `renderCard`'s third argument, which goes straight to
+`toggleKey`. Clicking the rendered checkbox cannot prove the write is guarded, because that control
+refuses its own click first; the host-toggle route is the one that proves it. Found by reverting the guard
+and watching the obvious test keep passing.
+
+Select-all counts against the **selectable** page keys, not every page key. Measuring against all of them
+would leave the box permanently indeterminate on a page holding one refused row — it could never reach
+"all" — which is #540's "select-all still took it" complaint wearing a different hat.
+
+Tests: [`tests/issues-540-541-542.test.jsx`](../../tests/issues-540-541-542.test.jsx),
+[`tests/issues-570-583.test.jsx`](../../tests/issues-570-583.test.jsx).

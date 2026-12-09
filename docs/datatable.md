@@ -995,6 +995,147 @@ absolute `[160, 10000]` **sanity bound** on a restored value, so a corrupt prefe
 absurd height. That bound was `[160, 2000]` in 1.54.0, where 2000 doubled as "about two viewports" — too low
 once the viewport ceiling is optional.
 
+## The resize follow-ups, second round (#570 - #573)
+
+Four gaps left by 1.55.0's own fixes. Three of them are the same shape: a promise written down in one
+place and implemented in another.
+
+### #570 - the gate covered every gesture except the commonest one
+
+1.55.0 made the resize store write **once per gesture** instead of once per `pointermove`, and the
+`heightResize` TSDoc said the gate covered "#542's row height and a column resize". The code covered the
+column resize on its **keyboard** path only. The gate read
+
+```js
+if (hResizing || rowResizing != null || kbResizing) return undefined;
+```
+
+and a column **drag** sets a fourth flag, `resizing`, which appeared nowhere in that condition. So the one
+gesture left out was the one most users perform: every grid with resizable columns has it, where the row
+and height grips are opt-in. A host persisting `onStateChange` to a server - the case the `rowResize` docs
+single out as the reason to prefer one bounded number - got one write attempt per frame for the duration
+of a column drag, with the docs telling it that could not happen.
+
+One of the two had to change and the docs were the better claim, so `resizing` joined the gate. Note where
+it is now **declared**: up beside the other resize state, not at the column-resize section where it is
+used. The persist effect lists it as a dependency, dependency arrays are evaluated during *render*, and a
+`const` declared further down put every `Datatable` render into a temporal-dead-zone `ReferenceError` -
+which is exactly how `kbResizing` had to be placed in 1.55.0, for exactly the same reason.
+
+### #571 - the keyboard path discarded its last gesture
+
+The keyboard commit is debounced so a held arrow writes once when the run goes idle (#566). The unmount
+cleanup **cleared** that timer without running it, so a height or width set by the keyboard was lost if the
+grid unmounted inside the window - a route change, a closing dialog. The pointer path was never exposed to
+it, because `pointerup` commits immediately.
+
+So it was specifically the path that exists for people who cannot drag that silently dropped its work,
+which is the wrong way round for an accessibility affordance. The cleanup now **flushes** instead of
+cancelling. The writer lives in a ref reassigned on every render, because `serializeState` has to read the
+state as of the final render rather than mount's, and the same factored-out `writeStore` serves the persist
+effect so there is not a second copy of the write to drift.
+
+Two things the tests pin that are easy to get wrong in the other direction: an unmount with **nothing**
+pending must not write at all, and a run that has already settled must not be written twice.
+
+### #572 - both grips advertised a reset they did not implement
+
+The row grip and the grid-height grip each carried **"(double-click to reset)"** in their `aria-label`, and
+neither key handler implemented one. `resetRowHeight` and `resetGridHeight` were each called from exactly
+one site and both were `onDoubleClick`. A screen-reader user was told about a gesture they have no way to
+perform, on the two controls that were given a keyboard contract precisely so they would not need a
+pointer.
+
+The library already had the pattern three times over - the column resizer (`Enter`/`Space` to auto-fit),
+the filter-panel field resizer and the batch-name resizer (`Enter`/`Space`/`Backspace` to reset) - so both
+grips now bind the same three keys rather than inventing a fourth convention. The labels changed too, to
+the phrasing the panel resizer already used: **"(Enter or double-click to reset)"**. Saying only
+"double-click" would have left the label honest about the pointer and silent about the key.
+
+The reset deliberately does **not** call `markKbResize`: a reset is one discrete action, not a run of
+steps, so its store write should land immediately rather than 180ms later.
+
+### #573 - End was the bound, not a destination
+
+`End` on the height grip resolved to `heightCeil`. With `heightMax={false}` that is `H_SANITY` = **10000**,
+so one keystroke made the grid 10,000px tall - about nine and a half screens. Recoverable, but not
+plausibly what anyone means by End, and under the default ceiling the same key does something genuinely
+useful: "as tall as my window".
+
+It now resolves to `Math.min(heightCeil, viewportCeil)`. Under the default ceiling those are the same
+number, so nothing changes for most grids; for a numeric `heightMax` below the viewport, nothing changes
+either. The drag and the arrow keys still go all the way up - End simply stopped being the only way to
+reach somewhere nobody wanted to be.
+
+`aria-valuemax` still reports `heightCeil`, because it describes the **range** the control really has. That
+leaves End not bound to the maximum, which is the opposite call to the one taken for the **row** grip,
+where End remains `ROW_H_MAX`. The distinction is whether there is a better destination to prefer: a row
+has none, while the window is this control's own default ceiling, and with `heightMax={false}` the number
+End used to reach is a sanity guard rather than a design choice.
+
+The issue also flagged a second half, and was right that the two had to be decided **together**: the
+viewport-measure effect is gated on `heightResize` alone, so with any `heightMax` set it did a `setVhCap`
+and a re-render per window-resize event for a value the ternary then discarded. Gating it on
+`heightMax === undefined` would have been correct *before* this change. It is wrong *after* it: End now
+reads `viewportCeil` for every value of `heightMax`, so the measurement is load-bearing again and the guard
+would have broken End in exactly the `heightMax={false}` case the issue was about. It stays ungated, with a
+comment saying why, and a test resizes the window to prove the dependency is real.
+
+## What a reorder actually was - `onRowOrderChange`'s second argument (#583)
+
+`onRowOrderChange(keys)` received the resulting flat key order and nothing else. For nested data that is
+**lossy**, in two ways that compound.
+
+Dropping a row **onto** a leaf and dropping it **between** that leaf and the next produce a byte-identical
+key array, while the two outcomes the user wanted sit at opposite ends of that gap's legal depth range. And
+an adjacent swap is equally "the upper moved down" and "the lower moved up" - one outcome for a flat list,
+two different trees for a nested one. Hosts were recovering the grabbed row by reaching into the DOM
+(`onDragStartCapture` for the mouse, the `data-row-grabbed` attribute for the keyboard) for something the
+component already knew.
+
+**(a) The context.** Both commit paths - the pointer drop and the keyboard drop - now pass a second
+argument:
+
+```ts
+onRowOrderChange?: (keys: Array<string | number>, ctx?: RowOrderContext) => void
+```
+
+```ts
+interface RowOrderContext {
+  moved: string | number;                          // the row the user actually moved
+  over: string | number | null;                    // the row it was dropped on or beside
+  after: boolean;                                  // whether it landed after `over` in the flat array
+  position: "before" | "into" | "after";           // which band of `over` the gesture ended in
+}
+```
+
+`moved` alone resolves the adjacent-swap ambiguity and removes the DOM reach-around. The parameter is
+optional, so existing one-argument handlers are unaffected - though note that a test asserting exact call
+arguments does see the change, which is how `tests/datatable-roworder-reset.test.jsx` earned its update.
+
+**(b) The third drop zone - `rowDropInto`.** Opt-in, and a no-op without `rowReorder`. With it on, a row
+splits **25 / 50 / 25** into before / into / after: the usual tree split, with a middle band wide enough
+that "drop it on that row" is the easy gesture rather than a sliver. The into band paints a **fill** rather
+than an edge line, because the gesture means inside, not between.
+
+The component has no model of hierarchy and does not acquire one. It **reports** the zone through
+`position`, and an `"into"` drop places the row in the flat slot a first child occupies - immediately after
+its new parent. What nesting means for the data is the host's to decide.
+
+The keyboard equivalent was the part the issue called "more design than code", and it is a proposal rather
+than a settled convention: in grab mode the **right** arrow nests and the **left** arrow comes back out,
+mirrored under RTL, announced through the same live region as the up/down moves, and the grab announcement
+names the key only when the prop is on. Right-for-depth is what tree widgets use. It is implemented rather
+than deferred because shipping the pointer half alone would have been #572's fault all over again - a
+gesture only a mouse can perform - and because the prop is opt-in, so the shape can change without
+breaking anyone.
+
+One implementation note. jsdom implements no `DragEvent`, so `fireEvent.dragOver` silently drops
+`clientX`/`clientY` and every drop lands in the first band; the zone tests dispatch a real `MouseEvent`
+typed `"dragover"`, which does reach React with its coordinates. The component also stopped relying on that
+accident: a rect with no height, or an event with no coordinates, resolves to the first band explicitly
+rather than through `NaN` comparisons happening to be false.
+
 ## Row selection the host can correct — `isRowSelectable` / `selectedKeys` (#540, #541)
 
 `checkboxSelection` was one boolean for the whole grid and the selection was internal-only. Two separate
@@ -1027,7 +1168,15 @@ has always been; `onSelectionChange` is the write-time report.
 `CardGrid` has the same `selectedKeys`/`onSelectionChange` pair (#541), and additionally refreshes a
 `retainSelectedRows` row object whenever its key reappears on a rendered page — it used to be written at
 toggle time and never refreshed, so a still-selected key resolved to the object it had before the host's
-update. `isRowSelectable` is `Datatable`-only for now.
+update. **`isRowSelectable` and `rowSelectionDisabledReason` reached `CardGrid` in #582**, with the same
+signatures and the same semantics: guarded at the write as well as at the control, select-all measured
+against the selectable rows only, and a row that becomes unselectable while ticked dropped from the
+report (except in `serverMode`, where an off-page key is absent from `rows` and cannot be judged). The
+asymmetry was a trap in its own right — a reader who knew the prop from `Datatable` reached for it on
+`CardGrid`, got a type error, and the fix they then reached for was a silent re-implementation beside the
+grid rather than a prop. `CardGrid` additionally passes `selectable` and `disabledReason` as part of
+`renderCard`'s third argument, so a host drawing its own control is handed the verdict instead of holding
+a fourth copy of the predicate.
 
 ## Row virtualization (windowing)
 

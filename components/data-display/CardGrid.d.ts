@@ -49,11 +49,24 @@ export interface CardGridProps<Row = any> extends Omit<React.HTMLAttributes<HTML
    * consumer can put the control inside their own layout (set `selectionPlacement="none"` to drop the
    * grid's overlay) without re-implementing any selection state. It is `undefined` when
    * `checkboxSelection` is off.
+   *
+   * #582 adds `selectable` and `disabledReason`, so a host drawing its own control is handed the
+   * **verdict** rather than having to recompute `isRowSelectable` beside the grid. That matters
+   * because the predicate otherwise lives in four places at once — the host's control, the host's
+   * tooltip, this grid, and each batch action's own `disabledReason` — which is how three of them end
+   * up disagreeing.
    */
   renderCard: (
     row: Row,
     index: number,
-    selection?: { selected: boolean; toggle: () => void },
+    selection?: {
+      selected: boolean;
+      toggle: () => void;
+      /** `false` when `isRowSelectable` refused this row — `toggle` is then a no-op. */
+      selectable: boolean;
+      /** What `rowSelectionDisabledReason` returned for a refused row; `undefined` otherwise. */
+      disabledReason?: React.ReactNode;
+    },
   ) => React.ReactNode;
   /** Stable key per row: a field name or an accessor. @default "id" */
   rowKey?: string | ((row: Row) => React.Key);
@@ -126,6 +139,38 @@ export interface CardGridProps<Row = any> extends Omit<React.HTMLAttributes<HTML
    * @default false
    */
   checkboxSelection?: boolean;
+  /**
+   * #582: decide **per row** whether it may be selected. Governs `checkboxSelection` only.
+   *
+   * `checkboxSelection`, `batchActions` and `showSelectAll` together create exactly the situation
+   * #540 added this for on `Datatable`, and the rationale transfers word for word: without it the
+   * card still invited a selection that could do nothing, select-all still took it, and "3 selected"
+   * could mean one actionable row. The usual shape is a grid whose rows come from several permission
+   * scopes, so whether a row may feed a bulk action varies row by row rather than once per grid.
+   *
+   * Guarded at the **write** as well as at the control, so a card's own checkbox, a host calling
+   * `toggle` from `renderCard` and select-all all reach the same answer. Select-all measures itself
+   * against the selectable rows only — otherwise a page holding one refused row could never reach
+   * "all" and the box would sit permanently indeterminate.
+   *
+   * A row that becomes unselectable while ticked is dropped from the reported selection, so
+   * `batchActions`, `selectionSummary` and `onRowSelectionChange` never see it. The one exception is
+   * `serverMode`, where an off-page key is absent from `rows` and so cannot be judged — it is left
+   * alone rather than silently discarded.
+   */
+  isRowSelectable?: (row: Row, index: number) => boolean;
+  /**
+   * #582: why this row cannot be selected — rendered as a tooltip on the refused checkbox.
+   *
+   * The same argument `disabledReason` makes for a batch button (#479): a disabled control with no
+   * reason is a control that looks broken. "Removed on 12 March; nothing left to act on" is a fact
+   * only the host has, it is per row, and the label cannot carry it.
+   *
+   * With a reason present the box stays in the **tab order** (`aria-disabled`, not a `disabled`
+   * input, which would not be focusable) so the tooltip is keyboard-reachable. With none it is still
+   * `aria-disabled` and still greyed, because the affordance has to be there either way.
+   */
+  rowSelectionDisabledReason?: (row: Row, index: number) => React.ReactNode;
   /**
    * Actions shown in the selection toolbar, with the same shape as `DatatableBatchAction` — including
    * `disabled` / `hidden` / `disabledReason` as predicates over the current selection (#479), and

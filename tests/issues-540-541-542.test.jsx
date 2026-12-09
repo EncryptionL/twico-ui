@@ -329,14 +329,14 @@ describe("Datatable — row height in DatatableState (#542)", () => {
     expect(grips.length).toBeGreaterThan(0);
     // #567 removed the native `title`, which duplicated the aria-label word for word one line
     // below it; aria-label is now the single source.
-    expect(grips[0].getAttribute("aria-label")).toBe("Drag to resize every row (double-click to reset)");
+    expect(grips[0].getAttribute("aria-label")).toBe("Drag to resize every row (Enter or double-click to reset)");
   });
 
   it('rowResize="row" keeps the per-row gesture, and says so', () => {
     const { container } = render(
       <Datatable columns={COLS} rows={ROWS} rowKey={(r) => r.id} checkboxSelection rowResize="row" />);
     expect(container.querySelector(".twc-dt__row-resizer").getAttribute("aria-label"))
-      .toBe("Drag to resize this row (double-click to reset)");
+      .toBe("Drag to resize this row (Enter or double-click to reset)");
   });
 
   it("rowResize={false} draws no grip", () => {

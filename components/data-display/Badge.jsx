@@ -37,9 +37,24 @@ const BADGE_CSS = `
 .twc-badge[data-variant="outline"][data-tone="danger"]  { color: var(--color-danger-subtle-fg); border-color: var(--color-danger); }
 .twc-badge[data-variant="outline"][data-tone="info"]    { color: var(--color-info-subtle-fg); border-color: var(--color-info); }
 .twc-badge[data-variant="outline"][data-tone="neutral"] { color: var(--color-text-muted); border-color: var(--color-border-strong); }
+
+/* #574: Badge is polymorphic, so it can BE the link or the button instead of sitting inside one.
+   That makes these the component's job rather than every call site's. A wrapper had to hand-write
+   'display: inline-flex' and 'text-decoration: none' - both required, neither obvious until you see
+   it wrong - and could not give the badge a focus ring at all, because the focusable element was the
+   wrapper, not the badge. Owning :focus-visible here is the whole point of the change. */
+.twc-badge { text-decoration: none; }
+a.twc-badge, button.twc-badge, .twc-badge[role="button"], .twc-badge[role="link"] { cursor: pointer; }
+button.twc-badge { font: inherit; appearance: none; -webkit-appearance: none; text-align: inherit; }
+.twc-badge:focus-visible { outline: none; box-shadow: var(--ring); }
 `;
 
-export function Badge({
+// #574: polymorphic via `as`, like the layout and typography primitives. A badge is very often the
+// clickable thing in a cell - a version chip, a record id, a status that links to what it describes -
+// and `<span>`-only meant every such site grew a wrapper: an extra DOM node per badge in cells that
+// already hold several, two non-obvious CSS resets, and no way for the badge to own its focus ring.
+export const Badge = /*#__PURE__*/ React.forwardRef(function Badge({
+  as: El = "span",
   children,
   tone = "primary",
   variant = "soft",
@@ -47,14 +62,14 @@ export function Badge({
   dot = false,
   className = "",
   ...rest
-}) {
+}, ref) {
   const __twcStyles = useScopedStyles("twc-badge-styles", BADGE_CSS);
 
   return (
-    <span className={`twc-badge ${className}`} data-tone={tone} data-variant={variant} data-size={size} {...rest}>
+    <El ref={ref} className={`twc-badge ${className}`} data-tone={tone} data-variant={variant} data-size={size} {...rest}>
       {__twcStyles}
       {dot ? <span className="twc-badge__dot" /> : null}
       {children}
-    </span>
+    </El>
   );
-}
+});

@@ -1514,6 +1514,7 @@ Badge is a compact status label or count chip available in six semantic tones an
 `import { Badge } from "twico-ui"`
 
 Props:
+- `as` — `React.ElementType` · default `"span"` — Render a different element or component - as={Link} gives a linked badge that owns its own focus ring.
 - `tone` — `"primary" | "success" | "warning" | "danger" | "info" | "neutral"` · default `"primary"` — Sets the semantic color from six options like success or danger to convey the badge's state or category.
 - `variant` — `"soft" | "solid" | "outline"` · default `"soft"` — Chooses the fill style between soft, solid, and outline to control how prominently the badge reads.
 - `size` — `"sm" | "md" | "lg"` · default `"md"` — Adds a new "sm" option (smaller font padding/height than md) to the existing size scale; md/lg unchanged and md remains the default.
@@ -1570,6 +1571,8 @@ CardGrid is the card analogue of Datatable's serverMode: it turns page, sort, fi
 `import { CardGrid } from "twico-ui"`
 
 Props:
+- `isRowSelectable` — `(row, index)=>boolean` · default `-` — Decide per row whether it may be selected; guards the card's checkbox, select-all and the reported selection.
+- `rowSelectionDisabledReason` — `(row, index)=>React.ReactNode` · default `-` — Why a refused row cannot be selected, shown as a tooltip on its disabled but still focusable checkbox.
 - `rows` — `Row[]` · default `[]` — The rows: the full set in client mode, or the current page's rows in serverMode.
 - `renderCard` — `(row: Row, index: number) => React.ReactNode` · **required** — Render prop returning one card element per row; this is the only required prop.
 - `rowKey` — `string | ((row: Row) => React.Key)` · default `"id"` — Stable React key per row: a field name or an accessor function, defaulting to id.
@@ -1679,6 +1682,7 @@ Datatable is an advanced, MUI Data Grid-style data table with sortable, filterab
 `import { Datatable } from "twico-ui"`
 
 Props:
+- `rowDropInto` — `boolean` · default `false` — Adds a third drop zone to rowReorder: the row's middle band reports position "into", for tree-shaped data.
 - `columns` — `DatatableColumn array` · **required** — Defines each column's field, header, type, and behavior, controlling sorting, filtering, formatting, and pinning across the grid.
 - `rows` — `any array` · **required** — Supplies the row objects to render, holding only the current page's data when serverMode is enabled.
 - `loading` — `boolean` · default `false` — Replaces the grid body with skeleton rows while data is being fetched; off by default.
@@ -1747,7 +1751,7 @@ Props:
 - `getRowCanExpand` — `(row: T) => boolean` — Server-mode lazy row-tree: draws the leading chevron on a parent DATA row (independent of renderRowDetail); expanding reveals child rows in the SAME columns. Server mode folds the expanded set into onServerChange (`expanded`); client mode uses getSubRows.
 - `getRowDepth` — `(row: T) => number` · default `0` — 0-based nesting depth for the tree indent on the first data cell (server mode supplies it; client mode derives it from the getSubRows splice).
 - `getSubRows` — `(row: T) => T[]` — Client-mode child rows for an expanded parent, spliced in as first-class rows (same columns) after it. Ignored in serverMode (host returns children inline). Rendered after pagination, so not independently sorted/filtered.
-- `onRowOrderChange` — `(keys)=>void` · default `-` — Fires with the new array of row keys after a drag reorder, letting you persist the updated order.
+- `onRowOrderChange` — `(keys, ctx?: RowOrderContext)=>void` · default `-` — Fires with the new row-key order plus a context saying which row moved, over what, and into which band.
 - `pivot` — `object|null` · default `null` — Supplies the initial pivot model defining row, column, and value fields for cross-tabulated analysis; null by default.
 - `pivotMode` — `boolean` · default `false` — Renders the grid in pivot view from the start instead of the flat table layout; off by default.
 - `align` — `"left" | "right"` · default `"right" for number/actions columns, else "left"` — Cell alignment; currently affects the actions column's button justification. Already supported at runtime — newly exposed in the .d.ts.
@@ -2126,6 +2130,7 @@ Tag is a removable chip for displaying filters, selected items, or keywords. Use
 `import { Tag } from "twico-ui"`
 
 Props:
+- `as` — `React.ElementType` · default `"span"` — Render a different element or component; avoid a focusable as together with onRemove, which nests buttons.
 - `onRemove` — `(e: React.MouseEvent<HTMLButtonElement>) => void` — Renders the remove (×) button and handles its click, letting users dismiss the tag as a filter or selection.
 - `variant` — `"soft" | "solid" | "outline"` · default `"soft"` — Chooses the fill style between soft, solid, and outline to control how prominently the tag reads.
 - `tone` — `"neutral" | "primary" | "success" | "warning" | "danger" | "info"` · default `"neutral"` — Sets the semantic color from six options like success or danger; defaults to neutral (the classic chip).
