@@ -494,17 +494,26 @@ export function CardGrid(twcProps) {
               const can = !checkboxSelection || canSelectRow(k);
               const why = !can && typeof rowSelectionDisabledReason === "function"
                 ? rowSelectionDisabledReason(row, i) : undefined;
-              let pick = checkboxSelection && selectionPlacement !== "none" ? (
+              const box = checkboxSelection && selectionPlacement !== "none" ? (
+                <Checkbox checked={isSel}
+                  onChange={can ? () => toggleKey(k, row) : undefined}
+                  readOnly={can ? undefined : true}
+                  aria-disabled={can ? undefined : true}
+                  onClick={can ? undefined : (e) => e.preventDefault()}
+                  aria-label={selectionLabel ? selectionLabel(row, i) : "Select item"} />
+              ) : null;
+              // The Tooltip wraps the CHECKBOX, not the span around it. Tooltip associates its text by
+              // cloning its child with aria-describedby, so wrapping the span put the association on a
+              // non-focusable element and the focused input never carried it - a screen-reader user
+              // heard "Select item, checkbox, disabled" and no reason, which is the half of #582 that
+              // matters most. Checkbox merges a passed aria-describedby onto its own input, so this
+              // reaches the control that actually takes focus. Datatable wraps its focusable
+              // role="checkbox" span directly, which is the parity the issue asked for.
+              const pick = box ? (
                 <span className="twc-cardgrid__pick" data-disabled={can ? undefined : ""}>
-                  <Checkbox checked={isSel}
-                    onChange={can ? () => toggleKey(k, row) : undefined}
-                    readOnly={can ? undefined : true}
-                    aria-disabled={can ? undefined : true}
-                    onClick={can ? undefined : (e) => e.preventDefault()}
-                    aria-label={selectionLabel ? selectionLabel(row, i) : "Select item"} />
+                  {why != null ? <Tooltip label={why} placement="top">{box}</Tooltip> : box}
                 </span>
               ) : null;
-              if (pick && why != null) pick = <Tooltip label={why} placement="top">{pick}</Tooltip>;
               return (
                 <div role="listitem" key={k ?? i} className="twc-cardgrid__item"
                   data-selected={isSel || undefined}

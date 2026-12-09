@@ -36,5 +36,11 @@ export type BadgeProps<C extends React.ElementType = "span"> = PolymorphicPropsW
  * two non-obvious resets (`display: inline-flex` and `text-decoration: none`, or the anchor's own
  * layout and underline leak through), and — the one that is hard to get right by hand — no focus ring
  * of its own, because the focusable element was the wrapper. Badge now owns its `:focus-visible`.
+ *
+ * Two runtime guarantees come with `as`, matching the rest of the library:
+ * - a consumer `href` is run through the same `safeHref` scheme guard every other primitive uses, so
+ *   `data:text/html,…` and `vbscript:` never reach the DOM (React blocks `javascript:` itself);
+ * - `as="button"` is given `type="button"`, because a bare `<button>` defaults to `type="submit"` and
+ *   a badge-as-button inside a form submitted it. Pass `type` yourself to override.
  */
 export declare const Badge: PolymorphicComponent<BadgeOwnProps, "span">;

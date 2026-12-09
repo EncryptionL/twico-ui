@@ -45,7 +45,12 @@ const BADGE_CSS = `
    wrapper, not the badge. Owning :focus-visible here is the whole point of the change. */
 .twc-badge { text-decoration: none; }
 a.twc-badge, button.twc-badge, .twc-badge[role="button"], .twc-badge[role="link"] { cursor: pointer; }
-button.twc-badge { font: inherit; appearance: none; -webkit-appearance: none; text-align: inherit; }
+/* Only the FAMILY is inherited. 'font: inherit' here outranks .twc-badge (0,1,1 beats 0,1,0) and so
+   reset the badge's own font-size, weight and line-height to the page's - a button badge came out at
+   body size in body weight, spilling out of a 22px pill. .twc-badge already sets size/weight/
+   line-height, which beat the UA button styles on their own; the family is the only thing it does not
+   set, and a <button> otherwise falls back to the browser's UI font. */
+button.twc-badge { font-family: inherit; appearance: none; -webkit-appearance: none; text-align: inherit; }
 .twc-badge:focus-visible { outline: none; box-shadow: var(--ring); }
 `;
 
@@ -53,6 +58,16 @@ button.twc-badge { font: inherit; appearance: none; -webkit-appearance: none; te
 // clickable thing in a cell - a version chip, a record id, a status that links to what it describes -
 // and `<span>`-only meant every such site grew a wrapper: an extra DOM node per badge in cells that
 // already hold several, two non-obvious CSS resets, and no way for the badge to own its focus ring.
+// Strip the scheme classes that turn a consumer URL into script (and the control characters browsers
+// strip before parsing one) before it reaches a DOM href. Consumer hrefs are a trust boundary, and
+// `as` made this component able to BE the anchor - every other polymorphic primitive carries the same
+// local copy. React blocks `javascript:` itself; `data:` and `vbscript:` it does not.
+function safeHref(url) {
+  if (url == null) return undefined;
+  const s = String(url).replace(/[\x00-\x20]+/g, "").toLowerCase();
+  return s.startsWith("javascript:") || s.startsWith("data:") || s.startsWith("vbscript:") ? undefined : url;
+}
+
 export const Badge = /*#__PURE__*/ React.forwardRef(function Badge({
   as: El = "span",
   children,
@@ -64,9 +79,15 @@ export const Badge = /*#__PURE__*/ React.forwardRef(function Badge({
   ...rest
 }, ref) {
   const __twcStyles = useScopedStyles("twc-badge-styles", BADGE_CSS);
+  if (El === "a" && rest.href != null) rest.href = safeHref(rest.href);
+  // A <button> defaults to type="submit", so a badge-as-button inside a form submitted it on click.
+  // Button and IconButton both default this for the same reason. It goes BEFORE {...rest} so a
+  // consumer who actually wants a submit chip can still say so.
+  const elType = El === "button" ? "button" : undefined;
 
   return (
-    <El ref={ref} className={`twc-badge ${className}`} data-tone={tone} data-variant={variant} data-size={size} {...rest}>
+    <El ref={ref} className={`twc-badge ${className}`} data-tone={tone} data-variant={variant} data-size={size}
+      type={elType} {...rest}>
       {__twcStyles}
       {dot ? <span className="twc-badge__dot" /> : null}
       {children}

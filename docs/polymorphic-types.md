@@ -87,5 +87,22 @@ above and, with `@ts-expect-error`, that these are rejected:
 ## Runtime note
 
 The runtime already sanitizes consumer-supplied `href`/`target`/`rel` (scheme allow-list) whenever a
-primitive renders an anchor — see [security.md](./security.md) and `safeHref`. The type change is
-purely additive at the type level and does not alter emitted JS.
+primitive renders an anchor — see [security.md](./security.md) and `safeHref`. For the six originals
+the type change was purely additive and did not alter emitted JS.
+
+**Badge and Tag needed runtime changes, not just types**, and the first pass at #574 shipped without
+them — caught by review, not by any guard:
+
+- **`safeHref`.** Making a component able to *be* the anchor puts it on the same trust boundary as
+  every sibling, and §4.5 says so explicitly. React blocks `javascript:` on its own, so the gap was
+  narrower than it looks and wider than it sounds: `data:text/html,…` and `vbscript:` passed straight
+  through. The sentence above was already in this file, describing a guarantee Badge and Tag did not
+  yet honour the moment they were added to the list.
+- **`type="button"`.** A bare `<button>` defaults to `type="submit"`, so `<Badge as="button">` inside
+  a form submitted it on click. `Button` and `IconButton` both default this for the same reason. It is
+  applied before `{...rest}`, so a consumer who wants a submit chip can still ask for one.
+- **The font reset.** `button.twc-badge { font: inherit }` looked like a tidy reset and was a bug:
+  at `(0,1,1)` it outranks `.twc-badge` at `(0,1,0)`, so it reset the badge's own `font-size`,
+  `font-weight` and `line-height` to the page's — a button badge rendered at body size in body weight,
+  spilling out of a 22px pill. Only `font-family` needs inheriting; the class already sets the rest,
+  and those beat the UA button styles unaided.

@@ -36,5 +36,7 @@ export type TagProps<C extends React.ElementType = "span"> = PolymorphicPropsWit
 /**
  * Removable chip for filters, selected items, and keywords. Polymorphic via `as` (#574) — the same
  * reasoning as Badge: a linked chip should own its own focus ring rather than need a styled wrapper.
+ * It carries the same two runtime guarantees — `safeHref` on a consumer `href`, and `type="button"`
+ * when `as="button"`.
  */
 export declare const Tag: PolymorphicComponent<TagOwnProps, "span">;

@@ -1136,6 +1136,46 @@ typed `"dragover"`, which does reach React with its coordinates. The component a
 accident: a rect with no height, or an event with no coordinates, resolves to the first band explicitly
 rather than through `NaN` comparisons happening to be false.
 
+### What the review of all this caught
+
+The seven fixes above went in as one commit and were then re-reviewed adversarially, one agent per
+issue plus a cross-cutting critic. Four real defects came back, none of which any guard in the repo
+would have caught. They are recorded here because three of them are the same mistake in different
+clothes: **a promise written in one place and not kept in another** - which is exactly what #570 was.
+
+- **A row could be dropped inside itself.** `onRowDrop` has always refused `fromKey === targetKey`;
+  `commitRowMove` never did. Grabbing a row and dropping it on its own slot resolved the target to the
+  grabbed row, `indexOf` returned -1 after the splice, `insertAt` fell back to `base.length`, and the
+  row was silently relocated to the **end** of the order. That array bug predates #583; what #583 did
+  was make it *reportable* - `ctx` came back with `over === moved` and `position: "into"`, so a host
+  doing `reparent(ctx.moved, ctx.over)` would build a cycle. Both paths now refuse it, and on the
+  keyboard the nest key is refused at the point where a reason can be announced.
+
+- **The documented RTL mirroring of the nest gesture was dead code.** It called the component's shared
+  `isRtl()`, which measures the *filter popover* - never mounted during a row grab, since opening it
+  moves focus off the handle and `onBlur` clears the grab. So `ArrowRight` nested under `dir="rtl"`
+  too, while the d.ts and this file said otherwise. Direction is now read from the handle itself.
+
+- **The drop indicator painted on the row being dragged.** `dragover` fires on the drag source, and
+  the pointer starts inside the source row's own middle band, so the grabbed row drew a full-row
+  "into" fill promising a nest that `onRowDrop` then refuses. The `before`/`after` cousins had the
+  same missing `rowDrag.from !== k` guard, but they only ever drew a 3px edge line on an outer
+  quarter; at half a row and a fill it became impossible to miss. All three are guarded now.
+
+- **Adding `resizing` to the gate made the gate itself a change.** A flag's true-to-false toggle is a
+  dependency change, so a bare *click* on a column resizer - and the two clicks preceding a
+  double-click auto-fit - re-ran the persist effect and emitted a snapshot identical to the previous
+  one: three writes where 1.55.0 produced one. For the server-persisting host #570 was filed for that
+  is the wrong direction. `writeStore` now skips a snapshot identical to the last one written, which
+  also makes `onStateChange`'s own wording ("whenever the view state changes") true rather than
+  approximate.
+
+Two smaller ones from the same pass: the #571 pending flag no longer piggybacks on `kbTimerRef`, which
+the timer callback zeroes *before* React commits, leaving a sub-millisecond window where "pending"
+read false while the write was still outstanding; and `tests/types/polymorphic.tsx` - the compile-only
+fixture `npm run typecheck` runs - had never named Badge or Tag, so #574's entire type surface could
+have been arbitrarily wrong with every check in the repo green.
+
 ## Row selection the host can correct — `isRowSelectable` / `selectedKeys` (#540, #541)
 
 `checkboxSelection` was one boolean for the whole grid and the selection was internal-only. Two separate

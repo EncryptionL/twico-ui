@@ -355,6 +355,14 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
    * alone was still writing once per `pointermove`, which #570 fixed; the keyboard paths were always
    * covered.
    *
+   * Two further guarantees, both added by the review of that fix:
+   * - a snapshot **identical** to the last one written is not re-emitted. Gating on a flag makes the
+   *   flag's own true-to-false toggle a change, so a bare click on a resizer used to emit an unchanged
+   *   snapshot. Deduping makes "whenever the view state changes" literally true.
+   * - a keyboard gesture still inside its idle window when the grid **unmounts** is flushed rather
+   *   than discarded (#571), so `onStateChange` can fire once from the unmount cleanup. A drag
+   *   interrupted by unmount still aborts, per the paragraph below.
+   *
    * A cancelled gesture (`pointercancel` — a second finger, a long-press menu, an OS interruption)
    * **aborts** rather than commits: the height reverts, because a cancelled drag is not a size the
    * user chose (#562). Double-click the grip to reset to the `height` prop (#563).
@@ -618,7 +626,12 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
    *
    * The component only **reports** the zone, through `RowOrderContext.position`; it has no model of
    * hierarchy. An `"into"` drop places the row in the flat slot a first child occupies — immediately
-   * after its new parent — and the host decides what nesting means for its data. @default false
+   * after its new parent — and the host decides what nesting means for its data.
+   *
+   * A row can never be dropped **inside itself**: on the keyboard the nest key is refused while the
+   * target slot is the grabbed row's own (with a live-region message saying so), and the commit path
+   * refuses a self-target outright. Without that, `ctx` came back with `over === moved` and a host
+   * doing `reparent(ctx.moved, ctx.over)` would have made the row its own parent. @default false
    */
   rowDropInto?: boolean;
   /**

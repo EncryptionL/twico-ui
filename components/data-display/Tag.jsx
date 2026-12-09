@@ -46,10 +46,25 @@ const TAG_CSS = `
 /* #574: as with Badge, Tag can now BE the link, so the resets and the ring belong to it. */
 .twc-tag { text-decoration: none; }
 a.twc-tag, button.twc-tag, .twc-tag[role="button"], .twc-tag[role="link"] { cursor: pointer; }
-button.twc-tag { font: inherit; appearance: none; -webkit-appearance: none; text-align: inherit; }
+/* Family only - see the note in Badge.jsx: 'font: inherit' outranks .twc-tag and wiped its own
+   font-size and weight. */
+/* line-height too, because .twc-tag - unlike .twc-badge - never sets one, so the default <span>
+   inherits the page's while a <button> would take the UA 'normal'. Same computed box either way
+   (the chip is a fixed 28px with centred content), but as= must not change the box model at all. */
+button.twc-tag { font-family: inherit; line-height: inherit; appearance: none; -webkit-appearance: none; text-align: inherit; }
 .twc-tag:focus-visible { outline: none; box-shadow: var(--ring); }
 .twc-tag__remove:focus-visible { outline: none; box-shadow: var(--ring); }
 `;
+
+// Strip the scheme classes that turn a consumer URL into script (and the control characters browsers
+// strip before parsing one) before it reaches a DOM href. Consumer hrefs are a trust boundary, and
+// `as` made this component able to BE the anchor - every other polymorphic primitive carries the same
+// local copy. React blocks `javascript:` itself; `data:` and `vbscript:` it does not.
+function safeHref(url) {
+  if (url == null) return undefined;
+  const s = String(url).replace(/[\x00-\x20]+/g, "").toLowerCase();
+  return s.startsWith("javascript:") || s.startsWith("data:") || s.startsWith("vbscript:") ? undefined : url;
+}
 
 export const Tag = /*#__PURE__*/ React.forwardRef(function Tag({
   as: El = "span",
@@ -73,8 +88,12 @@ export const Tag = /*#__PURE__*/ React.forwardRef(function Tag({
     warnOnce(`tag-as-${El}-onRemove`, `twico-ui: <Tag as="${El}"> with onRemove nests a <button> inside a focusable element, which is invalid HTML and creates a tab stop inside a tab stop. Use a non-focusable \`as\` with onRemove, or drop onRemove and let the host own removal.`);
   }
 
+  if (El === "a" && rest.href != null) rest.href = safeHref(rest.href);
+  const elType = El === "button" ? "button" : undefined; // see Badge.jsx - do not submit the form
+
   return (
-    <El ref={ref} className={`twc-tag ${className}`} data-tone={tone} data-variant={variant} data-no-remove={!onRemove || undefined} {...rest}>
+    <El ref={ref} className={`twc-tag ${className}`} data-tone={tone} data-variant={variant} data-no-remove={!onRemove || undefined}
+      type={elType} {...rest}>
       {__twcStyles}
       {leftIcon}
       {children}

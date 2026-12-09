@@ -134,5 +134,16 @@ Select-all counts against the **selectable** page keys, not every page key. Meas
 would leave the box permanently indeterminate on a page holding one refused row — it could never reach
 "all" — which is #540's "select-all still took it" complaint wearing a different hat.
 
+The reason's `Tooltip` wraps the **Checkbox**, not the span around it. Tooltip associates its text by
+cloning its child with `aria-describedby`, so wrapping the span (the first attempt) put the
+association on a non-focusable element and the focused `<input>` never carried it — a screen-reader
+user heard "Select item, checkbox, disabled" and no reason, which is the half of #582 that matters
+most. `Checkbox` merges a passed `aria-describedby` onto its own input, so wrapping the control
+reaches the element that actually takes focus; `Datatable` wraps its focusable `role="checkbox"` span
+directly, which is the parity the issue asked for. Note the association exists only while the tooltip
+is **shown** (Tooltip sets it on `show`), and `open` is debounced by 120ms — so a test must use a real
+`.focus()` (React listens on the bubbling `focusin`; `fireEvent.focus` dispatches the non-bubbling
+`focus`) and then wait out the delay.
+
 Tests: [`tests/issues-540-541-542.test.jsx`](../../tests/issues-540-541-542.test.jsx),
 [`tests/issues-570-583.test.jsx`](../../tests/issues-570-583.test.jsx).

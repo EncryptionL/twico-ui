@@ -10,7 +10,8 @@ doc is the engineering detail. `npm audit --omit=dev` must stay at **0**.
   are peers. Never add a runtime dependency without strong justification — it widens every consumer's
   install surface. CI's `npm pack --dry-run` shows exactly what ships.
 - **URL sanitization.** Components that render consumer-supplied links (`Breadcrumb`, `Navbar`,
-  `Sidebar`, `List`) run every `href` through a `safeHref` guard that strips `javascript:`/`data:`/
+  `Sidebar`, `List`, the polymorphic primitives, and — since #574 — `Badge` and `Tag`) run every
+  `href` through a `safeHref` guard that strips `javascript:`/`data:`/
   `vbscript:` schemes (including whitespace/control-char obfuscation that browsers ignore) before it
   reaches the DOM. `Avatar` applies the same idea to its image `src` via a `safeSrc` guard: it blocks
   `javascript:`/`vbscript:` and any `data:` URL that is **not** `data:image/` (so `data:image/…`

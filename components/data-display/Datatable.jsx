@@ -1762,13 +1762,19 @@ export function Datatable(twcProps) {
   // Flush instead of cancel. The writer lives in a ref reassigned on every render so this runs the
   // LATEST closure - `serializeState` has to read the state as of the final render, not mount's.
   const flushStoreRef = React.useRef(null);
+  // Whether a keyboard gesture's write is still OUTSTANDING. Deliberately not `kbTimerRef.current`:
+  // the timer callback zeroes that ref before React has committed setKbResizing(false), so for the
+  // length of that scheduling gap "pending" read false while the write had not happened yet, and an
+  // unmount landing in it would have lost the gesture again. This flag is cleared only by a write
+  // that actually ran.
+  const kbPendingRef = React.useRef(false);
   React.useEffect(() => () => {
-    if (!kbTimerRef.current) return;
-    clearTimeout(kbTimerRef.current);
-    kbTimerRef.current = 0;
+    if (kbTimerRef.current) { clearTimeout(kbTimerRef.current); kbTimerRef.current = 0; }
+    if (!kbPendingRef.current) return;
     flushStoreRef.current?.();
   }, []);
   const markKbResize = () => {
+    kbPendingRef.current = true; // #571: outstanding until a write actually lands
     setKbResizing(true);
     if (kbTimerRef.current) clearTimeout(kbTimerRef.current);
     kbTimerRef.current = setTimeout(() => { kbTimerRef.current = 0; setKbResizing(false); }, KB_GESTURE_MS);
@@ -1945,12 +1951,24 @@ export function Datatable(twcProps) {
   // effect does rather than a second copy of it. Declared BEFORE the effect on purpose: `const`
   // arrows are not hoisted, and relying on "the effect body runs after render, so it is assigned by
   // then" is the same trap that put `resizing` in a TDZ above.
+  // The last snapshot actually written, as JSON. Adding `resizing` to the gate (#570) made the flag's
+  // true -> false toggle a dependency change in its own right, so a bare CLICK on a column resizer -
+  // and the two clicks that precede a double-click auto-fit - re-ran this effect and emitted a
+  // snapshot identical to the previous one: three writes where there had been one. Deduping is the
+  // honest fix rather than unpicking the gate, and it serves the same host #570 was filed for, the one
+  // posting every onStateChange to a server. It also makes the prop's own wording ("whenever the view
+  // state changes") true, where before it fired when nothing had changed.
+  const lastWrittenRef = React.useRef(null);
   const writeStore = () => {
     if (!stateReadyRef.current) return;
     if (!stateKey && !onStateChange) return;
     const state = serializeState();
+    const json = JSON.stringify(state);
+    if (json === lastWrittenRef.current) { kbPendingRef.current = false; return; }
+    lastWrittenRef.current = json;
+    kbPendingRef.current = false;
     onStateChangeRef.current?.(state);
-    if (stateKey) { try { window.localStorage.setItem(stateKey, JSON.stringify(state)); } catch { /* storage unavailable/full */ } }
+    if (stateKey) { try { window.localStorage.setItem(stateKey, json); } catch { /* storage unavailable/full */ } }
   };
   flushStoreRef.current = writeStore;
   // Persist effect — declared BEFORE the restore effect so on MOUNT it runs first (ready=false → skips),
@@ -2771,6 +2789,13 @@ export function Datatable(twcProps) {
     for (const r of processed) { const k = keyOf(r); if (!base.includes(k)) base.push(k); }
     const fromIdx = base.indexOf(fromKey);
     if (fromIdx === -1) return;
+    // Refuse a self-target, which onRowDrop has always done (`fromKey === targetKey`) and this path
+    // never did. Without it, grabbing a row and dropping it on its own slot resolved targetKey to the
+    // grabbed row, `base.indexOf(targetKey)` was -1 after the splice below, insertAt fell back to
+    // base.length, and the row was silently relocated to the END of the order. #583 turned that from
+    // a quiet array bug into a reported one: ctx came back with over === moved and position "into",
+    // so a host doing reparent(ctx.moved, ctx.over) would make the row its own parent - a cycle.
+    if (targetKey === fromKey) return;
     base.splice(fromIdx, 1);
     let insertAt = targetKey == null ? base.length : base.indexOf(targetKey);
     if (insertAt === -1) insertAt = base.length;
@@ -2810,9 +2835,22 @@ export function Datatable(twcProps) {
       // #583: the pointer gets a third drop zone, so the keyboard needs one too - a gesture only a
       // mouse can perform is exactly the fault #572 was about. Right nests, Left comes back out,
       // mirrored under RTL, which is the direction pair every tree widget uses for depth.
+      //
+      // Direction is read from the HANDLE. The component's shared isRtl() measures the filter
+      // popover, which is never mounted during a row grab (opening it moves focus off the handle and
+      // onBlur clears the grab), so using it here made the RTL branch dead code while the docs
+      // claimed it worked - the same docs-vs-code fault as #570, one release later.
       e.preventDefault();
-      const nest = isRtl() ? e.key === "ArrowLeft" : e.key === "ArrowRight";
+      const rtl = typeof getComputedStyle === "function"
+        && getComputedStyle(e.currentTarget).direction === "rtl";
+      const nest = rtl ? e.key === "ArrowLeft" : e.key === "ArrowRight";
       if (!!rowGrab.into === nest) return;
+      // There has to be another row to nest INTO. On its own slot the target resolves to the grabbed
+      // row itself, which commitRowMove now refuses - so refuse it here too, where it can be said.
+      if (nest && rowGrab.index === keyIndexMid.get(key)) {
+        setReorderMsg(`${rowLabel} cannot drop inside itself. Move it with the up and down arrow keys first.`);
+        return;
+      }
       setRowGrab({ key, index: rowGrab.index, into: nest });
       setReorderMsg(nest
         ? `${rowLabel} will drop inside row ${rowGrab.index + 1} of ${middleRows.length}. Press Enter to drop, or the left arrow key to go back to reordering.`
@@ -4410,9 +4448,14 @@ export function Datatable(twcProps) {
         data-row-dragging={rowDrag.from === k || undefined}
         data-row-grabbed={grabbed || undefined}
         data-row-grabtarget={grabTarget}
-        data-row-dropbefore={(reorderable && rowDrag.over === k && !rowDrag.after && !rowDrag.into) || undefined}
-        data-row-dropafter={(reorderable && rowDrag.over === k && rowDrag.after && !rowDrag.into) || undefined}
-        data-row-dropinto={(reorderable && ((rowDrag.over === k && rowDrag.into) || grabInto)) || undefined}
+        /* No indicator on the row being dragged. dragover fires on the drag source too, and the
+           pointer starts inside the source row's own middle band, so with rowDropInto the grabbed row
+           painted a full-row "into" fill promising a nest that onRowDrop then refuses. The
+           before/after cousins had the same hole, but they only ever drew a 3px edge line on an outer
+           quarter; the new band is half the row and a fill, which made it impossible to miss. */
+        data-row-dropbefore={(reorderable && rowDrag.over === k && rowDrag.from !== k && !rowDrag.after && !rowDrag.into) || undefined}
+        data-row-dropafter={(reorderable && rowDrag.over === k && rowDrag.from !== k && rowDrag.after && !rowDrag.into) || undefined}
+        data-row-dropinto={(reorderable && ((rowDrag.over === k && rowDrag.from !== k && rowDrag.into) || grabInto)) || undefined}
         data-vrow={virtualizing && midIdx != null ? String(k) : undefined}
         data-row-resizable={resizeCi >= 0 || resizeInChk ? "" : undefined}
         data-selectable={selectionMode !== "none" || undefined}

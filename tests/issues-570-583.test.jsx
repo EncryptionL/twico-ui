@@ -40,6 +40,10 @@ const dragOverY = (el, clientY) =>
   fireEvent(el, new MouseEvent("dragover", { clientY, bubbles: true, cancelable: true }));
 const rowFor = (c, name) => [...c.querySelectorAll(".twc-dt__row")]
   .find((tr) => (tr.textContent || "").includes(name));
+// The rendered order, by the one cell whose text is unique per row.
+const rowOrderOf = (c) => [...c.querySelectorAll(".twc-dt__row")]
+  .map((tr) => ["Alpha", "Bravo", "Charlie"].find((n) => (tr.textContent || "").includes(n)))
+  .filter(Boolean);
 
 // =================================================================================================
 // #570 — the persist gate covered the row height, the grid height and the keyboard paths, but NOT a
@@ -407,6 +411,7 @@ describe("Datatable — rowDropInto adds the third zone (#583b)", () => {
       <Datatable columns={COLS} rows={ROWS} rowKey={key} rowReorder rowDropInto onRowOrderChange={() => {}} />);
     const handle = container.querySelector(".twc-dt__row-handle");
     fireEvent.keyDown(handle, { key: "Enter" });
+    fireEvent.keyDown(handle, { key: "ArrowDown" }); // off its own slot first - see the self-nest guard
     fireEvent.keyDown(handle, { key: "ArrowRight" });
     expect(container.textContent).toMatch(/drop inside row/i);
   });
@@ -562,8 +567,10 @@ describe("CardGrid — per-row selection refusal (#582)", () => {
     const { container } = render(
       <CardGrid rows={CARDS} rowKey="id" renderCard={card} checkboxSelection isRowSelectable={allowed}
         rowSelectionDisabledReason={(r) => `${r.name}'s scope does not grant this.`} />);
-    expect(picks(container)[1].closest(".twc-tooltip-wrap")).toBeTruthy();
-    expect(picks(container)[0].closest(".twc-tooltip-wrap")).toBeNull();
+    expect(picks(container)[1].querySelector(".twc-tooltip-wrap"),
+      "inside the pick, wrapping the focusable control").toBeTruthy();
+    expect(picks(container)[0].querySelector(".twc-tooltip-wrap"),
+      "a selectable row gets no tooltip").toBeNull();
   });
 
   it("the refused box stays focusable, so the reason is keyboard-reachable", () => {
@@ -628,5 +635,172 @@ describe("CardGrid — per-row selection refusal (#582)", () => {
     fireEvent.click(inputs(container)[1]);
     expect(onSel).toHaveBeenCalledWith(["b"]);
     expect(picks(container)[1].getAttribute("data-disabled")).toBeNull();
+  });
+});
+
+// =================================================================================================
+// Follow-ups found by adversarially reviewing the first pass at these seven issues. Each of these is
+// a defect the first implementation shipped, not a hypothetical.
+// =================================================================================================
+describe("review follow-ups to the #570-#583 work", () => {
+  it("#574 SECURITY: a consumer href is sanitized, as on every other polymorphic primitive", () => {
+    // React blocks javascript: itself; data: and vbscript: it passes straight through, and those are
+    // exactly the schemes CLAUDE.md 4.5 names. Making these components able to BE an anchor without
+    // the sanitizer every sibling carries was the regression.
+    for (const [Comp, cls] of [[Badge, "twc-badge"], [Tag, "twc-tag"]]) {
+      for (const bad of ["data:text/html,<script>alert(1)</script>", "vbscript:msgbox(1)", "  JaVaScript:alert(1)"]) {
+        const { container, unmount } = render(<Comp as="a" href={bad}>x</Comp>);
+        const a = container.querySelector("a." + cls);
+        expect(a.getAttribute("href"), `${cls} must not emit ${bad.slice(0, 22)}`).toBeNull();
+        unmount();
+      }
+      const { container, unmount } = render(<Comp as="a" href="/records/3?q=1#top">x</Comp>);
+      expect(container.querySelector("a." + cls).getAttribute("href"),
+        "a legitimate href is untouched").toBe("/records/3?q=1#top");
+      unmount();
+    }
+  });
+
+  it("#574 a badge-as-button does not submit the form it sits in", () => {
+    const onSubmit = vi.fn((e) => e.preventDefault());
+    const { container } = render(
+      <form onSubmit={onSubmit}><Badge as="button" onClick={() => {}}>unpaid</Badge></form>);
+    const b = container.querySelector("button.twc-badge");
+    expect(b.getAttribute("type"), "a bare <button> defaults to submit").toBe("button");
+    fireEvent.click(b);
+    expect(onSubmit, "clicking a filter chip must not submit").not.toHaveBeenCalled();
+  });
+
+  it("#574 ...but a consumer who really wants a submit chip can still say so", () => {
+    const { container } = render(<Badge as="button" type="submit">go</Badge>);
+    expect(container.querySelector("button.twc-badge").getAttribute("type")).toBe("submit");
+  });
+
+  it("#574 the button reset inherits only the FAMILY, not the whole font", () => {
+    render(<Badge as="button">x</Badge>);
+    const css = cssText();
+    expect(css, "`font: inherit` outranks .twc-badge and wiped its size/weight/line-height")
+      .not.toMatch(/button\.twc-badge\s*\{[^}]*font:\s*inherit/);
+    expect(css).toMatch(/button\.twc-badge\s*\{[^}]*font-family:\s*inherit/);
+  });
+
+  it("#574 Tag's button reset inherits line-height too, so `as` changes no box", () => {
+    render(<Tag as="button">x</Tag>);
+    // .twc-tag sets no line-height (unlike .twc-badge), so the default span inherits the page's
+    // while a bare <button> would take the UA `normal`. Measured in Chromium: 19.2px vs normal.
+    expect(cssText()).toMatch(/button\.twc-tag\s*\{[^}]*line-height:\s*inherit/);
+  });
+
+  it("#583 BLOCKER: a keyboard grab cannot drop a row inside ITSELF", () => {
+    const onOrder = vi.fn();
+    const { container } = render(
+      <Datatable columns={COLS} rows={ROWS} rowKey={key} rowReorder rowDropInto onRowOrderChange={onOrder} />);
+    const h = [...container.querySelectorAll(".twc-dt__row-handle")][1]; // Bravo
+    fireEvent.keyDown(h, { key: "Enter" });        // grab; the target slot is its own
+    fireEvent.keyDown(h, { key: "ArrowRight" });   // ask to nest with no move
+    expect(container.textContent, "and it says why").toMatch(/cannot drop inside itself/i);
+    fireEvent.keyDown(h, { key: "Enter" });        // drop
+    const ctx = onOrder.mock.calls.length ? onOrder.mock.calls.at(-1)[1] : null;
+    expect(ctx && ctx.over === ctx.moved,
+      "ctx.over === ctx.moved would make a host reparent a row onto itself - a cycle").toBeFalsy();
+    expect(rowOrderOf(container), "and the row must not teleport to the end").toEqual(["Alpha", "Bravo", "Charlie"]);
+  });
+
+  it("#583 a keyboard grab dropped straight back is a no-op, not a move to the end", () => {
+    const onOrder = vi.fn();
+    const { container } = render(
+      <Datatable columns={COLS} rows={ROWS} rowKey={key} rowReorder onRowOrderChange={onOrder} />);
+    const h = [...container.querySelectorAll(".twc-dt__row-handle")][1];
+    fireEvent.keyDown(h, { key: "Enter" });
+    fireEvent.keyDown(h, { key: "Enter" });
+    expect(onOrder, "this silently reordered to [a, c, b] before").not.toHaveBeenCalled();
+    expect(rowOrderOf(container)).toEqual(["Alpha", "Bravo", "Charlie"]);
+  });
+
+  it("#583 the nest direction is read from the handle, so RTL is not dead code", () => {
+    const onOrder = vi.fn();
+    const { container } = render(
+      <div dir="rtl">
+        <Datatable columns={COLS} rows={ROWS} rowKey={key} rowReorder rowDropInto onRowOrderChange={onOrder} />
+      </div>);
+    const h = [...container.querySelectorAll(".twc-dt__row-handle")][0]; // Alpha
+    fireEvent.keyDown(h, { key: "Enter" });
+    fireEvent.keyDown(h, { key: "ArrowDown" });   // target Bravo
+    fireEvent.keyDown(h, { key: "ArrowLeft" });   // under RTL, LEFT nests
+    fireEvent.keyDown(h, { key: "Enter" });
+    const ctx = onOrder.mock.calls.at(-1)[1];
+    expect(ctx.position, "isRtl() measured the filter panel, which is never mounted here").toBe("into");
+  });
+
+  it("#583 the row being dragged shows no drop indicator of its own", () => {
+    const { container } = render(
+      <Datatable columns={COLS} rows={ROWS} rowKey={key} rowReorder rowDropInto onRowOrderChange={() => {}} />);
+    const src = boxed(rowFor(container, "Alpha"), 0, 40);
+    fireEvent.dragStart(src, { dataTransfer: makeDT() });
+    dragOverY(src, 20); // the pointer starts inside the source row's own middle band
+    expect(src.getAttribute("data-row-dropinto"),
+      "a full-row fill promising a nest that onRowDrop refuses").toBeNull();
+    expect(src.getAttribute("data-row-dropbefore")).toBeNull();
+    expect(src.getAttribute("data-row-dropafter")).toBeNull();
+  });
+
+  it("#570 a bare CLICK on a column resizer writes nothing - the state did not change", async () => {
+    const onState = vi.fn();
+    const { container } = render(
+      <Datatable columns={COLS} rows={ROWS} rowKey={key} onStateChange={onState} />);
+    await kbIdle();
+    onState.mockClear();
+    // pointerdown + pointerup with no movement. Adding `resizing` to the gate made its true->false
+    // toggle a dependency change, so this used to emit a snapshot identical to the last one.
+    fireEvent.pointerDown(colRz(container)[0], { clientX: 100 });
+    fireEvent.pointerUp(window, { clientX: 100 });
+    await frame();
+    await kbIdle();
+    expect(onState, "an unchanged snapshot is not a change").not.toHaveBeenCalled();
+  });
+
+  it("#570 ...and a real drag still writes exactly once", async () => {
+    const onState = vi.fn();
+    const { container } = render(
+      <Datatable columns={COLS} rows={ROWS} rowKey={key} onStateChange={onState} />);
+    await kbIdle();
+    onState.mockClear();
+    fireEvent.pointerDown(colRz(container)[0], { clientX: 100 });
+    for (let i = 1; i <= 6; i++) { fireEvent.pointerMove(window, { clientX: 100 + i * 14 }); await frame(); }
+    fireEvent.pointerUp(window, { clientX: 184 });
+    await frame();
+    await kbIdle();
+    expect(onState.mock.calls.length, "exactly one, not zero and not per-move").toBe(1);
+  });
+
+  it("#571 the pending flag is cleared by a write, not by the timer firing", async () => {
+    const onState = vi.fn();
+    const { container, unmount } = render(
+      <Datatable columns={COLS} rows={ROWS} rowKey={key} heightResize height={300} onStateChange={onState} />);
+    fireEvent.keyDown(grip(container), { key: "ArrowDown" });
+    await kbIdle();                       // the run settles and the write lands
+    const settled = onState.mock.calls.length;
+    expect(settled).toBeGreaterThan(0);
+    unmount();
+    expect(onState.mock.calls.length, "nothing outstanding, so no flush and no duplicate").toBe(settled);
+  });
+
+  it("#582 the refused checkbox's reason reaches the element that takes FOCUS", async () => {
+    const { container } = render(
+      <CardGrid rows={[{ id: "a", n: "A" }, { id: "b", n: "B" }]} rowKey="id" checkboxSelection
+        isRowSelectable={(r) => r.id !== "b"} rowSelectionDisabledReason={() => "scope denies this"}
+        renderCard={(r) => <div>{r.n}</div>} />);
+    const pick = [...container.querySelectorAll(".twc-cardgrid__pick")][1];
+    const input = pick.querySelector('input[type="checkbox"]');
+    // A real focus() - React's onFocus is wired to the bubbling `focusin`, and fireEvent.focus
+    // dispatches the non-bubbling `focus`, so the Tooltip ancestor would never open.
+    act(() => { input.focus(); });
+    // Tooltip opens on a 120ms delay, and only associates its text while shown - so the wait is part
+    // of the contract, not test slack.
+    await act(() => new Promise((r) => setTimeout(r, 200)));
+    const describedBy = input.getAttribute("aria-describedby");
+    expect(describedBy, "wrapping the span put this on a non-focusable element").toBeTruthy();
+    const desc = document.getElementById(String(describedBy).split(" ").find((x) => document.getElementById(x)));
+    expect(desc && desc.textContent, "and it resolves to the reason").toContain("scope denies this");
   });
 });
