@@ -338,11 +338,30 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
    * resize) because a flat pixel ceiling goes stale on another screen; the floor is 160px. The grip
    * takes the **column** resizer's accessibility contract — `role="separator"`,
    * `aria-valuenow`/`min`/`max`, `tabIndex`, Arrow keys for a fine step, PageUp/PageDown for a coarse
-   * one, Home/End for the bounds.
+   * one, `Home` for the floor, and `Enter`/`Space`/`Backspace` to reset — the same three reset keys the
+   * filter-panel and batch-name resizers bind (#572; before that the grip's label advertised a reset
+   * no key performed).
+   *
+   * `End` resolves to the **viewport**, not to the ceiling (#573). Under the default ceiling those are
+   * the same number; with `heightMax={false}` they are not, and End used to mean the 10000px sanity
+   * bound — nine screens, which is nobody's idea of a destination. `aria-valuemax` still reports the
+   * ceiling, because it describes the range the control really has; End is simply not bound to the
+   * maximum here. The drag and the arrow keys still go all the way up.
    *
    * The store is written **once per gesture** — on pointerup for a drag, and once a run of keystrokes
    * goes idle (#566). The live value drives the render; `onStateChange` and the `stateKey` write are
-   * suppressed until it settles. The same gate covers #542's row height and a column resize.
+   * suppressed until it settles. The same gate covers #542's row height and a column resize — both
+   * the drag and the keyboard path of each. 1.55.0 shipped this sentence while the column **drag**
+   * alone was still writing once per `pointermove`, which #570 fixed; the keyboard paths were always
+   * covered.
+   *
+   * Two further guarantees, both added by the review of that fix:
+   * - a snapshot **identical** to the last one written is not re-emitted. Gating on a flag makes the
+   *   flag's own true-to-false toggle a change, so a bare click on a resizer used to emit an unchanged
+   *   snapshot. Deduping makes "whenever the view state changes" literally true.
+   * - a keyboard gesture still inside its idle window when the grid **unmounts** is flushed rather
+   *   than discarded (#571), so `onStateChange` can fire once from the unmount cleanup. A drag
+   *   interrupted by unmount still aborts, per the paragraph below.
    *
    * A cancelled gesture (`pointercancel` — a second finger, a long-press menu, an OS interruption)
    * **aborts** rather than commits: the height reverts, because a cancelled drag is not a size the
@@ -367,9 +386,10 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
    * The 160px **floor** and the absolute `[160, 10000]` sanity bound on a restored value are kept
    * whatever you pass: a grid dragged to nothing has no grip left to grab, and a corrupt preference
    * must not be able to hand the grid an absurd height. If you do allow an over-tall grid, the
-   * recovery paths matter more than the cap did — `Home` on the grip returns to the floor,
-   * double-click resets to the `height` prop, and the grip stays directly below the grid so it is
-   * always findable by scrolling.
+   * recovery paths matter more than the cap did — `Home` on the grip returns to the floor, `End` goes
+   * to the window rather than to the ceiling (#573), `Enter`/`Space`/`Backspace` or a double-click
+   * resets to the `height` prop, and the grip stays directly below the grid so it is always findable
+   * by scrolling.
    */
   heightMax?: number | false;
   /**
@@ -595,6 +615,26 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
    *  Disabled while sorting or grouping. @default false */
   rowReorder?: boolean;
   /**
+   * #583: add a third drop zone to `rowReorder` — the middle of a row, meaning "inside this one"
+   * rather than "at this boundary". Off by default, and a no-op without `rowReorder`.
+   *
+   * With it on, a row splits **25 / 50 / 25** into before / into / after: the usual tree split, with a
+   * middle band wide enough that "drop it on that row" is the easy gesture rather than a sliver. The
+   * into band paints a fill rather than an edge line, because the gesture means inside, not between.
+   * Keyboard: in grab mode the **right** arrow nests and the **left** arrow comes back out (mirrored
+   * under RTL), announced through the same live region as the up/down moves.
+   *
+   * The component only **reports** the zone, through `RowOrderContext.position`; it has no model of
+   * hierarchy. An `"into"` drop places the row in the flat slot a first child occupies — immediately
+   * after its new parent — and the host decides what nesting means for its data.
+   *
+   * A row can never be dropped **inside itself**: on the keyboard the nest key is refused while the
+   * target slot is the grabbed row's own (with a live-region message saying so), and the commit path
+   * refuses a self-target outright. Without that, `ctx` came back with `over === moved` and a host
+   * doing `reparent(ctx.moved, ctx.over)` would have made the row its own parent. @default false
+   */
+  rowDropInto?: boolean;
+  /**
    * Enable drag-to-resize row height (handle on the row's bottom edge). @default false
    *
    * `true` resizes **every** row to the dragged height, which persists through `DatatableState`
@@ -617,6 +657,10 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
    *
    * Note the change in 1.52: `rowResize` was per-row in 1.51.x, where it landed. `rowResize="row"`
    * is that behaviour, unchanged and still unpersisted unless you ask for it.
+   *
+   * The grip's keyboard contract: Arrows step, PageUp/PageDown step coarsely, `Home`/`End` go to the
+   * bounds, and `Enter`/`Space`/`Backspace` reset (#572 — the label had advertised a reset that only
+   * a double-click performed).
    */
   rowResize?: boolean | "row" | "all";
   /** Persist the per-row height map (`DatatableState.rowHeights`) when `rowResize="row"`. Off by
@@ -633,7 +677,7 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
    *  an optimistic overlay: persist the keys, then hand back a new `rows` prop — the overlay clears on
    *  any `rows` change, so a rejected reorder reverts (reload the authoritative order) and a
    *  server-corrected order reflects, both without remounting. */
-  onRowOrderChange?: (keys: Array<string | number>) => void;
+  onRowOrderChange?: (keys: Array<string | number>, ctx?: RowOrderContext) => void;
   /** Initial pivot model (seeds the toolbar **Pivot** panel, which the user can edit live): aggregate `values` across `rows` (row groups) × `columns` (nested column groups). */
   pivot?: {
     rows: string[];
@@ -1029,6 +1073,34 @@ export interface DatatableRowAction<T = any> {
 }
 
 /** Extra context handed to a batch action's `onClick`. */
+/**
+ * #583: what a reorder actually was, passed as `onRowOrderChange`'s second argument.
+ *
+ * The key array alone is lossy for nested data. Dropping a row **onto** a leaf and dropping it
+ * **between** that leaf and the next produce a byte-identical array, while the two outcomes the user
+ * wanted sit at opposite ends of that gap's legal depth range. An adjacent swap is similarly both
+ * "the upper moved down" and "the lower moved up" — one outcome for a flat list, two different trees
+ * for a nested one. Hosts were recovering `moved` by reading the DOM (`onDragStartCapture`, or the
+ * `data-row-grabbed` attribute for the keyboard path) for want of this argument.
+ *
+ * Additive: the parameter is optional, so existing one-argument handlers are unaffected.
+ */
+export interface RowOrderContext {
+  /** The key of the row the user actually moved. Resolves the adjacent-swap ambiguity on its own. */
+  moved: string | number;
+  /** The key of the row it was dropped on or beside, or `null` if there was no target row. */
+  over: string | number | null;
+  /** Whether it landed after `over` in the flat array. `true` for an `"into"` drop, whose flat slot is the first-child one. */
+  after: boolean;
+  /**
+   * Which band of `over` the gesture ended in. `"into"` only ever appears when `rowDropInto` is set;
+   * without it the zone is the original midpoint test and this is `"before"` or `"after"`.
+   *
+   * The component does not know what nesting means for your data — it reports where the pointer (or
+   * the keyboard target) was, and the host re-parents.
+   */
+  position: "before" | "into" | "after";
+}
 export interface DatatableBatchActionContext {
   /** The selection-toolbar button that was clicked. Anchor a popover/panel to it — the same thing the
    *  built-in batch editor does with its own button. */

@@ -1,5 +1,10 @@
 import React from "react";
 import { useScopedStyles } from "../_styles.js";
+import { warnOnce } from "../_warn.js";
+
+// #574: the intrinsic tags that are focusable on their own. Used only to WARN about `as` + `onRemove`
+// (see below); a component passed as `as={Link}` renders who-knows-what and cannot be inspected here.
+const FOCUSABLE_AS = new Set(["a", "button", "summary", "input", "select", "textarea"]);
 
 const TAG_CSS = `
 .twc-tag {
@@ -37,9 +42,32 @@ const TAG_CSS = `
 .twc-tag__remove:hover { background: var(--color-danger-subtle); color: var(--color-danger-subtle-fg); }
 .twc-tag__remove:active { transform: scale(0.85); }
 .twc-tag__remove svg { width: 13px; height: 13px; }
+
+/* #574: as with Badge, Tag can now BE the link, so the resets and the ring belong to it. */
+.twc-tag { text-decoration: none; }
+a.twc-tag, button.twc-tag, .twc-tag[role="button"], .twc-tag[role="link"] { cursor: pointer; }
+/* Family only - see the note in Badge.jsx: 'font: inherit' outranks .twc-tag and wiped its own
+   font-size and weight. */
+/* line-height too, because .twc-tag - unlike .twc-badge - never sets one, so the default <span>
+   inherits the page's while a <button> would take the UA 'normal'. Same computed box either way
+   (the chip is a fixed 28px with centred content), but as= must not change the box model at all. */
+button.twc-tag { font-family: inherit; line-height: inherit; appearance: none; -webkit-appearance: none; text-align: inherit; }
+.twc-tag:focus-visible { outline: none; box-shadow: var(--ring); }
+.twc-tag__remove:focus-visible { outline: none; box-shadow: var(--ring); }
 `;
 
-export function Tag({
+// Strip the scheme classes that turn a consumer URL into script (and the control characters browsers
+// strip before parsing one) before it reaches a DOM href. Consumer hrefs are a trust boundary, and
+// `as` made this component able to BE the anchor - every other polymorphic primitive carries the same
+// local copy. React blocks `javascript:` itself; `data:` and `vbscript:` it does not.
+function safeHref(url) {
+  if (url == null) return undefined;
+  const s = String(url).replace(/[\x00-\x20]+/g, "").toLowerCase();
+  return s.startsWith("javascript:") || s.startsWith("data:") || s.startsWith("vbscript:") ? undefined : url;
+}
+
+export const Tag = /*#__PURE__*/ React.forwardRef(function Tag({
+  as: El = "span",
   children,
   onRemove,
   leftIcon,
@@ -48,13 +76,24 @@ export function Tag({
   removeLabel,
   className = "",
   ...rest
-}) {
+}, ref) {
   const __twcStyles = useScopedStyles("twc-tag-styles", TAG_CSS);
   // Tie the remove button's name to the tag content (matches MultiSelect/FileUpload/Datatable).
   const _removeLabel = removeLabel ?? (typeof children === "string" ? `Remove ${children}` : "Remove");
+  // #574: Tag already renders a nested <button> for onRemove, so a focusable `as` nests interactive
+  // content - invalid HTML, and a tab stop inside a tab stop. We WARN rather than refuse: refusing
+  // would turn a working-looking call site into a runtime hole, and the pairing still renders. The
+  // link case is the common one and composes; `as="button"` with onRemove is the one to avoid.
+  if (onRemove && typeof El === "string" && FOCUSABLE_AS.has(El)) {
+    warnOnce(`tag-as-${El}-onRemove`, `twico-ui: <Tag as="${El}"> with onRemove nests a <button> inside a focusable element, which is invalid HTML and creates a tab stop inside a tab stop. Use a non-focusable \`as\` with onRemove, or drop onRemove and let the host own removal.`);
+  }
+
+  if (El === "a" && rest.href != null) rest.href = safeHref(rest.href);
+  const elType = El === "button" ? "button" : undefined; // see Badge.jsx - do not submit the form
 
   return (
-    <span className={`twc-tag ${className}`} data-tone={tone} data-variant={variant} data-no-remove={!onRemove || undefined} {...rest}>
+    <El ref={ref} className={`twc-tag ${className}`} data-tone={tone} data-variant={variant} data-no-remove={!onRemove || undefined}
+      type={elType} {...rest}>
       {__twcStyles}
       {leftIcon}
       {children}
@@ -63,6 +102,6 @@ export function Tag({
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       ) : null}
-    </span>
+    </El>
   );
-}
+});

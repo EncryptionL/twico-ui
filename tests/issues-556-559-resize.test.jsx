@@ -67,7 +67,7 @@ describe("Datatable — rowResize without checkboxSelection (#556)", () => {
   it('rowResize="row" reaches a checkbox-less grid too', () => {
     const { container } = render(<Datatable columns={COLS} rows={ROWS} rowKey={key} rowResize="row" />);
     expect(strips(container).length).toBe(ROWS.length);
-    expect(strips(container)[0].getAttribute("aria-label")).toBe("Drag to resize this row (double-click to reset)");
+    expect(strips(container)[0].getAttribute("aria-label")).toBe("Drag to resize this row (Enter or double-click to reset)");
   });
 });
 
@@ -189,7 +189,7 @@ describe("Datatable — the row handle's accessibility contract (#558)", () => {
 
   it("carries the hint in aria-label, and no longer in a duplicate native title", () => {
     const { s } = one();
-    expect(s.getAttribute("aria-label")).toBe("Drag to resize every row (double-click to reset)");
+    expect(s.getAttribute("aria-label")).toBe("Drag to resize every row (Enter or double-click to reset)");
     // #567: the title duplicated the aria-label word for word one line below it, so assistive tech
     // could announce the same string twice - a title becomes the DESCRIPTION when aria-label names
     // the control - and a native tooltip is neither themeable nor reachable by keyboard or touch.
@@ -447,7 +447,7 @@ describe("Datatable — heightResize and DatatableState.height (#559)", () => {
     const g = grip(container);
     expect(g.getAttribute("role")).toBe("separator");
     expect(g.getAttribute("aria-orientation")).toBe("horizontal");
-    expect(g.getAttribute("aria-label")).toBe("Resize the table height (double-click to reset)");
+    expect(g.getAttribute("aria-label")).toBe("Resize the table height (Enter or double-click to reset)");
     expect(g.getAttribute("tabindex")).toBe("0");
     expect(g.getAttribute("aria-valuenow"), "height is the STARTING value, not a cap").toBe("300");
     expect(g.getAttribute("aria-valuemin")).toBe("160");

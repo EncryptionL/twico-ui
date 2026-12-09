@@ -119,7 +119,31 @@ batch both read the same set and the second dropped the first. The last set comm
 held in a ref and used as the base. See the `Datatable` note for the measurement; it was found in
 the browser, not by any jsdom test.
 
-`isRowSelectable` (#540) was scoped to `Datatable`, where it was filed. `CardGrid` has the same
-shape and does not have it yet.
+`isRowSelectable` (#540) was scoped to `Datatable`, where it was filed; **#582 brought it and
+`rowSelectionDisabledReason` here**, same signatures, same semantics.
 
-Tests: [`tests/issues-540-541-542.test.jsx`](../../tests/issues-540-541-542.test.jsx).
+One difference from `Datatable` worth recording, because it changes what is testable. On `Datatable` the
+write-path guard in `toggleRow` is documented as unreachable — both callers are the checkbox's own gated
+handlers, so no test can isolate it. On `CardGrid` it **is** reachable: with `selectionPlacement="none"` a
+host draws its own control and calls `toggle` from `renderCard`'s third argument, which goes straight to
+`toggleKey`. Clicking the rendered checkbox cannot prove the write is guarded, because that control
+refuses its own click first; the host-toggle route is the one that proves it. Found by reverting the guard
+and watching the obvious test keep passing.
+
+Select-all counts against the **selectable** page keys, not every page key. Measuring against all of them
+would leave the box permanently indeterminate on a page holding one refused row — it could never reach
+"all" — which is #540's "select-all still took it" complaint wearing a different hat.
+
+The reason's `Tooltip` wraps the **Checkbox**, not the span around it. Tooltip associates its text by
+cloning its child with `aria-describedby`, so wrapping the span (the first attempt) put the
+association on a non-focusable element and the focused `<input>` never carried it — a screen-reader
+user heard "Select item, checkbox, disabled" and no reason, which is the half of #582 that matters
+most. `Checkbox` merges a passed `aria-describedby` onto its own input, so wrapping the control
+reaches the element that actually takes focus; `Datatable` wraps its focusable `role="checkbox"` span
+directly, which is the parity the issue asked for. Note the association exists only while the tooltip
+is **shown** (Tooltip sets it on `show`), and `open` is debounced by 120ms — so a test must use a real
+`.focus()` (React listens on the bubbling `focusin`; `fireEvent.focus` dispatches the non-bubbling
+`focus`) and then wait out the delay.
+
+Tests: [`tests/issues-540-541-542.test.jsx`](../../tests/issues-540-541-542.test.jsx),
+[`tests/issues-570-583.test.jsx`](../../tests/issues-570-583.test.jsx).

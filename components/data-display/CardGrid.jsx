@@ -12,6 +12,11 @@ import { useComponentDefaults } from "../_defaults.js";
 const CARDGRID_CSS = `
 .twc-cardgrid { display: flex; flex-direction: column; gap: var(--space-3); }
 .twc-cardgrid__label { font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--color-text); }
+/* #582: a refused checkbox has to LOOK refused - greyed and not-allowed - whether or not the host
+   supplied a reason. It stays focusable (aria-disabled, not plain 'disabled') so the reason's tooltip is
+   keyboard-reachable; a 'disabled' input is not focusable and the reason would be mouse-only. */
+.twc-cardgrid__pick[data-disabled] { opacity: 0.55; cursor: not-allowed; }
+.twc-cardgrid__pick[data-disabled] * { cursor: not-allowed; }
 .twc-cardgrid__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .twc-cardgrid__search { flex: 1 1 200px; min-width: 160px; }
 .twc-cardgrid__spacer { flex: 1 1 auto; }
@@ -114,6 +119,10 @@ export function CardGrid(twcProps) {
   // one - a card grid is the surface where "pick several of these and do one thing to them" is close to
   // the whole point, and it was the only Datatable affordance CardGrid lacked.
   checkboxSelection = false,
+  // #582: the two props #540 gave Datatable, with the same signatures and the same semantics. The
+  // asymmetry was a trap in its own right - a reader who knows isRowSelectable from Datatable reaches
+  // for it here, and the fix they then reach for is a silent re-implementation rather than a prop.
+  isRowSelectable, rowSelectionDisabledReason,
   // #541: a controlled selection, the same split page/onPageChange has.
   selectedKeys, onSelectionChange,
   batchActions = [],
@@ -234,11 +243,37 @@ export function CardGrid(twcProps) {
   const selKeysSig = selControlled ? JSON.stringify(selectedKeys) : "";
   const selectedKeysRef = React.useRef(selectedKeys);
   selectedKeysRef.current = selectedKeys;
-  const selected = React.useMemo(
+  const selectedRaw = React.useMemo(
     () => (selControlled ? new Set(selectedKeysRef.current) : internalSelected),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [selControlled, selKeysSig, internalSelected]
   );
+  // #582: which rows may feed a batch action, judged per row rather than once per grid. Built from
+  // `rows` - in client mode that is every page, and in serverMode it is the page, which is all there
+  // is to judge.
+  const unselectable = React.useMemo(() => {
+    if (typeof isRowSelectable !== "function") return null;
+    const set = new Set();
+    rows.forEach((r, i) => { if (!isRowSelectable(r, i)) set.add(keyOf(r, i)); });
+    return set;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, isRowSelectable, rowKey]);
+  const canSelectRow = React.useCallback((k) => !unselectable || !unselectable.has(k), [unselectable]);
+  // The PRUNED view, and the one every reader below sees. Guarding the gestures is not enough on its
+  // own: a row can become unselectable while it is ticked (the record is withdrawn by someone else
+  // and `rows` comes back saying so), and a selection the grid itself has decided nothing can be done
+  // to must not reach batchActions, selectionSummary or onRowSelectionChange. Only keys we can
+  // actually judge are dropped - in serverMode an off-page key is absent from `rows`, so it is left
+  // alone rather than silently discarded.
+  const selected = React.useMemo(() => {
+    if (!unselectable || unselectable.size === 0) return selectedRaw;
+    let dirty = false;
+    for (const k of selectedRaw) if (unselectable.has(k)) { dirty = true; break; }
+    if (!dirty) return selectedRaw;
+    const n = new Set();
+    for (const k of selectedRaw) if (!unselectable.has(k)) n.add(k);
+    return n;
+  }, [selectedRaw, unselectable]);
   const onSelectionChangeRef = React.useRef(onSelectionChange);
   onSelectionChangeRef.current = onSelectionChange;
   // The only write path. Reports first, then writes internal state only when uncontrolled - exactly
@@ -279,6 +314,10 @@ export function CardGrid(twcProps) {
     commitSelection(() => new Set());
   }, [commitSelection]);
   const toggleKey = React.useCallback((key, row) => {
+    // #582: the invariant lives here as well as on the control, so a future caller - a keyboard
+    // shortcut, a host calling through renderCard's third argument - finds the rule rather than
+    // reintroducing the hole. onSelectionChange is the single choke point every route passes through.
+    if (!canSelectRow(key)) return;
     commitSelection((next) => {
       if (next.has(key)) { next.delete(key); retainedRef.current.delete(key); }
       else {
@@ -287,7 +326,7 @@ export function CardGrid(twcProps) {
       }
       return next;
     });
-  }, [retainCap, commitSelection]);
+  }, [retainCap, commitSelection, canSelectRow]);
   // #541: keep the retained rows honest about two things the gestures above cannot see.
   //  - A CONTROLLED host can drop a key without going through toggleKey, and the retained copy
   //    would otherwise outlive the selection that justified holding it.
@@ -305,8 +344,13 @@ export function CardGrid(twcProps) {
   }, [selected, pageRows]);
 
   const pageKeys = pageRows.map((r, i) => keyOf(r, i));
-  const pageSelectedCount = pageKeys.filter((k) => selected.has(k)).length;
-  const allPageSelected = pageKeys.length > 0 && pageSelectedCount === pageKeys.length;
+  // #582: select-all counts the rows it can actually take. Measuring against every page key instead
+  // would leave the box permanently indeterminate on a page holding one refused row - it could never
+  // reach "all" - and that is the same "select-all still took it" complaint #540 was filed about,
+  // one surface over.
+  const pickableKeys = pageKeys.filter((k) => canSelectRow(k));
+  const pageSelectedCount = pickableKeys.filter((k) => selected.has(k)).length;
+  const allPageSelected = pickableKeys.length > 0 && pageSelectedCount === pickableKeys.length;
   const somePageSelected = pageSelectedCount > 0 && !allPageSelected;
   // Page-scoped, like Datatable's header checkbox: it must never silently select rows the user cannot
   // see, and in serverMode it could not anyway.
@@ -314,6 +358,7 @@ export function CardGrid(twcProps) {
     commitSelection((next) => {
       pageRows.forEach((r, i) => {
         const k = keyOf(r, i);
+        if (!canSelectRow(k)) return; // #582
         if (allPageSelected) { next.delete(k); retainedRef.current.delete(k); }
         else {
           next.add(k);
@@ -382,7 +427,7 @@ export function CardGrid(twcProps) {
         </div>
       ) : null}
 
-      {checkboxSelection && showSelectAll && pageRows.length > 0 && selected.size === 0 ? (
+      {checkboxSelection && showSelectAll && pickableKeys.length > 0 && selected.size === 0 ? (
         <label className="twc-cardgrid__selall">
           <Checkbox checked={allPageSelected} indeterminate={somePageSelected} onChange={togglePage}
             aria-label="Select all on this page" />
@@ -403,7 +448,7 @@ export function CardGrid(twcProps) {
               {typeof selectionSummary === "function" ? selectionSummary(selKeys, selectedRows) : selectionSummary}
             </span>
           ) : null}
-          {showSelectAll && pageRows.length > 0 ? (
+          {showSelectAll && pickableKeys.length > 0 ? (
             <label className="twc-cardgrid__selall">
               <Checkbox checked={allPageSelected} indeterminate={somePageSelected} onChange={togglePage}
                 aria-label="Select all on this page" />
@@ -444,21 +489,43 @@ export function CardGrid(twcProps) {
             {pageRows.map((row, i) => {
               const k = keyOf(row, i);
               const isSel = checkboxSelection && selected.has(k);
+              // #582: the verdict, computed once per card and shared by twico's own control and the
+              // host's. `rowSelectionDisabledReason` is only consulted for a refused row.
+              const can = !checkboxSelection || canSelectRow(k);
+              const why = !can && typeof rowSelectionDisabledReason === "function"
+                ? rowSelectionDisabledReason(row, i) : undefined;
+              const box = checkboxSelection && selectionPlacement !== "none" ? (
+                <Checkbox checked={isSel}
+                  onChange={can ? () => toggleKey(k, row) : undefined}
+                  readOnly={can ? undefined : true}
+                  aria-disabled={can ? undefined : true}
+                  onClick={can ? undefined : (e) => e.preventDefault()}
+                  aria-label={selectionLabel ? selectionLabel(row, i) : "Select item"} />
+              ) : null;
+              // The Tooltip wraps the CHECKBOX, not the span around it. Tooltip associates its text by
+              // cloning its child with aria-describedby, so wrapping the span put the association on a
+              // non-focusable element and the focused input never carried it - a screen-reader user
+              // heard "Select item, checkbox, disabled" and no reason, which is the half of #582 that
+              // matters most. Checkbox merges a passed aria-describedby onto its own input, so this
+              // reaches the control that actually takes focus. Datatable wraps its focusable
+              // role="checkbox" span directly, which is the parity the issue asked for.
+              const pick = box ? (
+                <span className="twc-cardgrid__pick" data-disabled={can ? undefined : ""}>
+                  {why != null ? <Tooltip label={why} placement="top">{box}</Tooltip> : box}
+                </span>
+              ) : null;
               return (
                 <div role="listitem" key={k ?? i} className="twc-cardgrid__item"
                   data-selected={isSel || undefined}
                   data-place={checkboxSelection ? selectionPlacement : undefined}>
-                  {checkboxSelection && selectionPlacement !== "none" ? (
-                    <span className="twc-cardgrid__pick">
-                      <Checkbox checked={isSel} onChange={() => toggleKey(k, row)}
-                        aria-label={selectionLabel ? selectionLabel(row, i) : "Select item"} />
-                    </span>
-                  ) : null}
+                  {pick}
                   {/* #478: the third argument lets a consumer put the control inside their own card
                       layout instead (with selectionPlacement="none"), without re-implementing any of
-                      the selection state. */}
+                      the selection state. #582 adds `selectable`/`disabledReason` so a host drawing
+                      its own control gets the VERDICT rather than recomputing the predicate - four
+                      copies of one rule is how three of them end up disagreeing. */}
                   {renderCard(row, i, checkboxSelection
-                    ? { selected: isSel, toggle: () => toggleKey(k, row) }
+                    ? { selected: isSel, toggle: () => toggleKey(k, row), selectable: can, disabledReason: why }
                     : undefined)}
                 </div>
               );

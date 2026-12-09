@@ -707,6 +707,13 @@ export const components = [
         "description": "When true, shows a small leading status dot before the label to reinforce the badge's state."
       },
       {
+        "prop": "as",
+        "type": "React.ElementType",
+        "required": false,
+        "default": "\"span\"",
+        "description": "Render a different element or component - as={Link} gives a linked badge that owns its own focus ring."
+      },
+      {
         "prop": "children",
         "type": "React.ReactNode",
         "required": false,
@@ -5849,6 +5856,13 @@ export const components = [
         "description": "Enables drag-and-drop reordering of rows so users can change their sequence; off by default."
       },
       {
+        "prop": "rowDropInto",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Adds a third drop zone to rowReorder: the row's middle band reports position \"into\", for tree-shaped data."
+      },
+      {
         "prop": "rowResize",
         "type": "boolean | \"row\" | \"all\"",
         "required": false,
@@ -5913,10 +5927,10 @@ export const components = [
       },
       {
         "prop": "onRowOrderChange",
-        "type": "(keys)=>void",
+        "type": "(keys, ctx?: RowOrderContext)=>void",
         "required": false,
         "default": "-",
-        "description": "Fires with the new array of row keys after a drag reorder, letting you persist the updated order."
+        "description": "Fires with the new row-key order plus a context saying which row moved, over what, and into which band."
       },
       {
         "prop": "pivot",
@@ -6425,6 +6439,20 @@ export const components = [
         "required": false,
         "default": "false",
         "description": "Shows a selection checkbox on each card and a batch toolbar once anything is picked — the same prop as Datatable."
+      },
+      {
+        "prop": "isRowSelectable",
+        "type": "(row, index)=>boolean",
+        "required": false,
+        "default": "-",
+        "description": "Decide per row whether it may be selected; guards the card's checkbox, select-all and the reported selection."
+      },
+      {
+        "prop": "rowSelectionDisabledReason",
+        "type": "(row, index)=>React.ReactNode",
+        "required": false,
+        "default": "-",
+        "description": "Why a refused row cannot be selected, shown as a tooltip on its disabled but still focusable checkbox."
       },
       {
         "prop": "batchActions",
@@ -12517,6 +12545,13 @@ export const components = [
         "required": false,
         "default": "—",
         "description": "Renders an optional leading icon before the label, useful for signaling the tag's category or status."
+      },
+      {
+        "prop": "as",
+        "type": "React.ElementType",
+        "required": false,
+        "default": "\"span\"",
+        "description": "Render a different element or component; avoid a focusable as together with onRemove, which nests buttons."
       },
       {
         "prop": "children",

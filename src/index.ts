@@ -125,7 +125,7 @@ export type { AccordionProps, AccordionItem } from "../components/navigation/Acc
 export type { AlertProps } from "../components/feedback/Alert";
 export type { AvatarMenuProps } from "../components/data-display/AvatarMenu";
 export type { AvatarProps } from "../components/data-display/Avatar";
-export type { BadgeProps } from "../components/data-display/Badge";
+export type { BadgeProps, BadgeOwnProps } from "../components/data-display/Badge";
 export type { BreadcrumbItem, BreadcrumbProps } from "../components/navigation/Breadcrumb";
 export type { ButtonProps } from "../components/buttons/Button";
 export type { CardProps } from "../components/data-display/Card";
@@ -151,7 +151,7 @@ export type { ComboboxProps, ComboboxOption, ComboboxGroup } from "../components
 export type { Command, CommandPaletteProps } from "../components/overlay/CommandPalette";
 export type { CurrencyOption, CurrencyFieldProps } from "../components/inputs/CurrencyField";
 export type { CurrencyProps } from "../components/inputs/Currency";
-export type { DatatableProps, DatatableQuery, DatatableState, DatatableColumn, DatatableRowAction, DatatableBatchAction, DatatableBatchActionContext, DatatableBatchUpdateDetail, DatatableFilter, DatatableFilterOp, DatatableStringOp, DatatableNumberOp } from "../components/data-display/Datatable";
+export type { DatatableProps, DatatableQuery, DatatableState, DatatableColumn, DatatableRowAction, DatatableBatchAction, DatatableBatchActionContext, DatatableBatchUpdateDetail, DatatableFilter, DatatableFilterOp, DatatableStringOp, DatatableNumberOp, RowOrderContext } from "../components/data-display/Datatable";
 export type { CardGridProps, CardGridQuery, CardGridSort, CardGridFilter, CardGridSortOption, CardGridBatchAction, CardGridBatchActionContext } from "../components/data-display/CardGrid";
 export type { DiffTableProps, DiffTableColumn, DiffOp } from "../components/data-display/DiffTable";
 export type { DatePickerProps } from "../components/inputs/DatePicker";
@@ -190,7 +190,7 @@ export type { Step, StepperProps } from "../components/navigation/Stepper";
 export type { SwitchProps } from "../components/inputs/Switch";
 export type { TableProps, TableColumn } from "../components/data-display/Table";
 export type { TabsProps, TabItem } from "../components/navigation/Tabs";
-export type { TagProps } from "../components/data-display/Tag";
+export type { TagProps, TagOwnProps } from "../components/data-display/Tag";
 export type { TextareaProps } from "../components/inputs/Textarea";
 export type { TimelineItem, TimelineProps } from "../components/data-display/Timeline";
 export type { ToastProps, ToastViewportProps } from "../components/feedback/Toast";
