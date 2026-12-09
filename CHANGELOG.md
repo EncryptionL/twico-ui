@@ -2,6 +2,16 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+# [1.56.0](https://github.com/EncryptionL/twico-ui/compare/v1.55.0...v1.56.0) (2026-12-09)
+
+### Bug Fixes
+
+* close four defects an adversarial review found in the [#570](https://github.com/EncryptionL/twico-ui/issues/570)-[#583](https://github.com/EncryptionL/twico-ui/issues/583) work ([7033f1c](https://github.com/EncryptionL/twico-ui/commit/7033f1c306892b2a6492d87acbbd9637a54dad71))
+
+### Features
+
+* tree-drop context, polymorphic Badge/Tag, CardGrid selection guards, four resize fixes ([df3b1d9](https://github.com/EncryptionL/twico-ui/commit/df3b1d9dc873c560937d8056db654b6d96ed893d)), closes [#570](https://github.com/EncryptionL/twico-ui/issues/570) [#571](https://github.com/EncryptionL/twico-ui/issues/571) [#572](https://github.com/EncryptionL/twico-ui/issues/572) [#573](https://github.com/EncryptionL/twico-ui/issues/573) [#583](https://github.com/EncryptionL/twico-ui/issues/583) [#574](https://github.com/EncryptionL/twico-ui/issues/574) [#582](https://github.com/EncryptionL/twico-ui/issues/582)
+
 # [1.55.0](https://github.com/EncryptionL/twico-ui/compare/v1.54.0...v1.55.0) (2026-11-26)
 
 ### Features
