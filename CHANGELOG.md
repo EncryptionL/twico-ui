@@ -2,6 +2,12 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+# [1.57.0](https://github.com/EncryptionL/twico-ui/compare/v1.56.0...v1.57.0) (2026-12-09)
+
+### Features
+
+* **inputs:** add focusableWhenDisabled to Checkbox, Radio and Switch ([aa78872](https://github.com/EncryptionL/twico-ui/commit/aa78872ab12b94a2f2c1882e58fab6e964b81cb9)), closes [#582](https://github.com/EncryptionL/twico-ui/issues/582) [#582](https://github.com/EncryptionL/twico-ui/issues/582) [#585](https://github.com/EncryptionL/twico-ui/issues/585)
+
 # [1.56.0](https://github.com/EncryptionL/twico-ui/compare/v1.55.0...v1.56.0) (2026-12-09)
 
 ### Bug Fixes
