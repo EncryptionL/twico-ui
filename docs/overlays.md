@@ -164,6 +164,50 @@ child of `.twc-tooltip-wrap` (hover reaches the wrap) with a `not-allowed` curso
 `focusableWhenDisabled`, which renders `aria-disabled` instead of native `disabled` so the trigger stays
 focusable (tooltip reachable by keyboard) while click + `Enter`/`Space` stay blocked.
 
+### The form controls too — `Checkbox` / `Radio` / `Switch` (#585)
+
+`CardGrid` with `selectionPlacement="none"` is an invitation to draw your own selection control, and #582
+started handing `renderCard` the `selectable` / `disabledReason` verdict so a host could act on it. One
+asymmetry survived: the grid's **own** refused checkbox is keyboard-reachable, because `CardGrid` hand-rolls
+`aria-disabled` on it, but a host-drawn one could not be — `disabled` on `Checkbox`/`Radio`/`Switch` was
+always the native attribute, and a natively disabled input is not focusable, so a `Tooltip` around it opens
+on hover and never on focus. The refusal was pointer-only for anyone who drew the control themselves.
+
+All three now take `focusableWhenDisabled`, with the semantics the buttons have carried since #398:
+
+| | `disabled` | `disabled focusableWhenDisabled` |
+| --- | --- | --- |
+| attribute on the input | `disabled` | `aria-disabled="true"` |
+| in the tab order | no | **yes** |
+| toggles on click or Space | no | no |
+| `onChange` fires | no | no |
+| dimmed, `cursor: not-allowed` | yes | yes — `data-disabled` still comes from the prop |
+| native `required` | dropped by the browser | dropped by the component |
+| submitted with its form | no | **yes, when checked and named** |
+
+Two implementation details are deliberate and both are guarded by a test that fails if they are undone.
+
+**The `onChange` guard is load-bearing, not belt-and-braces.** Cancelling the click is what stops the
+toggle — the DOM's cancelled activation steps put the previous checkedness back. React's `onChange` is
+*not* part of that rollback: React synthesises it from the same native `click` and fires it with the
+already-toggled value. With the click guard alone an *uncontrolled* control looks correct while a
+*controlled* one flips the state it had just refused, which is the common case and the one that matters.
+
+**`aria-disabled` is written before `{...rest}`.** `CardGrid` passes `aria-disabled` directly and never
+passes `disabled`, so writing the new attribute after the spread would overwrite the grid's own `true` with
+`undefined` and silently undo #582.
+
+The native `required` goes out with the native `disabled` because a disabled control is barred from
+constraint validation either way; leaving it on would make the form refuse to submit and aim its validation
+bubble at a control the user is not allowed to check. `aria-required` is untouched, so what assistive tech
+reports does not change. The one real divergence from native `disabled` is form submission: a *checked*
+soft-disabled control is still submitted. Dropping `name` would close that gap and break radio-group
+exclusivity — two checked radios in one group — so the name stays and the divergence is documented here.
+
+`CardGrid` keeps its hand-rolled version on purpose. Its pick pad paints a translucent surface of its own,
+so the 0.55 dimming has to sit on the **pad** rather than on the label inside it; passing
+`disabled focusableWhenDisabled` there would dim both and take the pad to 0.30.
+
 ## Handler composition: `{...rest}` must not delete an internal handler (#452)
 
 Five components attached their own handler to the element they also spread `{...rest}` onto, with the spread

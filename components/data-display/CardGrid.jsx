@@ -509,6 +509,12 @@ export function CardGrid(twcProps) {
               // matters most. Checkbox merges a passed aria-describedby onto its own input, so this
               // reaches the control that actually takes focus. Datatable wraps its focusable
               // role="checkbox" span directly, which is the parity the issue asked for.
+              //
+              // #585 made this contract public as Checkbox's `focusableWhenDisabled`, for hosts that draw
+              // their own control. The grid keeps the hand-rolled form on purpose: the pick pad paints its
+              // own translucent surface, so the 0.55 dimming has to sit on the PAD rather than the label
+              // inside it - passing `disabled focusableWhenDisabled` here would dim both and take the pad
+              // to 0.30.
               const pick = box ? (
                 <span className="twc-cardgrid__pick" data-disabled={can ? undefined : ""}>
                   {why != null ? <Tooltip label={why} placement="top">{box}</Tooltip> : box}

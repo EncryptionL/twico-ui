@@ -19,6 +19,8 @@ None identified.
 - [x] **[#454 review 2] the thumb's new colour change was not transitioned** - the OFF/ON split means the thumb's colour now changes, but its `transition` still listed only `transform`, so it snapped at the END of the 220ms slide and the moving thumb carried the old colour for most of every toggle. `background-color` added. `Switch.jsx:44` - fixed 2026-10-07
 - [x] **[#454 review 2] and the guard still could not fail on the pre-fix code** - `tests/tokens-a11y.test.js` reads only `tokens/colors.css`, so reverting `Switch.jsx` to `var(--_accent-fg)` left all of its assertions green and reintroduced the 1.43-1.78:1 dark regression with CI passing. That is the THIRD blind guard in this series, after the #451 token test and the single-tone #454 one. `tests/control-token-call-sites.test.js` is the source guard: it pins the OFF thumb to `--color-control-thumb`, forbids `--_accent-fg` in that rule, pins the ON thumb to `--_accent-fg` under `:checked`, pins the track to `--color-control-track`, and pins the Checkbox/Radio boundary to `--color-control-border`. It fails on the `8a15a0c` blob. `tests/control-token-call-sites.test.js` - fixed 2026-10-07
 
+- [x] **[#585] same as Checkbox** - `focusableWhenDisabled` added for parity. The `:active` thumb-stretch is now scoped away from a refused control, which would otherwise animate a toggle that cannot happen. `Switch.jsx:109` - fixed 2026-12-09
+
 ## Verified OK
 
 - Controlled/uncontrolled mode works (checked/defaultChecked/onChange)

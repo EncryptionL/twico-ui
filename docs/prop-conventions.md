@@ -84,6 +84,11 @@ standardized 2026-06-18; this doc is the source of truth.)
 - **`required` renders a `.twc-field__req` asterisk** on the visible label (and sets `aria-required` on
   the control) across *every* labeled control — including the toggles Checkbox/Radio/Switch (#219), which
   previously only set `aria-required`. No asterisk is drawn when there is no visible `label`.
+- **`focusableWhenDisabled`** is the shared name for "disabled, but still reachable by keyboard": it
+  renders `aria-disabled` in place of the native attribute so a `Tooltip` explaining *why* can be read
+  from the keyboard, while the activation stays blocked. `Button`/`IconButton` since #398,
+  Checkbox/Radio/Switch since #585. See `docs/overlays.md` for the full contract and its two divergences
+  from native `disabled`.
 
 ### A row of fields — `reserveFooter` (#494)
 

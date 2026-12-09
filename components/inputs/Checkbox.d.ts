@@ -14,6 +14,16 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
   size?: "sm" | "md" | "lg";
   /** Color intent. @default "primary" */
   tone?: Tone;
+  /** #585: when `disabled`, stay in the tab order — render `aria-disabled` instead of native
+   *  `disabled` — so a wrapping `Tooltip` explaining *why* the control is refused is reachable by
+   *  keyboard. The toggle is still blocked from pointer and Space, `onChange` never fires, and the
+   *  disabled styling is unchanged. The native `required` attribute is dropped with `disabled` (a
+   *  disabled control is barred from constraint validation either way) while `aria-required` is
+   *  kept, so assistive tech reports what it always did. One divergence from native `disabled`: a
+   *  *checked* soft-disabled control is still submitted with its form, because dropping `name`
+   *  would break radio-group exclusivity. Same contract as `Button`/`IconButton` (#398).
+   *  @default false */
+  focusableWhenDisabled?: boolean;
 }
 
 /**

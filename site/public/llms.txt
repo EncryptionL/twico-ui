@@ -576,6 +576,7 @@ Props:
 - `checked` — `boolean` — Drives the checked state in controlled mode, requiring an onChange handler to keep the input in sync.
 - `defaultChecked` — `boolean` — Sets the initial checked state for uncontrolled usage, after which the input manages its own value internally.
 - `disabled` — `boolean` · default `false` — Blocks interaction and dims the control when true, signaling the option is currently unavailable to the user.
+- `focusableWhenDisabled` — `boolean` · default `false` — Keeps a disabled control in the tab order via aria-disabled, so a Tooltip explaining why it is refused stays keyboard-reachable.
 - `onChange` — `React.ChangeEventHandler<HTMLInputElement>` — Fires on every toggle with the native change event, letting you read the new checked state and update state.
 - `id` — `string` — Sets the input's id used to associate the label, auto-generated when omitted so the click target stays connected.
 - `className` — `string` · default `""` — Appends extra class names to the wrapping label element for custom spacing, alignment, or layout overrides.
@@ -1171,6 +1172,7 @@ Props:
 - `name` — `string` — Form field name submitted with the value.
 - `placeholder` — `string` — Placeholder text shown while the field is empty.
 - `disabled` — `boolean` · default `false` — Disables the control — no interaction and a dimmed appearance.
+- `focusableWhenDisabled` — `boolean` · default `false` — Keeps a disabled control in the tab order via aria-disabled, so a Tooltip explaining why it is refused stays keyboard-reachable.
 - `readOnly` — `boolean` · default `false` — Makes the field non-editable while still focusable/selectable.
 - `required` — `boolean` · default `false` — Marks the field required for native form validation.
 - `autoComplete` — `string` — Browser autocomplete hint (e.g. "email", "off").
@@ -1343,6 +1345,7 @@ Props:
 - `name` — `string` — Form field name submitted with the value.
 - `placeholder` — `string` — Placeholder text shown while the field is empty.
 - `disabled` — `boolean` · default `false` — Disables the control — no interaction and a dimmed appearance.
+- `focusableWhenDisabled` — `boolean` · default `false` — Keeps a disabled control in the tab order via aria-disabled, so a Tooltip explaining why it is refused stays keyboard-reachable.
 - `readOnly` — `boolean` · default `false` — Makes the field non-editable while still focusable/selectable.
 - `required` — `boolean` · default `false` — Marks the field required for native form validation.
 - `autoComplete` — `string` — Browser autocomplete hint (e.g. "email", "off").

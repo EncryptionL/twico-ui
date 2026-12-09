@@ -10,6 +10,7 @@ export const Radio = /*#__PURE__*/ React.forwardRef(function Radio({
   defaultChecked,
   required = false,
   disabled = false,
+  focusableWhenDisabled = false,
   size = "md",
   tone = "primary",
   id,
@@ -17,6 +18,7 @@ export const Radio = /*#__PURE__*/ React.forwardRef(function Radio({
   value,
   className = "",
   onChange,
+  onClick,
   ...rest
 }, ref) {
   const __twcStyles = useScopedStyles("twc-radio-styles", `
@@ -48,7 +50,9 @@ export const Radio = /*#__PURE__*/ React.forwardRef(function Radio({
 }
 .twc-radio__input:checked + .twc-radio__dot { border-color: var(--_accent); }
 .twc-radio__input:checked + .twc-radio__dot::after { transform: scale(1); }
-.twc-radio__input:active + .twc-radio__dot { transform: scale(0.88); }
+/* #585: focusableWhenDisabled leaves the input live enough to focus, so :active still fires on a
+   refused control - without this the press-squish would animate a toggle that cannot happen. */
+.twc-radio__input:active:not([aria-disabled="true"]) + .twc-radio__dot { transform: scale(0.88); }
 .twc-radio__input:focus-visible + .twc-radio__dot { box-shadow: var(--ring); }
 .twc-radio[data-invalid="true"] .twc-radio__dot { border-color: var(--color-danger); }
 .twc-radio__text { display: flex; flex-direction: column; gap: 2px; }
@@ -82,6 +86,31 @@ export const Radio = /*#__PURE__*/ React.forwardRef(function Radio({
 
   const describedBy = [rest["aria-describedby"], error ? errId : null].filter(Boolean).join(" ") || undefined;
 
+  // #585: a disabled control can stay focusable - aria-disabled instead of native disabled - so a
+  // wrapping Tooltip's "why it is refused" reason is reachable from the keyboard. Same contract
+  // Button and IconButton have carried since #398.
+  //
+  // Pointer and Space both reach the control as a click (Enter never toggles a checkbox), so
+  // cancelling the click stops the toggle: the DOM's cancelled activation steps put the previous
+  // checkedness back. React's onChange is NOT part of that rollback - React synthesises it from the
+  // same native click and fires it with the already-toggled value - so it is guarded separately.
+  // Without that second guard a controlled consumer would flip the state it had just refused.
+  const softDisabled = disabled && focusableWhenDisabled;
+
+  function handleClick(e) {
+    if (softDisabled) { e.preventDefault(); return; }
+    onClick?.(e);
+  }
+  function handleChange(e) {
+    if (softDisabled) return;
+    onChange?.(e);
+  }
+  // Substitute a wrapper only when there is something to forward or something to block, so a
+  // controlled `checked` with no onChange still earns React's "field without an onChange handler"
+  // warning instead of having it swallowed by a no-op.
+  const changeHandler = (onChange || softDisabled) ? handleChange : undefined;
+  const clickHandler = (onClick || softDisabled) ? handleClick : undefined;
+
   const control = (
     <label className={`twc-radio ${className}`} data-size={size} data-tone={tone} data-invalid={invalid || undefined} data-disabled={disabled || undefined} htmlFor={fieldId}>
       {__twcStyles}
@@ -94,10 +123,18 @@ export const Radio = /*#__PURE__*/ React.forwardRef(function Radio({
         value={value}
         checked={checked}
         defaultChecked={defaultChecked}
-        disabled={disabled}
-        onChange={onChange}
+        disabled={disabled && !softDisabled}
+        /* Before the spread, so a caller passing aria-disabled directly - as CardGrid does for a
+           refused card (#582) - still wins, exactly as it did before this prop existed. */
+        aria-disabled={softDisabled || undefined}
+        onChange={changeHandler}
+        onClick={clickHandler}
         {...rest}
-        required={required || undefined}
+        /* #585: a natively disabled control is barred from constraint validation, so a soft-disabled
+           one drops the native `required` as well - otherwise the form refuses to submit and points
+           its validation bubble at a control the user is not allowed to check. `aria-required` is
+           left alone, so what assistive tech reports is exactly what it reported before. */
+        required={(required && !softDisabled) || undefined}
         aria-required={required || undefined}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}

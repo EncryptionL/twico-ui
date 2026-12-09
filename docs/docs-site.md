@@ -212,6 +212,16 @@ npm run build     # -> site/dist  (must succeed; it also compiles the library so
   it and the interaction is lost. A case must therefore wait for its route (`waitForSelector` plus a
   short settle) before interacting; the Tooltip case had been passing on timing luck until a batch of
   extra effects tipped it over.
+- **Writing a one-off probe for a prop you just added** (the "targeted interaction tests" half of the
+  §8 bar): two things about this site will each cost you a run.
+  1. **A variation card mounts lazily.** The heading is in the DOM from the start but its `render()`
+     is not, so a locator for anything inside a variation other than the first few will time out.
+     Scroll the variation's `h3` into view and settle before querying it.
+  2. **Toggle inputs are deliberately invisible.** `Checkbox`/`Radio`/`Switch` hide their real
+     `<input>` at `0x0`/`opacity: 0` and paint a sibling `<span>`, so Playwright's default
+     *visible* wait can never match it. Wait for `state: "attached"`, read state through
+     `evaluate(n => n.checked)`, and click the `<label>` (which is what a user clicks anyway).
+  Both were hit while verifying #585.
 - **CI enforcement:** `.github/workflows/interaction.yml` runs **all three** against a `vite preview`
   server on every push/PR to `dev`/`main` that touches the UI (and on manual dispatch), so the §8
   behavioral bar is automated, not just local. (`visual.yml` separately does Playwright pixel diffs.)
