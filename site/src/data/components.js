@@ -5769,7 +5769,7 @@ export const components = [
         "type": "boolean",
         "required": false,
         "default": "true",
-        "description": "Scroll the controlled active row into view when activeRowId changes."
+        "description": "Scroll the controlled active row into view when activeRowId changes; works on a virtualized grid and only in row selection mode."
       },
       {
         "prop": "onCellClick",
@@ -5965,7 +5965,7 @@ export const components = [
         "type": "boolean",
         "required": false,
         "default": "false",
-        "description": "Opt into row virtualization (windowing). Active only when pagination is off (pageSize={0}) and row grouping is not active; otherwise ignored and the table renders normally. Pair with a fixed height. Selection/inline-edit keep working because they key off the row id, not the rendered index."
+        "description": "Opt into row virtualization (windowing). Independent of pagination - a paginated grid windows within its current page - but still ignored while row grouping is active. Pair with a fixed height. Selection/inline-edit keep working because they key off the row id, not the rendered index."
       },
       {
         "prop": "overscan",

@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":3,"namespace":"TwicoUiDesignSystem_f2f16a","components":[{"name":"Breadcrumb","sourcePath":"components/navigation/Breadcrumb.jsx"},{"name":"Button","sourcePath":"components/buttons/Button.jsx"},{"name":"IconButton","sourcePath":"components/buttons/IconButton.jsx"},{"name":"Carousel","sourcePath":"components/data-display/Carousel.jsx"},{"name":"Chart","sourcePath":"components/data-display/Chart.jsx"},{"name":"ColorPicker","sourcePath":"components/inputs/ColorPicker.jsx"},{"name":"CommandPalette","sourcePath":"components/overlay/CommandPalette.jsx"},{"name":"Avatar","sourcePath":"components/data-display/Avatar.jsx"},{"name":"AvatarMenu","sourcePath":"components/data-display/AvatarMenu.jsx"},{"name":"Badge","sourcePath":"components/data-display/Badge.jsx"},{"name":"Card","sourcePath":"components/data-display/Card.jsx"},{"name":"Tag","sourcePath":"components/data-display/Tag.jsx"},{"name":"Datatable","sourcePath":"components/data-display/Datatable.jsx"},{"name":"DateRangePicker","sourcePath":"components/inputs/DateRangePicker.jsx"},{"name":"DatePicker","sourcePath":"components/inputs/DatePicker.jsx"},{"name":"Divider","sourcePath":"components/layout/Divider.jsx"},{"name":"Drawer","sourcePath":"components/overlay/Drawer.jsx"},{"name":"EmptyState","sourcePath":"components/feedback/EmptyState.jsx"},{"name":"Alert","sourcePath":"components/feedback/Alert.jsx"},{"name":"Progress","sourcePath":"components/feedback/Progress.jsx"},{"name":"Skeleton","sourcePath":"components/feedback/Skeleton.jsx"},{"name":"Spinner","sourcePath":"components/feedback/Spinner.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"ToastViewport","sourcePath":"components/feedback/Toast.jsx"},{"name":"FileUpload","sourcePath":"components/inputs/FileUpload.jsx"},{"name":"CURRENCIES","sourcePath":"components/inputs/Currency.jsx"},{"name":"CURRENCY_OPTIONS","sourcePath":"components/inputs/Currency.jsx"},{"name":"Currency","sourcePath":"components/inputs/Currency.jsx"},{"name":"CurrencyField","sourcePath":"components/inputs/CurrencyField.jsx"},{"name":"Input","sourcePath":"components/inputs/Input.jsx"},{"name":"Textarea","sourcePath":"components/inputs/Textarea.jsx"},{"name":"Kanban","sourcePath":"components/data-display/Kanban.jsx"},{"name":"List","sourcePath":"components/data-display/List.jsx"},{"name":"Navbar","sourcePath":"components/navigation/Navbar.jsx"},{"name":"Accordion","sourcePath":"components/navigation/Accordion.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Dialog","sourcePath":"components/overlay/Dialog.jsx"},{"name":"Menu","sourcePath":"components/overlay/Menu.jsx"},{"name":"Tooltip","sourcePath":"components/overlay/Tooltip.jsx"},{"name":"Popover","sourcePath":"components/overlay/Popover.jsx"},{"name":"Rating","sourcePath":"components/inputs/Rating.jsx"},{"name":"Combobox","sourcePath":"components/inputs/Combobox.jsx"},{"name":"MultiSelect","sourcePath":"components/inputs/MultiSelect.jsx"},{"name":"Select","sourcePath":"components/inputs/Select.jsx"},{"name":"Sidebar","sourcePath":"components/navigation/Sidebar.jsx"},{"name":"Slider","sourcePath":"components/inputs/Slider.jsx"},{"name":"Stat","sourcePath":"components/data-display/Stat.jsx"},{"name":"Stepper","sourcePath":"components/navigation/Stepper.jsx"},{"name":"Pagination","sourcePath":"components/data-display/Pagination.jsx"},{"name":"Table","sourcePath":"components/data-display/Table.jsx"},{"name":"Timeline","sourcePath":"components/data-display/Timeline.jsx"},{"name":"Checkbox","sourcePath":"components/inputs/Checkbox.jsx"},{"name":"Radio","sourcePath":"components/inputs/Radio.jsx"},{"name":"Switch","sourcePath":"components/inputs/Switch.jsx"},{"name":"TreeView","sourcePath":"components/navigation/TreeView.jsx"}],"sourceHashes":{"components/TwicoProvider.jsx":"62b3dee5a483","components/buttons/Button.jsx":"cba4ca6bac13","components/buttons/IconButton.jsx":"9625cb6f6231","components/buttons/ToggleGroup.jsx":"dfd6ec02e607","components/data-display/Avatar.jsx":"19fb80348fc4","components/data-display/AvatarMenu.jsx":"88d8f92a0e72","components/data-display/Badge.jsx":"ed2b004fe902","components/data-display/Boxplot.jsx":"2238629e229e","components/data-display/BubbleChart.jsx":"7e5e9c5f55a8","components/data-display/Candlestick.jsx":"aeb17bb3a03c","components/data-display/Card.jsx":"2a04c008b8a7","components/data-display/CardGrid.jsx":"b2eb237bd4e7","components/data-display/Carousel.jsx":"663301f5f002","components/data-display/Chart.jsx":"ed918e115072","components/data-display/Datatable.jsx":"0a73be52207e","components/data-display/DiffTable.jsx":"556beb2d7089","components/data-display/DonutChart.jsx":"2acda70aae2b","components/data-display/FunnelChart.jsx":"3794f273e39b","components/data-display/Gauge.jsx":"9cf38a78f6c3","components/data-display/Heatmap.jsx":"674d25706b6b","components/data-display/Image.jsx":"79c72470804e","components/data-display/ImageViewer.jsx":"c0e5bd3a59ef","components/data-display/Kanban.jsx":"c1c54a97fa4b","components/data-display/List.jsx":"4b911e7e6211","components/data-display/Pagination.jsx":"d416e6d6435b","components/data-display/PieChart.jsx":"0ba2bb0aceef","components/data-display/PolarAreaChart.jsx":"62e59743dd72","components/data-display/RadarChart.jsx":"47e2064bebc3","components/data-display/RangeChart.jsx":"036f8a9b1ce1","components/data-display/ScatterChart.jsx":"d24f08403615","components/data-display/Sparkline.jsx":"12e9c8142f7d","components/data-display/Stat.jsx":"2fa0e2d767f0","components/data-display/Table.jsx":"83b2fb40d7b6","components/data-display/Tag.jsx":"74b31562c55f","components/data-display/Timeline.jsx":"8d43346e2b60","components/data-display/Treemap.jsx":"669553f2c7d3","components/feedback/Alert.jsx":"bfeea0edbf52","components/feedback/EmptyState.jsx":"1e1093812348","components/feedback/Progress.jsx":"24b5c2cca6b0","components/feedback/Skeleton.jsx":"1e6493f826fd","components/feedback/Spinner.jsx":"ac147d577015","components/feedback/Toast.jsx":"09486e872aa9","components/feedback/ToastProvider.jsx":"60da6c16b038","components/inputs/Checkbox.jsx":"fd991f217462","components/inputs/ColorPicker.jsx":"deae0cb20d21","components/inputs/Combobox.jsx":"693e0ffdb064","components/inputs/Currency.jsx":"186e8743dfc7","components/inputs/CurrencyField.jsx":"6117a20400b6","components/inputs/DatePicker.jsx":"e4efd6090473","components/inputs/DateRangePicker.jsx":"d9d283b9e420","components/inputs/DateTimePicker.jsx":"10eb35093dbd","components/inputs/Field.jsx":"ba5ab4960818","components/inputs/FieldRow.jsx":"a44ad0193fe9","components/inputs/FileUpload.jsx":"a592a63ebacb","components/inputs/FilterBar.jsx":"df6872b9005d","components/inputs/Form.jsx":"36b87e621b74","components/inputs/Input.jsx":"519e936f4099","components/inputs/Label.jsx":"dfdad32670fd","components/inputs/MultiSelect.jsx":"d9acf11680a5","components/inputs/Radio.jsx":"d499663673fb","components/inputs/RadioGroup.jsx":"40bb7800dc90","components/inputs/Rating.jsx":"eb841fc84469","components/inputs/Select.jsx":"17de649cfc27","components/inputs/Slider.jsx":"a6937b91154b","components/inputs/Switch.jsx":"0db034bc6737","components/inputs/Textarea.jsx":"6b6f8f5d2642","components/inputs/TimePicker.jsx":"f3c3ee758f8f","components/layout/AppShell.jsx":"6d922b91f5ba","components/layout/Box.jsx":"724003a42299","components/layout/ColorSchemeScript.jsx":"d26533a93034","components/layout/Container.jsx":"baa21c063fe4","components/layout/Divider.jsx":"eb122a52126f","components/layout/Grid.jsx":"cac42c569080","components/layout/Portal.jsx":"4760a37d634a","components/layout/Stack.jsx":"b0045c78a736","components/layout/ThemeProvider.jsx":"5939adede045","components/layout/VisuallyHidden.jsx":"57ea77870c8d","components/navigation/Accordion.jsx":"620239f7f59d","components/navigation/Anchor.jsx":"e5c9a898a0d7","components/navigation/Breadcrumb.jsx":"81da7c00cd34","components/navigation/Navbar.jsx":"8102bd5a45d7","components/navigation/Sidebar.jsx":"381c26969813","components/navigation/Stepper.jsx":"60ba7ccbd1c8","components/navigation/Tabs.jsx":"c8931a9dc92f","components/navigation/TreeView.jsx":"ea74f166fbe5","components/overlay/CommandPalette.jsx":"9d90aa90091d","components/overlay/Dialog.jsx":"87c40d5fc8ed","components/overlay/Drawer.jsx":"9ee607766262","components/overlay/Menu.jsx":"2c9ec395a8e0","components/overlay/Popover.jsx":"fa5d8e2b7023","components/overlay/Tooltip.jsx":"0c81df406763","components/typography/Code.jsx":"a6a74f93cb2b","components/typography/Heading.jsx":"851279ac7563","components/typography/Kbd.jsx":"ff96e9dbdbe0","components/typography/Pre.jsx":"97379158f0ce","components/typography/Text.jsx":"0c8ada482c42","src/index.ts":"8853b7c5495c"},"inlinedExternals":[],"builtBy":"scripts/gen-ds-bundle.mjs"} */
+/* @ds-bundle: {"format":3,"namespace":"TwicoUiDesignSystem_f2f16a","components":[{"name":"Breadcrumb","sourcePath":"components/navigation/Breadcrumb.jsx"},{"name":"Button","sourcePath":"components/buttons/Button.jsx"},{"name":"IconButton","sourcePath":"components/buttons/IconButton.jsx"},{"name":"Carousel","sourcePath":"components/data-display/Carousel.jsx"},{"name":"Chart","sourcePath":"components/data-display/Chart.jsx"},{"name":"ColorPicker","sourcePath":"components/inputs/ColorPicker.jsx"},{"name":"CommandPalette","sourcePath":"components/overlay/CommandPalette.jsx"},{"name":"Avatar","sourcePath":"components/data-display/Avatar.jsx"},{"name":"AvatarMenu","sourcePath":"components/data-display/AvatarMenu.jsx"},{"name":"Badge","sourcePath":"components/data-display/Badge.jsx"},{"name":"Card","sourcePath":"components/data-display/Card.jsx"},{"name":"Tag","sourcePath":"components/data-display/Tag.jsx"},{"name":"Datatable","sourcePath":"components/data-display/Datatable.jsx"},{"name":"DateRangePicker","sourcePath":"components/inputs/DateRangePicker.jsx"},{"name":"DatePicker","sourcePath":"components/inputs/DatePicker.jsx"},{"name":"Divider","sourcePath":"components/layout/Divider.jsx"},{"name":"Drawer","sourcePath":"components/overlay/Drawer.jsx"},{"name":"EmptyState","sourcePath":"components/feedback/EmptyState.jsx"},{"name":"Alert","sourcePath":"components/feedback/Alert.jsx"},{"name":"Progress","sourcePath":"components/feedback/Progress.jsx"},{"name":"Skeleton","sourcePath":"components/feedback/Skeleton.jsx"},{"name":"Spinner","sourcePath":"components/feedback/Spinner.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"ToastViewport","sourcePath":"components/feedback/Toast.jsx"},{"name":"FileUpload","sourcePath":"components/inputs/FileUpload.jsx"},{"name":"CURRENCIES","sourcePath":"components/inputs/Currency.jsx"},{"name":"CURRENCY_OPTIONS","sourcePath":"components/inputs/Currency.jsx"},{"name":"Currency","sourcePath":"components/inputs/Currency.jsx"},{"name":"CurrencyField","sourcePath":"components/inputs/CurrencyField.jsx"},{"name":"Input","sourcePath":"components/inputs/Input.jsx"},{"name":"Textarea","sourcePath":"components/inputs/Textarea.jsx"},{"name":"Kanban","sourcePath":"components/data-display/Kanban.jsx"},{"name":"List","sourcePath":"components/data-display/List.jsx"},{"name":"Navbar","sourcePath":"components/navigation/Navbar.jsx"},{"name":"Accordion","sourcePath":"components/navigation/Accordion.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Dialog","sourcePath":"components/overlay/Dialog.jsx"},{"name":"Menu","sourcePath":"components/overlay/Menu.jsx"},{"name":"Tooltip","sourcePath":"components/overlay/Tooltip.jsx"},{"name":"Popover","sourcePath":"components/overlay/Popover.jsx"},{"name":"Rating","sourcePath":"components/inputs/Rating.jsx"},{"name":"Combobox","sourcePath":"components/inputs/Combobox.jsx"},{"name":"MultiSelect","sourcePath":"components/inputs/MultiSelect.jsx"},{"name":"Select","sourcePath":"components/inputs/Select.jsx"},{"name":"Sidebar","sourcePath":"components/navigation/Sidebar.jsx"},{"name":"Slider","sourcePath":"components/inputs/Slider.jsx"},{"name":"Stat","sourcePath":"components/data-display/Stat.jsx"},{"name":"Stepper","sourcePath":"components/navigation/Stepper.jsx"},{"name":"Pagination","sourcePath":"components/data-display/Pagination.jsx"},{"name":"Table","sourcePath":"components/data-display/Table.jsx"},{"name":"Timeline","sourcePath":"components/data-display/Timeline.jsx"},{"name":"Checkbox","sourcePath":"components/inputs/Checkbox.jsx"},{"name":"Radio","sourcePath":"components/inputs/Radio.jsx"},{"name":"Switch","sourcePath":"components/inputs/Switch.jsx"},{"name":"TreeView","sourcePath":"components/navigation/TreeView.jsx"}],"sourceHashes":{"components/TwicoProvider.jsx":"62b3dee5a483","components/buttons/Button.jsx":"cba4ca6bac13","components/buttons/IconButton.jsx":"9625cb6f6231","components/buttons/ToggleGroup.jsx":"dfd6ec02e607","components/data-display/Avatar.jsx":"19fb80348fc4","components/data-display/AvatarMenu.jsx":"88d8f92a0e72","components/data-display/Badge.jsx":"ed2b004fe902","components/data-display/Boxplot.jsx":"2238629e229e","components/data-display/BubbleChart.jsx":"7e5e9c5f55a8","components/data-display/Candlestick.jsx":"aeb17bb3a03c","components/data-display/Card.jsx":"2a04c008b8a7","components/data-display/CardGrid.jsx":"b2eb237bd4e7","components/data-display/Carousel.jsx":"663301f5f002","components/data-display/Chart.jsx":"ed918e115072","components/data-display/Datatable.jsx":"245d024c0862","components/data-display/DiffTable.jsx":"556beb2d7089","components/data-display/DonutChart.jsx":"2acda70aae2b","components/data-display/FunnelChart.jsx":"3794f273e39b","components/data-display/Gauge.jsx":"9cf38a78f6c3","components/data-display/Heatmap.jsx":"674d25706b6b","components/data-display/Image.jsx":"79c72470804e","components/data-display/ImageViewer.jsx":"c0e5bd3a59ef","components/data-display/Kanban.jsx":"c1c54a97fa4b","components/data-display/List.jsx":"4b911e7e6211","components/data-display/Pagination.jsx":"d416e6d6435b","components/data-display/PieChart.jsx":"0ba2bb0aceef","components/data-display/PolarAreaChart.jsx":"62e59743dd72","components/data-display/RadarChart.jsx":"47e2064bebc3","components/data-display/RangeChart.jsx":"036f8a9b1ce1","components/data-display/ScatterChart.jsx":"d24f08403615","components/data-display/Sparkline.jsx":"12e9c8142f7d","components/data-display/Stat.jsx":"2fa0e2d767f0","components/data-display/Table.jsx":"83b2fb40d7b6","components/data-display/Tag.jsx":"74b31562c55f","components/data-display/Timeline.jsx":"8d43346e2b60","components/data-display/Treemap.jsx":"669553f2c7d3","components/feedback/Alert.jsx":"bfeea0edbf52","components/feedback/EmptyState.jsx":"1e1093812348","components/feedback/Progress.jsx":"24b5c2cca6b0","components/feedback/Skeleton.jsx":"1e6493f826fd","components/feedback/Spinner.jsx":"ac147d577015","components/feedback/Toast.jsx":"09486e872aa9","components/feedback/ToastProvider.jsx":"60da6c16b038","components/inputs/Checkbox.jsx":"fd991f217462","components/inputs/ColorPicker.jsx":"deae0cb20d21","components/inputs/Combobox.jsx":"693e0ffdb064","components/inputs/Currency.jsx":"186e8743dfc7","components/inputs/CurrencyField.jsx":"6117a20400b6","components/inputs/DatePicker.jsx":"e4efd6090473","components/inputs/DateRangePicker.jsx":"d9d283b9e420","components/inputs/DateTimePicker.jsx":"10eb35093dbd","components/inputs/Field.jsx":"ba5ab4960818","components/inputs/FieldRow.jsx":"a44ad0193fe9","components/inputs/FileUpload.jsx":"a592a63ebacb","components/inputs/FilterBar.jsx":"df6872b9005d","components/inputs/Form.jsx":"36b87e621b74","components/inputs/Input.jsx":"519e936f4099","components/inputs/Label.jsx":"dfdad32670fd","components/inputs/MultiSelect.jsx":"d9acf11680a5","components/inputs/Radio.jsx":"d499663673fb","components/inputs/RadioGroup.jsx":"40bb7800dc90","components/inputs/Rating.jsx":"eb841fc84469","components/inputs/Select.jsx":"17de649cfc27","components/inputs/Slider.jsx":"a6937b91154b","components/inputs/Switch.jsx":"0db034bc6737","components/inputs/Textarea.jsx":"6b6f8f5d2642","components/inputs/TimePicker.jsx":"f3c3ee758f8f","components/layout/AppShell.jsx":"6d922b91f5ba","components/layout/Box.jsx":"724003a42299","components/layout/ColorSchemeScript.jsx":"d26533a93034","components/layout/Container.jsx":"baa21c063fe4","components/layout/Divider.jsx":"eb122a52126f","components/layout/Grid.jsx":"cac42c569080","components/layout/Portal.jsx":"4760a37d634a","components/layout/Stack.jsx":"b0045c78a736","components/layout/ThemeProvider.jsx":"5939adede045","components/layout/VisuallyHidden.jsx":"57ea77870c8d","components/navigation/Accordion.jsx":"620239f7f59d","components/navigation/Anchor.jsx":"e5c9a898a0d7","components/navigation/Breadcrumb.jsx":"81da7c00cd34","components/navigation/Navbar.jsx":"8102bd5a45d7","components/navigation/Sidebar.jsx":"381c26969813","components/navigation/Stepper.jsx":"60ba7ccbd1c8","components/navigation/Tabs.jsx":"c8931a9dc92f","components/navigation/TreeView.jsx":"ea74f166fbe5","components/overlay/CommandPalette.jsx":"9d90aa90091d","components/overlay/Dialog.jsx":"87c40d5fc8ed","components/overlay/Drawer.jsx":"9ee607766262","components/overlay/Menu.jsx":"2c9ec395a8e0","components/overlay/Popover.jsx":"fa5d8e2b7023","components/overlay/Tooltip.jsx":"0c81df406763","components/typography/Code.jsx":"a6a74f93cb2b","components/typography/Heading.jsx":"851279ac7563","components/typography/Kbd.jsx":"ff96e9dbdbe0","components/typography/Pre.jsx":"97379158f0ce","components/typography/Text.jsx":"0c8ada482c42","src/index.ts":"8853b7c5495c"},"inlinedExternals":[],"builtBy":"scripts/gen-ds-bundle.mjs"} */
 "use strict";
 "use client";
 var TwicoUiDesignSystem_f2f16a = (() => {
@@ -11626,13 +11626,20 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       if (el) el.focus();
     });
     const estRowH = dragRowH ?? rowHeight ?? (density === "compact" ? 36 : density === "comfortable" ? 56 : 44);
-    const virtualizing = virtualized && !paginated && !activeGroupBy.length && !loading;
+    const virtualizing = virtualized && !activeGroupBy.length && !loading;
+    if (virtualized && activeGroupBy.length) {
+      warnOnce(
+        "Datatable.virtualized-grouping",
+        "Datatable: `virtualized` is inactive while rows are grouped (by " + activeGroupBy.join(", ") + ") because group rows have variable height. Clear the grouping - including any `grouping` in a restored `stateKey` snapshot - to window the rows."
+      );
+    }
     import_react.default.useEffect(() => {
       if (!virtualizing) return;
       const el = scrollRef.current;
       if (!el) return;
       const measure = () => setViewportH(el.clientHeight);
       measure();
+      setScrollTop(el.scrollTop);
       const ro = window.ResizeObserver ? new ResizeObserver(measure) : null;
       if (ro) ro.observe(el);
       return () => ro && ro.disconnect();
@@ -11682,14 +11689,29 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       if (start > end) start = end;
       return { start, end, padTop: offsets[start], padBottom: Math.max(0, totalH - offsets[end]) };
     }, [virtualizing, offsets, middleRows.length, vh, scrollTop, overscan]);
+    const offsetsRef = import_react.default.useRef(offsets);
+    offsetsRef.current = offsets;
+    const midIndexRef = import_react.default.useRef(keyIndexMid);
+    midIndexRef.current = keyIndexMid;
+    const scrollRowKeyIntoView = (key, block) => {
+      const sc = scrollRef.current, off = offsetsRef.current;
+      if (!sc || !off) return false;
+      const mi = midIndexRef.current.get(key);
+      if (mi == null || off[mi] == null) return false;
+      sc.scrollTop = Math.max(0, off[mi] - headH);
+      return true;
+    };
     import_react.default.useLayoutEffect(() => {
       if (!virtualizing) return;
       const el = scrollRef.current;
       if (!el) return;
       let changed = false;
+      const measured = /* @__PURE__ */ new Map();
       for (const tr of el.querySelectorAll("tr[data-vrow]")) {
         const key = tr.getAttribute("data-vrow");
-        const h = tr.offsetHeight;
+        measured.set(key, (measured.get(key) || 0) + tr.offsetHeight);
+      }
+      for (const [key, h] of measured) {
         if (h > 0 && rowHRef.current.get(key) !== h) {
           rowHRef.current.set(key, h);
           changed = true;
@@ -11697,6 +11719,21 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       }
       if (changed) setMeasureTick((t) => t + 1);
     });
+    const pageScrollSigRef = import_react.default.useRef(null);
+    import_react.default.useEffect(() => {
+      if (!virtualizing || !paginated) {
+        pageScrollSigRef.current = null;
+        return;
+      }
+      const sig = pageVal + ":" + sizeVal;
+      if (pageScrollSigRef.current === sig) return;
+      const first = pageScrollSigRef.current === null;
+      pageScrollSigRef.current = sig;
+      if (first) return;
+      const el = scrollRef.current;
+      if (el) el.scrollTop = 0;
+      setScrollTop(0);
+    }, [virtualizing, paginated, pageVal, sizeVal]);
     const onServerChangeRef = import_react.default.useRef(onServerChange);
     onServerChangeRef.current = onServerChange;
     import_react.default.useEffect(() => {
@@ -11972,15 +12009,30 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
     }
     function focusCell(r2, c, opts) {
       const el = gridRef.current?.querySelector(`.twc-dt__td[data-r="${r2}"][data-c="${c}"]`);
-      if (!el) return;
+      if (!el) return false;
       if (cellNavigation === "widget" && !(opts && opts.cell)) {
         const w = dtCellWidgets(el);
         if (w.length === 1) {
           w[0].focus();
-          return;
+          return true;
         }
       }
       el.focus();
+      return true;
+    }
+    function focusCellWindowed(r2, c) {
+      if (focusCell(r2, c)) return;
+      if (!virtualizing || leafRows[r2] == null) return;
+      const rk = keyOf(leafRows[r2], r2);
+      if (!scrollRowKeyIntoView(rk)) return;
+      let tries = 0;
+      const land = () => {
+        if (focusCell(r2, c) || tries >= 30) return;
+        tries += 1;
+        scrollRowKeyIntoView(rk);
+        requestAnimationFrame(land);
+      };
+      requestAnimationFrame(land);
     }
     function onGridBlur(e) {
       if (!interacting) return;
@@ -12101,7 +12153,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       if (handled) {
         e.preventDefault();
         setFocus({ r: r2, c });
-        focusCell(r2, c);
+        focusCellWindowed(r2, c);
         if (selectionMode === "cell") {
           const nk = keyOf(leafRows[r2], r2), col = ordered[c];
           if (col) {
@@ -12146,19 +12198,29 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
     }, [selKeys, selectedRows]);
     const revealRowRi = activeRowVal != null ? keyIndex.get(activeRowVal) : void 0;
     import_react.default.useEffect(() => {
-      if (!activeRowControlled || !scrollActiveRowIntoView || activeRowId == null) return;
-      const el = gridRef.current && gridRef.current.querySelector('.twc-dt__row[data-active="true"]');
-      if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
-    }, [activeRowId, activeRowControlled, scrollActiveRowIntoView, revealRowRi, loading]);
+      if (!activeRowControlled || !scrollActiveRowIntoView || activeRowId == null) return void 0;
+      if (selectionMode !== "row") return void 0;
+      let raf = 0, tries = 0;
+      const reveal = () => {
+        const el = gridRef.current && gridRef.current.querySelector('.twc-dt__row[data-active="true"]');
+        if (el) {
+          if (el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+          return;
+        }
+        if (!virtualizing || tries >= 30) return;
+        tries += 1;
+        if (scrollRowKeyIntoView(activeRowVal)) raf = requestAnimationFrame(reveal);
+      };
+      reveal();
+      return () => {
+        if (raf) cancelAnimationFrame(raf);
+      };
+    }, [activeRowId, activeRowControlled, scrollActiveRowIntoView, revealRowRi, loading, selectionMode, virtualizing]);
     const revealOn = !!scrollActiveCellIntoView;
     const revealBlock = scrollActiveCellIntoView && typeof scrollActiveCellIntoView === "object" && scrollActiveCellIntoView.block === "center" ? "center" : "nearest";
     const revealInline = scrollActiveCellIntoView && typeof scrollActiveCellIntoView === "object" && scrollActiveCellIntoView.inline === "center" ? "center" : "nearest";
     const revealRi = activeCellVal ? keyIndex.get(activeCellVal.key) : void 0;
     const revealCi = activeCellVal ? cellColIndex(activeCellVal.field) : -1;
-    const revealOffsetsRef = import_react.default.useRef(offsets);
-    revealOffsetsRef.current = offsets;
-    const revealMidRef = import_react.default.useRef(keyIndexMid);
-    revealMidRef.current = keyIndexMid;
     import_react.default.useEffect(() => {
       if (!revealOn || !activeCellVal) return void 0;
       const block = revealBlock, inline = revealInline;
@@ -12190,9 +12252,9 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
             } else if (tR.left < scR.left + leftInset) sc.scrollLeft -= scR.left + leftInset - tR.left;
             else if (tR.right > scR.right - rightInset) sc.scrollLeft += tR.right - (scR.right - rightInset);
           }
-        } else if (virtualizing && revealOffsetsRef.current) {
-          const off = revealOffsetsRef.current;
-          const mi = revealMidRef.current.get(activeCellVal.key);
+        } else if (virtualizing && offsetsRef.current) {
+          const off = offsetsRef.current;
+          const mi = midIndexRef.current.get(activeCellVal.key);
           if (mi != null && off[mi] != null && tries < 30) {
             tries += 1;
             sc.scrollTop = Math.max(0, off[mi] - (block === "center" ? sc.clientHeight / 2 : headH));
@@ -13385,7 +13447,15 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
             ]
           }
         ),
-        open && detail != null ? /* @__PURE__ */ jsx("tr", { className: "twc-dt__detail-row", role: "row", children: /* @__PURE__ */ jsx("td", { id: `${gridId}-detail-${ri}`, className: "twc-dt__detail-cell", role: "gridcell", colSpan: totalCols, style: { maxWidth: "none" }, children: detail }) }) : null
+        open && detail != null ? /* @__PURE__ */ jsx(
+          "tr",
+          {
+            className: "twc-dt__detail-row",
+            role: "row",
+            "data-vrow": virtualizing && midIdx != null ? String(k) : void 0,
+            children: /* @__PURE__ */ jsx("td", { id: `${gridId}-detail-${ri}`, className: "twc-dt__detail-cell", role: "gridcell", colSpan: totalCols, style: { maxWidth: "none" }, children: detail })
+          }
+        ) : null
       ] }, (pinSide ? "p-" : "") + k);
     }
     function renderPivot() {
