@@ -1,6 +1,6 @@
 # Twico UI
 
-A **free**, modern, themeable **React** component library — 61 components with **dark mode**, motion, and accessibility built in. No runtime CSS framework required: components are styled with CSS custom properties (design tokens), so they theme by overriding variables and work great alongside Tailwind or plain CSS.
+A **free**, modern, themeable **React** component library — 84 components with **dark mode**, motion, and accessibility built in. No runtime CSS framework required: components are styled with CSS custom properties (design tokens), so they theme by overriding variables and work great alongside Tailwind or plain CSS.
 
 📖 **[Documentation, live demos & prop reference → encryptionl.github.io/twico-ui](https://encryptionl.github.io/twico-ui/)** — the docs site supersedes reading `dist/index.d.ts`. · **[Changelog](./CHANGELOG.md)**
 

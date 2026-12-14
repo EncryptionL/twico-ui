@@ -9,7 +9,9 @@ name: Deploy docs site
 # the React <VersionSelector/> in its navbar. Each released minor is ALSO rebuilt from
 # its git tag into a frozen snapshot under "/twico-ui/v<minor>/", and the standalone
 # version-switcher.js is injected into those snapshots (their tags predate the React
-# selector). Both read /twico-ui/versions.json. See docs/docs-site.md.
+# selector). Both read the ROOT /twico-ui/versions.json: the standalone switcher hard-codes
+# that path, and each snapshot's own copy is overwritten with the root one after it builds,
+# because the React selector resolves the file against its own base. See docs/docs-site.md.
 on:
   push:
     branches:
@@ -89,6 +91,17 @@ jobs:
               if [ ! -f "$wt/site/src/components/VersionSelector.jsx" ]; then
                 sed -i 's#</body>#<script src="/twico-ui/version-switcher.js" defer></script></body>#' "$DIST/v$ver/index.html"
               fi
+              # The React <VersionSelector/> resolves versions.json against ITS OWN base - BASE_URL is
+              # inlined at build time - so a snapshot was reading the copy frozen at its tag, not the
+              # live manifest. Two consequences, both visible on the published site: it advertised
+              # versions this deploy no longer publishes (every roll leaves another dead link), and,
+              # because a snapshot's frozen manifest cannot list the snapshot itself, the page matched
+              # the root entry and labelled itself "Latest" - with that option marked current, so
+              # clicking it did nothing and there was no way back to the live docs. Overwriting with the
+              # root manifest makes the "single source of truth" the docs already claim actually true.
+              cp "$DIST/versions.json" "$DIST/v$ver/versions.json" || \
+                echo "::warning title=docs snapshot v$ver::root versions.json missing - switcher left frozen"
+
             else
               echo "::warning title=docs snapshot v$ver::build from $tag failed — skipping this version"
             fi
