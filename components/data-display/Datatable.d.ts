@@ -772,20 +772,74 @@ export type DatatableFilterOp = DatatableStringOp | DatatableNumberOp | Datatabl
  *  the ordinary precedence of every language and every spreadsheet — so
  *  `name~A · and type=C · or name~B · and type=C` means `(A and C) or (B and C)`. That shape is the
  *  reason the field exists: a single grid-wide connective can only express `A and B and C` or
- *  `A or B or C`, and "a name containing A or B, all of type C" is neither. There is no nesting and
- *  no grouping UI; `(A or B) and C` is written in its distributed form.
+ *  `A or B or C`, and "a name containing A or B, all of type C" is neither. #598 adds brackets on
+ *  top of this, for the shapes precedence alone cannot reach - see `DatatableFilterGroup`.
  *  #596: because the connective describes the join to the clause *before* it, dropping a clause also
  *  drops the connective that opened its branch — so wherever the grid drops one (a `filterable: false`
  *  column, per #523) the next clause inherits it, unless that clause already opened a branch of its own
  *  with an `or`. Without that, `A or (B and C)` would collapse to `A and C` when B is dropped: a
- *  different and narrower question, with nothing on screen to explain the missing rows. */
+ *  different and narrower question, with nothing on screen to explain the missing rows.
+ *
+ *  #598: on a **group**, the same field joins that whole bracket to its previous sibling. Inside a
+ *  group there is no per-child connective — the group's `conjunction` joins all of its children. */
 export type DatatableFilterConnective = { logic?: "and" | "or" };
-/** A single active filter — the value shape is discriminated by `op`. */
+/**
+ * #600: exclude rather than include. `negate` sits on the NODE, not on the connective — **Except**
+ * is the UI label for `and` + negated, and `Or not` falls out of the same field for free.
+ *
+ * Modelling it as a third `logic` value would work for a flat list and stop composing the moment a
+ * GROUP needs negating, which is where most of the value is: excluding a whole bracketed set in one
+ * gesture is what brackets are for.
+ *
+ * **Server note — the trap.** `NOT (name ILIKE '%alpha%')` is `NULL` when `name` is `NULL`, and
+ * `NULL` is not true, so the row is dropped. The same goes for `NOT IN`. A user writing "except name
+ * contains alpha" means to *keep* rows with no name — they plainly do not contain alpha — so the
+ * negated predicate wants to be `(expr IS NULL OR NOT (<predicate>))`, not a bare `NOT`. The symptom
+ * (rows quietly missing from an exclusion) is hard to attribute, and every host gets it wrong
+ * independently. twico's own engines follow that rule, with one exception: an `isAnyOf` list that
+ * explicitly names the empty value excludes blanks, because that is what the user asked for.
+ */
+export type DatatableFilterNegation = { negate?: boolean };
+/** A single active filter clause — the value shape is discriminated by `op`. This is what the
+ *  **wire** carries: `onServerChange`'s `query.filters` is always a flat array of these, groups
+ *  distributed away (see `DatatableFilterGroup`). */
 export type DatatableFilter = (
   | { field: string; op: "isAnyOf"; value: string[] }
   | { field: string; op: "isEmpty" | "isNotEmpty"; value?: undefined }
   | { field: string; op: Exclude<DatatableFilterOp, "isAnyOf" | "isEmpty" | "isNotEmpty">; value: string }
-) & DatatableFilterConnective;
+) & DatatableFilterConnective & DatatableFilterNegation;
+/**
+ * #598: a bracketed set of conditions joined by one connective, which then joins *its* siblings as
+ * a unit. This is what makes `(A or B) and C` writable.
+ *
+ * Before groups the only route was **distributing** it to `(A and C) or (B and C)`. That works, and
+ * it is what the flat list silently requires, but as *the* answer it is weak: the shared clause is
+ * duplicated into every branch, so editing the condition means editing it in N places; it scales as
+ * the product of the branches; it is **not reversible**, since nothing records that the user meant
+ * one group, so the panel can never show the structure back; and nobody derives it unprompted —
+ * expecting users to hand-convert to disjunctive normal form is not a UI.
+ *
+ * A group names how **all** its direct children join (`conjunction`), so inside a bracket there is
+ * no precedence left to get wrong. Recursive, so nesting is not capped by the type.
+ *
+ * **The wire stays flat.** `onServerChange` / `query.filters` is **always** the distributed form —
+ * exactly what every server already understands. Making the wire a tree would mean a host that had
+ * not adopted it failed silently in the *dangerous* direction: a group arriving where a clause is
+ * expected unmarshals to an empty field, the predicate drops, the branch becomes always-true, and
+ * the server returns MORE rows than asked for, with no error anywhere. Negation is pushed to the
+ * leaves first (De Morgan), so the flat wire only ever carries `negate` on a clause, never on a
+ * group. Distribution happens inside twico, at serialization — a host that never adopts anything
+ * gets correct results the day one of its users makes a group.
+ */
+export interface DatatableFilterGroup extends DatatableFilterConnective, DatatableFilterNegation {
+  /** How **all** of this group's direct children join. @default "and" */
+  conjunction: "and" | "or";
+  /** The bracketed conditions. A group with none is ignored entirely rather than treated as true —
+   *  a true branch OR-ed into the condition would widen it to every row. */
+  children: DatatableFilterNode[];
+}
+/** A node in the condition tree: a clause, or a bracketed group of nodes. */
+export type DatatableFilterNode = DatatableFilter | DatatableFilterGroup;
 
 /** Query state reported by a server-mode Datatable. */
 export interface DatatableQuery {
@@ -797,7 +851,17 @@ export interface DatatableQuery {
   sort: { field: string; dir: "asc" | "desc" } | null;
   /**
    * Active column filters. String columns emit contains/equals/startsWith/endsWith/isAnyOf/isEmpty/isNotEmpty;
-   * number columns emit =, !=, >, >=, <, <=. `value` is a `string[]` for `isAnyOf` and omitted for `isEmpty`/`isNotEmpty`.
+   * number columns emit =, !=, >, >=, <, <=; date columns (#602) emit the same ordered operators with a
+   * `YYYY-MM-DD` value. `value` is a `string[]` for `isAnyOf` and omitted for `isEmpty`/`isNotEmpty`.
+   *
+   * **Always FLAT**, even when the user has built groups: #598's brackets are distributed to
+   * disjunctive normal form before they reach here, so this stays the OR-of-AND-runs a server
+   * already handles, and `negate` only ever appears on a clause. A host needs no migration and no
+   * version negotiation — the structure the user drew lives in `DatatableState.filters` instead.
+   *
+   * A clause the user has not finished (a column and an operator, but no value yet) is omitted
+   * rather than sent, so the client and a host's own engine cannot disagree about a row that is not
+   * a condition yet.
    */
   filters: DatatableFilter[];
   /** #303: the DEFAULT connective for `filters` — `"and"` (all must match, default) or `"or"` (any).
@@ -838,8 +902,13 @@ export interface DatatableQuery {
  * `columnPinning` lists only pinned columns (`{ field: "left" | "right" }`).
  */
 export interface DatatableState {
-  /** Active per-column filters (without the internal row id). */
-  filters: DatatableFilter[];
+  /** Active per-column filters, **as a tree** (without the internal row id).
+   *
+   *  #598: this is the one place the structure the user drew survives — a group records that they
+   *  meant one bracket, which a distributed condition cannot. A plain flat array is still valid, so
+   *  existing saved layouts need no migration, and a host that only persists this value needs no
+   *  change at all. The flat, distributed form is what `DatatableQuery.filters` carries. */
+  filters: DatatableFilterNode[];
   /** #303: filter connective for the whole set — `"and"` (default) or `"or"`. Absent = `"and"`. */
   filterLogic?: "and" | "or";
   /** Active sort, or null. */

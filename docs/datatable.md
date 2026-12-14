@@ -1576,7 +1576,7 @@ filters: [
 
 - **Precedence is the ordinary one** — AND binds tighter than OR, as in every language and every spreadsheet
   — so it needs no explanation in the UI. Evaluation is left to right; there is no nesting and no grouping
-  builder. `(A or B) and C` is written in its distributed form.
+  builder. `(A or B) and C` was written in its distributed form - until #598 added brackets, below.
 - **The implementation is one splitter, shared.** `dtAndRuns` groups consecutive AND-clauses into runs and the
   engines OR the runs. Both the client `processed` path and the exported `runDatatableQuery` call it, so they
   cannot drift — there is a parity test for exactly that, because #303 had already had to add one.
@@ -1619,6 +1619,154 @@ thing that ever changed the grid-wide default, so `onFilterLogicChange` is now *
 setter still in place (CodeQL's `js/unused-local-variable` on `setFilterLogic` is what surfaced it) and with a
 doc implying something else might still fire the callback. Nothing does. The prop is kept so existing code
 compiles, and marked `@deprecated`.
+
+### Grouped conditions, Except, reorder (#598, #599, #600, #601)
+
+Four issues, one data model. A filter node is a **clause** or a **group**; `negate` sits on the node.
+
+```ts
+type DatatableFilter      = { field, op, value, logic?: "and" | "or", negate?: boolean }
+type DatatableFilterGroup = { conjunction: "and" | "or", negate?: boolean, children: Node[], logic? }
+```
+
+#### Why distribution was not an answer (#598)
+
+`(A or B) and C` — one of the most ordinary conditions there is — could only be written by
+**distributing** it to `(A and C) or (B and C)`. A user on 1.59.1 built
+
+```
+Where  Name  contains   alpha
+Or     Name  contains   bravo
+And    Type  is any of  gold
+```
+
+and expected `(alpha or bravo) and gold`. Since AND binds tighter, those rows mean
+`alpha OR (bravo AND gold)` — the first branch carries no `Type` predicate at all, so everything
+matching `alpha` came back at **any** type. The grouping was correct per #593 and the server agreed
+with the client exactly; the condition they wanted simply was not expressible, and the shape they
+built was indistinguishable on screen from the one they meant. Because the filter is persisted per
+user, it came back after every reload and followed them across devices — which is why it presented
+as a durable bug rather than a slip.
+
+Distribution works, but as *the* answer it is weak: the shared clause is duplicated per branch (edit
+it in N places or the condition silently means something else), it scales as the product of the
+branches, it is **not reversible** — nothing records that the user meant one group, so the panel can
+never show the structure back — and nobody derives it unprompted. Hand-converting to disjunctive
+normal form is not a UI.
+
+#### The decisions
+
+- **A group names how all its children join.** One `conjunction` per bracket, so inside it there is
+  no precedence left to get wrong. The top level keeps #593's per-node `logic`, because that is what
+  every existing grid, saved layout and payload already means — it reads as an implicit
+  `{conjunction: "or", children: andRuns}`, which is exactly what `dtAndRuns` computes. No migration.
+- **The wire stays flat.** `onServerChange`'s `query.filters` is **always** the distributed form.
+  Making it a tree would force every host with a server-side filter implementation to understand the
+  new shape, and a host that did not would fail silently *in the dangerous direction*: a group
+  arriving where a clause is expected unmarshals to an empty field, the predicate drops, the branch
+  becomes always-true, and the server returns **more** rows than asked for with no error anywhere.
+  Distribution happens inside twico, at serialization, so a host that never adopts anything gets
+  correct results the day one of its users makes a group. Depth costs nothing downstream: every
+  boolean expression has a DNF, so depth is a UI decision, not a protocol one.
+- **`DatatableState.filters` keeps the tree.** That is the one place the structure survives. A flat
+  array stays valid.
+- **`negate` on the node, not the connective** (#600). Except *is* `and` + negated. A third `logic`
+  value would work for a flat list and stop composing the moment a **group** needs negating — and
+  excluding a whole bracketed set in one gesture is most of the value of brackets. On the node it
+  covers both with one idea, and `Or not` falls out for free. Negation is pushed to the leaves (De
+  Morgan) before distribution, so **the flat wire only ever carries `negate` on a clause** — a host
+  implementing Except needs to negate single predicates and nothing more.
+- **Exclusion was previously inexpressible on a text column at all.** Every `STR_OPS` entry is
+  affirmative; `isNotEmpty` tests emptiness, not value. "Everything except the archived ones" had no
+  route. The first row also gained a `Where` / `Where not` select, because the first row had no
+  connective — so without it Except could only ever subtract from something, and the simplest
+  exclusion stayed unreachable.
+
+#### The null hazard, and where it actually bites
+
+`NOT (name ILIKE '%alpha%')` is `NULL` when `name` is `NULL`, so the row is dropped — a user writing
+"except name contains alpha" means to *keep* rows with no name. Hosts want
+`(expr IS NULL OR NOT (<predicate>))`.
+
+Client-side the hazard is narrower than it looks, and worth stating precisely because the obvious
+test does not detect it: `testFilter` reads a missing cell as `""` and answers false, so
+`not contains alpha` already keeps an unnamed row under a plain `!`. It does **not** fall out on the
+numeric path, where `Number("")` and `Number(null)` are `0` — so a blank cell *matches* `< 5`, and a
+plain `!` would drop every row whose quantity has not been entered from "except quantity under 5".
+That is the opposite of what a reviewer hunting gaps wants. So a missing cell survives an exclusion,
+with two exceptions: `isEmpty`/`isNotEmpty` are *about* emptiness, and an `isAnyOf` list that
+explicitly names the empty value excludes blanks — the user put blank in the list.
+
+#### An unfinished condition is dropped, not evaluated
+
+`testFilter` has always answered `true` for an empty target so a half-typed value does not empty the
+grid, and under the all-AND default "true" and "absent" are the same thing — which is why this never
+had to be decided. Inside an OR branch they are opposites: a `true` branch widens to **every row**.
+Clicking the per-row `+`, which adds an empty alternative, would otherwise show the whole table until
+the second value was typed. Half-built clauses are now dropped from both engines **and** the payload,
+so the client and a host's own engine cannot disagree about a row that is not a condition yet.
+
+#### The per-row `+` (#599)
+
+It appended a clause with no `logic`, so it inherited the grid-wide default — `"and"`. On
+`Name equals "alpha"` that produced an **unsatisfiable** pair (one field cannot equal two values) and
+the grid emptied. On `contains` it asked for names containing *both* substrings, when a second
+condition on one column is overwhelmingly an alternative. And the repair a user reached for —
+flipping the new row to `Or` — is the step that *opens a branch*, silently regrouping everything
+added afterwards: the affordance built for this exact task produced a broken condition by default,
+and the obvious fix for that was also the step that misled them.
+
+Both halves are fixed by one gesture: **the pair goes into an `or` bracket, in place.** The result is
+an alternative, never unsatisfiable; the bracket is on screen, so nothing is implicit; and a
+condition added afterwards lands *outside* it — which is `(A or B) and C`, exactly what the user who
+filed #598 was trying to write. Inside a group that already joins with `or` there is nothing to
+bracket, so the clause is simply inserted beside its sibling. The **foot's** "Add filter" is
+deliberately untouched: it seeds a *different* column, where `"and"` is the right guess.
+
+#### Connectives are positional (#601)
+
+Rows reorder by drag and by <kbd>↑</kbd>/<kbd>↓</kbd> on the handle. The trap is that the connective
+renders as the leading cell of its row, so it *looks* like the row owns it — it does not; it
+describes the join *between* two rows, and the first row's is suppressed in favour of "Where". Carry
+it along and `A | Or B | And C` with C dragged to the top becomes `C(and, now suppressed) | A(none) |
+B(or)`: one drag, a different condition, a vanished operator, and a clause whose connective fell back
+to the grid default. **The sequence of joins stays where it is and the clauses permute through it**,
+so a drag within one AND-run can never change the result — the common case, and the one where a
+surprise would be least forgivable. Inside a group it is moot: one conjunction for all children, and
+both connectives commute, so reordering there cannot change the result at all.
+
+Two smaller things in the same row of controls: a **duplicate** action (distribution used to require
+typing the shared clause once per branch; still useful for "same column, different value"), and a
+move that **announces its landing position**, since the semantic consequence of a move is not
+otherwise perceivable.
+
+One deliberate scope line: a move's destination index is the position **as the user sees it**.
+Removing first and inserting at the *unadjusted* index gives exactly that in all three directions —
+shifting the index down for a downward move, which looks like the obvious correction, silently makes
+"move down one" a no-op. It was caught by injection-testing, not by review.
+
+#### The summary line — the cheapest half, shipped first
+
+The panel is otherwise a flat, unlabelled `filters.map`, so two operators that differ in **binding
+strength** render as two values of one flat `Select`. A line reading
+
+> Matching rows: **(name contains "alpha") or (name contains "bravo" and type equals "gold")**
+
+would have turned the original bug report into a five-second self-correction. It sits *inside* the
+scrolling rows region rather than in the foot, so a long summary scrolls with the conditions instead
+of pushing **Add filter** and the resize grip out of reach.
+
+The connective's accessible name was `Combine condition N with the one above` — which describes a
+**left-to-right fold**, precisely the reading that is wrong, since `Or` opens a branch. It is now
+*"How condition N joins the previous ones"*: it asserts less, and leaves the summary as the
+authoritative statement.
+
+#### What is not in this pass
+
+Cross-level drag works (every row has a tree path, and a drop resolves against it), but there is no
+"wrap these two existing rows in a bracket" gesture — the route to a group is **Add group**, or the
+per-row `+`, which produces one. Converting an existing flat condition means using those plus
+duplicate and reorder.
 
 ### Filter types: `date`, and blanks on a number column (#602, #603)
 

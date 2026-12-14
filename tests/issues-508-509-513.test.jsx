@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, afterEach } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, fireEvent } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Datatable, Button, IconButton, FieldRow, Input, Field, Checkbox, Text, Tooltip } from "../src/index.ts";
@@ -30,14 +30,35 @@ describe("Datatable filter seeding (#513)", () => {
     expect(src, "the old unconditional seed must be gone").not.toContain("addFilter(cols[0].field)");
   });
 
-  it("addFilter itself refuses a non-filterable field, so every caller is covered", () => {
+  it("one resolver refuses a non-filterable field, so every caller is covered", () => {
     // Resolving only at the button would leave the invariant — "the seed is a column the Select can
-    // offer" — depending on each call site remembering it.
-    const i = src.indexOf("function addFilter(field)");
+    // offer" — depending on each call site remembering it. #598 split the resolution out of
+    // addFilter into seedFilterCol precisely so the new add paths (the per-row +, a group's "Add
+    // condition") inherit it rather than re-deriving it.
+    const i = src.indexOf("function seedFilterCol(field)");
     expect(i).toBeGreaterThan(-1);
     const body = src.slice(i, src.indexOf("\n  }", i));
     expect(body).toContain("asked.filterable !== false");
     expect(body).toContain("filterableCols[0]");
+    // and nothing mints a clause except through it
+    expect(src.match(/newClause\(/g).length).toBeGreaterThan(1);
+    expect(src).not.toContain("op: opsFor(filterTypeOf(col))[0].value, value: \"\" }]");
+  });
+
+  it("a seeded row opens on a column the Select can actually offer", () => {
+    // The behavioural form of the same invariant: cols513[0] is filterable:false, so a row seeded
+    // from it would open on its placeholder — a blank state reachable no other way, which reads as
+    // a bug in the host app.
+    const orig = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = () => ({ top: 100, bottom: 120, left: 100, right: 260, width: 160, height: 20, x: 100, y: 100, toJSON() { } });
+    try {
+      const { container } = render(<Datatable rows={rows513} columns={cols513} rowKey={(r) => r.id} />);
+      fireEvent.click(Array.from(container.querySelectorAll(".twc-dt__tbtn")).find((b) => b.textContent.includes("Filters")));
+      fireEvent.click(Array.from(container.querySelectorAll(".twc-dt__mi")).find((b) => b.textContent.includes("Add filter")));
+      const shown = container.querySelector(".twc-dt__f-col .twc-sel__value");
+      expect(shown).toBeTruthy();
+      expect(shown.getAttribute("data-placeholder")).toBeNull();
+    } finally { Element.prototype.getBoundingClientRect = orig; }
   });
 
   it("offers no Add filter action when nothing is filterable", () => {
