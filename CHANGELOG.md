@@ -2,6 +2,12 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+# [1.58.0](https://github.com/EncryptionL/twico-ui/compare/v1.57.0...v1.58.0) (2026-12-14)
+
+### Features
+
+* **datatable:** window inside a page, and reveal an unmounted active row ([ddcbe80](https://github.com/EncryptionL/twico-ui/commit/ddcbe80fc5b066c16c8ebfcb3a7dc578a4b51fab)), closes [#589](https://github.com/EncryptionL/twico-ui/issues/589) [#590](https://github.com/EncryptionL/twico-ui/issues/590)
+
 # [1.57.0](https://github.com/EncryptionL/twico-ui/compare/v1.56.0...v1.57.0) (2026-12-09)
 
 ### Features
