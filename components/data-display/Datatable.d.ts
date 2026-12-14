@@ -220,14 +220,21 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
   quickFilter?: string;
   /** Fires with the new quick-search string as the user types (and when a host sets it). */
   onQuickFilterChange?: (value: string) => void;
-  /** #330: how the filter clauses combine — `"and"` (all must match) or `"or"` (any). A single, set-wide
-   *  connective (matching MUI DataGrid's `logicOperator`), surfaced as the per-row And/Or connector in the
-   *  Filters panel and included as `filterLogic` in the `onServerChange` query. Pass this (with
-   *  `onFilterLogicChange`) to control it; omit for uncontrolled (seeded by `defaultFilterLogic`). */
+  /** #330/#593: the **default** connective for filter clauses — `"and"` (all must match) or `"or"`
+   *  (any). It applies to every clause that carries no `logic` of its own, and is included as
+   *  `filterLogic` in the `onServerChange` query. Until #593 it was the only connective there was, so
+   *  a grid could be all-AND or all-OR and nothing else; each clause may now override it (see
+   *  `DatatableFilter.logic`), which is what makes a mixed condition expressible.
+   *  Pass this (with `onFilterLogicChange`) to control the default; omit for uncontrolled (seeded by
+   *  `defaultFilterLogic`). **Note:** the Filters panel's connectors write the clause, not this prop,
+   *  so they no longer fire `onFilterLogicChange` — a controlled host sees those edits in `filters`
+   *  (via `onStateChange` / `onServerChange`) instead. */
   filterLogic?: "and" | "or";
   /** #330: initial And/Or connective when `filterLogic` is uncontrolled. @default "and" */
   defaultFilterLogic?: "and" | "or";
-  /** #330: fires with the new connective (`"and"` | `"or"`) when the user changes the per-row And/Or select. */
+  /** #330: fires with the new default connective (`"and"` | `"or"`). **Since #593 the Filters panel's
+   *  per-row connectors no longer call this** — they set that clause's own `logic`, which a host reads
+   *  from `filters`. This now fires only if something else changes the grid-wide default. */
   onFilterLogicChange?: (logic: "and" | "or") => void;
   /** Custom node rendered in a **leading slot** of the toolbar row, before the built-in Columns/Filters
    *  cluster (#286) — for host controls like an "Add row" button or bulk actions. Mirrors `CardGrid`'s
@@ -744,11 +751,21 @@ export type DatatableStringOp = "contains" | "equals" | "startsWith" | "endsWith
 export type DatatableNumberOp = "=" | "!=" | ">" | ">=" | "<" | "<=" | "isAnyOf";
 /** Any Datatable filter operator. */
 export type DatatableFilterOp = DatatableStringOp | DatatableNumberOp;
+/** #593: the connective joining a clause to the PREVIOUS one, ignored on the first clause. Omitted,
+ *  the clause takes the grid's `filterLogic`, so an existing grid, saved layout or `onServerChange`
+ *  payload is unchanged. Clauses are evaluated left to right with **AND binding tighter than OR** —
+ *  the ordinary precedence of every language and every spreadsheet — so
+ *  `name~A · and type=C · or name~B · and type=C` means `(A and C) or (B and C)`. That shape is the
+ *  reason the field exists: a single grid-wide connective can only express `A and B and C` or
+ *  `A or B or C`, and "a name containing A or B, all of type C" is neither. There is no nesting and
+ *  no grouping UI; `(A or B) and C` is written in its distributed form. */
+export type DatatableFilterConnective = { logic?: "and" | "or" };
 /** A single active filter — the value shape is discriminated by `op`. */
-export type DatatableFilter =
+export type DatatableFilter = (
   | { field: string; op: "isAnyOf"; value: string[] }
   | { field: string; op: "isEmpty" | "isNotEmpty"; value?: undefined }
-  | { field: string; op: Exclude<DatatableFilterOp, "isAnyOf" | "isEmpty" | "isNotEmpty">; value: string };
+  | { field: string; op: Exclude<DatatableFilterOp, "isAnyOf" | "isEmpty" | "isNotEmpty">; value: string }
+) & DatatableFilterConnective;
 
 /** Query state reported by a server-mode Datatable. */
 export interface DatatableQuery {
@@ -763,8 +780,11 @@ export interface DatatableQuery {
    * number columns emit =, !=, >, >=, <, <=. `value` is a `string[]` for `isAnyOf` and omitted for `isEmpty`/`isNotEmpty`.
    */
   filters: DatatableFilter[];
-  /** #303: how the `filters` combine — `"and"` (all must match, default) or `"or"` (any match).
-   *  Omitted is treated as `"and"` for back-compat; group your server-side WHERE accordingly. */
+  /** #303: the DEFAULT connective for `filters` — `"and"` (all must match, default) or `"or"` (any).
+   *  Omitted is treated as `"and"` for back-compat. #593: a clause may carry its own `logic`, so build
+   *  the WHERE by OR-ing consecutive AND-runs rather than applying one operator to everything — a
+   *  server that ignores the per-clause field silently returns the AND-only result instead of
+   *  erroring, which is the failure mode most likely to ship unnoticed. */
   filterLogic?: "and" | "or";
   /** Quick-search text. */
   quickFilter: string;
@@ -945,12 +965,16 @@ export interface DatatableColumn<T = any> {
   hideable?: boolean;
   /** Allow pinning this column. @default true */
   pinnable?: boolean;
-  /** Allow grouping rows by this column *from the ⋮ menu*. It gates that menu item and nothing else:
-   *  `rowGrouping` and a restored `stateKey` snapshot group by whatever field they name, including a
-   *  column whose `groupable` is false. #589 asked for them to be filtered on this flag; deliberately
-   *  they are not, because it defaults to **false for every number column** and the `defaultColumn`
-   *  lockdown recipe sets it false on every column, so filtering would silently stop grouping grids
-   *  that group today. @default true for non-number, non-actions columns */
+  /** Allow grouping rows by this column. Setting it **explicitly** to `false` denies the capability:
+   *  the ⋮ menu drops its "Group by" item, and #592 makes `rowGrouping` and a restored `stateKey`
+   *  snapshot drop the field too, rather than grouping by a column the host has locked down — which
+   *  also silently disabled `virtualized`, since grouping and windowing are mutually exclusive, with
+   *  no chip and no menu item left to clear it.
+   *  The **default** is a different thing and is not a denial: it is `false` for every number column
+   *  (and for actions), which only withholds the menu item, so an explicit `rowGrouping={["year"]}` on
+   *  a numeric column still groups. #589 declined to filter on the merged value for exactly that
+   *  reason; #592 reads the raw `columns`/`defaultColumn` so the two cases stay distinguishable.
+   *  @default true for non-number, non-actions columns */
   groupable?: boolean;
   /** Pin this column on first render. */
   pinned?: "left" | "right";

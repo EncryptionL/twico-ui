@@ -6,9 +6,10 @@ import { Datatable, runDatatableQuery } from "../components/data-display/Datatab
 // #303 — the Filters panel gains an explicit AND/OR connective (filterLogic, default "and") plus a
 // discoverable per-row "add another condition" affordance. Both filter engines (client `processed` and
 // the exported `runDatatableQuery`) honor filterLogic; it round-trips through onServerChange/state.
-// #330 — that connective is now surfaced as a MUI DataGrid-style per-row And/Or connector (row 1 "Where",
-// row 2 an editable And/Or select, rows 3+ static echo) and is controllable via
-// `filterLogic`/`defaultFilterLogic`/`onFilterLogicChange`.
+// #330 — that connective is surfaced as a MUI DataGrid-style per-row And/Or connector (row 1 "Where").
+// #593 — every row after the first now owns ITS OWN connective, so a mixed condition is expressible;
+// `filterLogic`/`defaultFilterLogic` remain the DEFAULT for a clause that has none. A panel edit writes
+// the clause, so it no longer fires `onFilterLogicChange` — see the rewritten cases below.
 
 const columns = [
   { field: "name", headerName: "Name" },
@@ -102,19 +103,29 @@ describe("Datatable Filters panel per-row And/Or connector + add-condition (#330
     expect(cells[0].querySelector(".twc-sel__trigger")).toBeNull();
   });
 
-  it("choosing Or on the connector flips the client result to the union and fires onFilterLogicChange", () => {
+  // #593 changed what a connector writes: it sets THAT CLAUSE's own `logic` rather than the single
+  // grid-wide `filterLogic`. The visible result is unchanged for a two-clause grid - one Or still
+  // gives the union - but `onFilterLogicChange` is no longer the channel for a panel edit, because
+  // the panel no longer edits that prop. `filterLogic` keeps its meaning: the DEFAULT connective.
+  it("choosing Or on a connector flips the client result to the union, writing the clause not filterLogic", () => {
     const onFilterLogicChange = vi.fn();
-    const { container } = render(<Datatable columns={columns} rows={rows} rowKey={(r) => r.id} initialState={{ filters: seed2 }} onFilterLogicChange={onFilterLogicChange} />);
+    const onStateChange = vi.fn();
+    const { container } = render(<Datatable columns={columns} rows={rows} rowKey={(r) => r.id} initialState={{ filters: seed2 }} onFilterLogicChange={onFilterLogicChange} onStateChange={onStateChange} />);
     const bodyRows = () => container.querySelectorAll("tbody tr.twc-dt__row").length;
     expect(bodyRows()).toBe(1); // AND intersection: apple only
     openFilters(container);
     fireEvent.click(logicCells(container)[1].querySelector(".twc-sel__trigger"));
     fireEvent.click(Array.from(document.querySelectorAll(".twc-opt")).find((o) => o.textContent.trim() === "Or"));
-    expect(onFilterLogicChange).toHaveBeenCalledWith("or");
-    expect(bodyRows()).toBe(3); // uncontrolled self-update → OR union
+    expect(bodyRows()).toBe(3); // OR union
+    expect(onFilterLogicChange).not.toHaveBeenCalled();
+    const last = onStateChange.mock.calls[onStateChange.mock.calls.length - 1][0];
+    expect(last.filters[1].logic).toBe("or");  // recorded on the clause...
+    expect(last.filterLogic).toBe("and");      // ...and the grid default is untouched
   });
 
-  it("rows 3+ echo the chosen operator as static text (single linked operator)", () => {
+  // #593: rows 3+ used to echo the single operator as static text, which is what made a mixed
+  // condition unreachable. Every row after the first is now its own control.
+  it("every row after the first owns an editable connector, defaulting to filterLogic", () => {
     const seed3 = [
       { field: "name", op: "contains", value: "a" },
       { field: "tag", op: "equals", value: "red" },
@@ -125,9 +136,10 @@ describe("Datatable Filters panel per-row And/Or connector + add-condition (#330
     const cells = logicCells(container);
     expect(cells.length).toBe(3);
     expect(cells[0].querySelector(".twc-dt__f-where").textContent).toBe("Where");
-    expect(cells[1].querySelector(".twc-sel__trigger").textContent).toContain("Or"); // editable connector reflects Or
-    expect(cells[2].querySelector(".twc-dt__f-where").textContent).toBe("Or");       // static echo, not a second control
-    expect(cells[2].querySelector(".twc-sel__trigger")).toBeNull();
+    expect(cells[0].querySelector(".twc-sel__trigger")).toBeNull();      // "Where" is never a control
+    expect(cells[1].querySelector(".twc-sel__trigger").textContent).toContain("Or");
+    expect(cells[2].querySelector(".twc-sel__trigger").textContent).toContain("Or"); // its own control now
+    expect(cells[2].querySelector(".twc-dt__f-where")).toBeNull();
   });
 
   it("per-row '+' appends another clause on the same column", () => {
@@ -148,20 +160,27 @@ describe("Datatable controlled filterLogic (#330)", () => {
   afterEach(() => { Element.prototype.getBoundingClientRect = orig; });
   const seed2 = [{ field: "name", op: "contains", value: "ap" }, { field: "tag", op: "equals", value: "red" }];
 
-  it("the prop drives the result and the select; self-clicks fire onFilterLogicChange but don't self-update until the parent changes the prop", () => {
+  // #593: a controlled `filterLogic` still drives the DEFAULT - the result for every clause that has
+  // no connective of its own, and what such a clause's select displays. What it no longer does is
+  // intercept a panel edit: the connector writes the clause, so the change applies at once and
+  // onFilterLogicChange does not fire. That is the one behaviour this feature takes away from a
+  // controlled host, and it is deliberate - gating the control on controlled-ness would give the same
+  // widget two different scopes depending on a prop the user cannot see.
+  it("the prop drives the default and the select; a panel edit writes the clause and applies at once", () => {
     const onFilterLogicChange = vi.fn();
     const { container, rerender } = render(<Datatable columns={columns} rows={rows} rowKey={(r) => r.id} filterLogic="or" onFilterLogicChange={onFilterLogicChange} initialState={{ filters: seed2 }} />);
     const bodyRows = () => container.querySelectorAll("tbody tr.twc-dt__row").length;
-    expect(bodyRows()).toBe(3); // controlled OR union
+    expect(bodyRows()).toBe(3); // controlled OR union, from the default
     fireEvent.click(Array.from(container.querySelectorAll(".twc-dt__tbtn")).find((b) => b.textContent.includes("Filters")));
     const trigger = container.querySelectorAll(".twc-dt__f-logic")[1].querySelector(".twc-sel__trigger");
-    expect(trigger.textContent).toContain("Or");
+    expect(trigger.textContent).toContain("Or"); // an unset clause shows the controlled default
     fireEvent.click(trigger);
     fireEvent.click(Array.from(document.querySelectorAll(".twc-opt")).find((o) => o.textContent.trim() === "And"));
-    expect(onFilterLogicChange).toHaveBeenCalledWith("and");
-    expect(bodyRows()).toBe(3); // still OR — controlled, no self-update
+    expect(onFilterLogicChange).not.toHaveBeenCalled();
+    expect(bodyRows()).toBe(1); // the clause's own connective applies immediately
+    // and the prop still governs any clause that has not overridden it
     rerender(<Datatable columns={columns} rows={rows} rowKey={(r) => r.id} filterLogic="and" onFilterLogicChange={onFilterLogicChange} initialState={{ filters: seed2 }} />);
-    expect(bodyRows()).toBe(1); // parent flipped the prop → AND intersection
+    expect(bodyRows()).toBe(1);
   });
 });
 

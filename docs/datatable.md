@@ -1552,6 +1552,49 @@ empty even though the group-header rows should still render. The empty check the
 *displayed* item count, not `leafRows`: `displayItems ? displayItems.length === 0 : paged.length === 0`
 — grouped mode shows the collapsed headers, flat mode falls back to the current page's row count.
 
+### Per-clause connective: how a mixed condition became expressible (#593)
+
+`filterLogic` was one value for the whole grid, so the only two reachable states were `A and B and C` and
+`A or B or C`. The request that exposed it came from a user of a consuming app, and the last clause is the
+precise description: *"I want to search for a name containing either A or B, with all of them of type C —
+but I can't choose and/or per filter field, I can only choose the first one, which applies to all the
+conditions."* That shape is `(A and C) or (B and C)`, which is neither reachable state, and nothing routes
+around it: OR over all three widens to every row of type C **plus** every row matching A or B regardless of
+type; `isAnyOf` is set-membership on a *single* field (and `IN (...)`, i.e. exact equality, server-side,
+where this needs `contains`); filtering twice in sequence is AND again; and `FilterBar` has the same ceiling.
+
+Each clause now carries an optional `logic` joining it to the **previous** one (ignored on the first):
+
+```jsx
+filters: [
+  { field: "name", op: "contains", value: "A" },                  // Where
+  { field: "type", op: "equals",   value: "C", logic: "and" },
+  { field: "name", op: "contains", value: "B", logic: "or"  },
+  { field: "type", op: "equals",   value: "C", logic: "and" },
+]   // => (A and C) or (B and C)
+```
+
+- **Precedence is the ordinary one** — AND binds tighter than OR, as in every language and every spreadsheet
+  — so it needs no explanation in the UI. Evaluation is left to right; there is no nesting and no grouping
+  builder. `(A or B) and C` is written in its distributed form.
+- **The implementation is one splitter, shared.** `dtAndRuns` groups consecutive AND-clauses into runs and the
+  engines OR the runs. Both the client `processed` path and the exported `runDatatableQuery` call it, so they
+  cannot drift — there is a parity test for exactly that, because #303 had already had to add one.
+- **Back-compat is by construction, not by a flag.** A clause with no `logic` takes `filterLogic`. All-AND
+  collapses to a single run (narrowing clause by clause, as before, which keeps shrinking the working set);
+  all-OR collapses to one run per clause, so `some(run => run.every(…))` reproduces the old union exactly.
+- **The connective round-trips.** It rides in `onServerChange` and in the persisted snapshot. The restore path
+  rebuilds each clause field by field rather than spreading it, so it had to be carried explicitly — otherwise
+  a saved mixed condition came back as all-AND and quietly changed meaning.
+- **Server mode:** group consecutive AND-runs and OR the runs. A server that ignores the new field returns the
+  AND-only result rather than erroring, which is the failure mode most likely to ship unnoticed.
+
+**One behaviour is taken away.** The panel's connectors now write the clause, not the grid-wide prop, so they
+no longer fire `onFilterLogicChange`; a controlled host sees those edits in `filters`. The alternative —
+keeping the first connector bound to the prop and giving only later rows their own — would have left two
+identical-looking controls with different scopes, which is worse for the user than a documented callback
+change.
+
 ### Filter row layout
 
 `.twc-dt__filters` is **580px** wide (was 460). The field (`.twc-dt__f-col`) and operator

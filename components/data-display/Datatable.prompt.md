@@ -47,8 +47,10 @@ import { Datatable } from "./Datatable";
 - **And / Or connector** (MUI DataGrid-style, #330): each filter row after the first shows an inline **And ▾ / Or ▾**
   select — row 1 reads *Where*, the second row hosts the editable connector, and the rest echo it. It's a single,
   set-wide connective (like MUI's `logicOperator`), so `"premium" OR "eco"` on one column matches **either**.
-  Control it with `filterLogic` (`"and"` | `"or"`) + `onFilterLogicChange` (or seed the uncontrolled default with
-  `defaultFilterLogic`); it's included as `filterLogic` in the `onServerChange` query so server mode can group its WHERE.
+  Control the DEFAULT connective with `filterLogic` (`"and"` | `"or"`) + `onFilterLogicChange` (or seed the
+  uncontrolled default with `defaultFilterLogic`); it's included as `filterLogic` in the `onServerChange` query.
+  Since #593 each clause may override it with its own `logic`, and the panel's connectors write the clause —
+  so they no longer fire `onFilterLogicChange`; read those edits from `filters`.
 - **Density** cycles row height. The search box quick-filters across visible columns; a trailing **✕** clears it once you type (the Columns-panel find box and each per-column filter **value** input clear the same way).
 - **`toolbarActions`** injects a custom node into a **leading slot** of the toolbar (before Columns/Filters) —
   e.g. an "Add row" button or bulk actions — mirroring `CardGrid`'s `toolbar` prop, so no internal-class hacks:
@@ -297,11 +299,15 @@ at once (no need for one filter row per value). Give a column `valueOptions` to 
 (recommended in server mode, where the client only holds one page); otherwise distinct values are derived from
 the loaded rows. The operator emits `value` as a `string[]`, surfaced in `onServerChange` filters.
 
-**Filter connective (AND/OR)** — the Filters panel is implicitly AND by default; with 2+ clauses a small
-**AND/OR toggle** appears in the panel head to combine them (`filterLogic: "and" | "or"`, part of
-`DatatableQuery`/`DatatableState`; emitted in `onServerChange`, persisted via `stateKey`). A per-row **`+`**
-adds another condition on the same column — repeated same-field clauses AND together. Group your server-side
-`WHERE` by the emitted `filterLogic`.
+**Filter connective (AND/OR)** — row 1 of the Filters panel is "Where"; **every row after it owns its own
+And/Or connector**, joining it to the row above (`logic?: "and" | "or"` on the clause). Clauses evaluate left
+to right with **AND binding tighter than OR**, so `name~A · and type=C · or name~B · and type=C` means
+`(A and C) or (B and C)` — a mixed condition a single grid-wide operator could not express (#593). A clause
+with no `logic` takes `filterLogic` (`"and" | "or"`, part of `DatatableQuery`/`DatatableState`; emitted in
+`onServerChange`, persisted via `stateKey`), which is now the **default** connective rather than the only one.
+A per-row **`+`** adds another condition on the same column. Server mode: build the `WHERE` by OR-ing
+consecutive AND-runs — ignoring the per-clause `logic` silently returns the AND-only result instead of
+erroring.
 
 **Resizable popovers** — both `resizableFilters` and `resizablePopovers` default to **true**: the Filters,
 Columns, Aggregation, Pivot, and Batch-edit panels all get a corner grip + keyboard resize (handy for a wide

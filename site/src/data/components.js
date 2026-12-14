@@ -6049,7 +6049,7 @@ export const components = [
         "type": "\"and\" | \"or\"",
         "required": false,
         "default": "—",
-        "description": "Controlled And/Or connective between filter conditions — a single set-wide operator (MUI DataGrid-style); pair with onFilterLogicChange. Omit for uncontrolled (see defaultFilterLogic)."
+        "description": "Controlled And/Or connective between filter conditions — the DEFAULT connective, which each clause may override with its own logic (see DatatableFilter). Omit for uncontrolled (see defaultFilterLogic)."
       },
       {
         "prop": "defaultFilterLogic",

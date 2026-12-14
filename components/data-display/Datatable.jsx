@@ -944,6 +944,24 @@ function testFilter(raw, op, target, type) {
  * and get results identical to client mode. Pass `columns` so number columns
  * compare numerically and quick-search scans the right fields.
  */
+// #593: split filter clauses into AND-runs. A clause's own `logic` joins it to the PREVIOUS clause
+// and is ignored on the first; omitted, it falls back to the grid's `filterLogic`, which keeps every
+// existing grid, saved layout and onServerChange payload behaving exactly as before. AND binds
+// tighter than OR, as in every language and every spreadsheet, so `A and B or C and D` reads
+// `(A and B) or (C and D)` - which is precisely the shape a single grid-wide connective could not
+// express ("name contains A or B, all of type C" needs it). Left to right, no nesting, no grouping UI.
+// Each entry is the [column, clause] pair both engines already build.
+function dtAndRuns(entries, fallback) {
+  const runs = [];
+  for (let i = 0; i < entries.length; i++) {
+    const f = entries[i][1];
+    const logic = f && (f.logic === "or" || f.logic === "and") ? f.logic : fallback;
+    if (i === 0 || logic === "or") runs.push([entries[i]]);
+    else runs[runs.length - 1].push(entries[i]);
+  }
+  return runs;
+}
+
 export function runDatatableQuery(rows, query, options = {}) {
   const q = query || {};
   const cols = options.columns || [];
@@ -967,8 +985,15 @@ export function runDatatableQuery(rows, query, options = {}) {
   // test would discard every filter a consumer passes.
   const qF = (q.filters || []).map((f) => [cols.find((c) => c.field === f.field), f]).filter(([fc]) => fc && fc.filterable !== false);
   if (qF.length) {
-    if (q.filterLogic === "or") out = out.filter((r) => qF.some(([fc, f]) => testFilter(gv(f.field, r), f.op, f.value, filterTypeOf(fc))));
-    else for (const [fc, f] of qF) out = out.filter((r) => testFilter(gv(f.field, r), f.op, f.value, filterTypeOf(fc)));
+    // #593: per-clause connectives, AND-runs OR-ed together. One run is the all-AND case, where
+    // narrowing clause by clause shrinks the working set as it goes; the all-OR case degenerates to
+    // one run per clause, so `some(run => run.every(...))` reproduces the old union exactly.
+    const qRuns = dtAndRuns(qF, q.filterLogic === "or" ? "or" : "and");
+    if (qRuns.length === 1) {
+      for (const [fc, f] of qRuns[0]) out = out.filter((r) => testFilter(gv(f.field, r), f.op, f.value, filterTypeOf(fc)));
+    } else {
+      out = out.filter((r) => qRuns.some((run) => run.every(([fc, f]) => testFilter(gv(f.field, r), f.op, f.value, filterTypeOf(fc)))));
+    }
   }
   if (q.sort && q.sort.field) {
     const { field, dir } = q.sort, numeric = typeOf(field) === "number";
@@ -1834,7 +1859,11 @@ export function Datatable(twcProps) {
     // #341: additive, optional — user-resized batch-editor column-name field width (px).
     batchNameWidth: batchNameW != null ? batchNameW : undefined,
     // #393: additive, optional — the active grouping fields + which groups are collapsed.
-    grouping: groupBy.length ? groupBy : undefined,
+    // #592: never persist a grouping the host has denied - otherwise the stale field rides in the
+    // snapshot for ever, invisible and unremovable, and springs back if the column is ever made
+    // groupable again. A field that is merely absent from `columns` right now is still kept: that
+    // can be transient (columns arriving late), and the restore path already filters on existence.
+    grouping: (() => { const g = groupBy.filter((f) => !groupDenied.has(f)); return g.length ? g : undefined; })(),
     collapsedGroups: collapsedSet.size ? [...collapsedSet] : undefined,
     // #542: additive, optional. The shared height is one bounded number, so it always round-trips.
     // The per-row map does not, unless the host says its storage can take it - a key there is a
@@ -1857,7 +1886,10 @@ export function Datatable(twcProps) {
     // before the column was locked down, or an initialState built by hand) used to filter the grid
     // from a row whose Select showed only its placeholder. `sort` keeps the wider `known` set.
     const knownFilterable = new Set(cols.filter((c) => c.field && c.filterable !== false).map((c) => c.field));
-    if (Array.isArray(s.filters)) setFilters(s.filters.filter((f) => f && knownFilterable.has(f.field)).map((f, i) => ({ id: Date.now() + Math.random() + i, field: f.field, op: f.op, value: f.value })));
+    // #593: carry each clause's own `logic` through the restore. This rebuilds the clause field by
+    // field rather than spreading it, so a connective would otherwise be silently dropped on reload -
+    // the grid would come back as all-AND and the user's mixed condition would quietly change meaning.
+    if (Array.isArray(s.filters)) setFilters(s.filters.filter((f) => f && knownFilterable.has(f.field)).map((f, i) => ({ id: Date.now() + Math.random() + i, field: f.field, op: f.op, value: f.value, logic: f.logic === "or" || f.logic === "and" ? f.logic : undefined })));
     if ((s.filterLogic === "or" || s.filterLogic === "and") && !filterLogicControlled) setFilterLogicInternal(s.filterLogic); // #303: default "and" when absent (back-compat); skip when controlled (parent owns it)
     if ("sort" in s) setSort(s.sort && known.has(s.sort.field) ? { field: s.sort.field, dir: s.sort.dir === "desc" ? "desc" : "asc" } : null);
     if (typeof s.quickFilter === "string" && quickFilter === undefined) setInternalQuick(s.quickFilter);
@@ -2352,10 +2384,13 @@ export function Datatable(twcProps) {
     // invisibly - the Filters panel would not be able to show which column it names.
     const activeF = filters.map((f) => [colByField[f.field], f]).filter(([col]) => col && col.filterable !== false);
     if (activeF.length) {
-      if (filterLogic === "or") {
-        out = out.filter((r) => activeF.some(([col, f]) => testFilter(getColVal(col, r), f.op, f.value, filterTypeOf(col))));
+      // #593: same AND-run evaluation as runDatatableQuery, so the client engine and the standalone
+      // helper cannot drift (there is a parity test for exactly that).
+      const runs = dtAndRuns(activeF, filterLogic);
+      if (runs.length === 1) {
+        for (const [col, f] of runs[0]) out = out.filter((r) => testFilter(getColVal(col, r), f.op, f.value, filterTypeOf(col)));
       } else {
-        for (const [col, f] of activeF) out = out.filter((r) => testFilter(getColVal(col, r), f.op, f.value, filterTypeOf(col)));
+        out = out.filter((r) => runs.some((run) => run.every(([col, f]) => testFilter(getColVal(col, r), f.op, f.value, filterTypeOf(col)))));
       }
     }
     if (sort) {
@@ -2422,7 +2457,47 @@ export function Datatable(twcProps) {
   // ---- Row grouping ----
   // Groups the rendered page by one or more fields into collapsible group rows.
   // (Operates over the current page; disable pagination with pageSize={0} to group all client rows.)
-  const activeGroupBy = React.useMemo(() => groupBy.filter((f) => colByField[f]), [groupBy, colByField]);
+  // #592: the fields the host has EXPLICITLY declared ungroupable. Read from the RAW `columns` and
+  // `defaultColumn`, deliberately NOT from the merged `colByField[f].groupable`: the normalizer
+  // materializes `groupable: false` onto every number column, so the merged value cannot tell "the
+  // host forbade grouping here" from "nobody said, and numbers are not offered in the menu by
+  // default". That conflation is why #589 declined this filter - applied to the merged value it
+  // would silently un-group a plain `rowGrouping={["year"]}` on a numeric column, and the
+  // documented defaultColumn lockdown recipe sets the flag false on EVERY column.
+  // The distinction this keeps: an explicit `groupable: false` denies the capability; the number
+  // default only withholds the menu item.
+  const groupDenied = React.useMemo(() => {
+    const has = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
+    const fallback = has(defaultColumn, "groupable") ? defaultColumn.groupable : undefined;
+    const s = new Set();
+    for (const c of columns) {
+      if (!c || !c.field) continue;
+      const declared = has(c, "groupable") ? c.groupable : fallback;
+      if (declared === false) s.add(c.field);
+    }
+    return s;
+  }, [columns, defaultColumn]);
+  // #592: a grouping restored from a saved layout (or handed in by `rowGrouping`) must not be able to
+  // put the grid in a state its own controls cannot reach. A denied column is absent from the column
+  // menu, so there is no "Group by" item to toggle off and no chip in the group bar - meanwhile the
+  // grid groups by a field the host said must not be grouped AND, because grouping and windowing are
+  // mutually exclusive, `virtualized` is silently ignored for that one user.
+  const activeGroupBy = React.useMemo(
+    () => groupBy.filter((f) => colByField[f] && !groupDenied.has(f)),
+    [groupBy, colByField, groupDenied]
+  );
+  if (process.env.NODE_ENV !== "production") {
+    const dropped = groupBy.filter((f) => groupDenied.has(f));
+    if (dropped.length) {
+      warnOnce(
+        "Datatable.groupby-denied",
+        "Datatable: ignoring a grouping by " + dropped.join(", ") + " because "
+        + (dropped.length > 1 ? "those columns are" : "that column is") + " declared groupable:false. "
+        + "It most likely came from a restored `stateKey` snapshot written before the column was "
+        + "locked down; it is dropped from the next snapshot this grid persists."
+      );
+    }
+  }
   function subtotalText(rowsIn) {
     const parts = [];
     for (const c of ordered) {
@@ -5616,17 +5691,21 @@ export function Datatable(twcProps) {
               const op = ops.find((o) => o.value === f.op) || ops[0];
               return (
                 <div className="twc-dt__frow" key={f.id}>
-                  {/* #330: MUI-style per-row And/Or connector — row 1 is "Where"; row 2 hosts the editable
-                      And/Or Select (the single, linked filterLogic); rows 3+ echo the chosen operator. */}
+                  {/* #330/#593: MUI-style per-row And/Or connector. Row 1 is "Where"; every row after it
+                      owns ITS OWN connective, joining it to the row above. Until #593 there was a single
+                      linked operator - row 2 edited it and rows 3+ echoed it as static text - so the grid
+                      could only be all-AND or all-OR and a mixed condition was unreachable. The user meets
+                      exactly one new idea, "this row's connective", instead of a parenthesis builder;
+                      precedence is the ordinary one, AND tighter than OR. A row with no connective of its
+                      own still shows (and uses) the grid's `filterLogic`. */}
                   <div className="twc-dt__f-logic">
                     {i === 0 ? (
                       <span className="twc-dt__f-where">Where</span>
-                    ) : i === 1 ? (
-                      <Select size="sm" portal aria-label="Combine with the other filters" value={filterLogic}
-                        options={[{ value: "and", label: "And" }, { value: "or", label: "Or" }]}
-                        onChange={(v) => setFilterLogic(v)} />
                     ) : (
-                      <span className="twc-dt__f-where">{filterLogic === "or" ? "Or" : "And"}</span>
+                      <Select size="sm" portal aria-label={`Combine condition ${i + 1} with the one above`}
+                        value={(f.logic === "or" || f.logic === "and") ? f.logic : filterLogic}
+                        options={[{ value: "and", label: "And" }, { value: "or", label: "Or" }]}
+                        onChange={(v) => setFilters((arr) => arr.map((x) => x.id === f.id ? { ...x, logic: v } : x))} />
                     )}
                     {fieldHandle("logic", i)}
                   </div>
