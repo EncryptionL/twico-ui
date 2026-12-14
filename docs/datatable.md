@@ -1620,6 +1620,59 @@ setter still in place (CodeQL's `js/unused-local-variable` on `setFilterLogic` i
 doc implying something else might still fire the callback. Nothing does. The prop is kept so existing code
 compiles, and marked `@deprecated`.
 
+### Filter types: `date`, and blanks on a number column (#602, #603)
+
+A column had exactly two filter types, and neither was a date. `filterTypeOf` returned `"number"` or
+`"string"`, `opsFor` returned `NUM_OPS` or `STR_OPS`, so a date column *was* a string column and got
+`contains · equals · is any of · starts with · ends with · is empty · is not empty` — nothing ordered.
+**"after 1 March" was unexpressible in any Datatable, on any column, by any gesture.** The cost was
+already being paid: a consuming app moved a grid off `Datatable` onto `FilterBar` + `CardGrid`
+specifically to get date ranges, hand-building `op: ">="` clauses — for a filter type the component
+next door (`FilterBar`'s `daterange`) has had all along, with `DatePicker` already exported.
+
+```jsx
+{ field: "due", filterType: "date", sortType: "date" }
+// → after · before · on · on or after · on or before · is empty · is not empty
+```
+
+Decisions worth keeping:
+
+- **The wire operators are the number type's**, relabelled: `>` reads "after", `<` "before", `=` "on",
+  `>=`/`<=` "on or after"/"on or before". A server consuming filters already has arms for them and
+  already knows from its own schema that the column is a date; a host that was hand-building `op: ">="`
+  to route around the gap keeps working unchanged; and switching a column between `number` and `date`
+  leaves an existing clause valid. A parallel `dateAfter`/`dateBefore` vocabulary would have bought
+  nothing and cost every server a new branch.
+- **No `between`.** It needs a two-element value on the wire and a new arm in every server engine, to
+  save one row in a popover. `on or after` AND `on or before` is two rows and no protocol change —
+  which is how `FilterBar`'s own `daterange` already decomposes. (The issue's warning about binding the
+  pair as one AND-run is real, and is why it is **not** emitted as a hidden pair: two visible rows the
+  user can see and edit cannot silently become "before the start **or** after the end".)
+- **The value travels as a `YYYY-MM-DD` string**, built from *local* parts. `toISOString()` would shift
+  the day for every reader east or west of UTC — the exact bug a date filter exists to avoid. Same
+  reason the picker is seeded with the local-midnight constructor rather than `new Date("2026-03-01")`,
+  which is parsed as UTC and renders as 28 February west of Greenwich.
+- **Comparison is by calendar day, through the same key the `date` sort uses** (`components/_sort.js`
+  `dateKey`), so a grid's filter and its sort can never disagree about which day a value is on. The
+  parser is lenient on purpose: ISO, `MM/DD/YYYY` and unpadded `M/D/YYYY` turn up *in one column*, because
+  different writers fill it, and a parser strict enough to reject one of them files those rows at an end
+  of the list silently.
+- **Null handling is decided, not incidental.** An empty or unparseable **cell** fails an ordered
+  comparison — a row with no date is not after 1 March — and `is empty` is how you ask for blanks, which
+  is why it is in `DATE_OPS`. An unparseable **filter value**, the state a half-filled row is in,
+  narrows nothing.
+- **The calendar escapes the panel's scroll box** the same way the Selects do: `DatePicker` portals to
+  `<body>` with fixed positioning. It is `editable`, so the value stays typeable.
+
+`NUM_OPS` gained `isEmpty`/`isNotEmpty` in the same pass (#603). Blankness is a question about the
+cell, not about the type, and declaring `filterType: "number"` used to *remove* the only way to ask it —
+on exactly the columns ("which rows are missing this measurement?") where it is asked most. `testFilter`
+dispatches both before it looks at the type, so they already meant the same thing on either side; they
+were simply never offered. **Server note worth repeating in any release that carries this:** both ops
+emit `value: ""`, so a numeric filter path that parses `value` *before* it dispatches on `op` will fail
+that parse — and a forgiving one then drops the predicate and returns every row, a filter that reads as
+"nothing is missing". Dispatch on `op` first.
+
 ### Filter row layout
 
 `.twc-dt__filters` is **580px** wide (was 460). The field (`.twc-dt__f-col`) and operator
@@ -1668,6 +1721,62 @@ the fix has two parts:
    they grow *inward*: tool buttons use `inset-inline-start: 0` (extend toward the table), and the
    end-aligned export split-button uses `inset-inline-end: 0` (extend back toward the table). Logical
    properties keep this correct under RTL. Neither tooltip crosses the clipped border now.
+
+## Column sort: `sortType` / `sortComparator`, and one comparator instead of three (#604)
+
+A column had exactly two sort behaviours and no way to choose a third: numeric subtraction when `type`
+is `"number"`, `String(a).localeCompare(String(b))` otherwise. So a column holding **a date as text**
+sorted by month, then day, then year, and one holding **a number as text** sorted `10, 100, 9`.
+
+What makes this worth more than its size is that it is a wrong answer presenting as a right one: the
+order is monotonic, it is stable, every adjacent pair looks plausible, and the header shows the sort
+arrow. It survives review and ships. Measured on a real table of 219 distinct dates, ascending opened on
+a value from the *latest* year and the column's true earliest value sat **155th** — found while auditing
+something else, never reported as a sort bug.
+
+`type` was not the escape hatch. It drives the **edit** behaviour too (`Number()` on commit), so a column
+deliberately holding the source bytes — `"2.00"`, `"1,000"` — cannot set it, and on a date column it
+coerces to `NaN`. Two additive, opt-in knobs instead, neither touching `type`:
+
+```jsx
+{ field: "dueDate", sortType: "date" }                      // the common cases, no host code
+{ field: "version", sortComparator: (a, b) => semver(a, b) } // anything else; wins over sortType
+```
+
+- **`sortType`: `"string" | "number" | "date"`.** Falls back to `type`. Deliberately **not** to
+  `filterType` — #270's `filterType: "number"` exists for columns whose text is *not* a number (`"10 mm"`),
+  where numeric sort (`Number("10 mm")` → `NaN`) would be worse than the lexical order they get today.
+  A date column therefore sets both `filterType: "date"` and `sortType: "date"`; they share one day key.
+- **`sortComparator: (a, b, rowA, rowB) => number`** is ascending-normalised. Direction is applied once,
+  by the grid, so a host comparator never reads it — and covers what a built-in type never will: a
+  version string, a priority enum with a meaningful order, a locale-specific collation.
+- **The three copies are now one.** `runDatatableQuery`'s sort, the grid's own sort and `<Table sortable>`
+  all call `makeRowComparator` in `components/_sort.js`, so they cannot drift again — which is how the
+  defect reached three places to begin with.
+
+**Two alignments came with it**, both previously undocumented differences rather than deliberate design:
+
+- `<Table>` branched on the **runtime** type (`typeof av === "number"`) rather than the declared one, so
+  `<Table>` and `<Datatable>` could order the same data differently. It now routes through the shared
+  comparator; the runtime-number check survives as a last resort for a column declaring neither
+  `sortType` nor `type`, so untyped tables are unchanged.
+- `<Table>` produced descending with `sorted.reverse()`. Reversing also reverses **ties**, and it moved
+  `null` values — which sort last ascending — to the **front** descending, where Datatable has always kept
+  them last in both directions. Descending is a comparator flip now, and both follow Datatable's rule.
+
+**The null rule is now written down**, because it was only ever implicit in `if (av == null) return 1`
+sitting before the direction flip: `null`/`undefined` sort **last in both directions**, and a `date`
+column's unparseable value (`"n/a"`) lands in the same place, so there is one answer to "where do the
+values I can't order go?". Two missing values now compare **equal** instead of always "a after b" — the
+old form was not antisymmetric, so their relative order was left to the engine; equal plus a stable sort
+keeps them in their incoming order. Missing values never reach a host `sortComparator`.
+
+One deliberate non-choice: `dateKey` reads a string's **literal parts** rather than going through
+`new Date(string)`, which is implementation-defined for non-ISO input, rolls `02/30/2026` over to 2 March,
+and reads a bare ISO date as UTC while reading a slashed one as local — so two spellings of the same day
+can land on different days. Here `02/30` sits between `02/28` and `03/01`, and no spelling is shifted by
+the reader's offset. A `Date` or epoch number *is* an instant, so it is read in the viewer's zone: the day
+the user sees in the cell.
 
 ## Excel export — real `.xlsx` (OOXML), no dependency
 

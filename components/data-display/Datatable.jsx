@@ -3,10 +3,12 @@ import { useScopedStyles } from "../_styles.js";
 import { Select } from "../inputs/Select.jsx";
 import { Input } from "../inputs/Input.jsx";
 import { MultiSelect } from "../inputs/MultiSelect.jsx";
+import { DatePicker } from "../inputs/DatePicker.jsx"; // #602: the `date` filter type's value input
 import { Pagination } from "./Pagination.jsx";
 import { Tooltip } from "../overlay/Tooltip.jsx";
 import { Badge } from "./Badge.jsx";
 import { classifyDiff, DIFF_OPS } from "../_diff.js";
+import { makeRowComparator, dateKey } from "../_sort.js";
 import { warnOnce } from "../_warn.js";
 import { useComponentDefaults } from "../_defaults.js";
 
@@ -788,19 +790,66 @@ const NUM_OPS = [
   { value: ">", label: ">" }, { value: ">=", label: "≥" },
   { value: "<", label: "<" }, { value: "<=", label: "≤" },
   { value: "isAnyOf", label: "is any of", multi: true },
+  // #603: blankness is orthogonal to the type, so a numeric column must be able to ask it too.
+  // Until now `filterType: "number"` BOUGHT the ordered comparisons at the price of isEmpty/
+  // isNotEmpty — on exactly the columns ("which rows are missing this measurement?") where the
+  // question is asked most. `testFilter` dispatches both before it looks at the type, so they
+  // already mean the same thing on either side; they were simply not offered here.
+  { value: "isEmpty", label: "is empty", noInput: true },
+  { value: "isNotEmpty", label: "is not empty", noInput: true },
 ];
-const opsFor = (type) => (type === "number" ? NUM_OPS : STR_OPS);
+// #602: ordered comparison on a date column — the one thing no Datatable could express. A date
+// column was a string column, so it was offered `contains · equals · starts with · …` and nothing
+// ordered: "after 1 March" was unwritable on any column by any gesture, even though `FilterBar`
+// next door has had `daterange` all along and DatePicker/Calendar are exported.
+//
+// The wire ops are the SAME `= > >= < <=` the number type uses, relabelled in date words, rather
+// than a parallel `dateAfter`/`dateBefore` vocabulary: a server consuming filters already has arms
+// for them, it already knows the column is a date from its own schema, and a host that was
+// hand-building `op: ">="` clauses to work around this gap keeps working unchanged. Switching a
+// column between `number` and `date` also leaves an existing clause valid.
+//
+// No `between`: it would need a two-element value on the wire and a new arm in every server engine,
+// to save one row in a popover. `>= start` AND `<= end` is two rows that need no protocol change —
+// which is how FilterBar's own `daterange` already decomposes.
+const DATE_OPS = [
+  { value: ">", label: "after" },
+  { value: "<", label: "before" },
+  { value: "=", label: "on" },
+  { value: ">=", label: "on or after" },
+  { value: "<=", label: "on or before" },
+  { value: "isEmpty", label: "is empty", noInput: true },
+  { value: "isNotEmpty", label: "is not empty", noInput: true },
+];
+const opsFor = (type) => (type === "number" ? NUM_OPS : type === "date" ? DATE_OPS : STR_OPS);
 const isMultiOp = (op) => op === "isAnyOf";
 // #289: every operator label (deduped) — measured to auto-fit the filter panel's operator Select width.
-const ALL_OP_LABELS = [...new Set([...STR_OPS, ...NUM_OPS].map((o) => o.label))];
+const ALL_OP_LABELS = [...new Set([...STR_OPS, ...NUM_OPS, ...DATE_OPS].map((o) => o.label))];
 // #270: the type that drives a column's FILTER operators + value comparison, decoupled from its edit
 // `type`. A `filterType` override lets a column that must edit as a custom/string type (e.g. a
 // value+unit measurement, whose number-column commit coercion would wipe the pair) still present
-// numeric filter operators. Falls back to the edit `type`. Sort still uses the edit `type`.
+// numeric filter operators. Falls back to the edit `type`. Sort uses `sortType` (#604), not this.
+// #602 adds "date".
 const filterTypeOf = (col) => {
   const ft = col && col.filterType;
-  if (ft === "number" || ft === "string") return ft;
+  if (ft === "number" || ft === "string" || ft === "date") return ft;
   return col && col.type === "number" ? "number" : "string";
+};
+// #602: a filter value travels as a plain `YYYY-MM-DD` string, not a Date — it is persisted under
+// `stateKey`, round-trips through JSON in `onStateChange`/`onServerChange`, and must mean the same
+// day wherever it is read. Built from the LOCAL parts: `toISOString()` would shift the day for
+// every reader east or west of UTC, which is the exact bug the date filter exists to avoid.
+const dtDateToIso = (d) =>
+  d instanceof Date && !Number.isNaN(d.getTime())
+    ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+    : "";
+// The inverse, for seeding the DatePicker. Built with the local-midnight constructor for the same
+// reason: `new Date("2026-03-01")` is parsed as UTC and renders as 28 February west of Greenwich.
+const dtIsoToDate = (s) => {
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s || "").trim());
+  if (!m) return null;
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return Number.isNaN(d.getTime()) ? null : d;
 };
 
 // #284: reconcile a saved/custom column order (`saved`) with the code-defined order (`propFields`).
@@ -918,6 +967,24 @@ function testFilter(raw, op, target, type) {
     return target.map(String).includes(String(raw));
   }
   if (target === "" || target == null) return true;
+  // #602: ordered comparison by CALENDAR DAY, through the same key the `date` sort uses (_sort.js),
+  // so a grid's filter and its sort never disagree about which day a value is on. Two decisions the
+  // issue asked to be made explicitly rather than left to fall out:
+  //
+  //  - A target that is not a date yet (half-typed, cleared) narrows nothing — same as the empty
+  //    `target` rule above, and the state a row sits in between picking a column and picking a day.
+  //  - A cell that is empty or unparseable FAILS an ordered comparison: a row with no date is not
+  //    after 1 March. `is empty` is how you ask for blanks, which is why it is in DATE_OPS. (Under
+  //    #600's `negate` the row comes back, because "not after 1 March" is true of a row with no
+  //    date — that is the NULL hazard noted there, handled once, at the negation.)
+  if (type === "date") {
+    const b = dateKey(target);
+    if (Number.isNaN(b)) return true;
+    const a = dateKey(raw);
+    if (Number.isNaN(a)) return false;
+    switch (op) { case "=": return a === b; case "!=": return a !== b; case ">": return a > b;
+      case ">=": return a >= b; case "<": return a < b; case "<=": return a <= b; default: return true; }
+  }
   if (type === "number") {
     const a = Number(raw), b = Number(target);
     if (Number.isNaN(a) || Number.isNaN(b)) return true;
@@ -990,7 +1057,6 @@ function dtAndRuns(entries, fallback) {
 export function runDatatableQuery(rows, query, options = {}) {
   const q = query || {};
   const cols = options.columns || [];
-  const typeOf = (field) => (cols.find((c) => c.field === field)?.type === "number" ? "number" : "string");
   const searchFields = options.searchFields
     || (cols.length ? cols.filter((c) => c.field && c.type !== "actions").map((c) => c.field)
                     : (rows && rows[0] ? Object.keys(rows[0]) : []));
@@ -1024,13 +1090,12 @@ export function runDatatableQuery(rows, query, options = {}) {
     }
   }
   if (q.sort && q.sort.field) {
-    const { field, dir } = q.sort, numeric = typeOf(field) === "number";
-    out = [...out].sort((a, b) => {
-      const av = gv(field, a), bv = gv(field, b);
-      if (av == null) return 1; if (bv == null) return -1;
-      const r = numeric ? av - bv : String(av).localeCompare(String(bv));
-      return dir === "desc" ? -r : r;
-    });
+    // #604: one shared comparator (components/_sort.js) for this path, the grid's own sort and
+    // <Table>, so a column's `sortComparator` / `sortType` is honoured identically wherever the
+    // rows are ordered — and the three copies of the old type-only rule cannot drift again.
+    const { field, dir } = q.sort;
+    const sortCol = cols.find((c) => c.field === field);
+    out = [...out].sort(makeRowComparator(sortCol, dir, (r) => gv(field, r)));
   }
   const total = out.length;
   const pageSize = q.pageSize ?? 0;
@@ -2429,12 +2494,7 @@ export function Datatable(twcProps) {
     }
     if (sort) {
       const col = colByField[sort.field];
-      out = [...out].sort((a, b) => {
-        const av = getColVal(col, a), bv = getColVal(col, b);
-        if (av == null) return 1; if (bv == null) return -1;
-        const r = col?.type === "number" ? av - bv : String(av).localeCompare(String(bv));
-        return sort.dir === "desc" ? -r : r;
-      });
+      out = [...out].sort(makeRowComparator(col, sort.dir, (r) => getColVal(col, r))); // #604
     }
     if (rowOrder && !sort) {
       const idx = new Map(rowOrder.map((k, i) => [k, i]));
@@ -5782,6 +5842,13 @@ export function Datatable(twcProps) {
                           options={optionsForField(f.field)}
                           onChange={(vals) => setFilters((arr) => arr.map((x) => x.id === f.id ? { ...x, value: vals } : x))} />
                       )
+                    ) : filterTypeOf(col) === "date" ? (
+                      /* #602: the calendar escapes this scroll box the same way the Selects do —
+                         DatePicker portals to <body> with fixed positioning. `editable` keeps the
+                         keyboard path: the trigger is a text input, so a date can be typed. */
+                      <DatePicker size="sm" editable clearable placeholder="Pick a date"
+                        value={dtIsoToDate(f.value)}
+                        onChange={(d) => setFilters((arr) => arr.map((x) => x.id === f.id ? { ...x, value: dtDateToIso(d) } : x))} />
                     ) : (
                       <Input size="sm" clearable type={filterTypeOf(col) === "number" ? "number" : "text"} placeholder="Value" value={f.value}
                         onChange={(e) => setFilters((arr) => arr.map((x) => x.id === f.id ? { ...x, value: e.target.value } : x))} />

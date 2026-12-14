@@ -749,10 +749,23 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
 
 /** String-column filter operators (Datatable server mode). */
 export type DatatableStringOp = "contains" | "equals" | "startsWith" | "endsWith" | "isEmpty" | "isNotEmpty" | "isAnyOf";
-/** Number-column filter operators. */
-export type DatatableNumberOp = "=" | "!=" | ">" | ">=" | "<" | "<=" | "isAnyOf";
+/** Number-column filter operators. #603: `isEmpty`/`isNotEmpty` are offered here too — blankness is
+ *  a question about the cell, not about the type, and before 1.60 declaring `filterType: "number"`
+ *  silently removed the only way to ask it.
+ *
+ *  **Server note.** Both carry `value: ""`. A numeric filter path that parses `value` *before* it
+ *  dispatches on `op` will fail that parse, and a forgiving one then drops the predicate and returns
+ *  every row — a filter that reads as "nothing is missing". Dispatch on `op` first. */
+export type DatatableNumberOp = "=" | "!=" | ">" | ">=" | "<" | "<=" | "isAnyOf" | "isEmpty" | "isNotEmpty";
+/** #602: date-column filter operators. The ordered five are the SAME wire values the number type
+ *  uses, relabelled — `>` reads "after", `<` "before", `=` "on", `>=` "on or after", `<=` "on or
+ *  before" — so a server already dispatching on them needs no new arm, and a host that was
+ *  hand-building `op: ">="` clauses to work around the missing date type keeps working.
+ *
+ *  The value is a `YYYY-MM-DD` string and the comparison is by calendar day. */
+export type DatatableDateOp = ">" | "<" | "=" | ">=" | "<=" | "isEmpty" | "isNotEmpty";
 /** Any Datatable filter operator. */
-export type DatatableFilterOp = DatatableStringOp | DatatableNumberOp;
+export type DatatableFilterOp = DatatableStringOp | DatatableNumberOp | DatatableDateOp;
 /** #593: the connective joining a clause to the PREVIOUS one, ignored on the first clause. Omitted,
  *  the clause takes the grid's `filterLogic`, so an existing grid, saved layout or `onServerChange`
  *  payload is unchanged. Clauses are evaluated left to right with **AND binding tighter than OR** —
@@ -936,8 +949,23 @@ export interface DatatableColumn<T = any> {
    *  (e.g. a value+unit measurement edited via `renderEditCell`) — so such a column must edit as
    *  `type: "string"`, yet may still want **numeric** filter operators (`=` `≠` `>` `≥` `<` `≤`).
    *  Set `filterType: "number"` to offer them (provide a `valueGetter` returning the numeric value so
-   *  the comparison is numeric). Falls back to `type`. Sorting still uses `type`. @default type */
-  filterType?: "string" | "number";
+   *  the comparison is numeric). Falls back to `type`. Sorting uses `sortType` (#604). @default type
+   *
+   *  #602: `"date"` offers the ordered date operators — **after · before · on · on or after · on or
+   *  before · is empty · is not empty** — and renders a `DatePicker` for the value. Before 1.60 a
+   *  date column was a string column, so `"after 1 March"` was unexpressible in any Datatable.
+   *
+   *  The value travels as a plain `YYYY-MM-DD` string (JSON-safe, persisted under `stateKey`), built
+   *  from local parts so it means the same day for every reader. Comparison is by **calendar day**,
+   *  using the lenient parser documented on `sortType` — ISO, `MM/DD/YYYY` and `M/D/YYYY` can all
+   *  appear in one column. An empty or unparseable **cell** fails an ordered comparison (a row with
+   *  no date is not after 1 March); `is empty` is how you ask for blanks. An unparseable **filter
+   *  value** — the state a half-filled row is in — narrows nothing.
+   *
+   *  Set `sortType: "date"` alongside it to order the column chronologically too; the two share one
+   *  day key, so filter and sort always agree. There is deliberately no `between` operator: `on or
+   *  after` AND `on or before` is two rows and needs no new wire shape (see `DatatableFilter`). */
+  filterType?: "string" | "number" | "date";
   /** Column width: a px number, or `"auto"` to size to the header's intrinsic width (chrome + label) so a short column fits without truncating or wasting the 160px default. @default 160 (120 for actions) */
   width?: number | "auto";
   /** Lower bound (px) for the resolved width, incl. `"auto"` and user resizes. */
@@ -966,6 +994,44 @@ export interface DatatableColumn<T = any> {
   verticalAlign?: "top" | "middle" | "bottom";
   /** Allow sorting this column. @default true */
   sortable?: boolean;
+  /**
+   * #604: how this column's values are ORDERED, decoupled from the edit `type` exactly as
+   * `filterType` decouples the filter operators.
+   *
+   * Without it a column has only two behaviours — numeric subtraction when `type` is `"number"`,
+   * `String#localeCompare` otherwise — so a date held as text sorts by month, then day, then year,
+   * and a number held as text sorts `10, 100, 9`. Both look right: monotonic, stable, sort arrow
+   * showing. `type: "number"` is not the fix, because it also coerces on commit (`Number()`), which
+   * a column deliberately holding the source bytes (`"2.00"`, `"1,000"`) cannot accept — and on a
+   * date column it coerces to `NaN`.
+   *
+   * `"date"` parses leniently: ISO `YYYY-MM-DD`, `MM/DD/YYYY` and unpadded `M/D/YYYY` can all appear
+   * in one column (they do, when different writers fill it) and all order correctly. It compares by
+   * calendar DAY, reading a string's literal parts — so `02/30` sits between `02/28` and `03/01`
+   * rather than rolling over to 2 March as `new Date` would — and reading a `Date` or epoch number
+   * in the viewer's zone. The `date` filter operators (#602) use the same key, so a grid's filter
+   * and its sort always agree about which day a value is on. A value it cannot parse sorts LAST in
+   * both directions, alongside `null`.
+   *
+   * Falls back to `type`. Deliberately NOT to `filterType`: #270's `filterType: "number"` is for
+   * columns whose text is not a number (`"10 mm"`), where numeric sort would be worse than lexical.
+   *
+   * @default type
+   */
+  sortType?: "string" | "number" | "date";
+  /**
+   * #604: order this column with your own comparator, for anything a built-in type will never
+   * cover — a version string, a priority enum with a meaningful order, a locale-specific collation.
+   * Wins over `sortType`.
+   *
+   * **Ascending-normalised**: return `< 0` when `a` comes first. The grid applies direction itself,
+   * so never read it here. Applied identically by the grid's own sort, `runDatatableQuery`, and
+   * `<Table>`.
+   *
+   * `null`/`undefined` values never reach it — they are ordered first, and sort LAST in both
+   * directions (see `sortType`).
+   */
+  sortComparator?: (a: any, b: any, rowA: T, rowB: T) => number;
   /** Allow filtering this column. @default true */
   filterable?: boolean;
   /** Allow hiding this column. @default true */

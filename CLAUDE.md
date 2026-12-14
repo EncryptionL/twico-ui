@@ -128,10 +128,13 @@ Work on **`dev`** (or `feat/*` / `fix/*` → `dev`). **`main` is release-only** 
 
 - **Components are self-contained.** Each imports only `react` (and `react-dom` for portals, plus
   the shared internal helpers `components/_styles.js`, `components/_warn.js`, `components/_defaults.js`
-  (the `TwicoProvider defaults={…}` channel, #554 — `Datatable` and `CardGrid` read it), and — for the
+  (the `TwicoProvider defaults={…}` channel, #554 — `Datatable` and `CardGrid` read it),
+  `components/_sort.js` (#604 — the one column comparator `Datatable` and `Table` share, so the
+  type-only sort rule cannot drift between them again), and — for the
   modal overlays — `components/_overlay.js`); the only other exceptions are composite
   components that reuse siblings (`AvatarMenu` → `Menu`, `Datatable` →
-  `Select`/`Input`/`MultiSelect`/`Pagination`, `CurrencyField` → `Select`, `Sidebar` → `Tooltip`
+  `Select`/`Input`/`MultiSelect`/`DatePicker` (the #602 `date` filter value)/`Pagination`/`Tooltip`/
+  `Badge`, `CurrencyField` → `Select`, `Sidebar` → `Tooltip`
   for collapsed-item labels). Components never import the public `hooks/` barrel — shared hook logic
   lives in an internal `_*.js` helper that `hooks/index.js` re-exports (e.g. `useFocusTrap`/`usePortal`
   from `_overlay.js`; see `docs/overlays.md`). Each **renders** its own
