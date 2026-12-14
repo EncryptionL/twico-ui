@@ -538,7 +538,12 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
    *  controlled/uncontrolled split as `page`. Pass `null` to clear. Lets an external selection (a graph, a
    *  master/detail pane) drive the row highlight, with scroll-into-view. */
   activeRowId?: string | number | null;
-  /** #324: scroll the controlled active row into view when `activeRowId` changes. @default true */
+  /** #324: scroll the controlled active row into view when `activeRowId` changes. Takes effect only in
+   *  `selectionMode="row"`, the one mode that marks a row active. #590: it now works on a `virtualized`
+   *  grid, where the target is routinely not in the DOM at all - the position is resolved from the
+   *  measured row offsets and retried across frames until the row mounts. A row that IS mounted is
+   *  still revealed with `scrollIntoView`, so a grid below the fold keeps pulling the page to itself.
+   *  @default true */
   scrollActiveRowIntoView?: boolean;
   /** #395: controlled active cell ({ key, field } | null), independent of `selectionMode`. In "cell" mode it
    *  drives the highlight; in any mode it is the target for `scrollActiveCellIntoView`. Pass `null` to clear.
@@ -688,8 +693,12 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
   pivotMode?: boolean;
   /**
    * Opt into row virtualization (windowing): render only the rows near the viewport for large
-   * datasets. Active only when pagination is effectively off (`pageSize={0}`) **and** row grouping
-   * is **not** active; otherwise it is ignored and the table renders normally. Pair with a fixed
+   * datasets. #589: **independent of pagination** - a paginated grid windows WITHIN its current page,
+   * so `pageSize` means page size and this means window, with no interaction to learn. It used to
+   * require `pageSize={0}`, which bit hardest on the grids that needed it most: a very large
+   * `pageSize` is how people say "never split this list", and the prop was then silently unread.
+   * Still ignored while row **grouping** is active, because group rows have variable structure - that
+   * combination warns in development rather than failing quietly. Pair with a fixed
    * `height` so there is a scroll viewport to window against. **Rows may differ in height** — tall
    * `renderCell` content, `wrapText` columns, or a drag-resized row all work: each rendered row is
    * measured and cached by key, so the scrollbar and spacing stay accurate. Selection and inline
@@ -936,7 +945,12 @@ export interface DatatableColumn<T = any> {
   hideable?: boolean;
   /** Allow pinning this column. @default true */
   pinnable?: boolean;
-  /** Allow grouping rows by this column (via the ⋮ menu). @default true for non-number, non-actions columns */
+  /** Allow grouping rows by this column *from the ⋮ menu*. It gates that menu item and nothing else:
+   *  `rowGrouping` and a restored `stateKey` snapshot group by whatever field they name, including a
+   *  column whose `groupable` is false. #589 asked for them to be filtered on this flag; deliberately
+   *  they are not, because it defaults to **false for every number column** and the `defaultColumn`
+   *  lockdown recipe sets it false on every column, so filtering would silently stop grouping grids
+   *  that group today. @default true for non-number, non-actions columns */
   groupable?: boolean;
   /** Pin this column on first render. */
   pinned?: "left" | "right";

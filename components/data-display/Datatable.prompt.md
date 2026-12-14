@@ -219,7 +219,9 @@ Enter/Space activates a cell (edit / select / header sort). Checkboxes and sorta
 **Row grouping** — set `rowGrouping={["plan"]}` (or group interactively via a column's ⋮ menu → "Group by
 this column"). Rows collapse under group headers showing the value, a count, and per-group subtotals (from the
 same `aggregation` config). A "Grouped by" chip bar lets users remove or clear groupings. Groups the current
-page; disable pagination (`pageSize={0}`) to group all client-side rows. Set `groupable: false` on a column to opt out.
+page; disable pagination (`pageSize={0}`) to group all client-side rows. `groupable: false` removes a column's
+"Group by" item from the menu; it does **not** filter `rowGrouping` or a restored snapshot, which group by
+whatever field they name (and it already defaults to false for number columns).
 
 **Row pinning** — set `rowPinning` and each row's actions overflow (⋮) menu gains "Pin to top" / "Pin to bottom". If you don't supply an `actions` column, the grid adds a minimal trailing one so the ⋮ menu exists.
 Pinned rows stay sticky above/below the scrolling body (top pins sit just under the header). Pinning is disabled
@@ -232,7 +234,8 @@ target; the new key order is reported via `onRowOrderChange`; disabled while a s
 **Expandable rows** — `renderRowDetail={(row) => <YourPanel …/>}` gives each row an expand/collapse chevron
 (a leading column) that reveals a full-width detail panel beneath it; return `null` for a row to make it
 non-expandable. Uncontrolled by default; pass `expandedRowIds` + `onExpandedRowsChange` to control which rows
-are open. First pass: not yet supported with `virtualized`.
+are open. Works with `virtualized` since #589 - the panel is measured into its row's band, so the
+scrollbar and every later row offset account for it.
 
 **Lazy row-tree** — for a *hierarchical grid* where a parent row expands to reveal **child rows in the same
 columns** (not a panel), use `getRowCanExpand={(row) => row.isParent}` — same chevron column, same

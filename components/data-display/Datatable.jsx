@@ -2879,14 +2879,44 @@ export function Datatable(twcProps) {
   // #542: a dragged shared height wins over the prop estimate - after the user has set a real
   // height, estimating from the density preset would window against a number that is simply wrong.
   const estRowH = dragRowH ?? rowHeight ?? (density === "compact" ? 36 : density === "comfortable" ? 56 : 44);
-  // Only window when pagination is off (a paginated slice is already small) and not grouping/loading.
-  const virtualizing = virtualized && !paginated && !activeGroupBy.length && !loading;
+  // #589: windowing used to require pagination to be OFF. "A paginated slice is already small" holds
+  // only for a SMALL pageSize - and a large pageSize is precisely how people say "never split this
+  // list", which is not a preference for a tree, whose indent and connector glyphs only mean anything
+  // in depth-first order. So the one prop that asks for windowing went unread on exactly the grids
+  // that needed it most, with nothing to show for it but the render cost.
+  // `pageSize` now means page size and `virtualized` means window, with no interaction to learn: the
+  // window is computed over `middleRows`, which is ALREADY the current page's rows, so this windows
+  // WITHIN the page and never renders a row the page does not contain.
+  // Grouping still opts out (group rows have variable structure) and so does `loading` (the body holds
+  // skeleton rows, not real ones).
+  const virtualizing = virtualized && !activeGroupBy.length && !loading;
+  // #589 (second ask): the filer lost windowing to a groupBy restored from saved state and had "no way
+  // to see why". So say why. The issue asked instead that groupBy be filtered on `groupable`, which is
+  // not safe: `groupable` defaults to FALSE for every number column (see the cols normalizer) and the
+  // documented defaultColumn lockdown recipe sets it false on every column, so that filter would
+  // silently stop grouping a `rowGrouping={["year"]}` grid and the locked-layout recipe alike. It is
+  // also indistinguishable from an explicit opt-out, the default being materialized onto the column.
+  // `groupable` gates the column MENU, which is what its own docs say it does.
+  if (process.env.NODE_ENV !== "production" && virtualized && activeGroupBy.length) {
+    warnOnce(
+      "Datatable.virtualized-grouping",
+      "Datatable: `virtualized` is inactive while rows are grouped (by " + activeGroupBy.join(", ")
+      + ") because group rows have variable height. Clear the grouping - including any `grouping` in a "
+      + "restored `stateKey` snapshot - to window the rows."
+    );
+  }
   // Measure the scroll viewport so the window matches what's actually visible.
   React.useEffect(() => {
     if (!virtualizing) return;
     const el = scrollRef.current; if (!el) return;
     const measure = () => setViewportH(el.clientHeight);
     measure();
+    // #589: the scroll listener is attached only while windowing, so `scrollTop` state can still hold a
+    // position from a PREVIOUS windowing session - a server page change, a loading flip, a group then
+    // ungroup. The window is then computed for a place the DOM scroller is not at, and padTop pushes
+    // every row past the viewport: a sticky header above 440px of nothing, with no empty-state message
+    // because the page does have rows. Re-sync from the element rather than trusting the state.
+    setScrollTop(el.scrollTop);
     const ro = window.ResizeObserver ? new ResizeObserver(measure) : null;
     if (ro) ro.observe(el);
     return () => ro && ro.disconnect();
@@ -2927,19 +2957,63 @@ export function Datatable(twcProps) {
     if (start > end) start = end;
     return { start, end, padTop: offsets[start], padBottom: Math.max(0, totalH - offsets[end]) };
   }, [virtualizing, offsets, middleRows.length, vh, scrollTop, overscan]);
+  // #589/#590: where a row sits in the windowed scroller, read through refs rather than captured in a
+  // closure. A rAF retry loop has to see REFINED measurements as its estimated landing band mounts (a
+  // stale closure pre-scrolls to the estimate, misses, and spins), and both the active-row reveal and
+  // the keyboard's Ctrl+End need this from call sites that are not the effect below.
+  const offsetsRef = React.useRef(offsets); offsetsRef.current = offsets;
+  const midIndexRef = React.useRef(keyIndexMid); midIndexRef.current = keyIndexMid;
+  // Scroll the grid's OWN viewport so the row with this key is in view, by position rather than by
+  // element - under windowing the row is routinely not in the DOM at all. Returns false when the
+  // position cannot be resolved, so a caller can fall back instead of silently doing nothing.
+  // The index space matters: `offsets` is built over middleRows, which DROPS pinned rows, so the
+  // lookup goes through keyIndexMid. A leafRows index (revealRowRi, focus.r) would land short by the
+  // number of rows pinned above the target.
+  const scrollRowKeyIntoView = (key, block) => {
+    const sc = scrollRef.current, off = offsetsRef.current;
+    if (!sc || !off) return false;
+    const mi = midIndexRef.current.get(key);
+    if (mi == null || off[mi] == null) return false;
+    sc.scrollTop = Math.max(0, off[mi] - (block === "center" ? sc.clientHeight / 2 : headH));
+    return true;
+  };
   // After each render, measure the windowed rows; if a height changed, refine the cache and re-window.
   // Self-stabilizing: once a row is measured its height doesn't change from being measured again.
   React.useLayoutEffect(() => {
     if (!virtualizing) return;
     const el = scrollRef.current; if (!el) return;
     let changed = false;
+    // #589: SUM every <tr> tagged with a key instead of keeping the last one. A renderRowDetail panel
+    // is its own <tr> (a row-tree parent's children are real rows, but a detail panel is not), so with
+    // one height per key the panel's height was missing from `offsets` entirely: expanding a row left
+    // every spacer short, the scrollbar stopped agreeing with the content, and rows below jumped by the
+    // panel's height. The panel now carries its row's data-vrow and the pair measures as one band.
+    const measured = new Map();
     for (const tr of el.querySelectorAll("tr[data-vrow]")) {
       const key = tr.getAttribute("data-vrow");
-      const h = tr.offsetHeight;
+      measured.set(key, (measured.get(key) || 0) + tr.offsetHeight);
+    }
+    for (const [key, h] of measured) {
       if (h > 0 && rowHRef.current.get(key) !== h) { rowHRef.current.set(key, h); changed = true; }
     }
     if (changed) setMeasureTick((t) => t + 1);
   });
+  // #589: a page change starts at the top. Windowing within a page means the scroller keeps its offset
+  // while the content under it was replaced wholesale, so without this, paging lands mid-page - or past
+  // the end of a shorter page, where the browser clamps the element and the computed window no longer
+  // agrees with the DOM. Skipped on the first run so a restored scroll position is not fought.
+  const pageScrollSigRef = React.useRef(null);
+  React.useEffect(() => {
+    if (!virtualizing || !paginated) { pageScrollSigRef.current = null; return; }
+    const sig = pageVal + ":" + sizeVal;
+    if (pageScrollSigRef.current === sig) return;
+    const first = pageScrollSigRef.current === null;
+    pageScrollSigRef.current = sig;
+    if (first) return;
+    const el = scrollRef.current;
+    if (el) el.scrollTop = 0;
+    setScrollTop(0);
+  }, [virtualizing, paginated, pageVal, sizeVal]);
 
   // Server-side: report state changes so the parent can fetch the right slice (debounced).
   const onServerChangeRef = React.useRef(onServerChange);
@@ -3266,16 +3340,38 @@ export function Datatable(twcProps) {
   }
 
   // ---- Keyboard grid navigation (roving tabindex over data cells) ----
+  // #589: returns whether it actually landed. Under windowing the target cell may not be mounted, and
+  // a silent no-op here is what made Ctrl+End do nothing on a windowed grid; focusCellWindowed uses the
+  // result to pre-scroll and retry. Existing callers ignore the value.
   function focusCell(r, c, opts) {
     const el = gridRef.current?.querySelector(`.twc-dt__td[data-r="${r}"][data-c="${c}"]`);
-    if (!el) return;
+    if (!el) return false;
     // #392: in widget mode, land on the cell's single interactive control (APG grid pattern) so Enter/Space
     // act on it. A cell with 0 or >1 widgets (or an explicit `{ cell: true }`) focuses the <td> itself.
     if (cellNavigation === "widget" && !(opts && opts.cell)) {
       const w = dtCellWidgets(el);
-      if (w.length === 1) { w[0].focus(); return; }
+      if (w.length === 1) { w[0].focus(); return true; }
     }
     el.focus();
+    return true;
+  }
+  // #589: focus a cell windowing may not have mounted yet — pre-scroll from the prefix-sum, then retry
+  // across frames until it exists (capped, and re-scrolling each frame so refined measurements
+  // converge). Without this every keyboard move that crosses the window edge silently did nothing;
+  // Ctrl+End was the visible case, and it also left the grid body with no focused cell to Tab back into.
+  function focusCellWindowed(r, c) {
+    if (focusCell(r, c)) return;
+    if (!virtualizing || leafRows[r] == null) return;
+    const rk = keyOf(leafRows[r], r);
+    if (!scrollRowKeyIntoView(rk, "nearest")) return;
+    let tries = 0;
+    const land = () => {
+      if (focusCell(r, c) || tries >= 30) return;
+      tries += 1;
+      scrollRowKeyIntoView(rk, "nearest");
+      requestAnimationFrame(land);
+    };
+    requestAnimationFrame(land);
   }
   // #392 (review): leave widget interaction mode when focus exits the interacting cell (e.g. Tab past its last
   // widget), so `interacting` can never get stuck swallowing grid keys.
@@ -3369,7 +3465,7 @@ export function Datatable(twcProps) {
       default: handled = false;
     }
     if (handled) {
-      e.preventDefault(); setFocus({ r, c }); focusCell(r, c);
+      e.preventDefault(); setFocus({ r, c }); focusCellWindowed(r, c);
       // #317: keyboard nav moves the cell selection. Shift+Arrow/Home/End extends the rectangle from the
       // anchor (move the active corner only); a plain move starts a new single-cell selection (anchor = active).
       if (selectionMode === "cell") {
@@ -3436,15 +3532,47 @@ export function Datatable(twcProps) {
   // changes when a server-mode page fetch mounts the row, which is what #395 needed.
   const revealRowRi = activeRowVal != null ? keyIndex.get(activeRowVal) : undefined;
   React.useEffect(() => {
-    if (!activeRowControlled || !scrollActiveRowIntoView || activeRowId == null) return;
-    const el = gridRef.current && gridRef.current.querySelector('.twc-dt__row[data-active="true"]');
-    if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+    if (!activeRowControlled || !scrollActiveRowIntoView || activeRowId == null) return undefined;
+    // #590: `data-active` is only rendered in row selection mode, so this reveal has always been inert
+    // in the others. A cell-mode grid that passes activeRowId for its own bookkeeping must not start
+    // scrolling itself now that the path no longer needs a mounted element to act on.
+    if (selectionMode !== "row") return undefined;
+    let raf = 0, tries = 0;
+    const reveal = () => {
+      const el = gridRef.current && gridRef.current.querySelector('.twc-dt__row[data-active="true"]');
+      if (el) {
+        // Mounted: still scrollIntoView. The cell path deliberately avoids it (#395, it scrolls the host
+        // PAGE), but here that page scroll is the shipped behaviour of a prop defaulting to true - a grid
+        // below the fold pulls the page to itself today - so changing it would be a silent regression for
+        // every existing consumer. Only the unmounted branch below is new.
+        if (el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+        return;
+      }
+      // #590: not in the DOM. Under windowing that is the ordinary case for a row the host just selected
+      // from a canvas or an outline beside the grid, and the old lone querySelector found nothing and
+      // gave up - so the reveal worked only while the list was short enough not to need windowing, and
+      // failed silently on exactly the long lists that motivated turning it on. Resolve the position
+      // from the `offsets` prefix-sum instead, re-scrolling each frame so refined measurements converge.
+      if (!virtualizing || tries >= 30) return;
+      tries += 1;
+      if (scrollRowKeyIntoView(activeRowVal, "nearest")) raf = requestAnimationFrame(reveal);
+    };
+    reveal();
+    // The rAF has to be cancelled, which this effect never had to do before: dragging a selection across
+    // a host canvas would otherwise leave one live retry loop per row passed through, each still
+    // scrolling the grid, and they would fight each other for up to 30 frames.
+    return () => { if (raf) cancelAnimationFrame(raf); };
     // #460 (review): `loading` is a dep because the body renders SKELETON rows instead of the real
     // ones while it is true, so no [data-active] row exists to reveal. revealRowRi is derived from
     // keyIndex, which still holds the row, so it does not change when loading flips - without this
     // the reveal was lost for good after any load that happened while activeRowId was set. (Keying on
     // the Map identity used to mask that by re-running on every render.)
-  }, [activeRowId, activeRowControlled, scrollActiveRowIntoView, revealRowRi, loading]);
+    // Keyed on primitives only (#460). NOTHING from the windowing state - scrollTop, vWindow,
+    // measureTick - may join this list: the effect would re-run on every wheel tick and yank the
+    // viewport back to the active row, leaving the grid unscrollable for as long as activeRowId is set.
+    // The retry loop sees fresh measurements through the refs instead (#429's reason, same shape).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeRowId, activeRowControlled, scrollActiveRowIntoView, revealRowRi, loading, selectionMode, virtualizing]);
   // #395: reveal the controlled active cell inside the grid's OWN scroller (never scrollIntoView, which would
   // scroll the page). Works in any selectionMode, on both axes, honours the sticky header + pinned columns,
   // and re-runs when rows change so a server-mode page fetch — or a virtualized row mounting — lands on it.
@@ -3466,8 +3594,8 @@ export function Datatable(twcProps) {
   // landing band mounts and re-measures (a stale closure would pre-scroll to the estimate, miss the target, and
   // spin forever), while the effect itself still keys only on the resolved-index primitives (no re-reveal on an
   // unrelated render / no-op refetch).
-  const revealOffsetsRef = React.useRef(offsets); revealOffsetsRef.current = offsets;
-  const revealMidRef = React.useRef(keyIndexMid); revealMidRef.current = keyIndexMid;
+  // #589: these two moved up beside `offsets` itself (as offsetsRef / midIndexRef) so the row reveal
+  // and the keyboard can share them. Same values, same freshness contract.
   React.useEffect(() => {
     if (!revealOn || !activeCellVal) return undefined;
     const block = revealBlock, inline = revealInline;
@@ -3490,9 +3618,9 @@ export function Datatable(twcProps) {
           else if (tR.left < scR.left + leftInset) sc.scrollLeft -= (scR.left + leftInset - tR.left);
           else if (tR.right > scR.right - rightInset) sc.scrollLeft += (tR.right - (scR.right - rightInset));
         }
-      } else if (virtualizing && revealOffsetsRef.current) { // target row not mounted yet — pre-scroll from the prefix-sum, then re-reveal
-        const off = revealOffsetsRef.current; // read fresh each retry so refined measurements converge
-        const mi = revealMidRef.current.get(activeCellVal.key);
+      } else if (virtualizing && offsetsRef.current) { // target row not mounted yet — pre-scroll from the prefix-sum, then re-reveal
+        const off = offsetsRef.current; // read fresh each retry so refined measurements converge
+        const mi = midIndexRef.current.get(activeCellVal.key);
         if (mi != null && off[mi] != null && tries < 30) { tries += 1; sc.scrollTop = Math.max(0, off[mi] - (block === "center" ? sc.clientHeight / 2 : headH)); raf = requestAnimationFrame(reveal); }
       }
     };
@@ -4576,7 +4704,10 @@ export function Datatable(twcProps) {
       </tr>
       {/* #359: only renderRowDetail rows get a full-width panel; a row-tree parent's children are real rows. */}
       {open && detail != null ? (
-        <tr className="twc-dt__detail-row" role="row">
+        <tr className="twc-dt__detail-row" role="row"
+          /* #589: same data-vrow as the row above, so the measure pass counts the panel's height into
+             that row's band and `offsets` stops under-measuring an expanded row. */
+          data-vrow={virtualizing && midIdx != null ? String(k) : undefined}>
           <td id={`${gridId}-detail-${ri}`} className="twc-dt__detail-cell" role="gridcell" colSpan={totalCols} style={{ maxWidth: "none" }}>{detail}</td>
         </tr>
       ) : null}

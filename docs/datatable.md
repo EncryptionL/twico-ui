@@ -1228,11 +1228,28 @@ Opt in with `virtualized` to render only the rows near the viewport for large cl
 
 How it works:
 
-- **Gate.** Windowing is active only when `virtualized` is true, **pagination is effectively off**
-  (`pageSize={0}`), row grouping is **not** active, and the table is not in `loading`/skeleton state.
-  If any of those don't hold (e.g. you keep pagination, or group rows), it silently renders normally.
-  Row grouping and virtualization are mutually exclusive by design — group/subtotal rows interleave
-  with leaf rows and don't fit the flat windowed list (this is structural, not a row-height limit).
+- **Gate.** Windowing is active when `virtualized` is true, row grouping is **not** active, and the
+  table is not in `loading`/skeleton state. Row grouping and virtualization are mutually exclusive by
+  design — group/subtotal rows interleave with leaf rows and don't fit the flat windowed list (this is
+  structural, not a row-height limit) — and that combination now emits a dev warning naming the
+  grouping, rather than silently rendering every row.
+- **Pagination is not part of the gate (#589).** It used to be: windowing required `pageSize={0}`.
+  The reasoning was that "a paginated slice is already small", which holds for a small page size and
+  fails for the case people actually hit — a very large `pageSize` is how you say *"never split this
+  list"*, which for a tree is not a preference at all, since the indent and connector glyphs only
+  mean anything in stored depth-first order. So the one prop that asks for windowing went unread on
+  exactly the grids that needed it most: the filer measured **4,691 ms of Rendering against 11 ms of
+  Scripting** on two grids laying out ~15,000 `<td>` inside their 440px scroll windows.
+  A paginated grid now windows **within its current page**. That needed no new windowing maths:
+  `middleRows` — what `offsets` is built over — has always been the current page's rows, so the window
+  simply never contains a row the page does not. `pageSize` means page size, `virtualized` means
+  window, and the two no longer interact.
+- **An expanded `renderRowDetail` panel counts toward its row's height (#589).** The panel is its own
+  `<tr>`, so when the measure pass kept one height per key it recorded the panel's height *instead of*
+  the row's and `offsets` under-measured the pair. Expanding a row then left every spacer short, the
+  scrollbar stopped agreeing with the content, and a reveal past the expanded row landed hundreds of
+  pixels high. The panel now carries its row's `data-vrow` and the measure pass **sums** every `<tr>`
+  tagged with a key, so the row and its panel measure as one band.
 - **Variable row heights are supported.** Rows do **not** have to be uniform — tall `renderCell`
   content, `wrapText` columns, and drag-resized rows all work. After each render a `useLayoutEffect`
   measures every windowed row (`tr[data-vrow]`, by `offsetHeight`) and caches its height in a `Map`
