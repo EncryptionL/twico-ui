@@ -1445,11 +1445,12 @@ export function Datatable(twcProps) {
   const filterLogicControlled = filterLogicProp !== undefined;
   const [filterLogicInternal, setFilterLogicInternal] = React.useState(defaultFilterLogic === "or" ? "or" : "and");
   const filterLogic = filterLogicControlled ? (filterLogicProp === "or" ? "or" : "and") : filterLogicInternal;
-  const setFilterLogic = (next) => {
-    const v = next === "or" ? "or" : "and";
-    if (!filterLogicControlled) setFilterLogicInternal(v);
-    onFilterLogicChange?.(v);
-  };
+  // #593 left this unreachable: the Filters panel's connectors write their own clause's `logic`, and
+  // nothing else in the grid ever changed the grid-wide default - so the wrapper, and with it
+  // `onFilterLogicChange`, could no longer fire. Removed rather than left as dead code that CodeQL
+  // flags and a reader has to reason about; `onFilterLogicChange` is documented as inert in the d.ts.
+  // `setFilterLogicInternal` is still used by the state-restore path, which deliberately does NOT
+  // echo back to the host.
   const [hidden, setHidden] = React.useState(() => new Set());
   // Runtime visibility of the row-number gutter, seeded from the `rowNumbers` prop and
   // toggled from the Columns panel (the prop just enables the feature + sets the default).

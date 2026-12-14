@@ -20,7 +20,8 @@ site/
 │                    Playground, ComponentsIndex, ComponentPage
 ├─ src/components/   Layout, Sidebar, CodeBlock, LiveExample, PropsTable, Search, ThemeToggle, VersionSelector, ErrorBoundary, Logo
 ├─ public/
-│   ├─ versions.json        the docs version manifest (read by both selectors)
+│   ├─ versions.json        the docs version manifest (both selectors read the ROOT copy;
+│   │                        the deploy overwrites each snapshot's with it)
 │   └─ version-switcher.js  standalone switcher injected into archived snapshots at deploy
 ├─ src/data/
 │   ├─ components.js  AUTO-GENERATED: per-component summary + props table + usage snippet
@@ -142,7 +143,16 @@ navbar. The model is **frozen snapshots**, Docusaurus-style:
   vanilla theme-flash script in `index.html`) into each snapshot's `index.html`. It reads the same
   `/twico-ui/versions.json` and navigates by base URL, preserving the in-page hash route.
 
-**Single source of truth:** `site/public/versions.json` (`{ items: [{ label, base, latest? }] }`).
+**Single source of truth:** `site/public/versions.json` (`{ items: [{ label, base, latest? }] }`) — and
+it is one only because the deploy *makes* it one. The React `<VersionSelector/>` fetches the manifest
+relative to `import.meta.env.BASE_URL`, which Vite inlines at build time, so a snapshot built with
+`--base="/twico-ui/v1.57/"` asks for `/twico-ui/v1.57/versions.json` — the copy frozen at that tag, not the
+live one. Left alone that breaks twice over: a frozen manifest lists versions the current deploy no longer
+publishes (each roll strands another), and it cannot list the snapshot itself, so `findCurrent`'s
+longest-prefix match falls through to the root entry — the archived page labels itself **"Latest"** and
+marks that option current, which makes it inert and leaves no way back to the live docs. The snapshot loop
+therefore copies the root manifest over each snapshot's own after it builds. The standalone
+`version-switcher.js` never had the problem: it hard-codes the root path.
 **To publish docs for a new minor:** bump the `Latest` entry's `version`, add the *previous* minor as a
 snapshot entry (newest first, after `Latest`), drop the oldest if there are already three, **and** add a
 matching `"<minor>=<tag>"` pair to `DOC_SNAPSHOTS` in `deploy-docs.yml`. No code changes needed.

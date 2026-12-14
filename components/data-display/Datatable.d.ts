@@ -225,16 +225,18 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
    *  `filterLogic` in the `onServerChange` query. Until #593 it was the only connective there was, so
    *  a grid could be all-AND or all-OR and nothing else; each clause may now override it (see
    *  `DatatableFilter.logic`), which is what makes a mixed condition expressible.
-   *  Pass this (with `onFilterLogicChange`) to control the default; omit for uncontrolled (seeded by
-   *  `defaultFilterLogic`). **Note:** the Filters panel's connectors write the clause, not this prop,
-   *  so they no longer fire `onFilterLogicChange` — a controlled host sees those edits in `filters`
-   *  (via `onStateChange` / `onServerChange`) instead. */
+   *  Pass it to set that default; omit for uncontrolled (seeded by `defaultFilterLogic`). Since #593
+   *  it is **input-only**: the Filters panel's connectors write the clause, not this prop, so nothing
+   *  in the grid changes it and `onFilterLogicChange` never fires. A host sees connective edits in
+   *  `filters`, via `onStateChange` / `onServerChange`. */
   filterLogic?: "and" | "or";
   /** #330: initial And/Or connective when `filterLogic` is uncontrolled. @default "and" */
   defaultFilterLogic?: "and" | "or";
-  /** #330: fires with the new default connective (`"and"` | `"or"`). **Since #593 the Filters panel's
-   *  per-row connectors no longer call this** — they set that clause's own `logic`, which a host reads
-   *  from `filters`. This now fires only if something else changes the grid-wide default. */
+  /** @deprecated Inert since #593, and nothing else fires it. The Filters panel's per-row connectors
+   *  set that clause's own `logic` (read them from `filters` via `onStateChange`/`onServerChange`), and
+   *  no other path in the grid changes the grid-wide default — `filterLogic` is now an input: the
+   *  default connective for clauses that carry none. The prop is kept so existing code still compiles;
+   *  it will simply never be called. */
   onFilterLogicChange?: (logic: "and" | "or") => void;
   /** Custom node rendered in a **leading slot** of the toolbar row, before the built-in Columns/Filters
    *  cluster (#286) — for host controls like an "Add row" button or bulk actions. Mirrors `CardGrid`'s

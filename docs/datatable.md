@@ -1595,6 +1595,13 @@ keeping the first connector bound to the prop and giving only later rows their o
 identical-looking controls with different scopes, which is worse for the user than a documented callback
 change.
 
+That turned out to be stronger than first documented, and 1.59.1 says so plainly: the panel was the **only**
+thing that ever changed the grid-wide default, so `onFilterLogicChange` is now **inert** and `filterLogic` is
+**input-only** — the default connective for clauses that carry none. 1.59.0 shipped with the now-unreachable
+setter still in place (CodeQL's `js/unused-local-variable` on `setFilterLogic` is what surfaced it) and with a
+doc implying something else might still fire the callback. Nothing does. The prop is kept so existing code
+compiles, and marked `@deprecated`.
+
 ### Filter row layout
 
 `.twc-dt__filters` is **580px** wide (was 460). The field (`.twc-dt__f-col`) and operator

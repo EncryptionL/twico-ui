@@ -6,10 +6,15 @@ Guidance for any agent or contributor working in this repository. Read this firs
 
 ## 1. What this repository is
 
-**Twico UI** is a **free, MIT-licensed React component library** — **69 components** (71 exported
-component values: `Toast.jsx` also exports `ToastViewport`; `ToastProvider.jsx` also exports the
-`useToast` hook) **+ 26 standalone hooks**, with dark mode, motion, accessibility, RTL support, a
-density scale, and design tokens. Zero runtime dependencies (peers: `react`/`react-dom` ≥18; plus an
+**Twico UI** is a **free, MIT-licensed React component library** — **84 documented components**
+(the docs-site reference, and the figure `gen:llms` prints; the barrel exports **97** component
+values in all, the extra 13–15 being wrappers and primitives with no page of their own, such as
+`ToastViewport`, `RadioGroup`, `Portal`, `VisuallyHidden` and the providers) **+ 26 standalone
+hooks** (27 exported, counting `useToast` from `ToastProvider.jsx`), with dark mode, motion,
+accessibility, RTL support, a density scale, and design tokens.
+> The public count in `README.md` and `package.json`'s `description` is the **84**, and
+> `tests/component-count.test.js` fails if either drifts from the reference — it had rotted to "61"
+> and shipped on the npm package page for months before anyone noticed. Zero runtime dependencies (peers: `react`/`react-dom` ≥18; plus an
 **optional** `lucide-react` peer used *only* by the `twico-ui/icons` re-export — the core pulls nothing).
 `twico-ui/icons` re-exports the full Lucide set **and** adds 31 zero-dependency vendored brand icons
 (`GithubIcon`, `VercelIcon`, …) that need no peer. `src/brand-icons.tsx` is **generated** — edit the
