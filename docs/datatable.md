@@ -1588,6 +1588,24 @@ filters: [
   a saved mixed condition came back as all-AND and quietly changed meaning.
 - **Server mode:** group consecutive AND-runs and OR the runs. A server that ignores the new field returns the
   AND-only result rather than erroring, which is the failure mode most likely to ship unnoticed.
+- **Dropping a clause preserves the shape (#596).** Because `logic` describes the join to the clause
+  *before* it, removing a clause also removes the connective that **opened its branch** — and the clause
+  after it, which sat inside that branch, silently rejoins the branch before. `[A, B(or), C(and)]` is
+  `A or (B and C)`; drop B and the naive array `[A, C(and)]` reads as `A and C` — narrower, with nothing
+  on screen to explain the missing rows. So every drop site hands the dropped clause's effective
+  connective to whatever takes its place (`dtDropClauses`), unless that clause already opened a branch of
+  its own with an `or`; for a run of consecutive drops it is the *first* one's connective that carries,
+  since that is what joined the run to the last survivor. Dropping the leading clause needs nothing — the
+  new first clause's `logic` is ignored either way.
+  There are **four** such sites, not the two the issue named: both evaluation paths (the client engine
+  and `runDatatableQuery`) as well as the `onServerChange` payload and the `stateKey` restore. The
+  evaluation pair is the user-visible one. Note the restore uses the *snapshot's own* `filterLogic` as
+  the fallback, not the grid's current one — the connectives being repaired belong to the condition as
+  it was saved.
+  Found while fixing it: the server-query effect did not re-run when a column's `filterable` changed,
+  because `filters` state is untouched by that — so a server-mode grid kept asking the server to apply a
+  clause the panel had already dropped, the very thing #523 set out to prevent. A `filterableSig`
+  fingerprint is now in its deps (a joined string, not `cols`, whose identity churns every render).
 
 **One behaviour is taken away.** The panel's connectors now write the clause, not the grid-wide prop, so they
 no longer fire `onFilterLogicChange`; a controlled host sees those edits in `filters`. The alternative —
