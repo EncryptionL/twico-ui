@@ -2,6 +2,13 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+## [1.59.1](https://github.com/EncryptionL/twico-ui/compare/v1.59.0...v1.59.1) (2026-12-14)
+
+### Bug Fixes
+
+* **datatable:** drop the unreachable filterLogic setter and say the callback is inert ([1b706d1](https://github.com/EncryptionL/twico-ui/commit/1b706d10cfad688521cf873c0d2b34b8974522f3))
+* **docs:** give each docs snapshot the live version manifest, and correct the component count ([92a932b](https://github.com/EncryptionL/twico-ui/commit/92a932ba22836f8bd0d44f43344f0bcb0ebb78c2))
+
 # [1.59.0](https://github.com/EncryptionL/twico-ui/compare/v1.58.0...v1.59.0) (2026-12-14)
 
 ### Features
