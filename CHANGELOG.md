@@ -2,6 +2,12 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+# [1.59.0](https://github.com/EncryptionL/twico-ui/compare/v1.58.0...v1.59.0) (2026-12-14)
+
+### Features
+
+* **datatable:** per-clause filter connective, explicit groupable:false ([bb0e36d](https://github.com/EncryptionL/twico-ui/commit/bb0e36de52e87cc4fb10f9ed190fe9bf8a0fc4c2)), closes [#592](https://github.com/EncryptionL/twico-ui/issues/592) [#593](https://github.com/EncryptionL/twico-ui/issues/593)
+
 # [1.58.0](https://github.com/EncryptionL/twico-ui/compare/v1.57.0...v1.58.0) (2026-12-14)
 
 ### Features
