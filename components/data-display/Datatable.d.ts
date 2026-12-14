@@ -760,7 +760,12 @@ export type DatatableFilterOp = DatatableStringOp | DatatableNumberOp;
  *  `name~A · and type=C · or name~B · and type=C` means `(A and C) or (B and C)`. That shape is the
  *  reason the field exists: a single grid-wide connective can only express `A and B and C` or
  *  `A or B or C`, and "a name containing A or B, all of type C" is neither. There is no nesting and
- *  no grouping UI; `(A or B) and C` is written in its distributed form. */
+ *  no grouping UI; `(A or B) and C` is written in its distributed form.
+ *  #596: because the connective describes the join to the clause *before* it, dropping a clause also
+ *  drops the connective that opened its branch — so wherever the grid drops one (a `filterable: false`
+ *  column, per #523) the next clause inherits it, unless that clause already opened a branch of its own
+ *  with an `or`. Without that, `A or (B and C)` would collapse to `A and C` when B is dropped: a
+ *  different and narrower question, with nothing on screen to explain the missing rows. */
 export type DatatableFilterConnective = { logic?: "and" | "or" };
 /** A single active filter — the value shape is discriminated by `op`. */
 export type DatatableFilter = (

@@ -951,6 +951,31 @@ function testFilter(raw, op, target, type) {
 // `(A and B) or (C and D)` - which is precisely the shape a single grid-wide connective could not
 // express ("name contains A or B, all of type C" needs it). Left to right, no nesting, no grouping UI.
 // Each entry is the [column, clause] pair both engines already build.
+// #596: drop clauses by a predicate while PRESERVING the condition's shape. #523 drops a clause whose
+// column is filterable:false, and since #593 a clause's `logic` joins it to the PREVIOUS clause - so
+// dropping one also removes the connective that OPENED its branch, and the clause after it, which sat
+// inside that branch, silently rejoins the branch before. `[A, B(or), C(and)]` is `A OR (B AND C)`;
+// drop B and the naive array `[A, C(and)]` reads as `A AND C`, a different and narrower question than
+// the `A OR C` that actually survives - fewer rows, with nothing on screen to explain why.
+// So the dropped clause's effective connective is handed to whatever takes its place, unless that
+// clause already opened a branch of its own with an `or`. For a run of consecutive drops it is the
+// FIRST one's connective that is handed on, since that is what joined the run to the last survivor.
+// Dropping the leading clause needs nothing: the new first clause's `logic` is ignored either way.
+function dtDropClauses(filters, keep, fallback) {
+  const out = [];
+  let carried; // undefined = nothing pending; else the connective opening the dropped run
+  for (const f of filters) {
+    const own = f && (f.logic === "or" || f.logic === "and") ? f.logic : fallback;
+    if (!keep(f)) {
+      if (carried === undefined && out.length) carried = own;
+      continue;
+    }
+    out.push(carried !== undefined && own !== "or" ? { ...f, logic: carried } : f);
+    carried = undefined;
+  }
+  return out;
+}
+
 function dtAndRuns(entries, fallback) {
   const runs = [];
   for (let i = 0; i < entries.length; i++) {
@@ -983,7 +1008,10 @@ export function runDatatableQuery(rows, query, options = {}) {
   // than a truthy test on purpose: `cols` here is the caller's raw column defs, which never ran
   // the component's defaultColumn merge, so `filterable` is normally undefined and a truthy
   // test would discard every filter a consumer passes.
-  const qF = (q.filters || []).map((f) => [cols.find((c) => c.field === f.field), f]).filter(([fc]) => fc && fc.filterable !== false);
+  // #596: drop THEN repair the connectives, rather than filtering the pairs - see dtDropClauses.
+  const qKeep = (f) => { const c = cols.find((c2) => c2.field === f.field); return !!c && c.filterable !== false; };
+  const qF = dtDropClauses(q.filters || [], qKeep, q.filterLogic === "or" ? "or" : "and")
+    .map((f) => [cols.find((c) => c.field === f.field), f]);
   if (qF.length) {
     // #593: per-clause connectives, AND-runs OR-ed together. One run is the all-AND case, where
     // narrowing clause by clause shrinks the working set as it goes; the all-OR case degenerates to
@@ -1890,7 +1918,10 @@ export function Datatable(twcProps) {
     // #593: carry each clause's own `logic` through the restore. This rebuilds the clause field by
     // field rather than spreading it, so a connective would otherwise be silently dropped on reload -
     // the grid would come back as all-AND and the user's mixed condition would quietly change meaning.
-    if (Array.isArray(s.filters)) setFilters(s.filters.filter((f) => f && knownFilterable.has(f.field)).map((f, i) => ({ id: Date.now() + Math.random() + i, field: f.field, op: f.op, value: f.value, logic: f.logic === "or" || f.logic === "and" ? f.logic : undefined })));
+    // #596: the snapshot's OWN filterLogic is the fallback here, not the grid's current one - the
+    // connectives being repaired belong to the condition as it was saved.
+    if (Array.isArray(s.filters)) setFilters(dtDropClauses(s.filters.filter(Boolean), (f) => knownFilterable.has(f.field), s.filterLogic === "or" ? "or" : "and")
+      .map((f, i) => ({ id: Date.now() + Math.random() + i, field: f.field, op: f.op, value: f.value, logic: f.logic === "or" || f.logic === "and" ? f.logic : undefined })));
     if ((s.filterLogic === "or" || s.filterLogic === "and") && !filterLogicControlled) setFilterLogicInternal(s.filterLogic); // #303: default "and" when absent (back-compat); skip when controlled (parent owns it)
     if ("sort" in s) setSort(s.sort && known.has(s.sort.field) ? { field: s.sort.field, dir: s.sort.dir === "desc" ? "desc" : "asc" } : null);
     if (typeof s.quickFilter === "string" && quickFilter === undefined) setInternalQuick(s.quickFilter);
@@ -2383,7 +2414,9 @@ export function Datatable(twcProps) {
     // #523: skip unknown fields AND fields whose column is not filterable, so a clause that
     // survived in state (or arrived via a controlled `filters` prop) cannot narrow the grid
     // invisibly - the Filters panel would not be able to show which column it names.
-    const activeF = filters.map((f) => [colByField[f.field], f]).filter(([col]) => col && col.filterable !== false);
+    // #596: drop THEN repair, so a dropped clause cannot change the meaning of the ones that remain.
+    const activeF = dtDropClauses(filters, (f) => { const c = colByField[f.field]; return !!c && c.filterable !== false; }, filterLogic)
+      .map((f) => [colByField[f.field], f]);
     if (activeF.length) {
       // #593: same AND-run evaluation as runDatatableQuery, so the client engine and the standalone
       // helper cannot drift (there is a parity test for exactly that).
@@ -2483,6 +2516,11 @@ export function Datatable(twcProps) {
   // menu, so there is no "Group by" item to toggle off and no chip in the group bar - meanwhile the
   // grid groups by a field the host said must not be grouped AND, because grouping and windowing are
   // mutually exclusive, `virtualized` is silently ignored for that one user.
+  // #596: a stable fingerprint of which fields are filterable, for the server-query effect's deps.
+  const filterableSig = React.useMemo(
+    () => cols.filter((c) => c.field && c.filterable !== false).map((c) => c.field).join("\u0000"),
+    [cols]
+  );
   const activeGroupBy = React.useMemo(
     () => groupBy.filter((f) => colByField[f] && !groupDenied.has(f)),
     [groupBy, colByField, groupDenied]
@@ -3100,7 +3138,9 @@ export function Datatable(twcProps) {
       onServerChangeRef.current?.({
         page: pageVal, pageSize: sizeVal, sort,
         // #523: do not ask the server to apply a clause the UI cannot show or remove.
-        filters: filters.filter((f) => { const c = colByField[f.field]; return c && c.filterable !== false; }).map(({ id, ...f }) => f),
+        // #596: repaired the same way the engines do, so the server is asked the question the user
+        // can still see rather than the narrower one the bare drop would have produced.
+        filters: dtDropClauses(filters, (f) => { const c = colByField[f.field]; return !!c && c.filterable !== false; }, filterLogic).map(({ id, ...f }) => f),
         filterLogic, // #303: "and" (default) | "or" — the server groups its WHERE accordingly
         quickFilter: quick.trim(),
         visibleColumns, hiddenColumns,   // #191: server can project only the visible columns
@@ -3108,7 +3148,13 @@ export function Datatable(twcProps) {
       });
     }, 250);
     return () => clearTimeout(t);
-  }, [serverMode, pageVal, sizeVal, sort, filters, filterLogic, quick, visibleColumns, hiddenColumns, treeExpandedKey]);
+    // #596: `filterableSig` is in here because locking a column down changes WHICH clauses this
+    // payload carries without touching `filters` itself - so the effect did not re-run and a server-mode
+    // grid kept asking the server to apply a clause the Filters panel had already dropped, which is the
+    // very thing #523 set out to prevent. A joined string rather than `cols`/`colByField`, whose
+    // identity churns every render and would re-notify the server constantly.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serverMode, pageVal, sizeVal, sort, filters, filterLogic, quick, visibleColumns, hiddenColumns, treeExpandedKey, filterableSig]);
 
   // #191: report column show/hide toggles from the built-in Columns menu so a consumer can
   // drive server-side column projection off the same control. Fires on change, not on mount.
