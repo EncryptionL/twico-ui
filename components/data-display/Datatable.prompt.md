@@ -50,7 +50,8 @@ import { Datatable } from "./Datatable";
   Control the DEFAULT connective with `filterLogic` (`"and"` | `"or"`) + `onFilterLogicChange` (or seed the
   uncontrolled default with `defaultFilterLogic`); it's included as `filterLogic` in the `onServerChange` query.
   Since #593 each clause may override it with its own `logic`, and the panel's connectors write the clause —
-  so they no longer fire `onFilterLogicChange`; read those edits from `filters`.
+  so `filterLogic` is input-only and `onFilterLogicChange` is inert (`@deprecated`). Read connective edits
+  from `filters`.
 - **Density** cycles row height. The search box quick-filters across visible columns; a trailing **✕** clears it once you type (the Columns-panel find box and each per-column filter **value** input clear the same way).
 - **`toolbarActions`** injects a custom node into a **leading slot** of the toolbar (before Columns/Filters) —
   e.g. an "Add row" button or bulk actions — mirroring `CardGrid`'s `toolbar` prop, so no internal-class hacks:

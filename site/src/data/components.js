@@ -6063,7 +6063,7 @@ export const components = [
         "type": "(logic: \"and\" | \"or\") => void",
         "required": false,
         "default": "—",
-        "description": "Fires with the new connective when the user changes the per-row And/Or connector in the Filters panel."
+        "description": "Deprecated and inert since 1.59: the panel's connectors write the clause's own logic, so nothing fires this."
       },
       {
         "prop": "toolbarActions",
