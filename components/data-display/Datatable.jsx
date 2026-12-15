@@ -855,6 +855,12 @@ const opsFor = (type) => (type === "number" ? NUM_OPS : type === "date" ? DATE_O
 const isMultiOp = (op) => op === "isAnyOf";
 // #289: every operator label (deduped) — measured to auto-fit the filter panel's operator Select width.
 const ALL_OP_LABELS = [...new Set([...STR_OPS, ...NUM_OPS, ...DATE_OPS].map((o) => o.label))];
+// ...and every CONNECTIVE label the f-logic Select can show, for the same reason. #330 measured the
+// literal ["And", "Or"], which was the entire set at the time; #600's negation added "Where not",
+// "Except" and "Or not", every one of them wider than the 84px floor, and nothing told the measurer.
+// The field therefore stayed at its floor and ellipsised its own trigger — a Select too narrow to
+// spell the option it had selected. Derive it from the labels instead of restating them.
+const ALL_LOGIC_LABELS = ["Where", "Where not", "And", "Or", "Except", "Or not"];
 // #270: the type that drives a column's FILTER operators + value comparison, decoupled from its edit
 // `type`. A `filterType` override lets a column that must edit as a custom/string type (e.g. a
 // value+unit measurement, whose number-column commit coercion would wipe the pair) still present
@@ -4705,10 +4711,10 @@ export function Datatable(twcProps) {
       const pad = trigger ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) : 24;
       const chrome = pad + 8 /*gap*/ + 16 /*chevron*/ + 4 /*slack*/;
       const widest = (labels) => labels.reduce((m, l) => Math.max(m, ctx.measureText(String(l)).width), 0);
-      // #330: auto-fit the And/Or connector to its widest label (the editable Select's "And"/"Or"), clamped
-      // to the same 84–180 range as the CSS. 84 (the floor) already fits "And"/"Or"/"Where" at the default
-      // font, so this stays grow-only like col/op (no post-measure shrink) and only widens for a larger font.
-      const logicW = Math.min(180, Math.max(84, Math.ceil(widest(["And", "Or"]) + chrome)));
+      // #330: auto-fit the connective Select to its widest label, clamped to the same 84-180 range as the
+      // CSS. The floor fits "And"/"Or"/"Where" at the default font but NOT "Where not", so the set is
+      // measured rather than assumed; still grow-only like col/op (no post-measure shrink).
+      const logicW = Math.min(180, Math.max(84, Math.ceil(widest(ALL_LOGIC_LABELS) + chrome)));
       // available for f-col = panel − logic − op(118) − add/remove(2×30) − f-val floor(140) − 5 gaps(6) − 2 pad(4)
       const colCap = Math.max(118, Math.min(210, el.clientWidth - logicW - 118 - 30 - 30 - 140 - 5 * 6 - 2 * 4));
       const colW = Math.min(colCap, Math.max(118, Math.ceil(widest(filterableCols.map((c) => colLabel(c))) + chrome)));
@@ -4938,11 +4944,15 @@ export function Datatable(twcProps) {
   // Every control has exactly ONE scope, which is what took the most deciding:
   //   · top level  — the node's own select writes BOTH how it joins the previous conditions and
   //                  whether it is negated, because both belong to that node.
-  //   · in a group — the join belongs to the GROUP ("Match all/any of"), edited once in its header;
-  //                  the child's select writes only that child's negation.
-  // A single control that wrote the group's conjunction for And/Or and the child's negation for
-  // Except would change the meaning of a row's SIBLINGS from a control sitting on that row, which
-  // is the exact class of silent regrouping these issues are about.
+  //   · in a group — ONE conjunction joins every child, so the connective a row shows IS the group's,
+  //                  and the row's select writes both it and that child's negation.
+  // That second case started out read-only (And/Except only, the conjunction edited solely in the group
+  // header) to keep a control on row 2 from changing how rows 3+ combine. The reasoning did not survive
+  // contact with a user: with no Or in the row where everyone looks for it, a bracket read as though it
+  // could only ever be ANDed — removing the one thing bracketing exists to express. Inside a group there
+  // is no precedence to rearrange silently: there is a single shared value, every sibling row renders it,
+  // and editing it here updates all of them in the same frame. Airtable and Notion both work this way.
+  // The group header stays as a second view of that value, and the only one when a group holds one child.
   const clauseText = (n) => {
     const col = colByField[n.field] || cols[0];
     const ops = opsFor(filterTypeOf(col));
@@ -4969,12 +4979,15 @@ export function Datatable(twcProps) {
     }
     if (parentConj) {
       return (
-        <Select size="sm" portal aria-label={`Whether condition ${i + 1} in this group is negated`}
-          value={n.negate ? "not" : "plain"}
-          options={parentConj === "or"
-            ? [{ value: "plain", label: "Or" }, { value: "not", label: "Or not" }]
-            : [{ value: "plain", label: "And" }, { value: "not", label: "Except" }]}
-          onChange={neg} />
+        <Select size="sm" portal aria-label={`How condition ${i + 1} joins the others in this group`}
+          value={(n.negate ? "n" : "") + parentConj}
+          options={[
+            { value: "and", label: "And" }, { value: "or", label: "Or" },
+            { value: "nand", label: "Except" }, { value: "nor", label: "Or not" },
+          ]}
+          onChange={(v) => setFilters((arr) => dtMapAt(
+            dtMapAt(arr, path, (x) => ({ ...x, negate: v.startsWith("n") ? true : undefined })),
+            path.slice(0, -1), (g) => ({ ...g, conjunction: v.endsWith("or") ? "or" : "and" })))} />
       );
     }
     // #598: the old name, "Combine condition N with the one above", described a left-to-right fold —

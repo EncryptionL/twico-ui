@@ -1,6 +1,8 @@
 import React from "react";
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { render, cleanup, fireEvent } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { Datatable, runDatatableQuery } from "../components/data-display/Datatable.jsx";
 
 // #598 grouping · #599 the per-row + · #600 Except/negate · #601 reorder + duplicate.
@@ -459,5 +461,93 @@ describe("#598 — the resolved condition is shown", () => {
     openFilters(container);
     expect(container.querySelector('[aria-label^="Combine condition"]')).toBeNull();
     expect(container.querySelector('[aria-label="How condition 2 joins the previous ones"]')).toBeTruthy();
+  });
+});
+
+// ───────────────── follow-ups from using it ─────────────────
+// Two defects the first real session with the panel exposed. Both are mine, from the #598-#601 work.
+describe("the group connective, and a measurer that was never told about it", () => {
+  let orig;
+  beforeEach(() => {
+    orig = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = () => ({ top: 100, bottom: 120, left: 100, right: 260, width: 160, height: 20, x: 100, y: 100, toJSON() { } });
+  });
+  afterEach(() => { Element.prototype.getBoundingClientRect = orig; });
+  const openFilters = (c) => fireEvent.click(Array.from(c.querySelectorAll(".twc-dt__tbtn")).find((b) => b.textContent.includes("Filters")));
+  const rowConnective = (c) => c.querySelector('[aria-label="How condition 2 joins the others in this group"]');
+  const optionText = () => Array.from(document.querySelectorAll('[role="option"]')).map((o) => o.textContent.trim());
+  const pick = (t) => fireEvent.click(Array.from(document.querySelectorAll('[role="option"]')).find((o) => o.textContent.trim() === t));
+  const andGroup = [{ conjunction: "and", children: [nameIs("alpha"), nameIs("bravo")] }, { ...typeIs("gold"), logic: "and" }];
+
+  // Inside a group the row connective offered only And/Except: the conjunction was editable solely in
+  // the group header, so that a control on row 2 could not change how rows 3+ combine. In use that read
+  // as "a bracket can only ever be ANDed" — the user went looking for Or in the row, did not find it,
+  // and concluded (A or B) and C was unreachable, which is the exact condition #598 exists to express.
+  it("a group's row connective offers Or, not just And and Except", () => {
+    const { container } = render(
+      <Datatable rows={rows} columns={columns} rowKey={(r) => r.id} initialState={{ filters: andGroup }} />
+    );
+    openFilters(container);
+    fireEvent.click(rowConnective(container));
+    expect(optionText()).toEqual(["And", "Or", "Except", "Or not"]);
+  });
+
+  it("choosing Or from the row makes the group an Or — (A or B) and C, from where the user looked", () => {
+    let state = null;
+    const { container } = render(
+      <Datatable rows={rows} columns={columns} rowKey={(r) => r.id}
+        initialState={{ filters: andGroup }} onStateChange={(s) => { state = s; }} />
+    );
+    openFilters(container);
+    fireEvent.click(rowConnective(container));
+    pick("Or");
+    expect(state.filters[0].conjunction).toBe("or");
+    expect(state.filters[0].children.every((c) => !c.negate)).toBe(true); // Or negates nothing
+    expect(gridIds(container)).toEqual(["alpha", "bravo"]);               // (A or B) and gold
+  });
+
+  // The group head is a second view of the SAME value, so it has to follow. One conjunction, two
+  // controls: if they could disagree the panel would be lying about one of them.
+  it("the group header follows the row, because they are one value", () => {
+    const { container } = render(
+      <Datatable rows={rows} columns={columns} rowKey={(r) => r.id} initialState={{ filters: andGroup }} />
+    );
+    openFilters(container);
+    const head = container.querySelector(".twc-dt__fgroup-match .twc-sel__value");
+    expect(head.textContent).toBe("all");
+    fireEvent.click(rowConnective(container));
+    pick("Or");
+    expect(container.querySelector(".twc-dt__fgroup-match .twc-sel__value").textContent).toBe("any");
+  });
+
+  it("Except still negates only its own row, and says the group is Anded", () => {
+    let state = null;
+    const { container } = render(
+      <Datatable rows={rows} columns={columns} rowKey={(r) => r.id}
+        initialState={{ filters: [{ conjunction: "or", children: [nameIs("alpha"), nameIs("bravo")] }] }}
+        onStateChange={(s) => { state = s; }} />
+    );
+    openFilters(container);
+    fireEvent.click(rowConnective(container));
+    pick("Except");
+    expect(state.filters[0].conjunction).toBe("and");       // "Except" IS "and not"
+    expect(state.filters[0].children[1].negate).toBe(true); // ...negating only the row it sits on
+    expect(state.filters[0].children[0].negate).toBeUndefined();
+  });
+
+  // The f-logic field auto-fits to its widest connective label (#330/#289). That measurer was handed the
+  // literal ["And", "Or"] — the whole set when it was written. #600's negation added "Where not",
+  // "Except" and "Or not" without telling it, so the field sat at its 84px floor and ellipsised its own
+  // trigger: a Select too narrow to spell the option it had selected. jsdom has no canvas text metrics,
+  // so this guards the input to the measurement rather than the pixels.
+  it("every connective label the panel can render is in the measured set", () => {
+    const src = readFileSync(resolve(process.cwd(), "components/data-display/Datatable.jsx"), "utf8");
+    const measured = /const ALL_LOGIC_LABELS = \[([^\]]+)\]/.exec(src);
+    expect(measured, "ALL_LOGIC_LABELS still exists").toBeTruthy();
+    const known = new Set([...measured[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]));
+    const body = src.slice(src.indexOf("const fConnective ="), src.indexOf("const fDragHandle ="));
+    const rendered = [...body.matchAll(/label: "([^"]+)"/g)].map((m) => m[1]);
+    expect(rendered.length).toBeGreaterThan(4);            // the block really was found
+    for (const label of rendered) expect(known, `"${label}" is measured`).toContain(label);
   });
 });

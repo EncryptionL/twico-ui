@@ -1768,6 +1768,39 @@ Cross-level drag works (every row has a tree path, and a drop resolves against i
 per-row `+`, which produces one. Converting an existing flat condition means using those plus
 duplicate and reorder.
 
+#### Two follow-ups from the first session with the panel
+
+Both defects were introduced by the work above, and both only showed up once somebody built a real
+condition with it.
+
+**A group had no `Or`.** The row connective inside a bracket offered only `And` and `Except`; the
+conjunction was editable solely in the group header ("Match all/any of"). The reasoning was that a
+control sitting on row 2 must not change how rows 3+ combine — the silent-regrouping class these
+issues are about. It did not survive contact with a user. `Or` is looked for in the row, not in the
+header, and its absence read as *a bracket can only ever be ANDed* — which removes the one condition,
+`(A or B) and C`, that bracketing exists to express. It was reachable the whole time, via the header;
+being reachable is not the same as being findable.
+
+The row select now offers the full `And` / `Or` / `Except` / `Or not`, the same four as the top level.
+`And`/`Or` write the **group's** `conjunction`; the negated forms also set that row's `negate`. The
+original worry does not apply inside a bracket: there is no precedence to rearrange, only a single
+shared value that *every* sibling row renders, so editing it from one row visibly updates all of them
+in the same frame. Airtable and Notion both work this way. The header stays as a second view of the
+same value — and the only one when a group holds a single child. Choosing `Except` sets the
+conjunction to `and`, because "Except" *is* "and not"; `Or not` is the `or` form.
+
+**The width measurer was never told about the new labels.** The connective field auto-fits to its
+widest label (#330 on top of #289's measurer), and that measurer was handed the literal
+`["And", "Or"]` — the entire set when it was written. #600's negation added `"Where not"`, `"Except"`
+and `"Or not"`, every one wider than the field's 84px floor, and nothing updated the measurement. The
+field therefore sat at its floor and ellipsised its own trigger: a `Select` too narrow to spell the
+option it had selected. The set is now `ALL_LOGIC_LABELS`, measured like `ALL_OP_LABELS` beside it.
+
+> Worth generalising: **adding a label to a control that auto-fits is a change to the measurement**,
+> not just to the options. jsdom has no canvas text metrics, so none of this can be caught by a unit
+> test measuring pixels — `tests/issues-598-601.test.jsx` instead asserts that every label the
+> connective can render appears in the measured set, which fails if a sixth is added without it.
+
 ### Filter types: `date`, and blanks on a number column (#602, #603)
 
 A column had exactly two filter types, and neither was a date. `filterTypeOf` returned `"number"` or
