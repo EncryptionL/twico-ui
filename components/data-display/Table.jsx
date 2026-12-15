@@ -1,5 +1,6 @@
 import React from "react";
 import { useScopedStyles } from "../_styles.js";
+import { makeRowComparator } from "../_sort.js";
 
 const TABLE_CSS = `
 .twc-table-wrap { width: 100%; overflow-x: auto; border-radius: var(--radius-lg); border: var(--border-thin) solid var(--color-border); background: var(--color-surface); }
@@ -83,13 +84,16 @@ export function Table({
     if (!sortable || !sort.field) return dataRows;
     const col = cols.find((c) => c.field === sort.field);
     if (!col) return dataRows;
-    const sorted = [...dataRows].sort((a, b) => {
-      const av = a[sort.field], bv = b[sort.field];
-      if (av == null) return 1; if (bv == null) return -1;
-      if (typeof av === "number" && typeof bv === "number") return av - bv;
-      return String(av).localeCompare(String(bv));
-    });
-    return sort.dir === "desc" ? sorted.reverse() : sorted;
+    // #604: the shared comparator, so <Table> and <Datatable> order the same data the same way —
+    // Table used to branch on the RUNTIME type of the two values rather than the declared one, and
+    // `sortComparator` / `sortType` now work here too. `runtimeNumeric` keeps the old check alive
+    // for a column that declares neither, so untyped tables are unchanged.
+    //
+    // Descending is a comparator flip rather than `sorted.reverse()` on purpose. Reversing also
+    // reverses TIES (so equal rows swapped on every direction change), and it moved null values —
+    // which sort last ascending — to the FRONT descending, where Datatable has always kept them
+    // last in both directions. Both grids now follow Datatable's rule.
+    return [...dataRows].sort(makeRowComparator(col, sort.dir, (r) => r[sort.field], { runtimeNumeric: true }));
   }, [dataRows, cols, sort, sortable]);
 
   function toggleSort(field) {

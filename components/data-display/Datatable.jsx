@@ -3,20 +3,22 @@ import { useScopedStyles } from "../_styles.js";
 import { Select } from "../inputs/Select.jsx";
 import { Input } from "../inputs/Input.jsx";
 import { MultiSelect } from "../inputs/MultiSelect.jsx";
+import { DatePicker } from "../inputs/DatePicker.jsx"; // #602: the `date` filter type's value input
 import { Pagination } from "./Pagination.jsx";
 import { Tooltip } from "../overlay/Tooltip.jsx";
 import { Badge } from "./Badge.jsx";
 import { classifyDiff, DIFF_OPS } from "../_diff.js";
+import { makeRowComparator, dateKey } from "../_sort.js";
 import { warnOnce } from "../_warn.js";
 import { useComponentDefaults } from "../_defaults.js";
 
 // #330: default Filters-panel width, shared by the JS-side consumers (resize-grip aria-valuetext fallback,
 // open-position clamp) so they stay in lockstep with the CSS default. NOTE: must equal the literal in DT_CSS
-// below — `.twc-dt__filters { width: var(--twc-dt-panel-w, 620px) }`. Intentionally NOT interpolated into
+// below — `.twc-dt__filters { width: var(--twc-dt-panel-w, 700px) }`. Intentionally NOT interpolated into
 // DT_CSS: doing so turns that big scoped-CSS string into a non-constant template literal esbuild can no
 // longer tree-shake (it leaked ~8.6 kB of Datatable CSS into every single-component bundle). Edit together.
 // (The And/Or connector width is not a constant — it is a resizable filter field; see F_MIN/F_SEL.logic.)
-const DT_FILTER_PANEL_W = 620;
+const DT_FILTER_PANEL_W = 700;
 
 // #399: block javascript:/data:/vbscript: URLs from reaching a row-action anchor (consumer hrefs are
 // untrusted). Mirrors the shared `safeHref` used in the nav components (Menu, Breadcrumbs, …).
@@ -617,7 +619,12 @@ th.twc-dt__rownum .twc-dt__th-inner { padding-inline: 8px; gap: 2px; justify-con
      equal-specificity 'position: relative' defined later would clobber it, dropping the popover into normal
      flow below the table. The panel stays position: fixed, which already anchors the absolutely-positioned
      .twc-dt__pop-grip; per-field handles anchor to their own position: relative .twc-dt__f-* fields. */
-  width: var(--twc-dt-panel-w, 620px); max-width: calc(100vw - 32px);
+  /* 620px was tuned for the pre-#601 row. That row has since gained a drag handle (18), a duplicate
+     action (30 + a gap) and a connective field that auto-fits "Where not" rather than "And" (84 -> 118):
+     ~94px of new chrome against an unchanged default, so one plain filter wrapped its own actions onto
+     a second line out of the box. The floor row - handle + logic + col + op + value + three actions +
+     gaps + padding - needs ~652px; 700 clears it and leaves f-col room to auto-fit a little. */
+  width: var(--twc-dt-panel-w, 700px); max-width: calc(100vw - 32px);
   height: var(--twc-dt-panel-h, auto); max-height: calc(100vh - 32px);
   display: flex; flex-direction: column;
 }
@@ -644,6 +651,35 @@ th.twc-dt__rownum .twc-dt__th-inner { padding-inline: 8px; gap: 2px; justify-con
 .twc-dt__frm-x { display: inline-grid; place-items: center; width: 30px; height: 38px; border: none; background: transparent; color: var(--color-text-subtle); border-radius: var(--radius-md); cursor: pointer; flex: none; align-self: flex-start; }
 .twc-dt__frm-x:hover { background: var(--color-danger-subtle); color: var(--color-danger-subtle-fg); }
 .twc-dt__frm-x svg { width: 15px; height: 15px; }
+/* #598: the resolved condition, in words. The panel is otherwise a flat, unlabelled list of rows, so
+   two operators that differ in BINDING STRENGTH render as two values of one flat Select - this line
+   is what turns a misread precedence into a five-second self-correction. Dashed rule, not a boxed
+   callout: it describes the rows below it rather than standing apart from them. */
+.twc-dt__fsummary { margin: 0; padding: 7px 8px 9px; font-size: var(--text-xs); line-height: 1.5; color: var(--color-text-muted); border-bottom: var(--border-thin) dashed var(--color-border); }
+.twc-dt__fsummary-k { text-transform: uppercase; letter-spacing: var(--tracking-wide); font-weight: 700; color: var(--color-text-subtle); }
+.twc-dt__fsummary strong { color: var(--color-text); font-weight: var(--font-medium); overflow-wrap: anywhere; }
+/* #598: a bracketed group. The inline-start rule IS the bracket — making the structure visible is the
+   entire point, since a distributed condition records nothing about the shape the user meant. */
+.twc-dt__fgroup { border-inline-start: 2px solid var(--color-border-strong); border-radius: var(--radius-md); margin-block: 3px; margin-inline-start: 4px; background: var(--color-surface-sunken); }
+.twc-dt__fgroup[data-neg] { border-inline-start-color: var(--color-danger); }
+.twc-dt__fgroup-head { display: flex; align-items: center; gap: 6px; padding: 4px 4px 0; flex-wrap: wrap; }
+.twc-dt__fgroup-match { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); color: var(--color-text-muted); white-space: nowrap; }
+.twc-dt__fgroup-match .twc-sel { width: 78px; }
+.twc-dt__fgroup-body { padding-inline-start: 6px; padding-block-end: 2px; }
+.twc-dt__fgroup-add { color: var(--color-primary-subtle-fg); }
+/* #600: a negated node reads as an exclusion, so it is marked as one rather than relying on the
+   connective label alone (which a reader scanning the column names never looks at). */
+.twc-dt__frow[data-neg] { box-shadow: inset 2px 0 0 0 var(--color-danger); border-radius: var(--radius-md); }
+[dir="rtl"] .twc-dt__frow[data-neg] { box-shadow: inset -2px 0 0 0 var(--color-danger); }
+/* #601: the reorder handle. Always-on baseline opacity so it is discoverable and hittable on touch,
+   where there is no hover - same reasoning as the field resize grips above. */
+.twc-dt__fdrag { display: inline-grid; place-items: center; width: 18px; height: 38px; flex: none; align-self: flex-start; color: var(--color-text-subtle); cursor: grab; border-radius: var(--radius-sm); opacity: 0.45; transition: opacity var(--duration-fast); }
+.twc-dt__frow:hover .twc-dt__fdrag, .twc-dt__fgroup-head:hover .twc-dt__fdrag, .twc-dt__fdrag:focus-visible { opacity: 1; }
+.twc-dt__fdrag:focus-visible { outline: none; box-shadow: var(--ring); }
+.twc-dt__fdrag:active { cursor: grabbing; }
+.twc-dt__fdrag svg { width: 14px; height: 14px; }
+.twc-dt__frow[data-fdrop], .twc-dt__fgroup-head[data-fdrop] { box-shadow: inset 0 2px 0 0 var(--color-primary); }
+.twc-dt__f-add { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
 /* per-field resize handle — cloned from the grid's .twc-dt__resizer; always-on baseline opacity so it's
    discoverable/hittable on touch (no hover there), with a non-color-only focus ring. */
 .twc-dt__f-rz { position: absolute; top: 0; inset-inline-end: -3px; width: 8px; height: 100%; cursor: col-resize; touch-action: none; z-index: 6; opacity: 0.28; transition: opacity var(--duration-fast); }
@@ -767,6 +803,7 @@ const I = {
   fileText: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 13h6M9 17h6",
   sheet: "M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18",
   wrap: "M3 6h18M3 12h15a3 3 0 1 1 0 6h-4M16 16l-2 2 2 2M3 18h6",
+  copy: "M9 9h11v11H9zM5 15H4V4h11v1", // #601: duplicate a filter condition / group
 };
 function Svg({ d, ...p }) {
   return (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...p}>
@@ -788,19 +825,72 @@ const NUM_OPS = [
   { value: ">", label: ">" }, { value: ">=", label: "≥" },
   { value: "<", label: "<" }, { value: "<=", label: "≤" },
   { value: "isAnyOf", label: "is any of", multi: true },
+  // #603: blankness is orthogonal to the type, so a numeric column must be able to ask it too.
+  // Until now `filterType: "number"` BOUGHT the ordered comparisons at the price of isEmpty/
+  // isNotEmpty — on exactly the columns ("which rows are missing this measurement?") where the
+  // question is asked most. `testFilter` dispatches both before it looks at the type, so they
+  // already mean the same thing on either side; they were simply not offered here.
+  { value: "isEmpty", label: "is empty", noInput: true },
+  { value: "isNotEmpty", label: "is not empty", noInput: true },
 ];
-const opsFor = (type) => (type === "number" ? NUM_OPS : STR_OPS);
+// #602: ordered comparison on a date column — the one thing no Datatable could express. A date
+// column was a string column, so it was offered `contains · equals · starts with · …` and nothing
+// ordered: "after 1 March" was unwritable on any column by any gesture, even though `FilterBar`
+// next door has had `daterange` all along and DatePicker/Calendar are exported.
+//
+// The wire ops are the SAME `= > >= < <=` the number type uses, relabelled in date words, rather
+// than a parallel `dateAfter`/`dateBefore` vocabulary: a server consuming filters already has arms
+// for them, it already knows the column is a date from its own schema, and a host that was
+// hand-building `op: ">="` clauses to work around this gap keeps working unchanged. Switching a
+// column between `number` and `date` also leaves an existing clause valid.
+//
+// No `between`: it would need a two-element value on the wire and a new arm in every server engine,
+// to save one row in a popover. `>= start` AND `<= end` is two rows that need no protocol change —
+// which is how FilterBar's own `daterange` already decomposes.
+const DATE_OPS = [
+  { value: ">", label: "after" },
+  { value: "<", label: "before" },
+  { value: "=", label: "on" },
+  { value: ">=", label: "on or after" },
+  { value: "<=", label: "on or before" },
+  { value: "isEmpty", label: "is empty", noInput: true },
+  { value: "isNotEmpty", label: "is not empty", noInput: true },
+];
+const opsFor = (type) => (type === "number" ? NUM_OPS : type === "date" ? DATE_OPS : STR_OPS);
 const isMultiOp = (op) => op === "isAnyOf";
 // #289: every operator label (deduped) — measured to auto-fit the filter panel's operator Select width.
-const ALL_OP_LABELS = [...new Set([...STR_OPS, ...NUM_OPS].map((o) => o.label))];
+const ALL_OP_LABELS = [...new Set([...STR_OPS, ...NUM_OPS, ...DATE_OPS].map((o) => o.label))];
+// ...and every CONNECTIVE label the f-logic Select can show, for the same reason. #330 measured the
+// literal ["And", "Or"], which was the entire set at the time; #600's negation added "Where not",
+// "Except" and "Or not", every one of them wider than the 84px floor, and nothing told the measurer.
+// The field therefore stayed at its floor and ellipsised its own trigger — a Select too narrow to
+// spell the option it had selected. Derive it from the labels instead of restating them.
+const ALL_LOGIC_LABELS = ["Where", "Where not", "And", "Or", "Except", "Or not"];
 // #270: the type that drives a column's FILTER operators + value comparison, decoupled from its edit
 // `type`. A `filterType` override lets a column that must edit as a custom/string type (e.g. a
 // value+unit measurement, whose number-column commit coercion would wipe the pair) still present
-// numeric filter operators. Falls back to the edit `type`. Sort still uses the edit `type`.
+// numeric filter operators. Falls back to the edit `type`. Sort uses `sortType` (#604), not this.
+// #602 adds "date".
 const filterTypeOf = (col) => {
   const ft = col && col.filterType;
-  if (ft === "number" || ft === "string") return ft;
+  if (ft === "number" || ft === "string" || ft === "date") return ft;
   return col && col.type === "number" ? "number" : "string";
+};
+// #602: a filter value travels as a plain `YYYY-MM-DD` string, not a Date — it is persisted under
+// `stateKey`, round-trips through JSON in `onStateChange`/`onServerChange`, and must mean the same
+// day wherever it is read. Built from the LOCAL parts: `toISOString()` would shift the day for
+// every reader east or west of UTC, which is the exact bug the date filter exists to avoid.
+const dtDateToIso = (d) =>
+  d instanceof Date && !Number.isNaN(d.getTime())
+    ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+    : "";
+// The inverse, for seeding the DatePicker. Built with the local-midnight constructor for the same
+// reason: `new Date("2026-03-01")` is parsed as UTC and renders as 28 February west of Greenwich.
+const dtIsoToDate = (s) => {
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s || "").trim());
+  if (!m) return null;
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return Number.isNaN(d.getTime()) ? null : d;
 };
 
 // #284: reconcile a saved/custom column order (`saved`) with the code-defined order (`propFields`).
@@ -918,6 +1008,24 @@ function testFilter(raw, op, target, type) {
     return target.map(String).includes(String(raw));
   }
   if (target === "" || target == null) return true;
+  // #602: ordered comparison by CALENDAR DAY, through the same key the `date` sort uses (_sort.js),
+  // so a grid's filter and its sort never disagree about which day a value is on. Two decisions the
+  // issue asked to be made explicitly rather than left to fall out:
+  //
+  //  - A target that is not a date yet (half-typed, cleared) narrows nothing — same as the empty
+  //    `target` rule above, and the state a row sits in between picking a column and picking a day.
+  //  - A cell that is empty or unparseable FAILS an ordered comparison: a row with no date is not
+  //    after 1 March. `is empty` is how you ask for blanks, which is why it is in DATE_OPS. (Under
+  //    #600's `negate` the row comes back, because "not after 1 March" is true of a row with no
+  //    date — that is the NULL hazard noted there, handled once, at the negation.)
+  if (type === "date") {
+    const b = dateKey(target);
+    if (Number.isNaN(b)) return true;
+    const a = dateKey(raw);
+    if (Number.isNaN(a)) return false;
+    switch (op) { case "=": return a === b; case "!=": return a !== b; case ">": return a > b;
+      case ">=": return a >= b; case "<": return a < b; case "<=": return a <= b; default: return true; }
+  }
   if (type === "number") {
     const a = Number(raw), b = Number(target);
     if (Number.isNaN(a) || Number.isNaN(b)) return true;
@@ -961,36 +1069,337 @@ function testFilter(raw, op, target, type) {
 // clause already opened a branch of its own with an `or`. For a run of consecutive drops it is the
 // FIRST one's connective that is handed on, since that is what joined the run to the last survivor.
 // Dropping the leading clause needs nothing: the new first clause's `logic` is ignored either way.
-function dtDropClauses(filters, keep, fallback) {
+// #598: a filter node is a CLAUSE (a leaf predicate) or a GROUP (a bracketed set of children joined
+// by one connective, which then joins its own siblings as a unit). Groups are what make `(A or B)
+// and C` writable: before them the only route was DISTRIBUTING it to `(A and C) or (B and C)`, which
+// works but duplicates the shared clause into every branch (edit it in N places or the condition
+// silently means something else), scales as the product of the branches, is not reversible — nothing
+// records that the user meant one group, so the panel can never show the structure back — and which
+// nobody derives unprompted. Expecting users to hand-convert to disjunctive normal form is not a UI.
+//
+// A group names how ALL its direct children join (`conjunction`), so inside a bracket there is no
+// precedence left to get wrong — the Airtable/Notion model, and strictly better than teaching a
+// binding rule. The TOP LEVEL keeps #593's per-node `logic` (AND binding tighter than OR) because
+// that is what every existing grid, saved layout and payload already means; it reads as an implicit
+// `{conjunction: "or", children: andRuns}`, which is exactly what dtAndRuns computes.
+//
+// #600: `negate` sits on the NODE, not on the connective. Modelling Except as a third `logic` value
+// would work for a flat list and stop composing the moment a GROUP needs negating — excluding a
+// whole bracketed set in one gesture is most of the value of brackets. On the node it covers clauses
+// and groups with one idea, and `Or not` falls out for free.
+const dtIsGroup = (n) => !!n && Array.isArray(n.children);
+const dtLogicOf = (n, fallback) => (n && (n.logic === "or" || n.logic === "and") ? n.logic : fallback);
+
+/**
+ * A condition the user has not finished — a row with a column and an operator but no value yet.
+ *
+ * It is DROPPED rather than evaluated, which matters only now that OR can appear anywhere. testFilter
+ * has always answered `true` for an empty target so a half-typed value does not empty the grid, and
+ * under the all-AND default "true" and "absent" are the same thing — which is why this never had to
+ * be decided before. Inside an OR branch they are opposites: a `true` branch widens the result to
+ * EVERY row. Clicking the per-row + (#599), which adds an empty alternative, would otherwise show
+ * the whole table until the second value was typed.
+ *
+ * Dropped from the server payload too, so the client and a host's own engine cannot disagree about
+ * a row that is not a condition yet. `isEmpty`/`isNotEmpty` take no value, so they are never inert.
+ */
+const dtInert = (n) => {
+  if (dtIsGroup(n) || n.op === "isEmpty" || n.op === "isNotEmpty") return false;
+  if (isMultiOp(n.op)) return !Array.isArray(n.value) || n.value.length === 0;
+  return n.value === "" || n.value == null;
+};
+
+// #593/#598: split a sibling list into AND-runs. A node's own `logic` joins it to the PREVIOUS one
+// and is ignored on the first. Used for the top level only — a group's children are joined by its
+// `conjunction`, with no per-child connective to split on.
+function dtAndRuns(nodes, fallback) {
+  const runs = [];
+  for (let i = 0; i < nodes.length; i++) {
+    if (i === 0 || dtLogicOf(nodes[i], fallback) === "or") runs.push([nodes[i]]);
+    else runs[runs.length - 1].push(nodes[i]);
+  }
+  return runs;
+}
+
+// #596: drop nodes by a predicate while PRESERVING the condition's shape. #523 drops a clause whose
+// column is filterable:false, and since #593 a node's `logic` joins it to the PREVIOUS one - so
+// dropping one also removes the connective that OPENED its branch, and the node after it, which sat
+// inside that branch, silently rejoins the branch before. `[A, B(or), C(and)]` is `A OR (B AND C)`;
+// drop B and the naive array `[A, C(and)]` reads as `A AND C`, a different and narrower question than
+// the `A OR C` that actually survives - fewer rows, with nothing on screen to explain why.
+// So the dropped node's effective connective is handed to whatever takes its place, unless that node
+// already opened a branch of its own with an `or`. For a run of consecutive drops it is the FIRST
+// one's connective that is handed on, since that is what joined the run to the last survivor.
+// Dropping the leading node needs nothing: the new first node's `logic` is ignored either way.
+//
+// #598: recursive. A group's children carry no connective, so pruning one is a plain drop - the
+// group's `conjunction` still joins whatever remains. A group left with NO children is dropped
+// entirely rather than kept as a vacuous one: an empty group is true, and OR-ing a true into the
+// condition widens it to every row. That also means the engines below never meet an empty group,
+// which is what keeps their degenerate cases (always-true / always-false branches) unreachable.
+function dtDropClauses(nodes, keep, fallback) {
   const out = [];
   let carried; // undefined = nothing pending; else the connective opening the dropped run
-  for (const f of filters) {
-    const own = f && (f.logic === "or" || f.logic === "and") ? f.logic : fallback;
-    if (!keep(f)) {
+  for (const n of nodes || []) {
+    let kept;
+    if (dtIsGroup(n)) {
+      const kids = dtDropClauses(n.children || [], keep, "and");
+      kept = kids.length ? { ...n, children: kids } : null;
+    } else kept = keep(n) ? n : null;
+    const own = dtLogicOf(n, fallback);
+    if (!kept) {
       if (carried === undefined && out.length) carried = own;
       continue;
     }
-    out.push(carried !== undefined && own !== "or" ? { ...f, logic: carried } : f);
+    out.push(carried !== undefined && own !== "or" ? { ...kept, logic: carried } : kept);
     carried = undefined;
   }
   return out;
 }
 
-function dtAndRuns(entries, fallback) {
-  const runs = [];
-  for (let i = 0; i < entries.length; i++) {
-    const f = entries[i][1];
-    const logic = f && (f.logic === "or" || f.logic === "and") ? f.logic : fallback;
-    if (i === 0 || logic === "or") runs.push([entries[i]]);
-    else runs[runs.length - 1].push(entries[i]);
+// #600: negating a predicate must not drop rows whose cell is EMPTY. "except name contains alpha"
+// plainly means to keep a row with no name - it does not contain alpha - and the SQL analogue is the
+// same trap one level down: `NOT (name ILIKE '%alpha%')` is NULL when name is NULL, and NULL is not
+// true, so a whole class of rows silently vanishes from an exclusion. (Hosts want
+// `(expr IS NULL OR NOT (<predicate>))`.) isEmpty/isNotEmpty are the exception: they are ABOUT
+// emptiness, so negating them is a plain NOT.
+function dtTestClause(node, raw, type) {
+  const r = testFilter(raw, node.op, node.value, type);
+  if (!node.negate) return r;
+  // isEmpty/isNotEmpty are ABOUT emptiness, so negating them is a plain NOT...
+  if (node.op === "isEmpty" || node.op === "isNotEmpty") return !r;
+  const missing = raw == null || raw === "";
+  // ...and so is a list that explicitly NAMES the empty value: the user put blank in "is any of",
+  // so "except is any of (blank, x)" is a request to exclude blanks, not to protect them.
+  if (missing && isMultiOp(node.op) && Array.isArray(node.value) && node.value.some((v) => v === "" || v == null)) return !r;
+  // Everywhere else a missing cell survives the exclusion. Mostly this already fell out — testFilter
+  // reads a missing cell as "" and answers false, so `not contains alpha` keeps an unnamed row
+  // without help. It does NOT fall out on the numeric path, where `Number("")` and `Number(null)`
+  // are 0, so a blank cell MATCHES `< 5` and an exclusion would then drop it: "except quantity
+  // under 5" would silently remove every row whose quantity has not been entered, which is the
+  // opposite of what a reviewer hunting gaps wants. A row with no value is not known to satisfy
+  // the thing being excluded.
+  return missing ? true : !r;
+}
+
+// One row predicate for a whole filter tree, shared by the client engine and runDatatableQuery so
+// they cannot drift. `colOf(field)` resolves a column (for filterTypeOf) and `valOf(col, field, row)`
+// reads the cell — the two things the call sites genuinely differ on. Pass nodes that have already
+// been through dtDropClauses.
+function dtMakePredicate(nodes, fallback, colOf, valOf) {
+  const runs = dtAndRuns(nodes, fallback);
+  if (!runs.length) return null;
+  const test = (n, row) => {
+    if (dtIsGroup(n)) {
+      const kids = n.children;
+      const r = n.conjunction === "or" ? kids.some((k) => test(k, row)) : kids.every((k) => test(k, row));
+      return n.negate ? !r : r;
+    }
+    const col = colOf(n.field);
+    return dtTestClause(n, valOf(col, n.field, row), filterTypeOf(col));
+  };
+  // The all-AND case is a single run, so `every` short-circuits on the first failing node — one pass
+  // instead of the old clause-by-clause `filter` chain, which allocated an array per clause.
+  return (row) => runs.some((run) => run.every((n) => test(n, row)));
+}
+
+// #598: the WIRE stays flat. Making `DatatableFilter` a tree end to end would force every host with
+// a server-side filter implementation to understand the new shape, and a host that did not would
+// fail silently in the DANGEROUS direction: a group arriving where a clause is expected unmarshals
+// to an empty field, the predicate drops, the branch becomes always-true, and the server returns
+// MORE rows than asked for with no error anywhere. So the tree is distributed to disjunctive normal
+// form here, inside twico, at serialization — the same OR-of-AND-runs every server already handles.
+// A host that never adopts anything gets correct results the day a user makes a group.
+//
+// Negation is pushed to the leaves first (De Morgan: NOT (A or B) => NOT A and NOT B), i.e. negation
+// normal form, then distributed. That has a tidy consequence worth relying on: the flat wire only
+// ever carries `negate` on a CLAUSE, never on a group, so a host implementing Except needs to negate
+// single predicates and nothing more.
+//
+// Returns an array of AND-runs of clauses. Depth is a UI decision, not a protocol one: every boolean
+// expression has a DNF, so an arbitrarily nested tree still serializes to what the wire already carries.
+function dtNodeDnf(node, invert) {
+  const flip = invert !== !!node.negate; // XOR — the node's own negate composes with the inherited one
+  if (!dtIsGroup(node)) {
+    const { id, logic, negate, ...clause } = node; // eslint-disable-line no-unused-vars
+    return [[flip ? { ...clause, negate: true } : clause]];
   }
-  return runs;
+  // De Morgan: under a flip, AND becomes OR and OR becomes AND.
+  const asOr = flip ? node.conjunction !== "or" : node.conjunction === "or";
+  const parts = node.children.map((k) => dtNodeDnf(k, flip));
+  if (asOr) return parts.flat(); // union of the children's AND-runs
+  let acc = [[]];                // AND of several DNFs — the cartesian product of their runs
+  for (const p of parts) {
+    const next = [];
+    for (const a of acc) for (const b of p) next.push([...a, ...b]);
+    acc = next;
+  }
+  return acc;
+}
+
+// The flat `DatatableFilter[]` for the wire: DNF, with `logic` re-attached so the runs read back the
+// way #593 already specifies — "and" within a run, "or" to open the next.
+function dtSerializeFilters(nodes, fallback) {
+  const hasGroup = nodes.some((n) => dtIsGroup(n) || n.negate);
+  // Fast path: a flat, un-negated condition is already its own DNF. Keep the clauses byte-identical
+  // so an existing grid's payload is unchanged down to the key order.
+  if (!hasGroup) return nodes.map(({ id, ...f }) => f); // eslint-disable-line no-unused-vars
+  const runs = [];
+  for (const run of dtAndRuns(nodes, fallback)) {
+    // Each top-level run is an AND of nodes; expand it to an OR of AND-runs of clauses.
+    let acc = [[]];
+    for (const n of run) {
+      const next = [];
+      for (const a of acc) for (const b of dtNodeDnf(n, false)) next.push([...a, ...b]);
+      acc = next;
+    }
+    runs.push(...acc);
+  }
+  if (process.env.NODE_ENV !== "production" && runs.length > 256) {
+    warnOnce("Datatable.filter-dnf-large",
+      "Datatable: this grouped filter distributes to " + runs.length + " OR-branches on the wire. " +
+      "That is correct but large — the flat `onServerChange` form is the product of the group sizes. " +
+      "Nothing is truncated; if the payload matters, flatten the condition or filter server-side from " +
+      "`onStateChange`'s tree instead.");
+  }
+  const out = [];
+  for (const run of runs) run.forEach((c, i) => out.push(i === 0 ? { ...c, logic: "or" } : { ...c, logic: "and" }));
+  if (out.length) delete out[0].logic; // the first clause's connective is ignored; don't invent one
+  return out;
+}
+
+/**
+ * #598: the resolved condition, in words.
+ *
+ * The cheapest half of the whole issue and arguably the most valuable: the panel is a flat,
+ * unlabelled list of rows, so two operators that differ in BINDING STRENGTH render as two values of
+ * one flat Select. A user who writes `A | Or B | And C` sees three rows that look parallel and reads
+ * them as one left-to-right fold. A line saying
+ *
+ *   Matching rows: (Name contains "alpha") or (Name contains "bravo" and Type is any of gold)
+ *
+ * turns that bug report into a five-second self-correction. It is also the authoritative statement
+ * the connective's accessible name no longer has to make.
+ *
+ * `describeClause` is supplied by the panel (it owns the column labels and operator labels).
+ */
+function dtDescribe(nodes, fallback, describeClause) {
+  const one = (n) => {
+    if (!dtIsGroup(n)) { const t = describeClause(n); return n.negate ? "not (" + t + ")" : t; }
+    const inner = n.children.map(one).join(n.conjunction === "or" ? " or " : " and ");
+    return (n.negate ? "not (" : "(") + inner + ")";
+  };
+  const runs = dtAndRuns(nodes, fallback);
+  return runs
+    .map((run) => { const t = run.map(one).join(" and "); return runs.length > 1 ? "(" + t + ")" : t; })
+    .join(" or ");
+}
+
+/** Every clause in the tree, depth-first — for the toolbar badge, the "this column is filtered"
+ *  marks, and anything else that counts conditions rather than top-level branches. */
+function dtFlattenClauses(nodes, out = []) {
+  for (const n of nodes || []) { if (dtIsGroup(n)) dtFlattenClauses(n.children, out); else out.push(n); }
+  return out;
+}
+
+// ── persistence ─────────────────────────────────────────────────────────────────────────────────
+// Internal node ids: React keys for the panel's sibling lists, never rendered to the DOM and never
+// persisted. A module counter rather than Date.now()+random because only uniqueness within a sibling
+// list matters, and because every id is minted on the client (filters start empty; `initialState`
+// and `stateKey` are applied in a mount effect), so there is no hydration mismatch to create.
+let dtNodeSeq = 0;
+const dtNewId = () => "f" + ++dtNodeSeq;
+
+/** Strip internal ids for persistence — recursive, since a group's children carry them too. */
+const dtStripIds = (nodes) => (nodes || []).map(({ id, ...n }) => (dtIsGroup(n) ? { ...n, children: dtStripIds(n.children) } : n)); // eslint-disable-line no-unused-vars
+
+/**
+ * Rebuild a persisted tree with fresh ids.
+ *
+ * Field by field rather than by spreading, so a snapshot — which may be hand-written, from a URL, or
+ * from an older release — cannot smuggle arbitrary keys into state. That also means every new field
+ * has to be added HERE as well: #593's `logic` had to be, and #600's `negate` does, or a saved
+ * condition comes back meaning something else with nothing on screen to explain it.
+ */
+function dtRehydrate(nodes) {
+  const out = [];
+  for (const n of nodes || []) {
+    if (!n) continue;
+    const logic = n.logic === "or" || n.logic === "and" ? n.logic : undefined;
+    const negate = n.negate === true ? true : undefined;
+    if (Array.isArray(n.children)) {
+      const children = dtRehydrate(n.children);
+      if (!children.length) continue; // an empty group is dropped, exactly as dtDropClauses does
+      out.push({ id: dtNewId(), conjunction: n.conjunction === "or" ? "or" : "and", children, logic, negate });
+    } else if (n.field) {
+      out.push({ id: dtNewId(), field: n.field, op: n.op, value: n.value, logic, negate });
+    }
+  }
+  return out;
+}
+
+// ── tree edits by path ──────────────────────────────────────────────────────────────────────────
+// A path is the chain of child indices from the top level, so every node in the panel has a stable
+// address that survives nesting. All of these are pure: they rebuild the spine and share the rest.
+const dtNodeAt = (nodes, path) => path.reduce((n, i) => (n ? (dtIsGroup(n) ? n.children[i] : undefined) : nodes[i]), null);
+function dtMapAt(nodes, path, fn) {
+  if (!path.length) return nodes;
+  const [i, ...rest] = path;
+  return nodes.map((n, idx) => {
+    if (idx !== i) return n;
+    return rest.length ? { ...n, children: dtMapAt(n.children, rest, fn) } : fn(n);
+  });
+}
+function dtRemoveAt(nodes, path) {
+  const [i, ...rest] = path;
+  if (!rest.length) return nodes.filter((_, idx) => idx !== i);
+  const kids = dtRemoveAt(nodes[i].children, rest);
+  // A group emptied by the removal goes with it (see dtDropClauses).
+  return kids.length ? nodes.map((n, idx) => (idx === i ? { ...n, children: kids } : n)) : nodes.filter((_, idx) => idx !== i);
+}
+function dtInsertAt(nodes, path, node) {
+  const [i, ...rest] = path;
+  if (!rest.length) { const out = nodes.slice(); out.splice(i, 0, node); return out; }
+  return nodes.map((n, idx) => (idx === i ? { ...n, children: dtInsertAt(n.children, rest, node) } : n));
+}
+const dtSamePath = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+// Is `inner` inside `outer`? Guards a drag from dropping a group into one of its own descendants.
+const dtPathInside = (inner, outer) => inner.length > outer.length && outer.every((v, i) => v === inner[i]);
+
+// #601: move a node to another position. The sequence of CONNECTIVES stays where it is and the nodes
+// permute through it — they are positional, not a property of the row they render on.
+//
+// That is the trap, and a naive implementation gets it wrong SILENTLY: the connective renders as the
+// leading cell of its row, so it looks like the row owns it, but it describes the join BETWEEN two
+// rows and the first row's is suppressed in favour of "Where". Carry it along and
+// `A | Or B | And C` with C dragged to the top becomes `C(and, now suppressed) | A(none) | B(or)` —
+// one drag, a different condition, a vanished operator and a clause whose connective fell back to
+// the grid default. Positional instead: `A | Or C | And B` is still `A OR (C AND B)`, so a drag
+// WITHIN an AND-run can never change the result, which is the common case and the one where a
+// surprise would be least forgivable. Inside a group it is moot — one `conjunction` for all
+// children, and both connectives commute, so reordering there cannot change the result at all.
+function dtMoveNode(nodes, from, to) {
+  if (dtSamePath(from, to) || dtPathInside(to, from)) return nodes;
+  const node = dtNodeAt(nodes, from);
+  if (!node) return nodes;
+  const sameParent = from.length === to.length && from.slice(0, -1).every((v, i) => v === to[i]);
+  const logicsBefore = nodes.map((n) => n.logic);
+  // `to` is the destination index in the list AS THE USER SEES IT, and the node ends up at exactly
+  // that index. Removing first and inserting at the unadjusted index gives precisely that in all
+  // three directions (up, down, across) — shifting the index down for a downward move, which looks
+  // like the obvious correction, silently makes "move down one" a no-op.
+  let next = dtInsertAt(dtRemoveAt(nodes, from), to, node);
+  // Top-level moves re-pin the connectives to their positions. A move that crosses levels changes
+  // how many nodes the top level has, so only a same-level permutation can be re-pinned.
+  if (sameParent && from.length === 1 && next.length === logicsBefore.length) {
+    next = next.map((n, i) => (logicsBefore[i] === undefined ? (n.logic === undefined ? n : { ...n, logic: undefined }) : { ...n, logic: logicsBefore[i] }));
+  }
+  return next;
 }
 
 export function runDatatableQuery(rows, query, options = {}) {
   const q = query || {};
   const cols = options.columns || [];
-  const typeOf = (field) => (cols.find((c) => c.field === field)?.type === "number" ? "number" : "string");
   const searchFields = options.searchFields
     || (cols.length ? cols.filter((c) => c.field && c.type !== "actions").map((c) => c.field)
                     : (rows && rows[0] ? Object.keys(rows[0]) : []));
@@ -1009,28 +1418,21 @@ export function runDatatableQuery(rows, query, options = {}) {
   // the component's defaultColumn merge, so `filterable` is normally undefined and a truthy
   // test would discard every filter a consumer passes.
   // #596: drop THEN repair the connectives, rather than filtering the pairs - see dtDropClauses.
-  const qKeep = (f) => { const c = cols.find((c2) => c2.field === f.field); return !!c && c.filterable !== false; };
-  const qF = dtDropClauses(q.filters || [], qKeep, q.filterLogic === "or" ? "or" : "and")
-    .map((f) => [cols.find((c) => c.field === f.field), f]);
-  if (qF.length) {
-    // #593: per-clause connectives, AND-runs OR-ed together. One run is the all-AND case, where
-    // narrowing clause by clause shrinks the working set as it goes; the all-OR case degenerates to
-    // one run per clause, so `some(run => run.every(...))` reproduces the old union exactly.
-    const qRuns = dtAndRuns(qF, q.filterLogic === "or" ? "or" : "and");
-    if (qRuns.length === 1) {
-      for (const [fc, f] of qRuns[0]) out = out.filter((r) => testFilter(gv(f.field, r), f.op, f.value, filterTypeOf(fc)));
-    } else {
-      out = out.filter((r) => qRuns.some((run) => run.every(([fc, f]) => testFilter(gv(f.field, r), f.op, f.value, filterTypeOf(fc)))));
-    }
-  }
+  // #593: per-node connectives, AND-runs OR-ed together — the all-OR case degenerates to one run per
+  // node, so `some(run => run.every(...))` reproduces the pre-#593 union exactly. #598: the same
+  // evaluator handles a tree, so this accepts either the flat wire form or a grouped `state.filters`.
+  const qFallback = q.filterLogic === "or" ? "or" : "and";
+  const qKeep = (f) => { const c = cols.find((c2) => c2.field === f.field); return !!c && c.filterable !== false && !dtInert(f); };
+  const qF = dtDropClauses(q.filters || [], qKeep, qFallback);
+  const qPred = dtMakePredicate(qF, qFallback, (field) => cols.find((c) => c.field === field), (col, field, r) => gv(field, r));
+  if (qPred) out = out.filter(qPred);
   if (q.sort && q.sort.field) {
-    const { field, dir } = q.sort, numeric = typeOf(field) === "number";
-    out = [...out].sort((a, b) => {
-      const av = gv(field, a), bv = gv(field, b);
-      if (av == null) return 1; if (bv == null) return -1;
-      const r = numeric ? av - bv : String(av).localeCompare(String(bv));
-      return dir === "desc" ? -r : r;
-    });
+    // #604: one shared comparator (components/_sort.js) for this path, the grid's own sort and
+    // <Table>, so a column's `sortComparator` / `sortType` is honoured identically wherever the
+    // rows are ordered — and the three copies of the old type-only rule cannot drift again.
+    const { field, dir } = q.sort;
+    const sortCol = cols.find((c) => c.field === field);
+    out = [...out].sort(makeRowComparator(sortCol, dir, (r) => gv(field, r)));
   }
   const total = out.length;
   const pageSize = q.pageSize ?? 0;
@@ -1466,6 +1868,10 @@ export function Datatable(twcProps) {
   }), [rowKey]);
   const [sort, setSort] = React.useState(null);
   const [filters, setFilters] = React.useState([]);
+  // #601: the in-flight condition drag — { from, over } as tree paths — and the live-region text
+  // that reports where a keyboard move landed.
+  const [fDrag, setFDrag] = React.useState(null);
+  const [fMoveMsg, setFMoveMsg] = React.useState("");
   // #303/#330: how the filter clauses combine — "and" (all must match, default) or "or" (any). A set-wide
   // connective (matching MUI DataGrid's single logicOperator), surfaced as a per-row And/Or connector in
   // the Filters panel. Controllable: pass `filterLogic` (+ `onFilterLogicChange`) to drive it, else it is
@@ -1867,7 +2273,11 @@ export function Datatable(twcProps) {
   // start from defaults on the server + first client render (so hydration matches), then apply the saved
   // state in a mount effect. Robust to unknown columns (a version/schema change won't break restore).
   const serializeState = () => ({
-    filters: filters.map(({ id, ...f }) => f), // strip the internal row id
+    // #598: the snapshot keeps the TREE — that is the whole point of groups, since a distributed
+    // condition records nothing about the structure the user drew and so can never be shown back.
+    // A flat array stays valid, so existing saved layouts need no migration. (The flat, distributed
+    // form is what `onServerChange` carries; see dtSerializeFilters.)
+    filters: dtStripIds(filters),
     filterLogic, // #303: "and" (default) | "or"
     sort,
     quickFilter: quick,
@@ -1920,8 +2330,7 @@ export function Datatable(twcProps) {
     // the grid would come back as all-AND and the user's mixed condition would quietly change meaning.
     // #596: the snapshot's OWN filterLogic is the fallback here, not the grid's current one - the
     // connectives being repaired belong to the condition as it was saved.
-    if (Array.isArray(s.filters)) setFilters(dtDropClauses(s.filters.filter(Boolean), (f) => knownFilterable.has(f.field), s.filterLogic === "or" ? "or" : "and")
-      .map((f, i) => ({ id: Date.now() + Math.random() + i, field: f.field, op: f.op, value: f.value, logic: f.logic === "or" || f.logic === "and" ? f.logic : undefined })));
+    if (Array.isArray(s.filters)) setFilters(dtRehydrate(dtDropClauses(s.filters.filter(Boolean), (f) => knownFilterable.has(f.field), s.filterLogic === "or" ? "or" : "and")));
     if ((s.filterLogic === "or" || s.filterLogic === "and") && !filterLogicControlled) setFilterLogicInternal(s.filterLogic); // #303: default "and" when absent (back-compat); skip when controlled (parent owns it)
     if ("sort" in s) setSort(s.sort && known.has(s.sort.field) ? { field: s.sort.field, dir: s.sort.dir === "desc" ? "desc" : "asc" } : null);
     if (typeof s.quickFilter === "string" && quickFilter === undefined) setInternalQuick(s.quickFilter);
@@ -2415,26 +2824,14 @@ export function Datatable(twcProps) {
     // survived in state (or arrived via a controlled `filters` prop) cannot narrow the grid
     // invisibly - the Filters panel would not be able to show which column it names.
     // #596: drop THEN repair, so a dropped clause cannot change the meaning of the ones that remain.
-    const activeF = dtDropClauses(filters, (f) => { const c = colByField[f.field]; return !!c && c.filterable !== false; }, filterLogic)
-      .map((f) => [colByField[f.field], f]);
-    if (activeF.length) {
-      // #593: same AND-run evaluation as runDatatableQuery, so the client engine and the standalone
-      // helper cannot drift (there is a parity test for exactly that).
-      const runs = dtAndRuns(activeF, filterLogic);
-      if (runs.length === 1) {
-        for (const [col, f] of runs[0]) out = out.filter((r) => testFilter(getColVal(col, r), f.op, f.value, filterTypeOf(col)));
-      } else {
-        out = out.filter((r) => runs.some((run) => run.every(([col, f]) => testFilter(getColVal(col, r), f.op, f.value, filterTypeOf(col)))));
-      }
-    }
+    const activeF = dtDropClauses(filters, (f) => { const c = colByField[f.field]; return !!c && c.filterable !== false && !dtInert(f); }, filterLogic);
+    // #593/#598: the SAME tree evaluator runDatatableQuery uses, so the client engine and the
+    // standalone helper cannot drift (there is a parity test for exactly that).
+    const pred = dtMakePredicate(activeF, filterLogic, (field) => colByField[field], (col, field, r) => getColVal(col, r));
+    if (pred) out = out.filter(pred);
     if (sort) {
       const col = colByField[sort.field];
-      out = [...out].sort((a, b) => {
-        const av = getColVal(col, a), bv = getColVal(col, b);
-        if (av == null) return 1; if (bv == null) return -1;
-        const r = col?.type === "number" ? av - bv : String(av).localeCompare(String(bv));
-        return sort.dir === "desc" ? -r : r;
-      });
+      out = [...out].sort(makeRowComparator(col, sort.dir, (r) => getColVal(col, r))); // #604
     }
     if (rowOrder && !sort) {
       const idx = new Map(rowOrder.map((k, i) => [k, i]));
@@ -3140,7 +3537,10 @@ export function Datatable(twcProps) {
         // #523: do not ask the server to apply a clause the UI cannot show or remove.
         // #596: repaired the same way the engines do, so the server is asked the question the user
         // can still see rather than the narrower one the bare drop would have produced.
-        filters: dtDropClauses(filters, (f) => { const c = colByField[f.field]; return !!c && c.filterable !== false; }, filterLogic).map(({ id, ...f }) => f),
+        // #598: ALWAYS the distributed flat form — groups are expanded to DNF here, so what reaches
+        // the server is the OR-of-AND-runs it already understands. A host that never adopts groups
+        // gets correct results the day one of its users makes one.
+        filters: dtSerializeFilters(dtDropClauses(filters, (f) => { const c = colByField[f.field]; return !!c && c.filterable !== false && !dtInert(f); }, filterLogic), filterLogic),
         filterLogic, // #303: "and" (default) | "or" — the server groups its WHERE accordingly
         quickFilter: quick.trim(),
         visibleColumns, hiddenColumns,   // #191: server can project only the visible columns
@@ -3185,10 +3585,83 @@ export function Datatable(twcProps) {
     //
     // Resolved here rather than only at the "Add filter" button so the invariant holds for every
     // caller, including a field that exists but is not filterable.
-    const asked = colByField[field];
-    const col = (asked && asked.filterable !== false ? asked : null) || filterableCols[0] || cols[0];
+    const col = seedFilterCol(field);
     if (!col) return;
-    setFilters((f) => [...f, { id: Date.now() + Math.random(), field: col.field, op: opsFor(filterTypeOf(col))[0].value, value: "" }]);
+    setFilters((f) => [...f, newClause(col)]);
+  }
+  // The column a new condition opens on, and the empty clause itself. Shared by every add path.
+  function seedFilterCol(field) {
+    const asked = colByField[field];
+    return (asked && asked.filterable !== false ? asked : null) || filterableCols[0] || cols[0];
+  }
+  const newClause = (col) => ({ id: dtNewId(), field: col.field, op: opsFor(filterTypeOf(col))[0].value, value: "" });
+  // #598: edit one node in place, by path.
+  const setNode = (path, fn) => setFilters((arr) => dtMapAt(arr, path, fn));
+  /**
+   * #599: the per-row `+` — "Add another condition on this column" — appended a clause with no
+   * `logic`, so it inherited the grid-wide default, and that default is "and". Clicking it on
+   * `Name equals "alpha"` produced `Name equals alpha AND Name equals bravo`, which is
+   * UNSATISFIABLE: one field cannot equal two values, so the grid emptied. On `contains` it was
+   * satisfiable but asked for names containing BOTH substrings, when a second condition on one
+   * column is overwhelmingly an alternative. The affordance built for this exact task produced a
+   * broken condition by default.
+   *
+   * And the repair a user reached for — flipping the new row to `Or` — is the step that OPENS a
+   * branch, silently regrouping everything added afterwards. So the button was also the most
+   * natural path into #598's precedence trap: add a second name, flip it to Or, add a condition on
+   * another column expecting it to apply to both names. It applied to one.
+   *
+   * Both halves are fixed by the same gesture: the pair goes into an OR BRACKET, in place. The
+   * result is an alternative (never unsatisfiable), the bracket is on screen so nothing is implicit,
+   * and a condition added afterwards lands OUTSIDE it — which is `(A or B) and C`, exactly what the
+   * user who filed #598 was trying to write. Inside a group that already joins with `or` there is
+   * nothing to bracket: the clause is simply inserted next to its sibling.
+   */
+  function addAlternative(path) {
+    setFilters((arr) => {
+      const node = dtNodeAt(arr, path);
+      if (!node || dtIsGroup(node)) return arr;
+      const col = seedFilterCol(node.field);
+      if (!col) return arr;
+      const clause = newClause(col);
+      const parent = path.length > 1 ? dtNodeAt(arr, path.slice(0, -1)) : null;
+      if (parent && parent.conjunction === "or") return dtInsertAt(arr, [...path.slice(0, -1), path[path.length - 1] + 1], clause);
+      // Wrap in place. The node's `logic` joins it to its PREVIOUS sibling, so it belongs to the
+      // position — it moves to the bracket, which now occupies it. `negate` stays on the clause.
+      const { logic, ...inner } = node;
+      return dtMapAt(arr, path, () => ({ id: dtNewId(), conjunction: "or", children: [inner, clause], logic }));
+    });
+  }
+  /** #601: duplicate a condition. Distribution — the only way to write `(A or B) and C` before
+   *  groups — meant typing the shared clause once per branch, and there was no way to copy a row.
+   *  Still useful after groups for "same column, different value". */
+  function duplicateNode(path) {
+    setFilters((arr) => {
+      const node = dtNodeAt(arr, path);
+      if (!node) return arr;
+      const copy = (n) => (dtIsGroup(n) ? { ...n, id: dtNewId(), children: n.children.map(copy) } : { ...n, id: dtNewId() });
+      return dtInsertAt(arr, [...path.slice(0, -1), path[path.length - 1] + 1], copy(node));
+    });
+  }
+  /** #598: a new bracket at the top level, seeded with one condition so it is never an empty box. */
+  function addGroup() {
+    const col = seedFilterCol();
+    if (!col) return;
+    setFilters((f) => [...f, { id: dtNewId(), conjunction: "or", children: [newClause(col)] }]);
+  }
+  function addInGroup(path) {
+    const col = seedFilterCol();
+    if (!col) return;
+    setNode(path, (g) => ({ ...g, children: [...g.children, newClause(col)] }));
+  }
+  /** #601: move by path, announcing where it landed — the semantic consequence of a move is not
+   *  otherwise perceivable, which is the whole reason reordering is not merely cosmetic here. */
+  function moveNode(from, to) {
+    setFilters((arr) => {
+      const next = dtMoveNode(arr, from, to);
+      if (next !== arr) setFMoveMsg(`Condition moved to position ${to[to.length - 1] + 1} of ${(to.length > 1 ? (dtNodeAt(next, to.slice(0, -1))?.children || []) : next).length}`);
+      return next;
+    });
   }
   function setPin(field, side) {
     setPins((p) => {
@@ -3402,7 +3875,10 @@ export function Datatable(twcProps) {
   const aggLabels = { sum: "Sum", avg: "Avg", min: "Min", max: "Max", count: "Count" };
   const hasAggregation = ordered.some((c) => aggOf(c));
 
-  const filteredFields = new Set(filters.map((f) => f.field));
+  // #598: every clause in the tree, not just the top-level branches — a column inside a bracket is
+  // just as filtered, and the toolbar badge counts conditions, not branches.
+  const flatClauses = React.useMemo(() => dtFlattenClauses(filters), [filters]);
+  const filteredFields = new Set(flatClauses.map((f) => f.field));
   // #393: when grouping is active, select-all covers only the VISIBLE leaf rows (leafRows excludes rows inside
   // collapsed groups), so a bulk action can't silently include rows the user can't see.
   const selRows = activeGroupBy.length ? leafRows : paged;
@@ -4240,14 +4716,31 @@ export function Datatable(twcProps) {
       const pad = trigger ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) : 24;
       const chrome = pad + 8 /*gap*/ + 16 /*chevron*/ + 4 /*slack*/;
       const widest = (labels) => labels.reduce((m, l) => Math.max(m, ctx.measureText(String(l)).width), 0);
-      // #330: auto-fit the And/Or connector to its widest label (the editable Select's "And"/"Or"), clamped
-      // to the same 84–180 range as the CSS. 84 (the floor) already fits "And"/"Or"/"Where" at the default
-      // font, so this stays grow-only like col/op (no post-measure shrink) and only widens for a larger font.
-      const logicW = Math.min(180, Math.max(84, Math.ceil(widest(["And", "Or"]) + chrome)));
-      // available for f-col = panel − logic − op(118) − add/remove(2×30) − f-val floor(140) − 5 gaps(6) − 2 pad(4)
-      const colCap = Math.max(118, Math.min(210, el.clientWidth - logicW - 118 - 30 - 30 - 140 - 5 * 6 - 2 * 4));
-      const colW = Math.min(colCap, Math.max(118, Math.ceil(widest(filterableCols.map((c) => colLabel(c))) + chrome)));
+      // #330: auto-fit the connective Select to its widest label, clamped to the same 84-180 range as the
+      // CSS. The floor fits "And"/"Or"/"Where" at the default font but NOT "Where not", so the set is
+      // measured rather than assumed; still grow-only like col/op (no post-measure shrink).
+      const logicW = Math.min(180, Math.max(84, Math.ceil(widest(ALL_LOGIC_LABELS) + chrome)));
       const opW = Math.min(170, Math.max(118, Math.ceil(widest(ALL_OP_LABELS) + chrome)));
+      // What is left for f-col once the rest of the row is paid for. The old budget was written against
+      // a row that no longer exists: it assumed TWO actions and no drag handle (#601 added a duplicate
+      // and a handle), counted five gaps where there are seven, and spent a flat 118 on the operator
+      // instead of its own measured width. Running ~58px over, col auto-fit into space the row did not
+      // have — and because .twc-dt__frow is flex-wrap (a deliberate safety net, #289), nothing clipped
+      // to make it visible: the three actions silently dropped onto a line of their own.
+      const ROW_CHROME = 18 /*drag handle*/ + 3 * 30 /*+, duplicate, remove*/ + 7 * 6 /*gaps*/ + 2 /*rounding*/;
+      // Budget against the ROW's content box, not the panel's width: the panel carries padding of its
+      // own, so spending the panel width here charged that padding to nobody and let col auto-fit ~14px
+      // past what the row could actually hold. Take the NARROWEST row, because a row nested in a group
+      // is indented and so has less to give than the panel suggests.
+      let avail = null;
+      for (const r of el.querySelectorAll(".twc-dt__frow")) {
+        const rcs = getComputedStyle(r);
+        const w = r.clientWidth - ((parseFloat(rcs.paddingLeft) || 0) + (parseFloat(rcs.paddingRight) || 0));
+        if (w > 0) avail = avail == null ? w : Math.min(avail, w);
+      }
+      if (avail == null) avail = el.clientWidth - 22; // no rows yet (empty panel)
+      const colCap = Math.max(118, Math.min(210, avail - logicW - opW - 140 /*f-val floor*/ - ROW_CHROME));
+      const colW = Math.min(colCap, Math.max(118, Math.ceil(widest(filterableCols.map((c) => colLabel(c))) + chrome)));
       // #292: write the MEASURED tier only (-fit). A user drag writes -usr, which wins in the clamp()
       // cascade; this measurer never reads -usr, so a re-measure can't clobber a user width.
       if (Number.isFinite(logicW)) el.style.setProperty("--twc-dt-flogic-fit", `${logicW}px`);
@@ -4260,7 +4753,7 @@ export function Datatable(twcProps) {
     if (typeof ResizeObserver !== "undefined") { ro = new ResizeObserver(measure); ro.observe(el); }
     return () => ro?.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [panel, filterableCols, filters.length]);
+  }, [panel, filterableCols, flatClauses.length]); // #598: conditions, incl. those inside brackets
 
   // #292: user-resizable filter panel + fields. Live drags write CSS vars imperatively (no re-render per
   // pointermove); the committed value lands in state (fWidths/fPanelSize, declared above) on pointerup →
@@ -4456,12 +4949,196 @@ export function Datatable(twcProps) {
     </>
   ) : null);
   // Panel-global field widths → the resize handle renders once (on the first row).
-  const fieldHandle = (field, rowIdx) => (resizableFilters && rowIdx === 0 ? (
+  // #598: `first` rather than a row index — with nesting, "the first condition row" is wherever the
+  // depth-first walk reaches a clause first, not index 0 of the top-level array.
+  const fieldHandle = (field, first) => (resizableFilters && first ? (
     <span className="twc-dt__f-rz" role="separator" aria-orientation="vertical" tabIndex={0}
       aria-label={`Resize ${F_LABEL[field]} field (Enter to reset)`}
       onPointerDown={(e) => startFieldResize(e, field)} onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => onFieldResizeKey(e, field)} />
   ) : null);
+
+  // ── #598/#599/#600/#601: the condition builder ────────────────────────────────────────────────
+  // One recursive renderer for the whole tree. Depth is a UI decision, not a protocol one (see
+  // dtSerializeFilters), so nothing here caps nesting — brackets appear exactly where the user made
+  // them, which is the entire point: the defect in #598 was that the structure was IMPLICIT.
+  //
+  // Every control has exactly ONE scope, which is what took the most deciding:
+  //   · top level  — the node's own select writes BOTH how it joins the previous conditions and
+  //                  whether it is negated, because both belong to that node.
+  //   · in a group — ONE conjunction joins every child, so the connective a row shows IS the group's,
+  //                  and the row's select writes both it and that child's negation.
+  // That second case started out read-only (And/Except only, the conjunction edited solely in the group
+  // header) to keep a control on row 2 from changing how rows 3+ combine. The reasoning did not survive
+  // contact with a user: with no Or in the row where everyone looks for it, a bracket read as though it
+  // could only ever be ANDed — removing the one thing bracketing exists to express. Inside a group there
+  // is no precedence to rearrange silently: there is a single shared value, every sibling row renders it,
+  // and editing it here updates all of them in the same frame. Airtable and Notion both work this way.
+  // The group header stays as a second view of that value, and the only one when a group holds one child.
+  const clauseText = (n) => {
+    const col = colByField[n.field] || cols[0];
+    const ops = opsFor(filterTypeOf(col));
+    const o = ops.find((x) => x.value === n.op);
+    const v = Array.isArray(n.value) ? n.value.join(", ") : n.value;
+    const label = colLabel(col);
+    return `${typeof label === "string" ? label : n.field} ${(o && o.label) || n.op}` +
+      ((o && o.noInput) || v === "" || v == null ? "" : ` "${v}"`);
+  };
+
+  const fConnective = (n, path, i, parentConj) => {
+    const neg = (v) => setNode(path, (x) => ({ ...x, negate: v === "not" ? true : undefined }));
+    if (i === 0) {
+      // #600: the first row rendered the literal "Where" — it had no connective, and Except is one —
+      // so `NOT (name contains alpha)` as a SOLE condition was unexpressible. Without this, Except
+      // can only ever subtract from something and the simplest exclusion ("just not these") stays
+      // unreachable.
+      return (
+        <Select size="sm" portal aria-label={`Whether condition 1${parentConj ? " in this group" : ""} is negated`}
+          value={n.negate ? "not" : "plain"}
+          options={[{ value: "plain", label: "Where" }, { value: "not", label: "Where not" }]}
+          onChange={neg} />
+      );
+    }
+    if (parentConj) {
+      return (
+        <Select size="sm" portal aria-label={`How condition ${i + 1} joins the others in this group`}
+          value={(n.negate ? "n" : "") + parentConj}
+          options={[
+            { value: "and", label: "And" }, { value: "or", label: "Or" },
+            { value: "nand", label: "Except" }, { value: "nor", label: "Or not" },
+          ]}
+          onChange={(v) => setFilters((arr) => dtMapAt(
+            dtMapAt(arr, path, (x) => ({ ...x, negate: v.startsWith("n") ? true : undefined })),
+            path.slice(0, -1), (g) => ({ ...g, conjunction: v.endsWith("or") ? "or" : "and" })))} />
+      );
+    }
+    // #598: the old name, "Combine condition N with the one above", described a left-to-right fold —
+    // precisely the reading that is wrong, since `Or` opens a branch rather than folding into one.
+    // This one asserts less and leaves the summary line as the authoritative statement.
+    return (
+      <Select size="sm" portal aria-label={`How condition ${i + 1} joins the previous ones`}
+        value={(n.negate ? "n" : "") + dtLogicOf(n, filterLogic)}
+        options={[
+          { value: "and", label: "And" }, { value: "or", label: "Or" },
+          { value: "nand", label: "Except" }, { value: "nor", label: "Or not" },
+        ]}
+        onChange={(v) => setNode(path, (x) => ({ ...x, logic: v.endsWith("or") ? "or" : "and", negate: v.startsWith("n") ? true : undefined }))} />
+    );
+  };
+
+  // #601: the drag handle. A drag-only reorder is unreachable without a pointer, and the condition
+  // builder is exactly the kind of dense form where that matters — so the handle is focusable and
+  // Alt+↑/↓ (or plain ↑/↓ while it holds focus) moves the row, with the landing position announced,
+  // since the semantic consequence of a move is not otherwise perceivable. Matches the treatment the
+  // column and height grips got in 1.55–1.56.
+  const fDragHandle = (path, i, count) => (
+    <span className="twc-dt__fdrag" role="button" tabIndex={0} draggable
+      aria-label={`Move condition ${i + 1} of ${count}`}
+      onDragStart={(e) => { setFDrag({ from: path, over: null }); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", path.join(".")); }}
+      onDragEnd={() => setFDrag(null)}
+      onKeyDown={(e) => {
+        if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+        const to = i + (e.key === "ArrowUp" ? -1 : 1);
+        if (to < 0 || to >= count) return;
+        e.preventDefault();
+        moveNode(path, [...path.slice(0, -1), to]);
+      }}>
+      <Svg d={I.grip} />
+    </span>
+  );
+
+  const fDropProps = (path) => (fDrag && fDrag.from ? {
+    onDragOver: (e) => { e.preventDefault(); setFDrag((d) => (d && !dtSamePath(d.over || [], path) ? { ...d, over: path } : d)); },
+    onDrop: (e) => { e.preventDefault(); moveNode(fDrag.from, path); setFDrag(null); },
+    "data-fdrop": fDrag.over && dtSamePath(fDrag.over, path) ? "" : undefined,
+  } : {});
+
+  const renderFilterNodes = (nodes, base, parentConj, seq) => nodes.map((n, i) => {
+    const path = [...base, i];
+    if (dtIsGroup(n)) {
+      const conj = n.conjunction === "or" ? "or" : "and";
+      return (
+        <div className="twc-dt__fgroup" key={n.id} data-neg={n.negate ? "" : undefined}>
+          <div className="twc-dt__fgroup-head" {...fDropProps(path)}>
+            {fDragHandle(path, i, nodes.length)}
+            <div className="twc-dt__f-logic">{fConnective(n, path, i, parentConj)}</div>
+            <span className="twc-dt__fgroup-match">
+              Match
+              <Select size="sm" portal aria-label={`How the conditions in group ${i + 1} are combined`}
+                value={conj} options={[{ value: "and", label: "all" }, { value: "or", label: "any" }]}
+                onChange={(v) => setNode(path, (x) => ({ ...x, conjunction: v }))} />
+              of:
+            </span>
+            <button type="button" className="twc-dt__frm-x" aria-label="Duplicate group" title="Duplicate group"
+              onClick={() => duplicateNode(path)}><Svg d={I.copy} /></button>
+            <button type="button" className="twc-dt__frm-x" aria-label="Remove group" title="Remove group"
+              onClick={() => setFilters((arr) => dtRemoveAt(arr, path))}><Svg d={I.x} /></button>
+          </div>
+          <div className="twc-dt__fgroup-body">
+            {renderFilterNodes(n.children, path, conj, seq)}
+            <button type="button" className="twc-dt__mi twc-dt__fgroup-add" disabled={filterableCols.length === 0}
+              onClick={() => addInGroup(path)}><Svg d={I.plus} /> Add condition</button>
+          </div>
+        </div>
+      );
+    }
+    const col = colByField[n.field] || cols[0];
+    const ops = opsFor(filterTypeOf(col));
+    const op = ops.find((o) => o.value === n.op) || ops[0];
+    const first = seq.n++ === 0; // the resize handles live on the first CONDITION row, at any depth
+    return (
+      <div className="twc-dt__frow" key={n.id} data-neg={n.negate ? "" : undefined} {...fDropProps(path)}>
+        {fDragHandle(path, i, nodes.length)}
+        <div className="twc-dt__f-logic">
+          {fConnective(n, path, i, parentConj)}
+          {fieldHandle("logic", first)}
+        </div>
+        <div className="twc-dt__f-col">
+          <Select size="sm" portal value={n.field} aria-label={`Column for condition ${i + 1}`}
+            options={filterableCols.map((c) => ({ value: c.field, label: colLabel(c) }))}
+            onChange={(v) => { const nc = colByField[v]; setNode(path, (x) => ({ ...x, field: v, op: opsFor(filterTypeOf(nc))[0].value, value: "" })); }} />
+          {fieldHandle("col", first)}
+        </div>
+        <div className="twc-dt__f-op">
+          <Select size="sm" portal value={n.op} aria-label={`Operator for condition ${i + 1}`}
+            options={ops.map((o) => ({ value: o.value, label: o.label }))}
+            onChange={(v) => setNode(path, (x) => {
+              const nextMulti = isMultiOp(v); const wasArr = Array.isArray(x.value);
+              return { ...x, op: v, value: nextMulti ? (wasArr ? x.value : []) : (wasArr ? "" : x.value) };
+            })} />
+          {fieldHandle("op", first)}
+        </div>
+        <div className="twc-dt__f-val">
+          {op.noInput ? null : op.multi ? (
+            col.loadValueOptions ? (
+              <AsyncFilterValue col={col} value={n.value} onChange={(vals) => setNode(path, (x) => ({ ...x, value: vals }))} />
+            ) : (
+              <MultiSelect portal placeholder="Any of…" value={Array.isArray(n.value) ? n.value : []}
+                options={optionsForField(n.field)}
+                onChange={(vals) => setNode(path, (x) => ({ ...x, value: vals }))} />
+            )
+          ) : filterTypeOf(col) === "date" ? (
+            /* #602: the calendar escapes this scroll box the same way the Selects do — DatePicker
+               portals to <body> with fixed positioning. `editable` keeps the keyboard path: the
+               trigger is a text input, so a date can be typed. */
+            <DatePicker size="sm" editable clearable placeholder="Pick a date"
+              value={dtIsoToDate(n.value)} onChange={(d) => setNode(path, (x) => ({ ...x, value: dtDateToIso(d) }))} />
+          ) : (
+            <Input size="sm" clearable type={filterTypeOf(col) === "number" ? "number" : "text"} placeholder="Value" value={n.value}
+              onChange={(e) => setNode(path, (x) => ({ ...x, value: e.target.value }))} />
+          )}
+          {fieldHandle("val", first)}
+        </div>
+        {/* #303/#599: another condition on the SAME column — as an ALTERNATIVE, in a bracket. */}
+        <button type="button" className="twc-dt__frm-x" aria-label={`Add an alternative condition on ${colLabel(col)}`}
+          title="Add an alternative condition on this column" onClick={() => addAlternative(path)}><Svg d={I.plus} /></button>
+        <button type="button" className="twc-dt__frm-x" aria-label="Duplicate condition" title="Duplicate condition"
+          onClick={() => duplicateNode(path)}><Svg d={I.copy} /></button>
+        <button type="button" className="twc-dt__frm-x" aria-label="Remove filter"
+          onClick={() => setFilters((arr) => dtRemoveAt(arr, path))}><Svg d={I.x} /></button>
+      </div>
+    );
+  });
 
   const orderIdxOf = (f) => { const i = order.indexOf(f); return i === -1 ? 9999 : i; };
   const shownColRows = cols
@@ -5029,7 +5706,7 @@ export function Datatable(twcProps) {
         {filtersShown ? (
         <button type="button" className="twc-dt__tbtn" data-tbtn="filters" data-active={panel === "filters" || undefined} data-tip="Filter rows"
           onClick={(e) => { if (panel === "filters") { setPanel(null); closePanel(); } else { setPanel("filters"); setColMenu(null); openPanel(e.currentTarget, "left", DT_FILTER_PANEL_W); } }}>
-          <Svg d={I.filter} /><span className="twc-dt__tlabel">Filters</span>{filters.length ? <span className="twc-dt__tbadge">{filters.length}</span> : null}
+          <Svg d={I.filter} /><span className="twc-dt__tlabel">Filters</span>{flatClauses.length ? <span className="twc-dt__tbadge">{flatClauses.length}</span> : null}
         </button>
         ) : null}
         {showDensity ? (
@@ -5233,7 +5910,7 @@ export function Datatable(twcProps) {
               // #121: customizable, filter-aware empty state. #122: grid roles on the empty row.
               <tr role="row" aria-rowindex={2}><td className="twc-dt__td" role="gridcell" colSpan={totalCols} style={{ maxWidth: "none" }}>
                 <div className="twc-dt__empty">
-                  {renderEmpty ? renderEmpty() : (emptyMessage ?? ((filters.length > 0 || quick.trim() !== "") ? "No rows match your filters" : "No rows"))}
+                  {renderEmpty ? renderEmpty() : (emptyMessage ?? ((flatClauses.length > 0 || quick.trim() !== "") ? "No rows match your filters" : "No rows"))}
                 </div>
               </td></tr>
             ) : displayItems ? (() => {
@@ -5601,7 +6278,7 @@ export function Datatable(twcProps) {
             </div>
             <div className="twc-dt__combine-opts">
               <label className="twc-dt__combine-opt"><span>Layout</span>
-                <Select size="sm" portal matchTriggerWidth={false} value={combineDraft.layout}
+                <Select size="sm" portal value={combineDraft.layout}
                   options={[{ value: "inline", label: "Inline" }, { value: "stack", label: "Stacked" }]}
                   onChange={(v) => setCombineDraft((d) => ({ ...d, layout: v }))} />
               </label>
@@ -5732,73 +6409,31 @@ export function Datatable(twcProps) {
             </span>
           </div>
           <div className="twc-dt__frows">
-          {filters.length === 0 ? <div className="twc-dt__empty" style={{ padding: "16px 12px" }}>No filters applied</div> :
-            filters.map((f, i) => {
-              const col = colByField[f.field] || cols[0]; const ops = opsFor(filterTypeOf(col));
-              const op = ops.find((o) => o.value === f.op) || ops[0];
-              return (
-                <div className="twc-dt__frow" key={f.id}>
-                  {/* #330/#593: MUI-style per-row And/Or connector. Row 1 is "Where"; every row after it
-                      owns ITS OWN connective, joining it to the row above. Until #593 there was a single
-                      linked operator - row 2 edited it and rows 3+ echoed it as static text - so the grid
-                      could only be all-AND or all-OR and a mixed condition was unreachable. The user meets
-                      exactly one new idea, "this row's connective", instead of a parenthesis builder;
-                      precedence is the ordinary one, AND tighter than OR. A row with no connective of its
-                      own still shows (and uses) the grid's `filterLogic`. */}
-                  <div className="twc-dt__f-logic">
-                    {i === 0 ? (
-                      <span className="twc-dt__f-where">Where</span>
-                    ) : (
-                      <Select size="sm" portal aria-label={`Combine condition ${i + 1} with the one above`}
-                        value={(f.logic === "or" || f.logic === "and") ? f.logic : filterLogic}
-                        options={[{ value: "and", label: "And" }, { value: "or", label: "Or" }]}
-                        onChange={(v) => setFilters((arr) => arr.map((x) => x.id === f.id ? { ...x, logic: v } : x))} />
-                    )}
-                    {fieldHandle("logic", i)}
-                  </div>
-                  <div className="twc-dt__f-col">
-                    <Select size="sm" portal value={f.field}
-                      options={filterableCols.map((c) => ({ value: c.field, label: colLabel(c) }))}
-                      onChange={(v) => { const nc = colByField[v]; setFilters((arr) => arr.map((x) => x.id === f.id ? { ...x, field: v, op: opsFor(filterTypeOf(nc))[0].value, value: "" } : x)); }} />
-                    {fieldHandle("col", i)}
-                  </div>
-                  <div className="twc-dt__f-op">
-                    <Select size="sm" portal value={f.op}
-                      options={ops.map((o) => ({ value: o.value, label: o.label }))}
-                      onChange={(v) => setFilters((arr) => arr.map((x) => {
-                        if (x.id !== f.id) return x;
-                        const nextMulti = isMultiOp(v); const wasArr = Array.isArray(x.value);
-                        return { ...x, op: v, value: nextMulti ? (wasArr ? x.value : []) : (wasArr ? "" : x.value) };
-                      }))} />
-                    {fieldHandle("op", i)}
-                  </div>
-                  <div className="twc-dt__f-val">
-                    {op.noInput ? null : op.multi ? (
-                      col.loadValueOptions ? (
-                        <AsyncFilterValue col={col} value={f.value}
-                          onChange={(vals) => setFilters((arr) => arr.map((x) => x.id === f.id ? { ...x, value: vals } : x))} />
-                      ) : (
-                        <MultiSelect portal placeholder="Any of…" value={Array.isArray(f.value) ? f.value : []}
-                          options={optionsForField(f.field)}
-                          onChange={(vals) => setFilters((arr) => arr.map((x) => x.id === f.id ? { ...x, value: vals } : x))} />
-                      )
-                    ) : (
-                      <Input size="sm" clearable type={filterTypeOf(col) === "number" ? "number" : "text"} placeholder="Value" value={f.value}
-                        onChange={(e) => setFilters((arr) => arr.map((x) => x.id === f.id ? { ...x, value: e.target.value } : x))} />
-                    )}
-                    {fieldHandle("val", i)}
-                  </div>
-                  {/* #303: append another clause on the SAME column (a discoverable same-field AND) */}
-                  <button type="button" className="twc-dt__frm-x" aria-label={`Add another condition on ${colLabel(col)}`} title="Add another condition on this column" onClick={() => addFilter(f.field)}><Svg d={I.plus} /></button>
-                  <button type="button" className="twc-dt__frm-x" aria-label="Remove filter" onClick={() => setFilters((arr) => arr.filter((x) => x.id !== f.id))}><Svg d={I.x} /></button>
-                </div>
-              );
-            })}
+          {/* #598: the resolved condition, spelled out. It lives INSIDE the scrolling rows region
+              rather than in the foot so a long summary scrolls with the conditions instead of
+              pushing "Add filter" and the resize grip out of reach. */}
+          {filters.length === 0 ? null : (
+            <p className="twc-dt__fsummary">
+              <span className="twc-dt__fsummary-k">Matching rows:</span>{" "}
+              <strong>{dtDescribe(filters, filterLogic, clauseText)}</strong>
+            </p>
+          )}
+          {filters.length === 0 ? <div className="twc-dt__empty" style={{ padding: "16px 12px" }}>No filters applied</div>
+            : renderFilterNodes(filters, [], null, { n: 0 })}
+          <span aria-live="polite" className="twc-dt__sr">{fMoveMsg}</span>
           </div>
           <div className="twc-dt__f-add" style={{ padding: "6px 4px 2px" }}>
+            {/* #599: the FOOT button is deliberately left alone — it adds a condition on a DIFFERENT
+                column by default, where "and" is the right guess. It is the per-row + that had to
+                change. */}
             <button type="button" className="twc-dt__mi" style={{ color: "var(--color-primary-subtle-fg)" }}
               disabled={filterableCols.length === 0}
               onClick={() => addFilter(filterableCols[0]?.field)}><Svg d={I.plus} style={{ color: "var(--color-primary-subtle-fg)" }} /> Add filter</button>
+            {/* #598: a bracket. Seeded "any of" because that is the shape a flat list cannot express —
+                an OR group joined to its siblings by And is `(A or B) and C`. */}
+            <button type="button" className="twc-dt__mi" style={{ color: "var(--color-primary-subtle-fg)" }}
+              disabled={filterableCols.length === 0} title="Add a bracketed group of conditions"
+              onClick={addGroup}><Svg d={I.group} style={{ color: "var(--color-primary-subtle-fg)" }} /> Add group</button>
           </div>
           {resizableFilters ? (
             <span className="twc-dt__pop-grip" role="slider" tabIndex={0}

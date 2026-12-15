@@ -1576,7 +1576,7 @@ filters: [
 
 - **Precedence is the ordinary one** — AND binds tighter than OR, as in every language and every spreadsheet
   — so it needs no explanation in the UI. Evaluation is left to right; there is no nesting and no grouping
-  builder. `(A or B) and C` is written in its distributed form.
+  builder. `(A or B) and C` was written in its distributed form - until #598 added brackets, below.
 - **The implementation is one splitter, shared.** `dtAndRuns` groups consecutive AND-clauses into runs and the
   engines OR the runs. Both the client `processed` path and the exported `runDatatableQuery` call it, so they
   cannot drift — there is a parity test for exactly that, because #303 had already had to add one.
@@ -1619,6 +1619,268 @@ thing that ever changed the grid-wide default, so `onFilterLogicChange` is now *
 setter still in place (CodeQL's `js/unused-local-variable` on `setFilterLogic` is what surfaced it) and with a
 doc implying something else might still fire the callback. Nothing does. The prop is kept so existing code
 compiles, and marked `@deprecated`.
+
+### Grouped conditions, Except, reorder (#598, #599, #600, #601)
+
+Four issues, one data model. A filter node is a **clause** or a **group**; `negate` sits on the node.
+
+```ts
+type DatatableFilter      = { field, op, value, logic?: "and" | "or", negate?: boolean }
+type DatatableFilterGroup = { conjunction: "and" | "or", negate?: boolean, children: Node[], logic? }
+```
+
+#### Why distribution was not an answer (#598)
+
+`(A or B) and C` — one of the most ordinary conditions there is — could only be written by
+**distributing** it to `(A and C) or (B and C)`. A user on 1.59.1 built
+
+```
+Where  Name  contains   alpha
+Or     Name  contains   bravo
+And    Type  is any of  gold
+```
+
+and expected `(alpha or bravo) and gold`. Since AND binds tighter, those rows mean
+`alpha OR (bravo AND gold)` — the first branch carries no `Type` predicate at all, so everything
+matching `alpha` came back at **any** type. The grouping was correct per #593 and the server agreed
+with the client exactly; the condition they wanted simply was not expressible, and the shape they
+built was indistinguishable on screen from the one they meant. Because the filter is persisted per
+user, it came back after every reload and followed them across devices — which is why it presented
+as a durable bug rather than a slip.
+
+Distribution works, but as *the* answer it is weak: the shared clause is duplicated per branch (edit
+it in N places or the condition silently means something else), it scales as the product of the
+branches, it is **not reversible** — nothing records that the user meant one group, so the panel can
+never show the structure back — and nobody derives it unprompted. Hand-converting to disjunctive
+normal form is not a UI.
+
+#### The decisions
+
+- **A group names how all its children join.** One `conjunction` per bracket, so inside it there is
+  no precedence left to get wrong. The top level keeps #593's per-node `logic`, because that is what
+  every existing grid, saved layout and payload already means — it reads as an implicit
+  `{conjunction: "or", children: andRuns}`, which is exactly what `dtAndRuns` computes. No migration.
+- **The wire stays flat.** `onServerChange`'s `query.filters` is **always** the distributed form.
+  Making it a tree would force every host with a server-side filter implementation to understand the
+  new shape, and a host that did not would fail silently *in the dangerous direction*: a group
+  arriving where a clause is expected unmarshals to an empty field, the predicate drops, the branch
+  becomes always-true, and the server returns **more** rows than asked for with no error anywhere.
+  Distribution happens inside twico, at serialization, so a host that never adopts anything gets
+  correct results the day one of its users makes a group. Depth costs nothing downstream: every
+  boolean expression has a DNF, so depth is a UI decision, not a protocol one.
+- **`DatatableState.filters` keeps the tree.** That is the one place the structure survives. A flat
+  array stays valid.
+- **`negate` on the node, not the connective** (#600). Except *is* `and` + negated. A third `logic`
+  value would work for a flat list and stop composing the moment a **group** needs negating — and
+  excluding a whole bracketed set in one gesture is most of the value of brackets. On the node it
+  covers both with one idea, and `Or not` falls out for free. Negation is pushed to the leaves (De
+  Morgan) before distribution, so **the flat wire only ever carries `negate` on a clause** — a host
+  implementing Except needs to negate single predicates and nothing more.
+- **Exclusion was previously inexpressible on a text column at all.** Every `STR_OPS` entry is
+  affirmative; `isNotEmpty` tests emptiness, not value. "Everything except the archived ones" had no
+  route. The first row also gained a `Where` / `Where not` select, because the first row had no
+  connective — so without it Except could only ever subtract from something, and the simplest
+  exclusion stayed unreachable.
+
+#### The null hazard, and where it actually bites
+
+`NOT (name ILIKE '%alpha%')` is `NULL` when `name` is `NULL`, so the row is dropped — a user writing
+"except name contains alpha" means to *keep* rows with no name. Hosts want
+`(expr IS NULL OR NOT (<predicate>))`.
+
+Client-side the hazard is narrower than it looks, and worth stating precisely because the obvious
+test does not detect it: `testFilter` reads a missing cell as `""` and answers false, so
+`not contains alpha` already keeps an unnamed row under a plain `!`. It does **not** fall out on the
+numeric path, where `Number("")` and `Number(null)` are `0` — so a blank cell *matches* `< 5`, and a
+plain `!` would drop every row whose quantity has not been entered from "except quantity under 5".
+That is the opposite of what a reviewer hunting gaps wants. So a missing cell survives an exclusion,
+with two exceptions: `isEmpty`/`isNotEmpty` are *about* emptiness, and an `isAnyOf` list that
+explicitly names the empty value excludes blanks — the user put blank in the list.
+
+#### An unfinished condition is dropped, not evaluated
+
+`testFilter` has always answered `true` for an empty target so a half-typed value does not empty the
+grid, and under the all-AND default "true" and "absent" are the same thing — which is why this never
+had to be decided. Inside an OR branch they are opposites: a `true` branch widens to **every row**.
+Clicking the per-row `+`, which adds an empty alternative, would otherwise show the whole table until
+the second value was typed. Half-built clauses are now dropped from both engines **and** the payload,
+so the client and a host's own engine cannot disagree about a row that is not a condition yet.
+
+#### The per-row `+` (#599)
+
+It appended a clause with no `logic`, so it inherited the grid-wide default — `"and"`. On
+`Name equals "alpha"` that produced an **unsatisfiable** pair (one field cannot equal two values) and
+the grid emptied. On `contains` it asked for names containing *both* substrings, when a second
+condition on one column is overwhelmingly an alternative. And the repair a user reached for —
+flipping the new row to `Or` — is the step that *opens a branch*, silently regrouping everything
+added afterwards: the affordance built for this exact task produced a broken condition by default,
+and the obvious fix for that was also the step that misled them.
+
+Both halves are fixed by one gesture: **the pair goes into an `or` bracket, in place.** The result is
+an alternative, never unsatisfiable; the bracket is on screen, so nothing is implicit; and a
+condition added afterwards lands *outside* it — which is `(A or B) and C`, exactly what the user who
+filed #598 was trying to write. Inside a group that already joins with `or` there is nothing to
+bracket, so the clause is simply inserted beside its sibling. The **foot's** "Add filter" is
+deliberately untouched: it seeds a *different* column, where `"and"` is the right guess.
+
+#### Connectives are positional (#601)
+
+Rows reorder by drag and by <kbd>↑</kbd>/<kbd>↓</kbd> on the handle. The trap is that the connective
+renders as the leading cell of its row, so it *looks* like the row owns it — it does not; it
+describes the join *between* two rows, and the first row's is suppressed in favour of "Where". Carry
+it along and `A | Or B | And C` with C dragged to the top becomes `C(and, now suppressed) | A(none) |
+B(or)`: one drag, a different condition, a vanished operator, and a clause whose connective fell back
+to the grid default. **The sequence of joins stays where it is and the clauses permute through it**,
+so a drag within one AND-run can never change the result — the common case, and the one where a
+surprise would be least forgivable. Inside a group it is moot: one conjunction for all children, and
+both connectives commute, so reordering there cannot change the result at all.
+
+Two smaller things in the same row of controls: a **duplicate** action (distribution used to require
+typing the shared clause once per branch; still useful for "same column, different value"), and a
+move that **announces its landing position**, since the semantic consequence of a move is not
+otherwise perceivable.
+
+One deliberate scope line: a move's destination index is the position **as the user sees it**.
+Removing first and inserting at the *unadjusted* index gives exactly that in all three directions —
+shifting the index down for a downward move, which looks like the obvious correction, silently makes
+"move down one" a no-op. It was caught by injection-testing, not by review.
+
+#### The summary line — the cheapest half, shipped first
+
+The panel is otherwise a flat, unlabelled `filters.map`, so two operators that differ in **binding
+strength** render as two values of one flat `Select`. A line reading
+
+> Matching rows: **(name contains "alpha") or (name contains "bravo" and type equals "gold")**
+
+would have turned the original bug report into a five-second self-correction. It sits *inside* the
+scrolling rows region rather than in the foot, so a long summary scrolls with the conditions instead
+of pushing **Add filter** and the resize grip out of reach.
+
+The connective's accessible name was `Combine condition N with the one above` — which describes a
+**left-to-right fold**, precisely the reading that is wrong, since `Or` opens a branch. It is now
+*"How condition N joins the previous ones"*: it asserts less, and leaves the summary as the
+authoritative statement.
+
+#### What is not in this pass
+
+Cross-level drag works (every row has a tree path, and a drop resolves against it), but there is no
+"wrap these two existing rows in a bracket" gesture — the route to a group is **Add group**, or the
+per-row `+`, which produces one. Converting an existing flat condition means using those plus
+duplicate and reorder.
+
+#### Three follow-ups from the first session with the panel
+
+Both defects were introduced by the work above, and both only showed up once somebody built a real
+condition with it.
+
+**A group had no `Or`.** The row connective inside a bracket offered only `And` and `Except`; the
+conjunction was editable solely in the group header ("Match all/any of"). The reasoning was that a
+control sitting on row 2 must not change how rows 3+ combine — the silent-regrouping class these
+issues are about. It did not survive contact with a user. `Or` is looked for in the row, not in the
+header, and its absence read as *a bracket can only ever be ANDed* — which removes the one condition,
+`(A or B) and C`, that bracketing exists to express. It was reachable the whole time, via the header;
+being reachable is not the same as being findable.
+
+The row select now offers the full `And` / `Or` / `Except` / `Or not`, the same four as the top level.
+`And`/`Or` write the **group's** `conjunction`; the negated forms also set that row's `negate`. The
+original worry does not apply inside a bracket: there is no precedence to rearrange, only a single
+shared value that *every* sibling row renders, so editing it from one row visibly updates all of them
+in the same frame. Airtable and Notion both work this way. The header stays as a second view of the
+same value — and the only one when a group holds a single child. Choosing `Except` sets the
+conjunction to `and`, because "Except" *is* "and not"; `Or not` is the `or` form.
+
+**The width measurer was never told about the new labels.** The connective field auto-fits to its
+widest label (#330 on top of #289's measurer), and that measurer was handed the literal
+`["And", "Or"]` — the entire set when it was written. #600's negation added `"Where not"`, `"Except"`
+and `"Or not"`, every one wider than the field's 84px floor, and nothing updated the measurement. The
+field therefore sat at its floor and ellipsised its own trigger: a `Select` too narrow to spell the
+option it had selected. The set is now `ALL_LOGIC_LABELS`, measured like `ALL_OP_LABELS` beside it.
+
+**One plain filter wrapped its own actions onto a second line.** Nothing touched, one condition added,
+and `+` / duplicate / `×` sat *below* the row instead of at its right. The row had quietly grown ~94px
+that no one budgeted for — a drag handle (18px) and a duplicate action (30px + a gap) from #601, and a
+connective field now auto-fitting `"Where not"` rather than `"And"` (84 → 118) — while the panel default
+stayed at the 620px chosen for the row as it was before any of that. Measured in a browser, the row
+needs **664px** and gets 606px.
+
+Two things were wrong, not one:
+
+- The **default panel width** was stale. It is now 700px; wrapping stops at 680px, so that leaves a
+  little headroom. `DT_FILTER_PANEL_W` (the JS mirror feeding the resize grip's `aria-valuetext` and the
+  open-position clamp) and the header comment quoting the rule both had to move with it — its comment
+  has always said "Edit together", and now a test enforces it, having caught the two 80px apart.
+- The **column auto-fit budget** was wrong twice over. Its own comment read
+  `op(118) − add/remove(2×30) − 5 gaps`: two actions where there are three, five gaps where there are
+  seven, a flat 118 for the operator instead of its measured width, and the whole sum charged against
+  the *panel's* width when the row is 22px narrower (panel padding + row padding). It now budgets
+  against the **narrowest row's** content box — narrowest because a row inside a group is indented and
+  has less to give than the panel suggests.
+
+Nothing clipped to make any of this visible: `.twc-dt__frow` is `flex-wrap` by design (#289's safety
+net for a genuinely narrow panel), so the overflow just silently became a second line.
+
+> The sharp edge worth remembering: **`flex-wrap` turns a layout overflow into a layout change instead
+> of a visible defect.** A row that outgrows its container does not look broken, it looks rearranged —
+> so the arithmetic has to be checked deliberately, and jsdom (no layout) will never do it for you.
+
+
+> Worth generalising: **adding a label to a control that auto-fits is a change to the measurement**,
+> not just to the options. jsdom has no canvas text metrics, so none of this can be caught by a unit
+> test measuring pixels — `tests/issues-598-601.test.jsx` instead asserts that every label the
+> connective can render appears in the measured set, which fails if a sixth is added without it.
+
+### Filter types: `date`, and blanks on a number column (#602, #603)
+
+A column had exactly two filter types, and neither was a date. `filterTypeOf` returned `"number"` or
+`"string"`, `opsFor` returned `NUM_OPS` or `STR_OPS`, so a date column *was* a string column and got
+`contains · equals · is any of · starts with · ends with · is empty · is not empty` — nothing ordered.
+**"after 1 March" was unexpressible in any Datatable, on any column, by any gesture.** The cost was
+already being paid: a consuming app moved a grid off `Datatable` onto `FilterBar` + `CardGrid`
+specifically to get date ranges, hand-building `op: ">="` clauses — for a filter type the component
+next door (`FilterBar`'s `daterange`) has had all along, with `DatePicker` already exported.
+
+```jsx
+{ field: "due", filterType: "date", sortType: "date" }
+// → after · before · on · on or after · on or before · is empty · is not empty
+```
+
+Decisions worth keeping:
+
+- **The wire operators are the number type's**, relabelled: `>` reads "after", `<` "before", `=` "on",
+  `>=`/`<=` "on or after"/"on or before". A server consuming filters already has arms for them and
+  already knows from its own schema that the column is a date; a host that was hand-building `op: ">="`
+  to route around the gap keeps working unchanged; and switching a column between `number` and `date`
+  leaves an existing clause valid. A parallel `dateAfter`/`dateBefore` vocabulary would have bought
+  nothing and cost every server a new branch.
+- **No `between`.** It needs a two-element value on the wire and a new arm in every server engine, to
+  save one row in a popover. `on or after` AND `on or before` is two rows and no protocol change —
+  which is how `FilterBar`'s own `daterange` already decomposes. (The issue's warning about binding the
+  pair as one AND-run is real, and is why it is **not** emitted as a hidden pair: two visible rows the
+  user can see and edit cannot silently become "before the start **or** after the end".)
+- **The value travels as a `YYYY-MM-DD` string**, built from *local* parts. `toISOString()` would shift
+  the day for every reader east or west of UTC — the exact bug a date filter exists to avoid. Same
+  reason the picker is seeded with the local-midnight constructor rather than `new Date("2026-03-01")`,
+  which is parsed as UTC and renders as 28 February west of Greenwich.
+- **Comparison is by calendar day, through the same key the `date` sort uses** (`components/_sort.js`
+  `dateKey`), so a grid's filter and its sort can never disagree about which day a value is on. The
+  parser is lenient on purpose: ISO, `MM/DD/YYYY` and unpadded `M/D/YYYY` turn up *in one column*, because
+  different writers fill it, and a parser strict enough to reject one of them files those rows at an end
+  of the list silently.
+- **Null handling is decided, not incidental.** An empty or unparseable **cell** fails an ordered
+  comparison — a row with no date is not after 1 March — and `is empty` is how you ask for blanks, which
+  is why it is in `DATE_OPS`. An unparseable **filter value**, the state a half-filled row is in,
+  narrows nothing.
+- **The calendar escapes the panel's scroll box** the same way the Selects do: `DatePicker` portals to
+  `<body>` with fixed positioning. It is `editable`, so the value stays typeable.
+
+`NUM_OPS` gained `isEmpty`/`isNotEmpty` in the same pass (#603). Blankness is a question about the
+cell, not about the type, and declaring `filterType: "number"` used to *remove* the only way to ask it —
+on exactly the columns ("which rows are missing this measurement?") where it is asked most. `testFilter`
+dispatches both before it looks at the type, so they already meant the same thing on either side; they
+were simply never offered. **Server note worth repeating in any release that carries this:** both ops
+emit `value: ""`, so a numeric filter path that parses `value` *before* it dispatches on `op` will fail
+that parse — and a forgiving one then drops the predicate and returns every row, a filter that reads as
+"nothing is missing". Dispatch on `op` first.
 
 ### Filter row layout
 
@@ -1668,6 +1930,62 @@ the fix has two parts:
    they grow *inward*: tool buttons use `inset-inline-start: 0` (extend toward the table), and the
    end-aligned export split-button uses `inset-inline-end: 0` (extend back toward the table). Logical
    properties keep this correct under RTL. Neither tooltip crosses the clipped border now.
+
+## Column sort: `sortType` / `sortComparator`, and one comparator instead of three (#604)
+
+A column had exactly two sort behaviours and no way to choose a third: numeric subtraction when `type`
+is `"number"`, `String(a).localeCompare(String(b))` otherwise. So a column holding **a date as text**
+sorted by month, then day, then year, and one holding **a number as text** sorted `10, 100, 9`.
+
+What makes this worth more than its size is that it is a wrong answer presenting as a right one: the
+order is monotonic, it is stable, every adjacent pair looks plausible, and the header shows the sort
+arrow. It survives review and ships. Measured on a real table of 219 distinct dates, ascending opened on
+a value from the *latest* year and the column's true earliest value sat **155th** — found while auditing
+something else, never reported as a sort bug.
+
+`type` was not the escape hatch. It drives the **edit** behaviour too (`Number()` on commit), so a column
+deliberately holding the source bytes — `"2.00"`, `"1,000"` — cannot set it, and on a date column it
+coerces to `NaN`. Two additive, opt-in knobs instead, neither touching `type`:
+
+```jsx
+{ field: "dueDate", sortType: "date" }                      // the common cases, no host code
+{ field: "version", sortComparator: (a, b) => semver(a, b) } // anything else; wins over sortType
+```
+
+- **`sortType`: `"string" | "number" | "date"`.** Falls back to `type`. Deliberately **not** to
+  `filterType` — #270's `filterType: "number"` exists for columns whose text is *not* a number (`"10 mm"`),
+  where numeric sort (`Number("10 mm")` → `NaN`) would be worse than the lexical order they get today.
+  A date column therefore sets both `filterType: "date"` and `sortType: "date"`; they share one day key.
+- **`sortComparator: (a, b, rowA, rowB) => number`** is ascending-normalised. Direction is applied once,
+  by the grid, so a host comparator never reads it — and covers what a built-in type never will: a
+  version string, a priority enum with a meaningful order, a locale-specific collation.
+- **The three copies are now one.** `runDatatableQuery`'s sort, the grid's own sort and `<Table sortable>`
+  all call `makeRowComparator` in `components/_sort.js`, so they cannot drift again — which is how the
+  defect reached three places to begin with.
+
+**Two alignments came with it**, both previously undocumented differences rather than deliberate design:
+
+- `<Table>` branched on the **runtime** type (`typeof av === "number"`) rather than the declared one, so
+  `<Table>` and `<Datatable>` could order the same data differently. It now routes through the shared
+  comparator; the runtime-number check survives as a last resort for a column declaring neither
+  `sortType` nor `type`, so untyped tables are unchanged.
+- `<Table>` produced descending with `sorted.reverse()`. Reversing also reverses **ties**, and it moved
+  `null` values — which sort last ascending — to the **front** descending, where Datatable has always kept
+  them last in both directions. Descending is a comparator flip now, and both follow Datatable's rule.
+
+**The null rule is now written down**, because it was only ever implicit in `if (av == null) return 1`
+sitting before the direction flip: `null`/`undefined` sort **last in both directions**, and a `date`
+column's unparseable value (`"n/a"`) lands in the same place, so there is one answer to "where do the
+values I can't order go?". Two missing values now compare **equal** instead of always "a after b" — the
+old form was not antisymmetric, so their relative order was left to the engine; equal plus a stable sort
+keeps them in their incoming order. Missing values never reach a host `sortComparator`.
+
+One deliberate non-choice: `dateKey` reads a string's **literal parts** rather than going through
+`new Date(string)`, which is implementation-defined for non-ISO input, rolls `02/30/2026` over to 2 March,
+and reads a bare ISO date as UTC while reading a slashed one as local — so two spellings of the same day
+can land on different days. Here `02/30` sits between `02/28` and `03/01`, and no spelling is shifted by
+the reader's offset. A `Date` or epoch number *is* an instant, so it is read in the viewer's zone: the day
+the user sees in the cell.
 
 ## Excel export — real `.xlsx` (OOXML), no dependency
 

@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":3,"namespace":"TwicoUiDesignSystem_f2f16a","components":[{"name":"Breadcrumb","sourcePath":"components/navigation/Breadcrumb.jsx"},{"name":"Button","sourcePath":"components/buttons/Button.jsx"},{"name":"IconButton","sourcePath":"components/buttons/IconButton.jsx"},{"name":"Carousel","sourcePath":"components/data-display/Carousel.jsx"},{"name":"Chart","sourcePath":"components/data-display/Chart.jsx"},{"name":"ColorPicker","sourcePath":"components/inputs/ColorPicker.jsx"},{"name":"CommandPalette","sourcePath":"components/overlay/CommandPalette.jsx"},{"name":"Avatar","sourcePath":"components/data-display/Avatar.jsx"},{"name":"AvatarMenu","sourcePath":"components/data-display/AvatarMenu.jsx"},{"name":"Badge","sourcePath":"components/data-display/Badge.jsx"},{"name":"Card","sourcePath":"components/data-display/Card.jsx"},{"name":"Tag","sourcePath":"components/data-display/Tag.jsx"},{"name":"Datatable","sourcePath":"components/data-display/Datatable.jsx"},{"name":"DateRangePicker","sourcePath":"components/inputs/DateRangePicker.jsx"},{"name":"DatePicker","sourcePath":"components/inputs/DatePicker.jsx"},{"name":"Divider","sourcePath":"components/layout/Divider.jsx"},{"name":"Drawer","sourcePath":"components/overlay/Drawer.jsx"},{"name":"EmptyState","sourcePath":"components/feedback/EmptyState.jsx"},{"name":"Alert","sourcePath":"components/feedback/Alert.jsx"},{"name":"Progress","sourcePath":"components/feedback/Progress.jsx"},{"name":"Skeleton","sourcePath":"components/feedback/Skeleton.jsx"},{"name":"Spinner","sourcePath":"components/feedback/Spinner.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"ToastViewport","sourcePath":"components/feedback/Toast.jsx"},{"name":"FileUpload","sourcePath":"components/inputs/FileUpload.jsx"},{"name":"CURRENCIES","sourcePath":"components/inputs/Currency.jsx"},{"name":"CURRENCY_OPTIONS","sourcePath":"components/inputs/Currency.jsx"},{"name":"Currency","sourcePath":"components/inputs/Currency.jsx"},{"name":"CurrencyField","sourcePath":"components/inputs/CurrencyField.jsx"},{"name":"Input","sourcePath":"components/inputs/Input.jsx"},{"name":"Textarea","sourcePath":"components/inputs/Textarea.jsx"},{"name":"Kanban","sourcePath":"components/data-display/Kanban.jsx"},{"name":"List","sourcePath":"components/data-display/List.jsx"},{"name":"Navbar","sourcePath":"components/navigation/Navbar.jsx"},{"name":"Accordion","sourcePath":"components/navigation/Accordion.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Dialog","sourcePath":"components/overlay/Dialog.jsx"},{"name":"Menu","sourcePath":"components/overlay/Menu.jsx"},{"name":"Tooltip","sourcePath":"components/overlay/Tooltip.jsx"},{"name":"Popover","sourcePath":"components/overlay/Popover.jsx"},{"name":"Rating","sourcePath":"components/inputs/Rating.jsx"},{"name":"Combobox","sourcePath":"components/inputs/Combobox.jsx"},{"name":"MultiSelect","sourcePath":"components/inputs/MultiSelect.jsx"},{"name":"Select","sourcePath":"components/inputs/Select.jsx"},{"name":"Sidebar","sourcePath":"components/navigation/Sidebar.jsx"},{"name":"Slider","sourcePath":"components/inputs/Slider.jsx"},{"name":"Stat","sourcePath":"components/data-display/Stat.jsx"},{"name":"Stepper","sourcePath":"components/navigation/Stepper.jsx"},{"name":"Pagination","sourcePath":"components/data-display/Pagination.jsx"},{"name":"Table","sourcePath":"components/data-display/Table.jsx"},{"name":"Timeline","sourcePath":"components/data-display/Timeline.jsx"},{"name":"Checkbox","sourcePath":"components/inputs/Checkbox.jsx"},{"name":"Radio","sourcePath":"components/inputs/Radio.jsx"},{"name":"Switch","sourcePath":"components/inputs/Switch.jsx"},{"name":"TreeView","sourcePath":"components/navigation/TreeView.jsx"}],"sourceHashes":{"components/TwicoProvider.jsx":"62b3dee5a483","components/buttons/Button.jsx":"cba4ca6bac13","components/buttons/IconButton.jsx":"9625cb6f6231","components/buttons/ToggleGroup.jsx":"dfd6ec02e607","components/data-display/Avatar.jsx":"19fb80348fc4","components/data-display/AvatarMenu.jsx":"88d8f92a0e72","components/data-display/Badge.jsx":"ed2b004fe902","components/data-display/Boxplot.jsx":"2238629e229e","components/data-display/BubbleChart.jsx":"7e5e9c5f55a8","components/data-display/Candlestick.jsx":"aeb17bb3a03c","components/data-display/Card.jsx":"2a04c008b8a7","components/data-display/CardGrid.jsx":"b2eb237bd4e7","components/data-display/Carousel.jsx":"663301f5f002","components/data-display/Chart.jsx":"ed918e115072","components/data-display/Datatable.jsx":"0b6755294926","components/data-display/DiffTable.jsx":"556beb2d7089","components/data-display/DonutChart.jsx":"2acda70aae2b","components/data-display/FunnelChart.jsx":"3794f273e39b","components/data-display/Gauge.jsx":"9cf38a78f6c3","components/data-display/Heatmap.jsx":"674d25706b6b","components/data-display/Image.jsx":"79c72470804e","components/data-display/ImageViewer.jsx":"c0e5bd3a59ef","components/data-display/Kanban.jsx":"c1c54a97fa4b","components/data-display/List.jsx":"4b911e7e6211","components/data-display/Pagination.jsx":"d416e6d6435b","components/data-display/PieChart.jsx":"0ba2bb0aceef","components/data-display/PolarAreaChart.jsx":"62e59743dd72","components/data-display/RadarChart.jsx":"47e2064bebc3","components/data-display/RangeChart.jsx":"036f8a9b1ce1","components/data-display/ScatterChart.jsx":"d24f08403615","components/data-display/Sparkline.jsx":"12e9c8142f7d","components/data-display/Stat.jsx":"2fa0e2d767f0","components/data-display/Table.jsx":"83b2fb40d7b6","components/data-display/Tag.jsx":"74b31562c55f","components/data-display/Timeline.jsx":"8d43346e2b60","components/data-display/Treemap.jsx":"669553f2c7d3","components/feedback/Alert.jsx":"bfeea0edbf52","components/feedback/EmptyState.jsx":"1e1093812348","components/feedback/Progress.jsx":"24b5c2cca6b0","components/feedback/Skeleton.jsx":"1e6493f826fd","components/feedback/Spinner.jsx":"ac147d577015","components/feedback/Toast.jsx":"09486e872aa9","components/feedback/ToastProvider.jsx":"60da6c16b038","components/inputs/Checkbox.jsx":"fd991f217462","components/inputs/ColorPicker.jsx":"deae0cb20d21","components/inputs/Combobox.jsx":"693e0ffdb064","components/inputs/Currency.jsx":"186e8743dfc7","components/inputs/CurrencyField.jsx":"6117a20400b6","components/inputs/DatePicker.jsx":"e4efd6090473","components/inputs/DateRangePicker.jsx":"d9d283b9e420","components/inputs/DateTimePicker.jsx":"10eb35093dbd","components/inputs/Field.jsx":"ba5ab4960818","components/inputs/FieldRow.jsx":"a44ad0193fe9","components/inputs/FileUpload.jsx":"a592a63ebacb","components/inputs/FilterBar.jsx":"df6872b9005d","components/inputs/Form.jsx":"36b87e621b74","components/inputs/Input.jsx":"519e936f4099","components/inputs/Label.jsx":"dfdad32670fd","components/inputs/MultiSelect.jsx":"d9acf11680a5","components/inputs/Radio.jsx":"d499663673fb","components/inputs/RadioGroup.jsx":"40bb7800dc90","components/inputs/Rating.jsx":"eb841fc84469","components/inputs/Select.jsx":"17de649cfc27","components/inputs/Slider.jsx":"a6937b91154b","components/inputs/Switch.jsx":"0db034bc6737","components/inputs/Textarea.jsx":"6b6f8f5d2642","components/inputs/TimePicker.jsx":"f3c3ee758f8f","components/layout/AppShell.jsx":"6d922b91f5ba","components/layout/Box.jsx":"724003a42299","components/layout/ColorSchemeScript.jsx":"d26533a93034","components/layout/Container.jsx":"baa21c063fe4","components/layout/Divider.jsx":"eb122a52126f","components/layout/Grid.jsx":"cac42c569080","components/layout/Portal.jsx":"4760a37d634a","components/layout/Stack.jsx":"b0045c78a736","components/layout/ThemeProvider.jsx":"5939adede045","components/layout/VisuallyHidden.jsx":"57ea77870c8d","components/navigation/Accordion.jsx":"620239f7f59d","components/navigation/Anchor.jsx":"e5c9a898a0d7","components/navigation/Breadcrumb.jsx":"81da7c00cd34","components/navigation/Navbar.jsx":"8102bd5a45d7","components/navigation/Sidebar.jsx":"381c26969813","components/navigation/Stepper.jsx":"60ba7ccbd1c8","components/navigation/Tabs.jsx":"c8931a9dc92f","components/navigation/TreeView.jsx":"ea74f166fbe5","components/overlay/CommandPalette.jsx":"9d90aa90091d","components/overlay/Dialog.jsx":"87c40d5fc8ed","components/overlay/Drawer.jsx":"9ee607766262","components/overlay/Menu.jsx":"2c9ec395a8e0","components/overlay/Popover.jsx":"fa5d8e2b7023","components/overlay/Tooltip.jsx":"0c81df406763","components/typography/Code.jsx":"a6a74f93cb2b","components/typography/Heading.jsx":"851279ac7563","components/typography/Kbd.jsx":"ff96e9dbdbe0","components/typography/Pre.jsx":"97379158f0ce","components/typography/Text.jsx":"0c8ada482c42","src/index.ts":"9b1b80f4a963"},"inlinedExternals":[],"builtBy":"scripts/gen-ds-bundle.mjs"} */
+/* @ds-bundle: {"format":3,"namespace":"TwicoUiDesignSystem_f2f16a","components":[{"name":"Breadcrumb","sourcePath":"components/navigation/Breadcrumb.jsx"},{"name":"Button","sourcePath":"components/buttons/Button.jsx"},{"name":"IconButton","sourcePath":"components/buttons/IconButton.jsx"},{"name":"Carousel","sourcePath":"components/data-display/Carousel.jsx"},{"name":"Chart","sourcePath":"components/data-display/Chart.jsx"},{"name":"ColorPicker","sourcePath":"components/inputs/ColorPicker.jsx"},{"name":"CommandPalette","sourcePath":"components/overlay/CommandPalette.jsx"},{"name":"Avatar","sourcePath":"components/data-display/Avatar.jsx"},{"name":"AvatarMenu","sourcePath":"components/data-display/AvatarMenu.jsx"},{"name":"Badge","sourcePath":"components/data-display/Badge.jsx"},{"name":"Card","sourcePath":"components/data-display/Card.jsx"},{"name":"Tag","sourcePath":"components/data-display/Tag.jsx"},{"name":"Datatable","sourcePath":"components/data-display/Datatable.jsx"},{"name":"DateRangePicker","sourcePath":"components/inputs/DateRangePicker.jsx"},{"name":"DatePicker","sourcePath":"components/inputs/DatePicker.jsx"},{"name":"Divider","sourcePath":"components/layout/Divider.jsx"},{"name":"Drawer","sourcePath":"components/overlay/Drawer.jsx"},{"name":"EmptyState","sourcePath":"components/feedback/EmptyState.jsx"},{"name":"Alert","sourcePath":"components/feedback/Alert.jsx"},{"name":"Progress","sourcePath":"components/feedback/Progress.jsx"},{"name":"Skeleton","sourcePath":"components/feedback/Skeleton.jsx"},{"name":"Spinner","sourcePath":"components/feedback/Spinner.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"ToastViewport","sourcePath":"components/feedback/Toast.jsx"},{"name":"FileUpload","sourcePath":"components/inputs/FileUpload.jsx"},{"name":"CURRENCIES","sourcePath":"components/inputs/Currency.jsx"},{"name":"CURRENCY_OPTIONS","sourcePath":"components/inputs/Currency.jsx"},{"name":"Currency","sourcePath":"components/inputs/Currency.jsx"},{"name":"CurrencyField","sourcePath":"components/inputs/CurrencyField.jsx"},{"name":"Input","sourcePath":"components/inputs/Input.jsx"},{"name":"Textarea","sourcePath":"components/inputs/Textarea.jsx"},{"name":"Kanban","sourcePath":"components/data-display/Kanban.jsx"},{"name":"List","sourcePath":"components/data-display/List.jsx"},{"name":"Navbar","sourcePath":"components/navigation/Navbar.jsx"},{"name":"Accordion","sourcePath":"components/navigation/Accordion.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Dialog","sourcePath":"components/overlay/Dialog.jsx"},{"name":"Menu","sourcePath":"components/overlay/Menu.jsx"},{"name":"Tooltip","sourcePath":"components/overlay/Tooltip.jsx"},{"name":"Popover","sourcePath":"components/overlay/Popover.jsx"},{"name":"Rating","sourcePath":"components/inputs/Rating.jsx"},{"name":"Combobox","sourcePath":"components/inputs/Combobox.jsx"},{"name":"MultiSelect","sourcePath":"components/inputs/MultiSelect.jsx"},{"name":"Select","sourcePath":"components/inputs/Select.jsx"},{"name":"Sidebar","sourcePath":"components/navigation/Sidebar.jsx"},{"name":"Slider","sourcePath":"components/inputs/Slider.jsx"},{"name":"Stat","sourcePath":"components/data-display/Stat.jsx"},{"name":"Stepper","sourcePath":"components/navigation/Stepper.jsx"},{"name":"Pagination","sourcePath":"components/data-display/Pagination.jsx"},{"name":"Table","sourcePath":"components/data-display/Table.jsx"},{"name":"Timeline","sourcePath":"components/data-display/Timeline.jsx"},{"name":"Checkbox","sourcePath":"components/inputs/Checkbox.jsx"},{"name":"Radio","sourcePath":"components/inputs/Radio.jsx"},{"name":"Switch","sourcePath":"components/inputs/Switch.jsx"},{"name":"TreeView","sourcePath":"components/navigation/TreeView.jsx"}],"sourceHashes":{"components/TwicoProvider.jsx":"62b3dee5a483","components/buttons/Button.jsx":"cba4ca6bac13","components/buttons/IconButton.jsx":"9625cb6f6231","components/buttons/ToggleGroup.jsx":"dfd6ec02e607","components/data-display/Avatar.jsx":"19fb80348fc4","components/data-display/AvatarMenu.jsx":"88d8f92a0e72","components/data-display/Badge.jsx":"ed2b004fe902","components/data-display/Boxplot.jsx":"2238629e229e","components/data-display/BubbleChart.jsx":"7e5e9c5f55a8","components/data-display/Candlestick.jsx":"aeb17bb3a03c","components/data-display/Card.jsx":"2a04c008b8a7","components/data-display/CardGrid.jsx":"b2eb237bd4e7","components/data-display/Carousel.jsx":"663301f5f002","components/data-display/Chart.jsx":"ed918e115072","components/data-display/Datatable.jsx":"4d3a1fef819b","components/data-display/DiffTable.jsx":"556beb2d7089","components/data-display/DonutChart.jsx":"2acda70aae2b","components/data-display/FunnelChart.jsx":"3794f273e39b","components/data-display/Gauge.jsx":"9cf38a78f6c3","components/data-display/Heatmap.jsx":"674d25706b6b","components/data-display/Image.jsx":"79c72470804e","components/data-display/ImageViewer.jsx":"c0e5bd3a59ef","components/data-display/Kanban.jsx":"c1c54a97fa4b","components/data-display/List.jsx":"4b911e7e6211","components/data-display/Pagination.jsx":"d416e6d6435b","components/data-display/PieChart.jsx":"0ba2bb0aceef","components/data-display/PolarAreaChart.jsx":"62e59743dd72","components/data-display/RadarChart.jsx":"47e2064bebc3","components/data-display/RangeChart.jsx":"036f8a9b1ce1","components/data-display/ScatterChart.jsx":"d24f08403615","components/data-display/Sparkline.jsx":"12e9c8142f7d","components/data-display/Stat.jsx":"2fa0e2d767f0","components/data-display/Table.jsx":"a48fdd9c7419","components/data-display/Tag.jsx":"74b31562c55f","components/data-display/Timeline.jsx":"8d43346e2b60","components/data-display/Treemap.jsx":"669553f2c7d3","components/feedback/Alert.jsx":"bfeea0edbf52","components/feedback/EmptyState.jsx":"1e1093812348","components/feedback/Progress.jsx":"24b5c2cca6b0","components/feedback/Skeleton.jsx":"1e6493f826fd","components/feedback/Spinner.jsx":"ac147d577015","components/feedback/Toast.jsx":"09486e872aa9","components/feedback/ToastProvider.jsx":"60da6c16b038","components/inputs/Checkbox.jsx":"fd991f217462","components/inputs/ColorPicker.jsx":"deae0cb20d21","components/inputs/Combobox.jsx":"840bf14bb592","components/inputs/Currency.jsx":"186e8743dfc7","components/inputs/CurrencyField.jsx":"6117a20400b6","components/inputs/DatePicker.jsx":"e4efd6090473","components/inputs/DateRangePicker.jsx":"d9d283b9e420","components/inputs/DateTimePicker.jsx":"10eb35093dbd","components/inputs/Field.jsx":"ba5ab4960818","components/inputs/FieldRow.jsx":"a44ad0193fe9","components/inputs/FileUpload.jsx":"a592a63ebacb","components/inputs/FilterBar.jsx":"df6872b9005d","components/inputs/Form.jsx":"36b87e621b74","components/inputs/Input.jsx":"519e936f4099","components/inputs/Label.jsx":"dfdad32670fd","components/inputs/MultiSelect.jsx":"9059bc8611d4","components/inputs/Radio.jsx":"d499663673fb","components/inputs/RadioGroup.jsx":"40bb7800dc90","components/inputs/Rating.jsx":"eb841fc84469","components/inputs/Select.jsx":"00d41067e25a","components/inputs/Slider.jsx":"a6937b91154b","components/inputs/Switch.jsx":"0db034bc6737","components/inputs/Textarea.jsx":"6b6f8f5d2642","components/inputs/TimePicker.jsx":"f3c3ee758f8f","components/layout/AppShell.jsx":"6d922b91f5ba","components/layout/Box.jsx":"724003a42299","components/layout/ColorSchemeScript.jsx":"d26533a93034","components/layout/Container.jsx":"baa21c063fe4","components/layout/Divider.jsx":"eb122a52126f","components/layout/Grid.jsx":"cac42c569080","components/layout/Portal.jsx":"4760a37d634a","components/layout/Stack.jsx":"b0045c78a736","components/layout/ThemeProvider.jsx":"5939adede045","components/layout/VisuallyHidden.jsx":"57ea77870c8d","components/navigation/Accordion.jsx":"620239f7f59d","components/navigation/Anchor.jsx":"e5c9a898a0d7","components/navigation/Breadcrumb.jsx":"81da7c00cd34","components/navigation/Navbar.jsx":"8102bd5a45d7","components/navigation/Sidebar.jsx":"381c26969813","components/navigation/Stepper.jsx":"60ba7ccbd1c8","components/navigation/Tabs.jsx":"c8931a9dc92f","components/navigation/TreeView.jsx":"ea74f166fbe5","components/overlay/CommandPalette.jsx":"9d90aa90091d","components/overlay/Dialog.jsx":"87c40d5fc8ed","components/overlay/Drawer.jsx":"9ee607766262","components/overlay/Menu.jsx":"2c9ec395a8e0","components/overlay/Popover.jsx":"fa5d8e2b7023","components/overlay/Tooltip.jsx":"0c81df406763","components/typography/Code.jsx":"a6a74f93cb2b","components/typography/Heading.jsx":"851279ac7563","components/typography/Kbd.jsx":"ff96e9dbdbe0","components/typography/Pre.jsx":"97379158f0ce","components/typography/Text.jsx":"0c8ada482c42","src/index.ts":"708647e7e4a3"},"inlinedExternals":[],"builtBy":"scripts/gen-ds-bundle.mjs"} */
 "use strict";
 "use client";
 var TwicoUiDesignSystem_f2f16a = (() => {
@@ -182,7 +182,7 @@ var TwicoUiDesignSystem_f2f16a = (() => {
     useToggle: () => useToggle,
     useWindowSize: () => useWindowSize
   });
-  var React56 = __toESM(require_react(), 1);
+  var React57 = __toESM(require_react(), 1);
   var import_react = __toESM(require_react(), 1);
 
   // rg:react/jsx-runtime
@@ -200,11 +200,11 @@ var TwicoUiDesignSystem_f2f16a = (() => {
 
   // dist/index.mjs
   var import_react_dom = __toESM(require_react_dom(), 1);
-  var SUPPORTS_STYLE_HOIST = parseInt(String(React56.version), 10) >= 19;
-  var NonceContext = React56.createContext(void 0);
+  var SUPPORTS_STYLE_HOIST = parseInt(String(React57.version), 10) >= 19;
+  var NonceContext = React57.createContext(void 0);
   function useScopedStyles(id, css) {
-    const nonce = React56.useContext(NonceContext);
-    React56.useInsertionEffect(() => {
+    const nonce = React57.useContext(NonceContext);
+    React57.useInsertionEffect(() => {
       if (SUPPORTS_STYLE_HOIST) return;
       if (typeof document === "undefined") return;
       if (!css) return;
@@ -220,7 +220,7 @@ var TwicoUiDesignSystem_f2f16a = (() => {
       }
       if (el.textContent !== css) el.textContent = css;
     }, [id, css, nonce]);
-    return SUPPORTS_STYLE_HOIST && css ? React56.createElement("style", { href: id, precedence: "twc-ui" }, css) : null;
+    return SUPPORTS_STYLE_HOIST && css ? React57.createElement("style", { href: id, precedence: "twc-ui" }, css) : null;
   }
   var seen = /* @__PURE__ */ new Set();
   function warnOnce(key, message) {
@@ -6052,7 +6052,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
     return typeof label === "string" || typeof label === "number" ? String(label) : "";
   }
   function useMergedRef(...refs) {
-    return React56.useCallback((node) => {
+    return React57.useCallback((node) => {
       const cleanups = [];
       for (const r2 of refs) {
         if (typeof r2 === "function") {
@@ -6828,7 +6828,9 @@ transition: background-color var(--duration-fast) var(--ease-standard);
       const flip = placement === "top" || below < 260 && r2.top > below;
       setCoords({
         left: r2.left,
-        width: Math.max(r2.width, minWidth),
+        width: "auto",
+        minWidth: Math.max(r2.width, minWidth),
+        maxWidth: Math.max(160, window.innerWidth - r2.left - 8),
         top: flip ? void 0 : Math.round(r2.bottom + 6),
         bottom: flip ? Math.round(vh - r2.top + 6) : void 0,
         flip
@@ -7037,7 +7039,7 @@ transition: background-color var(--duration-fast) var(--ease-standard);
               className: "twc-pop twc-pop--portal",
               ref: popRef,
               "data-placement": coords.flip ? "top" : "bottom",
-              style: { position: "fixed", left: coords.left, top: coords.top, bottom: coords.bottom, width: coords.width, right: "auto", zIndex: "var(--z-floating)" },
+              style: { position: "fixed", left: coords.left, top: coords.top, bottom: coords.bottom, width: coords.width, minWidth: coords.minWidth, maxWidth: coords.maxWidth, right: "auto", zIndex: "var(--z-floating)" },
               children: popInner
             }
           ),
@@ -7588,7 +7590,7 @@ transform-origin: top;
 .twc-pop[data-placement="top"] { top: auto; bottom: calc(100% + 6px); transform-origin: bottom; }
 .twc-pop__search { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-bottom: var(--border-thin) solid var(--color-divider); }
 .twc-pop__search svg { width: 15px; height: 15px; color: var(--color-text-subtle); flex: none; }
-.twc-pop__search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: inherit; font-size: var(--text-sm); color: var(--color-text); -webkit-appearance: none; appearance: none; border-radius: 0; box-shadow: none; padding: 2px 0; }
+.twc-pop__search input { flex: 1; width: 0; min-width: 0; border: none; outline: none; background: transparent; font-family: inherit; font-size: var(--text-sm); color: var(--color-text); -webkit-appearance: none; appearance: none; border-radius: 0; box-shadow: none; padding: 2px 0; }
 .twc-pop__search input:focus, .twc-pop__search input:focus-visible { outline: none; box-shadow: none; border: none; }
 .twc-pop__search input::placeholder { color: var(--color-text-subtle); }
 .twc-pop__list { max-height: 260px; overflow-y: auto; padding: var(--space-1-5); }
@@ -7752,7 +7754,8 @@ transition: background-color var(--duration-fast) var(--ease-standard);
       const vh = window.innerHeight;
       const below = vh - r2.bottom;
       const flip = placement === "top" || below < 260 && r2.top > below;
-      const widthStyle = matchTriggerWidth ? { width: Math.max(r2.width, minWidth) } : { width: "auto", minWidth: Math.max(r2.width, minWidth), maxWidth: Math.max(160, window.innerWidth - r2.left - 8) };
+      const clamp3 = Math.max(160, window.innerWidth - r2.left - 8);
+      const widthStyle = matchTriggerWidth ? { width: "auto", minWidth: Math.max(r2.width, minWidth), maxWidth: clamp3 } : { width: "auto", minWidth, maxWidth: clamp3 };
       setCoords({
         left: r2.left,
         ...widthStyle,
@@ -8667,7 +8670,9 @@ color: var(--color-primary-fg); transition: background-color var(--duration-fast
       const flip = placement === "top" || below < 260 && r2.top > below;
       setCoords({
         left: r2.left,
-        width: Math.max(r2.width, minWidth),
+        width: "auto",
+        minWidth: Math.max(r2.width, minWidth),
+        maxWidth: Math.max(160, window.innerWidth - r2.left - 8),
         top: flip ? void 0 : Math.round(r2.bottom + 6),
         bottom: flip ? Math.round(vh - r2.top + 6) : void 0,
         flip
@@ -8860,7 +8865,7 @@ color: var(--color-primary-fg); transition: background-color var(--duration-fast
               className: "twc-pop twc-pop--portal",
               ref: popRef,
               "data-placement": coords.flip ? "top" : "bottom",
-              style: { position: "fixed", left: coords.left, top: coords.top, bottom: coords.bottom, width: coords.width, right: "auto", zIndex: "var(--z-floating)" },
+              style: { position: "fixed", left: coords.left, top: coords.top, bottom: coords.bottom, width: coords.width, minWidth: coords.minWidth, maxWidth: coords.maxWidth, right: "auto", zIndex: "var(--z-floating)" },
               children: popInner
             }
           ),
@@ -8971,6 +8976,562 @@ color: var(--color-primary-fg); transition: background-color var(--duration-fast
       error ? /* @__PURE__ */ jsx("span", { id: descId, className: "twc-field__error", children: error }) : hint ? /* @__PURE__ */ jsx("span", { id: descId, className: "twc-field__hint", children: hint }) : null
     ] });
   });
+  var FIELD_CSS3 = `
+.twc-field { display: flex; flex-direction: column; gap: var(--space-1-5); }
+
+.twc-field[data-reserve-footer]:not(:has(> .twc-field__footer, > .twc-field__hint, > .twc-field__error))::after,
+[data-reserve-footer] .twc-field:not(:has(> .twc-field__footer, > .twc-field__hint, > .twc-field__error))::after {
+content: "\\00a0"; font-size: var(--text-xs); user-select: none; }
+.twc-field__label { font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--color-text); display: flex; gap: 4px; align-items: center; }
+.twc-field__req { color: var(--color-danger); }
+.twc-field__hint { font-size: var(--text-xs); color: var(--color-text-muted); }
+.twc-field__error { font-size: var(--text-xs); color: var(--color-danger-subtle-fg); font-weight: var(--font-medium); }
+`;
+  var DATEPICKER_CSS = `
+.twc-dp { position: relative; display: flex; flex-direction: column; gap: var(--space-1-5); }
+.twc-dp__label { font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--color-text); }
+.twc-dp__control {
+display: flex; align-items: center; gap: var(--space-2); --_h: var(--control-h-md); height: var(--_h); padding: 0 var(--space-3);
+background: var(--color-surface); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md);
+cursor: pointer; transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+}
+.twc-dp__control:hover:not([data-open="true"]) { border-color: var(--color-border-strong); }
+
+.twc-dp__control { --_accent: var(--color-primary); --_ring: var(--ring); }
+.twc-dp__control[data-size="sm"] { --_h: var(--control-h-sm); }
+.twc-dp__control[data-size="lg"] { --_h: var(--control-h-lg); }
+.twc-dp__control[data-tone="success"] { --_accent: var(--color-success); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-success) 32%, transparent); }
+.twc-dp__control[data-tone="warning"] { --_accent: var(--color-warning); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-warning) 32%, transparent); }
+.twc-dp__control[data-tone="danger"]  { --_accent: var(--color-danger);  --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-danger) 32%, transparent); }
+.twc-dp__control[data-tone="info"]    { --_accent: var(--color-info);    --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-info) 32%, transparent); }
+.twc-dp__control[data-tone="neutral"] { --_accent: var(--color-border-strong); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-text) 14%, transparent); }
+.twc-dp__control[data-open="true"] { border-color: var(--_accent); box-shadow: var(--_ring); }
+.twc-dp__control[data-invalid="true"] { border-color: var(--color-danger); }
+.twc-dp__control[data-invalid="true"][data-open="true"] { box-shadow: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-danger) 28%, transparent); }
+.twc-dp__control[data-disabled="true"] { background: var(--color-surface-sunken); opacity: 0.7; cursor: not-allowed; }
+.twc-dp__field { position: relative; display: flex; flex-direction: column; }
+.twc-dp__control[data-has-clear="true"] { padding-inline-end: 34px; }
+.twc-dp__ic { flex: none; color: var(--color-text-subtle); display: inline-flex; }
+.twc-dp__ic svg { width: 17px; height: 17px; }
+.twc-dp__text { flex: 1; font-size: var(--text-sm); color: var(--color-text); }
+.twc-dp__text[data-placeholder="true"] { color: var(--color-text-subtle); }
+.twc-dp__clear { position: absolute; inset-inline-end: 10px; top: 50%; transform: translateY(-50%); display: inline-grid; place-items: center; width: 20px; height: 20px; border: none; background: transparent; color: var(--color-text-subtle); cursor: pointer; border-radius: var(--radius-full); }
+.twc-dp__clear:hover { background: var(--color-surface-sunken); color: var(--color-text); }
+.twc-dp__clear svg { width: 14px; height: 14px; }
+
+.twc-dp__control--editable { cursor: text; gap: 0; padding-inline-end: var(--space-1); }
+.twc-dp__input { flex: 1; min-width: 0; height: 100%; border: none; background: transparent; outline: none; padding: 0;
+font-family: inherit; font-size: var(--text-sm); color: var(--color-text); }
+.twc-dp__input::placeholder { color: var(--color-text-subtle); }
+.twc-dp__input:disabled { cursor: not-allowed; }
+.twc-dp__clear--inline { position: static; transform: none; flex: none; }
+.twc-dp__toggle { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border: none; background: transparent;
+color: var(--color-text-subtle); cursor: pointer; border-radius: var(--radius-md); transition: background-color var(--duration-fast), color var(--duration-fast); }
+.twc-dp__toggle:hover:not(:disabled) { background: var(--color-surface-sunken); color: var(--color-text); }
+.twc-dp__toggle:disabled { cursor: not-allowed; }
+.twc-dp__toggle svg { width: 17px; height: 17px; }
+
+.twc-dp__pop {
+position: fixed; z-index: var(--z-popover); width: 280px;
+background: var(--color-surface-raised); border: var(--border-thin) solid var(--color-border);
+border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: var(--space-3);
+animation: twico-scale-in var(--duration-fast) var(--ease-spring); transform-origin: top;
+}
+.twc-dp__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
+.twc-dp__nav { display: inline-grid; place-items: center; width: 30px; height: 30px; border: none; background: transparent; color: var(--color-text-muted); cursor: pointer; border-radius: var(--radius-md); transition: background-color var(--duration-fast); }
+.twc-dp__nav:hover { background: var(--color-surface-sunken); color: var(--color-text); }
+.twc-dp__nav svg { width: 17px; height: 17px; }
+.twc-dp__title { font-size: var(--text-sm); font-weight: var(--font-bold); color: var(--color-text); border: none; background: transparent; cursor: pointer; padding: 5px 10px; border-radius: var(--radius-md); }
+.twc-dp__title:hover { background: var(--color-surface-sunken); }
+.twc-dp__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.twc-dp__dow { text-align: center; font-size: 11px; font-weight: var(--font-bold); color: var(--color-text-subtle); padding: 4px 0; text-transform: uppercase; }
+.twc-dp__day { aspect-ratio: 1; display: grid; place-items: center; border: none; background: transparent; cursor: pointer;
+font-family: inherit; font-size: var(--text-sm); color: var(--color-text); border-radius: var(--radius-md);
+transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.twc-dp__day:hover:not(:disabled):not([data-selected="true"]) { background: var(--color-surface-sunken); }
+
+.twc-dp__day[data-outside="true"] { color: var(--color-text-muted); }
+.twc-dp__day[data-today="true"] { font-weight: var(--font-bold); box-shadow: inset 0 0 0 1px var(--color-primary-border); }
+.twc-dp__day[data-selected="true"] { background: var(--color-primary); color: var(--color-primary-fg); font-weight: var(--font-bold); }
+.twc-dp__day:disabled { color: var(--color-text-subtle); opacity: 0.4; cursor: not-allowed; }
+.twc-dp__sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.twc-dp__day:focus-visible { outline: none; box-shadow: var(--ring); }
+.twc-dp__months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.twc-dp__mo { padding: 10px 0; border: none; background: transparent; cursor: pointer; font-family: inherit; font-size: var(--text-sm); color: var(--color-text); border-radius: var(--radius-md); }
+.twc-dp__mo:hover { background: var(--color-surface-sunken); }
+.twc-dp__mo[data-selected="true"] { background: var(--color-primary); color: var(--color-primary-fg); font-weight: var(--font-bold); }
+.twc-dp__years { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.twc-dp__yr { padding: 10px 0; border: none; background: transparent; cursor: pointer; font-family: inherit; font-size: var(--text-sm); color: var(--color-text); border-radius: var(--radius-md); }
+.twc-dp__yr:hover:not(:disabled) { background: var(--color-surface-sunken); }
+
+.twc-dp__yr[data-outside="true"] { color: var(--color-text-muted); }
+.twc-dp__yr[data-selected="true"] { background: var(--color-primary); color: var(--color-primary-fg); font-weight: var(--font-bold); }
+.twc-dp__yr:disabled { opacity: 0.4; cursor: not-allowed; }
+[dir="rtl"] .twc-dp__nav svg { transform: scaleX(-1); }
+`;
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var DOW = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+  var monthNames = (locale) => {
+    const f = new Intl.DateTimeFormat(locale, { month: "long" });
+    return Array.from({ length: 12 }, (_, i) => f.format(new Date(2021, i, 1)));
+  };
+  var monthShortNames = (locale) => {
+    const f = new Intl.DateTimeFormat(locale, { month: "short" });
+    return Array.from({ length: 12 }, (_, i) => f.format(new Date(2021, i, 1)));
+  };
+  var weekdayNames = (locale, weekStartsOn) => {
+    const f = new Intl.DateTimeFormat(locale, { weekday: "short" });
+    return Array.from({ length: 7 }, (_, i) => f.format(new Date(2021, 7, 1 + (i + weekStartsOn) % 7)));
+  };
+  var sameDay = (a, b) => a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  function DatePicker({
+    label,
+    hint,
+    error,
+    required = false,
+    value,
+    defaultValue = null,
+    placeholder = "Select date",
+    min,
+    max,
+    disabledDate,
+    disabled = false,
+    tone = "primary",
+    size = "md",
+    clearable = true,
+    editable = false,
+    parse,
+    format,
+    locale,
+    weekStartsOn = 0,
+    onChange,
+    id,
+    className = "",
+    reserveFooter = false,
+    ...rest
+  }) {
+    const __twcStyles0 = useScopedStyles("twc-field-styles", FIELD_CSS3);
+    const __twcStyles1 = useScopedStyles("twc-datepicker-styles", DATEPICKER_CSS);
+    const autoId = import_react.default.useId();
+    const fieldId = id || autoId;
+    const descId = `${fieldId}-desc`;
+    const invalid = Boolean(error);
+    const [internal, setInternal] = import_react.default.useState(defaultValue);
+    const selected = value !== void 0 ? value : internal;
+    const [open, setOpen] = import_react.default.useState(false);
+    const [view, setView] = import_react.default.useState(selected || /* @__PURE__ */ new Date());
+    const [mode, setMode] = import_react.default.useState("days");
+    const [focusDate, setFocusDate] = import_react.default.useState(null);
+    const [focusMonth, setFocusMonth] = import_react.default.useState(null);
+    const [focusYear, setFocusYear] = import_react.default.useState(null);
+    const [editText, setEditText] = import_react.default.useState(null);
+    const [coords, setCoords] = import_react.default.useState(null);
+    const wrapRef = import_react.default.useRef(null);
+    const triggerRef = import_react.default.useRef(null);
+    const popRef = import_react.default.useRef(null);
+    const gridRef = import_react.default.useRef(null);
+    const POP_W = 280;
+    const place = import_react.default.useCallback(() => {
+      const el = triggerRef.current;
+      if (!el) return;
+      const r2 = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const below = vh - r2.bottom;
+      const flip = below < 360 && r2.top > below;
+      let left = Math.min(r2.left, window.innerWidth - POP_W - 8);
+      left = Math.max(8, left);
+      setCoords({ left, top: flip ? void 0 : Math.round(r2.bottom + 6), bottom: flip ? Math.round(vh - r2.top + 6) : void 0 });
+    }, []);
+    import_react.default.useEffect(() => {
+      if (!open) return void 0;
+      place();
+      const onMove = () => place();
+      window.addEventListener("scroll", onMove, true);
+      window.addEventListener("resize", onMove);
+      let ro;
+      const rt = triggerRef.current;
+      if (rt && typeof ResizeObserver !== "undefined") {
+        ro = new ResizeObserver(onMove);
+        ro.observe(rt);
+      }
+      return () => {
+        window.removeEventListener("scroll", onMove, true);
+        window.removeEventListener("resize", onMove);
+        ro?.disconnect();
+      };
+    }, [open, place]);
+    import_react.default.useEffect(() => {
+      if (!open) return;
+      setView(selected || /* @__PURE__ */ new Date());
+      setMode("days");
+      setFocusDate(null);
+      const onDown = (e) => {
+        if (wrapRef.current && wrapRef.current.contains(e.target)) return;
+        if (popRef.current && popRef.current.contains(e.target)) return;
+        setOpen(false);
+      };
+      const onKey = (e) => {
+        if (e.key === "Escape") setOpen(false);
+      };
+      document.addEventListener("mousedown", onDown);
+      document.addEventListener("keydown", onKey);
+      return () => {
+        document.removeEventListener("mousedown", onDown);
+        document.removeEventListener("keydown", onKey);
+      };
+    }, [open]);
+    useFocusTrap(popRef, open && !!coords, { initialFocus: () => gridRef.current?.querySelector('[tabindex="0"]') });
+    const months = import_react.default.useMemo(() => locale === void 0 ? MONTHS : monthNames(locale), [locale]);
+    const monthsShort = import_react.default.useMemo(() => locale === void 0 ? MONTHS.map((n) => n.slice(0, 3)) : monthShortNames(locale), [locale]);
+    const dows = import_react.default.useMemo(
+      () => locale === void 0 ? Array.from({ length: 7 }, (_, i) => DOW[(i + weekStartsOn) % 7]) : weekdayNames(locale, weekStartsOn),
+      [locale, weekStartsOn]
+    );
+    const fmt = (d) => {
+      if (!d) return "";
+      if (format) return format(d);
+      return d.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
+    };
+    const pick = (d) => {
+      if (value === void 0) setInternal(d);
+      onChange?.(d);
+      setEditText(null);
+      setOpen(false);
+    };
+    const parseTyped = (s) => {
+      const str = s.trim();
+      if (str === "") return null;
+      if (parse) {
+        const d = parse(str);
+        return d instanceof Date && !Number.isNaN(d.getTime()) ? d : void 0;
+      }
+      const t = Date.parse(str);
+      return Number.isNaN(t) ? void 0 : new Date(t);
+    };
+    const commitText = () => {
+      if (editText == null) return;
+      const parsed = parseTyped(editText);
+      if (parsed === null) {
+        setEditText(null);
+        if (selected) pick(null);
+        return;
+      }
+      if (parsed === void 0 || outOfRange(parsed)) {
+        setEditText(null);
+        return;
+      }
+      pick(parsed);
+    };
+    const y = view.getFullYear(), m = view.getMonth();
+    const decadeStart = Math.floor(y / 10) * 10;
+    const yearCells = Array.from({ length: 12 }, (_, i) => decadeStart - 1 + i);
+    const first = new Date(y, m, 1);
+    const startOffset = (first.getDay() - weekStartsOn + 7) % 7;
+    const gridStart = new Date(y, m, 1 - startOffset);
+    const today = /* @__PURE__ */ new Date();
+    const outOfRange = (d) => min && d < new Date(min.getFullYear(), min.getMonth(), min.getDate()) || max && d > new Date(max.getFullYear(), max.getMonth(), max.getDate()) || Boolean(disabledDate && disabledDate(d));
+    const keyOf = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    const addMonths = (d, n) => {
+      const last = new Date(d.getFullYear(), d.getMonth() + n + 1, 0);
+      return new Date(last.getFullYear(), last.getMonth(), Math.min(d.getDate(), last.getDate()));
+    };
+    const cells = Array.from({ length: 42 }, (_, i) => new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i));
+    const tabbableDate = (focusDate && cells.some((c) => sameDay(c, focusDate)) ? focusDate : null) || (selected && cells.some((c) => sameDay(c, selected)) ? selected : null) || (cells.some((c) => sameDay(c, today)) ? today : null) || new Date(y, m, 1);
+    import_react.default.useEffect(() => {
+      if (!open || mode !== "days" || !focusDate) return;
+      gridRef.current?.querySelector(`[data-key="${keyOf(focusDate)}"]`)?.focus();
+    }, [focusDate, open, mode]);
+    import_react.default.useEffect(() => {
+      if (!open || mode !== "months" || focusMonth == null) return;
+      gridRef.current?.querySelector(`[data-mo="${focusMonth}"]`)?.focus();
+    }, [focusMonth, open, mode]);
+    const onMonthsKeyDown = (e) => {
+      const cur = focusMonth == null ? m : focusMonth;
+      let next;
+      if (e.key === "ArrowRight") next = cur + 1;
+      else if (e.key === "ArrowLeft") next = cur - 1;
+      else if (e.key === "ArrowDown") next = cur + 3;
+      else if (e.key === "ArrowUp") next = cur - 3;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = 11;
+      else return;
+      e.preventDefault();
+      if (next < 0) {
+        setView(new Date(y - 1, 0, 1));
+        next += 12;
+      } else if (next > 11) {
+        setView(new Date(y + 1, 0, 1));
+        next -= 12;
+      }
+      setFocusMonth(next);
+    };
+    import_react.default.useEffect(() => {
+      if (!open || mode !== "years" || focusYear == null) return;
+      gridRef.current?.querySelector(`[data-yr="${focusYear}"]`)?.focus();
+    }, [focusYear, open, mode]);
+    const onYearsKeyDown = (e) => {
+      const cur = focusYear == null ? y : focusYear;
+      let next;
+      if (e.key === "ArrowRight") next = cur + 1;
+      else if (e.key === "ArrowLeft") next = cur - 1;
+      else if (e.key === "ArrowDown") next = cur + 3;
+      else if (e.key === "ArrowUp") next = cur - 3;
+      else if (e.key === "Home") next = decadeStart;
+      else if (e.key === "End") next = decadeStart + 9;
+      else return;
+      e.preventDefault();
+      setView(new Date(next, m, 1));
+      setFocusYear(next);
+    };
+    const onGridKeyDown = (e) => {
+      const btn = e.target.closest?.("[data-key]");
+      if (!btn) return;
+      const [fy, fm, fd] = btn.getAttribute("data-key").split("-").map(Number);
+      const cur = new Date(fy, fm, fd);
+      let step;
+      if (e.key === "ArrowLeft") step = (d) => addDays(d, -1);
+      else if (e.key === "ArrowRight") step = (d) => addDays(d, 1);
+      else if (e.key === "ArrowUp") step = (d) => addDays(d, -7);
+      else if (e.key === "ArrowDown") step = (d) => addDays(d, 7);
+      else if (e.key === "Home") step = (d) => addDays(d, -((d.getDay() - weekStartsOn + 7) % 7));
+      else if (e.key === "End") step = (d) => addDays(d, 6 - (d.getDay() - weekStartsOn + 7) % 7);
+      else if (e.key === "PageUp") step = (d) => addMonths(d, -1);
+      else if (e.key === "PageDown") step = (d) => addMonths(d, 1);
+      else return;
+      e.preventDefault();
+      let next = step(cur);
+      let guard = 0;
+      while (outOfRange(next) && guard < 366) {
+        next = step(next);
+        guard += 1;
+      }
+      if (outOfRange(next)) return;
+      setFocusDate(next);
+      if (next.getFullYear() !== y || next.getMonth() !== m) setView(new Date(next.getFullYear(), next.getMonth(), 1));
+    };
+    return /* @__PURE__ */ jsxs("div", { className: `twc-dp twc-field ${className}`, ref: wrapRef, ...rest, "data-reserve-footer": reserveFooter || void 0, children: [
+      __twcStyles0,
+      __twcStyles1,
+      label ? /* @__PURE__ */ jsxs("label", { className: "twc-field__label", id: `${fieldId}-label`, children: [
+        label,
+        required ? /* @__PURE__ */ jsx("span", { className: "twc-field__req", children: "*" }) : null
+      ] }) : null,
+      /* @__PURE__ */ jsx("div", { className: "twc-dp__field", children: editable ? (
+        // #105: typed entry — the trigger is a real text input with a trailing
+        // calendar toggle button; typing commits via `parse` on Enter/blur.
+        /* @__PURE__ */ jsxs(
+          "div",
+          {
+            className: "twc-dp__control twc-dp__control--editable",
+            "data-open": open || void 0,
+            "data-disabled": disabled || void 0,
+            "data-tone": tone,
+            "data-invalid": invalid || void 0,
+            "data-size": size,
+            children: [
+              /* @__PURE__ */ jsx(
+                "input",
+                {
+                  ref: triggerRef,
+                  className: "twc-dp__input",
+                  id: fieldId,
+                  type: "text",
+                  inputMode: "numeric",
+                  autoComplete: "off",
+                  disabled,
+                  placeholder,
+                  value: editText != null ? editText : selected ? fmt(selected) : "",
+                  "aria-haspopup": "dialog",
+                  "aria-expanded": open,
+                  "aria-labelledby": label ? `${fieldId}-label` : void 0,
+                  "aria-invalid": invalid || void 0,
+                  "aria-describedby": error || hint ? descId : void 0,
+                  onChange: (e) => setEditText(e.target.value),
+                  onKeyDown: (e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      commitText();
+                    } else if (e.key === "ArrowDown" && (e.altKey || !open)) {
+                      e.preventDefault();
+                      setOpen(true);
+                    } else if (e.key === "Escape" && open) setOpen(false);
+                  },
+                  onBlur: (e) => {
+                    if (popRef.current && popRef.current.contains(e.relatedTarget)) return;
+                    commitText();
+                  }
+                }
+              ),
+              clearable && selected && !disabled ? /* @__PURE__ */ jsx(
+                "button",
+                {
+                  type: "button",
+                  className: "twc-dp__clear twc-dp__clear--inline",
+                  "aria-label": "Clear",
+                  tabIndex: -1,
+                  onMouseDown: (e) => e.preventDefault(),
+                  onClick: () => pick(null),
+                  children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "M18 6 6 18M6 6l12 12" }) })
+                }
+              ) : null,
+              /* @__PURE__ */ jsx(
+                "button",
+                {
+                  type: "button",
+                  className: "twc-dp__toggle",
+                  "aria-label": "Open calendar",
+                  tabIndex: -1,
+                  disabled,
+                  onClick: () => !disabled && setOpen((o) => !o),
+                  children: /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", children: [
+                    /* @__PURE__ */ jsx("rect", { x: "3", y: "4", width: "18", height: "18", rx: "2" }),
+                    /* @__PURE__ */ jsx("path", { d: "M16 2v4M8 2v4M3 10h18" })
+                  ] })
+                }
+              )
+            ]
+          }
+        )
+      ) : /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsxs(
+          "div",
+          {
+            ref: triggerRef,
+            className: "twc-dp__control",
+            id: fieldId,
+            "data-open": open || void 0,
+            "data-disabled": disabled || void 0,
+            "data-size": size,
+            "data-tone": tone,
+            "data-has-clear": clearable && selected && !disabled ? "true" : void 0,
+            "data-invalid": invalid || void 0,
+            role: "button",
+            tabIndex: disabled ? -1 : 0,
+            "aria-haspopup": "dialog",
+            "aria-expanded": open,
+            "aria-disabled": disabled || void 0,
+            "aria-labelledby": label ? `${fieldId}-label` : void 0,
+            "aria-invalid": invalid || void 0,
+            "aria-describedby": error || hint ? descId : void 0,
+            onClick: () => !disabled && setOpen((o) => !o),
+            onKeyDown: (e) => {
+              if ((e.key === "Enter" || e.key === " ") && !disabled) {
+                e.preventDefault();
+                setOpen((o) => !o);
+              }
+            },
+            children: [
+              /* @__PURE__ */ jsx("span", { className: "twc-dp__ic", "aria-hidden": "true", children: /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", children: [
+                /* @__PURE__ */ jsx("rect", { x: "3", y: "4", width: "18", height: "18", rx: "2" }),
+                /* @__PURE__ */ jsx("path", { d: "M16 2v4M8 2v4M3 10h18" })
+              ] }) }),
+              /* @__PURE__ */ jsx("span", { className: "twc-dp__text", "data-placeholder": !selected || void 0, children: selected ? fmt(selected) : placeholder })
+            ]
+          }
+        ),
+        clearable && selected && !disabled ? /* @__PURE__ */ jsx("button", { type: "button", className: "twc-dp__clear", "aria-label": "Clear", onClick: (e) => {
+          e.stopPropagation();
+          pick(null);
+        }, children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "M18 6 6 18M6 6l12 12" }) }) }) : null
+      ] }) }),
+      open && coords ? (0, import_react_dom.createPortal)(
+        /* @__PURE__ */ jsxs(
+          "div",
+          {
+            className: "twc-dp__pop",
+            ref: popRef,
+            role: "dialog",
+            "aria-modal": "true",
+            "aria-label": "Choose date",
+            style: { position: "fixed", left: coords.left, right: "auto", top: coords.top, bottom: coords.bottom, zIndex: "var(--z-floating)" },
+            children: [
+              /* @__PURE__ */ jsxs("div", { className: "twc-dp__head", children: [
+                /* @__PURE__ */ jsx("button", { type: "button", className: "twc-dp__nav", "aria-label": mode === "years" ? "Previous decade" : mode === "months" ? "Previous year" : "Previous month", onClick: () => setView(mode === "years" ? new Date(y - 10, m, 1) : mode === "months" ? new Date(y - 1, m, 1) : new Date(y, m - 1, 1)), children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "m15 18-6-6 6-6" }) }) }),
+                /* @__PURE__ */ jsx("button", { type: "button", className: "twc-dp__title", onClick: () => {
+                  if (mode === "days") {
+                    setFocusMonth(m);
+                    setMode("months");
+                  } else if (mode === "months") {
+                    setFocusYear(y);
+                    setMode("years");
+                  } else setMode("days");
+                }, children: mode === "days" ? `${months[m]} ${y}` : mode === "months" ? y : `${decadeStart}\u2013${decadeStart + 9}` }),
+                /* @__PURE__ */ jsx("span", { className: "twc-dp__sr", "aria-live": "polite", children: mode === "days" ? `${months[m]} ${y}` : mode === "months" ? y : `${decadeStart}\u2013${decadeStart + 9}` }),
+                /* @__PURE__ */ jsx("button", { type: "button", className: "twc-dp__nav", "aria-label": mode === "years" ? "Next decade" : mode === "months" ? "Next year" : "Next month", onClick: () => setView(mode === "years" ? new Date(y + 10, m, 1) : mode === "months" ? new Date(y + 1, m, 1) : new Date(y, m + 1, 1)), children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "m9 18 6-6-6-6" }) }) })
+              ] }),
+              mode === "days" ? /* @__PURE__ */ jsxs("div", { className: "twc-dp__grid", ref: gridRef, onKeyDown: onGridKeyDown, children: [
+                dows.map((d, i) => /* @__PURE__ */ jsx("div", { className: "twc-dp__dow", children: d }, i)),
+                cells.map((d, i) => {
+                  const outside = d.getMonth() !== m;
+                  return /* @__PURE__ */ jsx(
+                    "button",
+                    {
+                      type: "button",
+                      className: "twc-dp__day",
+                      disabled: outOfRange(d),
+                      "data-outside": outside || void 0,
+                      "data-today": sameDay(d, today) || void 0,
+                      "data-selected": sameDay(d, selected) || void 0,
+                      "data-key": keyOf(d),
+                      tabIndex: sameDay(d, tabbableDate) ? 0 : -1,
+                      "aria-pressed": !!sameDay(d, selected),
+                      "aria-current": sameDay(d, today) ? "date" : void 0,
+                      "aria-label": locale === void 0 ? d.toDateString() : d.toLocaleDateString(locale, { weekday: "long", year: "numeric", month: "long", day: "numeric" }),
+                      onClick: () => pick(d),
+                      children: d.getDate()
+                    },
+                    i
+                  );
+                })
+              ] }) : mode === "months" ? /* @__PURE__ */ jsx("div", { className: "twc-dp__months", ref: gridRef, onKeyDown: onMonthsKeyDown, role: "grid", children: monthsShort.map((name, i) => /* @__PURE__ */ jsx(
+                "button",
+                {
+                  type: "button",
+                  className: "twc-dp__mo",
+                  role: "gridcell",
+                  "data-mo": i,
+                  tabIndex: i === (focusMonth ?? m) ? 0 : -1,
+                  "data-selected": selected && selected.getFullYear() === y && selected.getMonth() === i || void 0,
+                  onClick: () => {
+                    setView(new Date(y, i, 1));
+                    setMode("days");
+                  },
+                  children: name
+                },
+                i
+              )) }) : /* @__PURE__ */ jsx("div", { className: "twc-dp__years", ref: gridRef, onKeyDown: onYearsKeyDown, role: "grid", children: yearCells.map((yr) => {
+                const outside = yr < decadeStart || yr > decadeStart + 9;
+                const disabled2 = min && yr < min.getFullYear() || max && yr > max.getFullYear();
+                return /* @__PURE__ */ jsx(
+                  "button",
+                  {
+                    type: "button",
+                    className: "twc-dp__yr",
+                    role: "gridcell",
+                    "data-yr": yr,
+                    "data-outside": outside || void 0,
+                    disabled: disabled2,
+                    "data-selected": selected && selected.getFullYear() === yr || void 0,
+                    tabIndex: yr === (focusYear ?? y) ? 0 : -1,
+                    onClick: () => {
+                      setView(new Date(yr, m, 1));
+                      setFocusMonth(m);
+                      setMode("months");
+                    },
+                    children: yr
+                  },
+                  yr
+                );
+              }) })
+            ]
+          }
+        ),
+        document.body
+      ) : null,
+      error ? /* @__PURE__ */ jsx("span", { id: descId, className: "twc-field__error", children: error }) : hint ? /* @__PURE__ */ jsx("span", { id: descId, className: "twc-field__hint", children: hint }) : null
+    ] });
+  }
   var PAGINATION_CSS = `
 .twc-pagination { display: inline-flex; align-items: center; gap: 4px; }
 .twc-page {
@@ -9172,6 +9733,45 @@ transition: border-color var(--duration-fast) var(--ease-standard), box-shadow v
       counts[r2.op] += 1;
     });
     return { rows, counts };
+  }
+  function sortTypeOf(col) {
+    const st = col && col.sortType;
+    if (st === "number" || st === "string" || st === "date") return st;
+    return col && col.type === "number" ? "number" : "string";
+  }
+  function dateKey(v) {
+    if (v == null || v === "") return NaN;
+    const fromDate = (d) => Number.isNaN(d.getTime()) ? NaN : d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate();
+    if (v instanceof Date) return fromDate(v);
+    if (typeof v === "number") return Number.isFinite(v) ? fromDate(new Date(v)) : NaN;
+    const s = String(v).trim();
+    let m = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?![\d-/])/.exec(s);
+    if (m) return +m[1] * 1e4 + +m[2] * 100 + +m[3];
+    m = /^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?![\d-/])/.exec(s);
+    if (m) return +m[3] * 1e4 + +m[1] * 100 + +m[2];
+    return NaN;
+  }
+  function makeRowComparator(col, dir, getValue, opts) {
+    const st = sortTypeOf(col);
+    const cmp = col && typeof col.sortComparator === "function" ? col.sortComparator : null;
+    const untyped = !!(opts && opts.runtimeNumeric) && !(col && (col.sortType || col.type));
+    const desc = dir === "desc";
+    return (a, b) => {
+      const av = getValue(a), bv = getValue(b);
+      const aGone = av == null, bGone = bv == null;
+      if (aGone || bGone) return aGone && bGone ? 0 : aGone ? 1 : -1;
+      let r2;
+      if (cmp) r2 = cmp(av, bv, a, b);
+      else if (st === "number") r2 = av - bv;
+      else if (st === "date") {
+        const ak = dateKey(av), bk = dateKey(bv);
+        const aBad = Number.isNaN(ak), bBad = Number.isNaN(bk);
+        if (aBad || bBad) return aBad && bBad ? 0 : aBad ? 1 : -1;
+        r2 = ak - bk;
+      } else if (untyped && typeof av === "number" && typeof bv === "number") r2 = av - bv;
+      else r2 = String(av).localeCompare(String(bv));
+      return desc ? -r2 : r2;
+    };
   }
   var DT_FILTER_PANEL_W = 620;
   var safeHref7 = (url) => {
@@ -9639,7 +10239,7 @@ width: clamp(84px, var(--twc-dt-flogic-usr, var(--twc-dt-flogic-fit, 84px)), var
 
 .twc-dt__filters {
 
-width: var(--twc-dt-panel-w, 620px); max-width: calc(100vw - 32px);
+width: var(--twc-dt-panel-w, 700px); max-width: calc(100vw - 32px);
 height: var(--twc-dt-panel-h, auto); max-height: calc(100vh - 32px);
 display: flex; flex-direction: column;
 }
@@ -9662,6 +10262,29 @@ width: clamp(118px, var(--twc-dt-fop-usr, var(--twc-dt-fop-fit, 118px)), var(--t
 .twc-dt__frm-x { display: inline-grid; place-items: center; width: 30px; height: 38px; border: none; background: transparent; color: var(--color-text-subtle); border-radius: var(--radius-md); cursor: pointer; flex: none; align-self: flex-start; }
 .twc-dt__frm-x:hover { background: var(--color-danger-subtle); color: var(--color-danger-subtle-fg); }
 .twc-dt__frm-x svg { width: 15px; height: 15px; }
+
+.twc-dt__fsummary { margin: 0; padding: 7px 8px 9px; font-size: var(--text-xs); line-height: 1.5; color: var(--color-text-muted); border-bottom: var(--border-thin) dashed var(--color-border); }
+.twc-dt__fsummary-k { text-transform: uppercase; letter-spacing: var(--tracking-wide); font-weight: 700; color: var(--color-text-subtle); }
+.twc-dt__fsummary strong { color: var(--color-text); font-weight: var(--font-medium); overflow-wrap: anywhere; }
+
+.twc-dt__fgroup { border-inline-start: 2px solid var(--color-border-strong); border-radius: var(--radius-md); margin-block: 3px; margin-inline-start: 4px; background: var(--color-surface-sunken); }
+.twc-dt__fgroup[data-neg] { border-inline-start-color: var(--color-danger); }
+.twc-dt__fgroup-head { display: flex; align-items: center; gap: 6px; padding: 4px 4px 0; flex-wrap: wrap; }
+.twc-dt__fgroup-match { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); color: var(--color-text-muted); white-space: nowrap; }
+.twc-dt__fgroup-match .twc-sel { width: 78px; }
+.twc-dt__fgroup-body { padding-inline-start: 6px; padding-block-end: 2px; }
+.twc-dt__fgroup-add { color: var(--color-primary-subtle-fg); }
+
+.twc-dt__frow[data-neg] { box-shadow: inset 2px 0 0 0 var(--color-danger); border-radius: var(--radius-md); }
+[dir="rtl"] .twc-dt__frow[data-neg] { box-shadow: inset -2px 0 0 0 var(--color-danger); }
+
+.twc-dt__fdrag { display: inline-grid; place-items: center; width: 18px; height: 38px; flex: none; align-self: flex-start; color: var(--color-text-subtle); cursor: grab; border-radius: var(--radius-sm); opacity: 0.45; transition: opacity var(--duration-fast); }
+.twc-dt__frow:hover .twc-dt__fdrag, .twc-dt__fgroup-head:hover .twc-dt__fdrag, .twc-dt__fdrag:focus-visible { opacity: 1; }
+.twc-dt__fdrag:focus-visible { outline: none; box-shadow: var(--ring); }
+.twc-dt__fdrag:active { cursor: grabbing; }
+.twc-dt__fdrag svg { width: 14px; height: 14px; }
+.twc-dt__frow[data-fdrop], .twc-dt__fgroup-head[data-fdrop] { box-shadow: inset 0 2px 0 0 var(--color-primary); }
+.twc-dt__f-add { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
 
 .twc-dt__f-rz { position: absolute; top: 0; inset-inline-end: -3px; width: 8px; height: 100%; cursor: col-resize; touch-action: none; z-index: 6; opacity: 0.28; transition: opacity var(--duration-fast); }
 .twc-dt__f-rz::after { content: ""; position: absolute; top: 22%; inset-inline-end: 2px; width: 2px; height: 56%; background: var(--color-border-strong); border-radius: 2px; transition: width var(--duration-fast), background-color var(--duration-fast); }
@@ -9768,7 +10391,9 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
     chevronDown: "M6 9l6 6 6-6",
     fileText: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 13h6M9 17h6",
     sheet: "M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18",
-    wrap: "M3 6h18M3 12h15a3 3 0 1 1 0 6h-4M16 16l-2 2 2 2M3 18h6"
+    wrap: "M3 6h18M3 12h15a3 3 0 1 1 0 6h-4M16 16l-2 2 2 2M3 18h6",
+    copy: "M9 9h11v11H9zM5 15H4V4h11v1"
+    // #601: duplicate a filter condition / group
   };
   function Svg({ d, ...p }) {
     return /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", ...p, children: d.split("M").filter(Boolean).map((seg, i) => /* @__PURE__ */ jsx("path", { d: "M" + seg }, i)) });
@@ -9789,15 +10414,39 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
     { value: ">=", label: "\u2265" },
     { value: "<", label: "<" },
     { value: "<=", label: "\u2264" },
-    { value: "isAnyOf", label: "is any of", multi: true }
+    { value: "isAnyOf", label: "is any of", multi: true },
+    // #603: blankness is orthogonal to the type, so a numeric column must be able to ask it too.
+    // Until now `filterType: "number"` BOUGHT the ordered comparisons at the price of isEmpty/
+    // isNotEmpty — on exactly the columns ("which rows are missing this measurement?") where the
+    // question is asked most. `testFilter` dispatches both before it looks at the type, so they
+    // already mean the same thing on either side; they were simply not offered here.
+    { value: "isEmpty", label: "is empty", noInput: true },
+    { value: "isNotEmpty", label: "is not empty", noInput: true }
   ];
-  var opsFor = (type) => type === "number" ? NUM_OPS : STR_OPS;
+  var DATE_OPS = [
+    { value: ">", label: "after" },
+    { value: "<", label: "before" },
+    { value: "=", label: "on" },
+    { value: ">=", label: "on or after" },
+    { value: "<=", label: "on or before" },
+    { value: "isEmpty", label: "is empty", noInput: true },
+    { value: "isNotEmpty", label: "is not empty", noInput: true }
+  ];
+  var opsFor = (type) => type === "number" ? NUM_OPS : type === "date" ? DATE_OPS : STR_OPS;
   var isMultiOp = (op) => op === "isAnyOf";
-  var ALL_OP_LABELS = [...new Set([...STR_OPS, ...NUM_OPS].map((o) => o.label))];
+  var ALL_OP_LABELS = [...new Set([...STR_OPS, ...NUM_OPS, ...DATE_OPS].map((o) => o.label))];
+  var ALL_LOGIC_LABELS = ["Where", "Where not", "And", "Or", "Except", "Or not"];
   var filterTypeOf = (col) => {
     const ft = col && col.filterType;
-    if (ft === "number" || ft === "string") return ft;
+    if (ft === "number" || ft === "string" || ft === "date") return ft;
     return col && col.type === "number" ? "number" : "string";
+  };
+  var dtDateToIso = (d) => d instanceof Date && !Number.isNaN(d.getTime()) ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` : "";
+  var dtIsoToDate = (s) => {
+    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s || "").trim());
+    if (!m) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return Number.isNaN(d.getTime()) ? null : d;
   };
   function mergeColOrder(saved, propFields) {
     const known = new Set(propFields);
@@ -9900,6 +10549,28 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       return target.map(String).includes(String(raw));
     }
     if (target === "" || target == null) return true;
+    if (type === "date") {
+      const b = dateKey(target);
+      if (Number.isNaN(b)) return true;
+      const a = dateKey(raw);
+      if (Number.isNaN(a)) return false;
+      switch (op) {
+        case "=":
+          return a === b;
+        case "!=":
+          return a !== b;
+        case ">":
+          return a > b;
+        case ">=":
+          return a >= b;
+        case "<":
+          return a < b;
+        case "<=":
+          return a <= b;
+        default:
+          return true;
+      }
+    }
     if (type === "number") {
       const a = Number(raw), b = Number(target);
       if (Number.isNaN(a) || Number.isNaN(b)) return true;
@@ -9932,61 +10603,202 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
         return s.includes(t);
     }
   }
-  function dtDropClauses(filters, keep, fallback) {
+  var dtIsGroup = (n) => !!n && Array.isArray(n.children);
+  var dtLogicOf = (n, fallback) => n && (n.logic === "or" || n.logic === "and") ? n.logic : fallback;
+  var dtInert = (n) => {
+    if (dtIsGroup(n) || n.op === "isEmpty" || n.op === "isNotEmpty") return false;
+    if (isMultiOp(n.op)) return !Array.isArray(n.value) || n.value.length === 0;
+    return n.value === "" || n.value == null;
+  };
+  function dtAndRuns(nodes, fallback) {
+    const runs = [];
+    for (let i = 0; i < nodes.length; i++) {
+      if (i === 0 || dtLogicOf(nodes[i], fallback) === "or") runs.push([nodes[i]]);
+      else runs[runs.length - 1].push(nodes[i]);
+    }
+    return runs;
+  }
+  function dtDropClauses(nodes, keep, fallback) {
     const out = [];
     let carried;
-    for (const f of filters) {
-      const own = f && (f.logic === "or" || f.logic === "and") ? f.logic : fallback;
-      if (!keep(f)) {
+    for (const n of nodes || []) {
+      let kept;
+      if (dtIsGroup(n)) {
+        const kids = dtDropClauses(n.children || [], keep, "and");
+        kept = kids.length ? { ...n, children: kids } : null;
+      } else kept = keep(n) ? n : null;
+      const own = dtLogicOf(n, fallback);
+      if (!kept) {
         if (carried === void 0 && out.length) carried = own;
         continue;
       }
-      out.push(carried !== void 0 && own !== "or" ? { ...f, logic: carried } : f);
+      out.push(carried !== void 0 && own !== "or" ? { ...kept, logic: carried } : kept);
       carried = void 0;
     }
     return out;
   }
-  function dtAndRuns(entries, fallback) {
-    const runs = [];
-    for (let i = 0; i < entries.length; i++) {
-      const f = entries[i][1];
-      const logic = f && (f.logic === "or" || f.logic === "and") ? f.logic : fallback;
-      if (i === 0 || logic === "or") runs.push([entries[i]]);
-      else runs[runs.length - 1].push(entries[i]);
+  function dtTestClause(node, raw, type) {
+    const r2 = testFilter(raw, node.op, node.value, type);
+    if (!node.negate) return r2;
+    if (node.op === "isEmpty" || node.op === "isNotEmpty") return !r2;
+    const missing = raw == null || raw === "";
+    if (missing && isMultiOp(node.op) && Array.isArray(node.value) && node.value.some((v) => v === "" || v == null)) return !r2;
+    return missing ? true : !r2;
+  }
+  function dtMakePredicate(nodes, fallback, colOf, valOf) {
+    const runs = dtAndRuns(nodes, fallback);
+    if (!runs.length) return null;
+    const test = (n, row) => {
+      if (dtIsGroup(n)) {
+        const kids = n.children;
+        const r2 = n.conjunction === "or" ? kids.some((k) => test(k, row)) : kids.every((k) => test(k, row));
+        return n.negate ? !r2 : r2;
+      }
+      const col = colOf(n.field);
+      return dtTestClause(n, valOf(col, n.field, row), filterTypeOf(col));
+    };
+    return (row) => runs.some((run) => run.every((n) => test(n, row)));
+  }
+  function dtNodeDnf(node, invert) {
+    const flip = invert !== !!node.negate;
+    if (!dtIsGroup(node)) {
+      const { id, logic, negate, ...clause } = node;
+      return [[flip ? { ...clause, negate: true } : clause]];
     }
-    return runs;
+    const asOr = flip ? node.conjunction !== "or" : node.conjunction === "or";
+    const parts = node.children.map((k) => dtNodeDnf(k, flip));
+    if (asOr) return parts.flat();
+    let acc = [[]];
+    for (const p of parts) {
+      const next = [];
+      for (const a of acc) for (const b of p) next.push([...a, ...b]);
+      acc = next;
+    }
+    return acc;
+  }
+  function dtSerializeFilters(nodes, fallback) {
+    const hasGroup = nodes.some((n) => dtIsGroup(n) || n.negate);
+    if (!hasGroup) return nodes.map(({ id, ...f }) => f);
+    const runs = [];
+    for (const run of dtAndRuns(nodes, fallback)) {
+      let acc = [[]];
+      for (const n of run) {
+        const next = [];
+        for (const a of acc) for (const b of dtNodeDnf(n, false)) next.push([...a, ...b]);
+        acc = next;
+      }
+      runs.push(...acc);
+    }
+    if (runs.length > 256) {
+      warnOnce(
+        "Datatable.filter-dnf-large",
+        "Datatable: this grouped filter distributes to " + runs.length + " OR-branches on the wire. That is correct but large \u2014 the flat `onServerChange` form is the product of the group sizes. Nothing is truncated; if the payload matters, flatten the condition or filter server-side from `onStateChange`'s tree instead."
+      );
+    }
+    const out = [];
+    for (const run of runs) run.forEach((c, i) => out.push(i === 0 ? { ...c, logic: "or" } : { ...c, logic: "and" }));
+    if (out.length) delete out[0].logic;
+    return out;
+  }
+  function dtDescribe(nodes, fallback, describeClause) {
+    const one = (n) => {
+      if (!dtIsGroup(n)) {
+        const t = describeClause(n);
+        return n.negate ? "not (" + t + ")" : t;
+      }
+      const inner = n.children.map(one).join(n.conjunction === "or" ? " or " : " and ");
+      return (n.negate ? "not (" : "(") + inner + ")";
+    };
+    const runs = dtAndRuns(nodes, fallback);
+    return runs.map((run) => {
+      const t = run.map(one).join(" and ");
+      return runs.length > 1 ? "(" + t + ")" : t;
+    }).join(" or ");
+  }
+  function dtFlattenClauses(nodes, out = []) {
+    for (const n of nodes || []) {
+      if (dtIsGroup(n)) dtFlattenClauses(n.children, out);
+      else out.push(n);
+    }
+    return out;
+  }
+  var dtNodeSeq = 0;
+  var dtNewId = () => "f" + ++dtNodeSeq;
+  var dtStripIds = (nodes) => (nodes || []).map(({ id, ...n }) => dtIsGroup(n) ? { ...n, children: dtStripIds(n.children) } : n);
+  function dtRehydrate(nodes) {
+    const out = [];
+    for (const n of nodes || []) {
+      if (!n) continue;
+      const logic = n.logic === "or" || n.logic === "and" ? n.logic : void 0;
+      const negate = n.negate === true ? true : void 0;
+      if (Array.isArray(n.children)) {
+        const children = dtRehydrate(n.children);
+        if (!children.length) continue;
+        out.push({ id: dtNewId(), conjunction: n.conjunction === "or" ? "or" : "and", children, logic, negate });
+      } else if (n.field) {
+        out.push({ id: dtNewId(), field: n.field, op: n.op, value: n.value, logic, negate });
+      }
+    }
+    return out;
+  }
+  var dtNodeAt = (nodes, path) => path.reduce((n, i) => n ? dtIsGroup(n) ? n.children[i] : void 0 : nodes[i], null);
+  function dtMapAt(nodes, path, fn) {
+    if (!path.length) return nodes;
+    const [i, ...rest] = path;
+    return nodes.map((n, idx) => {
+      if (idx !== i) return n;
+      return rest.length ? { ...n, children: dtMapAt(n.children, rest, fn) } : fn(n);
+    });
+  }
+  function dtRemoveAt(nodes, path) {
+    const [i, ...rest] = path;
+    if (!rest.length) return nodes.filter((_, idx) => idx !== i);
+    const kids = dtRemoveAt(nodes[i].children, rest);
+    return kids.length ? nodes.map((n, idx) => idx === i ? { ...n, children: kids } : n) : nodes.filter((_, idx) => idx !== i);
+  }
+  function dtInsertAt(nodes, path, node) {
+    const [i, ...rest] = path;
+    if (!rest.length) {
+      const out = nodes.slice();
+      out.splice(i, 0, node);
+      return out;
+    }
+    return nodes.map((n, idx) => idx === i ? { ...n, children: dtInsertAt(n.children, rest, node) } : n);
+  }
+  var dtSamePath = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+  var dtPathInside = (inner, outer) => inner.length > outer.length && outer.every((v, i) => v === inner[i]);
+  function dtMoveNode(nodes, from, to) {
+    if (dtSamePath(from, to) || dtPathInside(to, from)) return nodes;
+    const node = dtNodeAt(nodes, from);
+    if (!node) return nodes;
+    const sameParent = from.length === to.length && from.slice(0, -1).every((v, i) => v === to[i]);
+    const logicsBefore = nodes.map((n) => n.logic);
+    let next = dtInsertAt(dtRemoveAt(nodes, from), to, node);
+    if (sameParent && from.length === 1 && next.length === logicsBefore.length) {
+      next = next.map((n, i) => logicsBefore[i] === void 0 ? n.logic === void 0 ? n : { ...n, logic: void 0 } : { ...n, logic: logicsBefore[i] });
+    }
+    return next;
   }
   function runDatatableQuery(rows, query, options = {}) {
     const q = query || {};
     const cols = options.columns || [];
-    const typeOf = (field) => cols.find((c) => c.field === field)?.type === "number" ? "number" : "string";
     const searchFields = options.searchFields || (cols.length ? cols.filter((c) => c.field && c.type !== "actions").map((c) => c.field) : rows && rows[0] ? Object.keys(rows[0]) : []);
     const gv = (field, r2) => getColVal(cols.find((c) => c.field === field) || { field }, r2);
     let out = Array.isArray(rows) ? rows : [];
     const quick = String(q.quickFilter || "").trim().toLowerCase();
     if (quick) out = out.filter((r2) => searchFields.some((f) => String(gv(f, r2) ?? "").toLowerCase().includes(quick)));
+    const qFallback = q.filterLogic === "or" ? "or" : "and";
     const qKeep = (f) => {
       const c = cols.find((c2) => c2.field === f.field);
-      return !!c && c.filterable !== false;
+      return !!c && c.filterable !== false && !dtInert(f);
     };
-    const qF = dtDropClauses(q.filters || [], qKeep, q.filterLogic === "or" ? "or" : "and").map((f) => [cols.find((c) => c.field === f.field), f]);
-    if (qF.length) {
-      const qRuns = dtAndRuns(qF, q.filterLogic === "or" ? "or" : "and");
-      if (qRuns.length === 1) {
-        for (const [fc, f] of qRuns[0]) out = out.filter((r2) => testFilter(gv(f.field, r2), f.op, f.value, filterTypeOf(fc)));
-      } else {
-        out = out.filter((r2) => qRuns.some((run) => run.every(([fc, f]) => testFilter(gv(f.field, r2), f.op, f.value, filterTypeOf(fc)))));
-      }
-    }
+    const qF = dtDropClauses(q.filters || [], qKeep, qFallback);
+    const qPred = dtMakePredicate(qF, qFallback, (field) => cols.find((c) => c.field === field), (col, field, r2) => gv(field, r2));
+    if (qPred) out = out.filter(qPred);
     if (q.sort && q.sort.field) {
-      const { field, dir } = q.sort, numeric = typeOf(field) === "number";
-      out = [...out].sort((a, b) => {
-        const av = gv(field, a), bv = gv(field, b);
-        if (av == null) return 1;
-        if (bv == null) return -1;
-        const r2 = numeric ? av - bv : String(av).localeCompare(String(bv));
-        return dir === "desc" ? -r2 : r2;
-      });
+      const { field, dir } = q.sort;
+      const sortCol = cols.find((c) => c.field === field);
+      out = [...out].sort(makeRowComparator(sortCol, dir, (r2) => gv(field, r2)));
     }
     const total = out.length;
     const pageSize = q.pageSize ?? 0;
@@ -10488,6 +11300,8 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
     }), [rowKey]);
     const [sort, setSort] = import_react.default.useState(null);
     const [filters, setFilters] = import_react.default.useState([]);
+    const [fDrag, setFDrag] = import_react.default.useState(null);
+    const [fMoveMsg, setFMoveMsg] = import_react.default.useState("");
     const filterLogicControlled = filterLogicProp !== void 0;
     const [filterLogicInternal, setFilterLogicInternal] = import_react.default.useState(defaultFilterLogic === "or" ? "or" : "and");
     const filterLogic = filterLogicControlled ? filterLogicProp === "or" ? "or" : "and" : filterLogicInternal;
@@ -10714,8 +11528,11 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
     const [batchNameW, setBatchNameW] = import_react.default.useState(null);
     const [popSizes, setPopSizes] = import_react.default.useState({});
     const serializeState = () => ({
-      filters: filters.map(({ id, ...f }) => f),
-      // strip the internal row id
+      // #598: the snapshot keeps the TREE — that is the whole point of groups, since a distributed
+      // condition records nothing about the structure the user drew and so can never be shown back.
+      // A flat array stays valid, so existing saved layouts need no migration. (The flat, distributed
+      // form is what `onServerChange` carries; see dtSerializeFilters.)
+      filters: dtStripIds(filters),
       filterLogic,
       // #303: "and" (default) | "or"
       sort,
@@ -10764,7 +11581,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       if (!s || typeof s !== "object") return;
       const known = new Set(cols.map((c) => c.field).filter(Boolean));
       const knownFilterable = new Set(cols.filter((c) => c.field && c.filterable !== false).map((c) => c.field));
-      if (Array.isArray(s.filters)) setFilters(dtDropClauses(s.filters.filter(Boolean), (f) => knownFilterable.has(f.field), s.filterLogic === "or" ? "or" : "and").map((f, i) => ({ id: Date.now() + Math.random() + i, field: f.field, op: f.op, value: f.value, logic: f.logic === "or" || f.logic === "and" ? f.logic : void 0 })));
+      if (Array.isArray(s.filters)) setFilters(dtRehydrate(dtDropClauses(s.filters.filter(Boolean), (f) => knownFilterable.has(f.field), s.filterLogic === "or" ? "or" : "and")));
       if ((s.filterLogic === "or" || s.filterLogic === "and") && !filterLogicControlled) setFilterLogicInternal(s.filterLogic);
       if ("sort" in s) setSort(s.sort && known.has(s.sort.field) ? { field: s.sort.field, dir: s.sort.dir === "desc" ? "desc" : "asc" } : null);
       if (typeof s.quickFilter === "string" && quickFilter === void 0) setInternalQuick(s.quickFilter);
@@ -11201,25 +12018,13 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       }
       const activeF = dtDropClauses(filters, (f) => {
         const c = colByField[f.field];
-        return !!c && c.filterable !== false;
-      }, filterLogic).map((f) => [colByField[f.field], f]);
-      if (activeF.length) {
-        const runs = dtAndRuns(activeF, filterLogic);
-        if (runs.length === 1) {
-          for (const [col, f] of runs[0]) out = out.filter((r2) => testFilter(getColVal(col, r2), f.op, f.value, filterTypeOf(col)));
-        } else {
-          out = out.filter((r2) => runs.some((run) => run.every(([col, f]) => testFilter(getColVal(col, r2), f.op, f.value, filterTypeOf(col)))));
-        }
-      }
+        return !!c && c.filterable !== false && !dtInert(f);
+      }, filterLogic);
+      const pred = dtMakePredicate(activeF, filterLogic, (field) => colByField[field], (col, field, r2) => getColVal(col, r2));
+      if (pred) out = out.filter(pred);
       if (sort) {
         const col = colByField[sort.field];
-        out = [...out].sort((a, b) => {
-          const av = getColVal(col, a), bv = getColVal(col, b);
-          if (av == null) return 1;
-          if (bv == null) return -1;
-          const r2 = col?.type === "number" ? av - bv : String(av).localeCompare(String(bv));
-          return sort.dir === "desc" ? -r2 : r2;
-        });
+        out = [...out].sort(makeRowComparator(col, sort.dir, (r2) => getColVal(col, r2)));
       }
       if (rowOrder && !sort) {
         const idx = new Map(rowOrder.map((k, i) => [k, i]));
@@ -11811,10 +12616,13 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
           // #523: do not ask the server to apply a clause the UI cannot show or remove.
           // #596: repaired the same way the engines do, so the server is asked the question the user
           // can still see rather than the narrower one the bare drop would have produced.
-          filters: dtDropClauses(filters, (f) => {
+          // #598: ALWAYS the distributed flat form — groups are expanded to DNF here, so what reaches
+          // the server is the OR-of-AND-runs it already understands. A host that never adopts groups
+          // gets correct results the day one of its users makes one.
+          filters: dtSerializeFilters(dtDropClauses(filters, (f) => {
             const c = colByField[f.field];
-            return !!c && c.filterable !== false;
-          }, filterLogic).map(({ id, ...f }) => f),
+            return !!c && c.filterable !== false && !dtInert(f);
+          }, filterLogic), filterLogic),
           filterLogic,
           // #303: "and" (default) | "or" — the server groups its WHERE accordingly
           quickFilter: quick.trim(),
@@ -11844,10 +12652,53 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       setSort((s) => !s || s.field !== field ? { field, dir: "asc" } : s.dir === "asc" ? { field, dir: "desc" } : null);
     }
     function addFilter(field) {
-      const asked = colByField[field];
-      const col = (asked && asked.filterable !== false ? asked : null) || filterableCols[0] || cols[0];
+      const col = seedFilterCol(field);
       if (!col) return;
-      setFilters((f) => [...f, { id: Date.now() + Math.random(), field: col.field, op: opsFor(filterTypeOf(col))[0].value, value: "" }]);
+      setFilters((f) => [...f, newClause(col)]);
+    }
+    function seedFilterCol(field) {
+      const asked = colByField[field];
+      return (asked && asked.filterable !== false ? asked : null) || filterableCols[0] || cols[0];
+    }
+    const newClause = (col) => ({ id: dtNewId(), field: col.field, op: opsFor(filterTypeOf(col))[0].value, value: "" });
+    const setNode = (path, fn) => setFilters((arr) => dtMapAt(arr, path, fn));
+    function addAlternative(path) {
+      setFilters((arr) => {
+        const node = dtNodeAt(arr, path);
+        if (!node || dtIsGroup(node)) return arr;
+        const col = seedFilterCol(node.field);
+        if (!col) return arr;
+        const clause = newClause(col);
+        const parent = path.length > 1 ? dtNodeAt(arr, path.slice(0, -1)) : null;
+        if (parent && parent.conjunction === "or") return dtInsertAt(arr, [...path.slice(0, -1), path[path.length - 1] + 1], clause);
+        const { logic, ...inner } = node;
+        return dtMapAt(arr, path, () => ({ id: dtNewId(), conjunction: "or", children: [inner, clause], logic }));
+      });
+    }
+    function duplicateNode(path) {
+      setFilters((arr) => {
+        const node = dtNodeAt(arr, path);
+        if (!node) return arr;
+        const copy = (n) => dtIsGroup(n) ? { ...n, id: dtNewId(), children: n.children.map(copy) } : { ...n, id: dtNewId() };
+        return dtInsertAt(arr, [...path.slice(0, -1), path[path.length - 1] + 1], copy(node));
+      });
+    }
+    function addGroup() {
+      const col = seedFilterCol();
+      if (!col) return;
+      setFilters((f) => [...f, { id: dtNewId(), conjunction: "or", children: [newClause(col)] }]);
+    }
+    function addInGroup(path) {
+      const col = seedFilterCol();
+      if (!col) return;
+      setNode(path, (g) => ({ ...g, children: [...g.children, newClause(col)] }));
+    }
+    function moveNode(from, to) {
+      setFilters((arr) => {
+        const next = dtMoveNode(arr, from, to);
+        if (next !== arr) setFMoveMsg(`Condition moved to position ${to[to.length - 1] + 1} of ${(to.length > 1 ? dtNodeAt(next, to.slice(0, -1))?.children || [] : next).length}`);
+        return next;
+      });
     }
     function setPin(field, side) {
       setPins((p) => {
@@ -12028,7 +12879,8 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
     }
     const aggLabels = { sum: "Sum", avg: "Avg", min: "Min", max: "Max", count: "Count" };
     const hasAggregation = ordered.some((c) => aggOf(c));
-    const filteredFields = new Set(filters.map((f) => f.field));
+    const flatClauses = import_react.default.useMemo(() => dtFlattenClauses(filters), [filters]);
+    const filteredFields = new Set(flatClauses.map((f) => f.field));
     const selRows = activeGroupBy.length ? leafRows : paged;
     const selectableRows = import_react.default.useMemo(
       () => unselectable ? selRows.filter((r2) => !unselectable.has(keyOf(r2))) : selRows,
@@ -12833,10 +13685,18 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
         const pad2 = trigger ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) : 24;
         const chrome = pad2 + 8 + 16 + 4;
         const widest = (labels) => labels.reduce((m, l) => Math.max(m, ctx.measureText(String(l)).width), 0);
-        const logicW = Math.min(180, Math.max(84, Math.ceil(widest(["And", "Or"]) + chrome)));
-        const colCap = Math.max(118, Math.min(210, el.clientWidth - logicW - 118 - 30 - 30 - 140 - 5 * 6 - 2 * 4));
-        const colW = Math.min(colCap, Math.max(118, Math.ceil(widest(filterableCols.map((c) => colLabel(c))) + chrome)));
+        const logicW = Math.min(180, Math.max(84, Math.ceil(widest(ALL_LOGIC_LABELS) + chrome)));
         const opW = Math.min(170, Math.max(118, Math.ceil(widest(ALL_OP_LABELS) + chrome)));
+        const ROW_CHROME = 18 + 3 * 30 + 7 * 6 + 2;
+        let avail = null;
+        for (const r2 of el.querySelectorAll(".twc-dt__frow")) {
+          const rcs = getComputedStyle(r2);
+          const w = r2.clientWidth - ((parseFloat(rcs.paddingLeft) || 0) + (parseFloat(rcs.paddingRight) || 0));
+          if (w > 0) avail = avail == null ? w : Math.min(avail, w);
+        }
+        if (avail == null) avail = el.clientWidth - 22;
+        const colCap = Math.max(118, Math.min(210, avail - logicW - opW - 140 - ROW_CHROME));
+        const colW = Math.min(colCap, Math.max(118, Math.ceil(widest(filterableCols.map((c) => colLabel(c))) + chrome)));
         if (Number.isFinite(logicW)) el.style.setProperty("--twc-dt-flogic-fit", `${logicW}px`);
         if (Number.isFinite(colW)) el.style.setProperty("--twc-dt-fcol-fit", `${colW}px`);
         if (Number.isFinite(opW)) el.style.setProperty("--twc-dt-fop-fit", `${opW}px`);
@@ -12850,7 +13710,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
         ro.observe(el);
       }
       return () => ro?.disconnect();
-    }, [panel, filterableCols, filters.length]);
+    }, [panel, filterableCols, flatClauses.length]);
     const F_MIN = { col: 118, op: 118, val: 140, logic: 84 };
     const F_VAR = { col: "--twc-dt-fcol-usr", op: "--twc-dt-fop-usr", val: "--twc-dt-fval-usr", logic: "--twc-dt-flogic-usr" };
     const F_SEL = { col: ".twc-dt__f-col", op: ".twc-dt__f-op", val: ".twc-dt__f-val", logic: ".twc-dt__f-logic" };
@@ -13180,7 +14040,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
         }
       )
     ] }) : null;
-    const fieldHandle = (field, rowIdx) => resizableFilters && rowIdx === 0 ? /* @__PURE__ */ jsx(
+    const fieldHandle = (field, first) => resizableFilters && first ? /* @__PURE__ */ jsx(
       "span",
       {
         className: "twc-dt__f-rz",
@@ -13193,6 +14053,285 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
         onKeyDown: (e) => onFieldResizeKey(e, field)
       }
     ) : null;
+    const clauseText = (n) => {
+      const col = colByField[n.field] || cols[0];
+      const ops = opsFor(filterTypeOf(col));
+      const o = ops.find((x) => x.value === n.op);
+      const v = Array.isArray(n.value) ? n.value.join(", ") : n.value;
+      const label = colLabel(col);
+      return `${typeof label === "string" ? label : n.field} ${o && o.label || n.op}` + (o && o.noInput || v === "" || v == null ? "" : ` "${v}"`);
+    };
+    const fConnective = (n, path, i, parentConj) => {
+      const neg = (v) => setNode(path, (x) => ({ ...x, negate: v === "not" ? true : void 0 }));
+      if (i === 0) {
+        return /* @__PURE__ */ jsx(
+          Select,
+          {
+            size: "sm",
+            portal: true,
+            "aria-label": `Whether condition 1${parentConj ? " in this group" : ""} is negated`,
+            value: n.negate ? "not" : "plain",
+            options: [{ value: "plain", label: "Where" }, { value: "not", label: "Where not" }],
+            onChange: neg
+          }
+        );
+      }
+      if (parentConj) {
+        return /* @__PURE__ */ jsx(
+          Select,
+          {
+            size: "sm",
+            portal: true,
+            "aria-label": `How condition ${i + 1} joins the others in this group`,
+            value: (n.negate ? "n" : "") + parentConj,
+            options: [
+              { value: "and", label: "And" },
+              { value: "or", label: "Or" },
+              { value: "nand", label: "Except" },
+              { value: "nor", label: "Or not" }
+            ],
+            onChange: (v) => setFilters((arr) => dtMapAt(
+              dtMapAt(arr, path, (x) => ({ ...x, negate: v.startsWith("n") ? true : void 0 })),
+              path.slice(0, -1),
+              (g) => ({ ...g, conjunction: v.endsWith("or") ? "or" : "and" })
+            ))
+          }
+        );
+      }
+      return /* @__PURE__ */ jsx(
+        Select,
+        {
+          size: "sm",
+          portal: true,
+          "aria-label": `How condition ${i + 1} joins the previous ones`,
+          value: (n.negate ? "n" : "") + dtLogicOf(n, filterLogic),
+          options: [
+            { value: "and", label: "And" },
+            { value: "or", label: "Or" },
+            { value: "nand", label: "Except" },
+            { value: "nor", label: "Or not" }
+          ],
+          onChange: (v) => setNode(path, (x) => ({ ...x, logic: v.endsWith("or") ? "or" : "and", negate: v.startsWith("n") ? true : void 0 }))
+        }
+      );
+    };
+    const fDragHandle = (path, i, count) => /* @__PURE__ */ jsx(
+      "span",
+      {
+        className: "twc-dt__fdrag",
+        role: "button",
+        tabIndex: 0,
+        draggable: true,
+        "aria-label": `Move condition ${i + 1} of ${count}`,
+        onDragStart: (e) => {
+          setFDrag({ from: path, over: null });
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", path.join("."));
+        },
+        onDragEnd: () => setFDrag(null),
+        onKeyDown: (e) => {
+          if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+          const to = i + (e.key === "ArrowUp" ? -1 : 1);
+          if (to < 0 || to >= count) return;
+          e.preventDefault();
+          moveNode(path, [...path.slice(0, -1), to]);
+        },
+        children: /* @__PURE__ */ jsx(Svg, { d: I.grip })
+      }
+    );
+    const fDropProps = (path) => fDrag && fDrag.from ? {
+      onDragOver: (e) => {
+        e.preventDefault();
+        setFDrag((d) => d && !dtSamePath(d.over || [], path) ? { ...d, over: path } : d);
+      },
+      onDrop: (e) => {
+        e.preventDefault();
+        moveNode(fDrag.from, path);
+        setFDrag(null);
+      },
+      "data-fdrop": fDrag.over && dtSamePath(fDrag.over, path) ? "" : void 0
+    } : {};
+    const renderFilterNodes = (nodes, base, parentConj, seq) => nodes.map((n, i) => {
+      const path = [...base, i];
+      if (dtIsGroup(n)) {
+        const conj = n.conjunction === "or" ? "or" : "and";
+        return /* @__PURE__ */ jsxs("div", { className: "twc-dt__fgroup", "data-neg": n.negate ? "" : void 0, children: [
+          /* @__PURE__ */ jsxs("div", { className: "twc-dt__fgroup-head", ...fDropProps(path), children: [
+            fDragHandle(path, i, nodes.length),
+            /* @__PURE__ */ jsx("div", { className: "twc-dt__f-logic", children: fConnective(n, path, i, parentConj) }),
+            /* @__PURE__ */ jsxs("span", { className: "twc-dt__fgroup-match", children: [
+              "Match",
+              /* @__PURE__ */ jsx(
+                Select,
+                {
+                  size: "sm",
+                  portal: true,
+                  "aria-label": `How the conditions in group ${i + 1} are combined`,
+                  value: conj,
+                  options: [{ value: "and", label: "all" }, { value: "or", label: "any" }],
+                  onChange: (v) => setNode(path, (x) => ({ ...x, conjunction: v }))
+                }
+              ),
+              "of:"
+            ] }),
+            /* @__PURE__ */ jsx(
+              "button",
+              {
+                type: "button",
+                className: "twc-dt__frm-x",
+                "aria-label": "Duplicate group",
+                title: "Duplicate group",
+                onClick: () => duplicateNode(path),
+                children: /* @__PURE__ */ jsx(Svg, { d: I.copy })
+              }
+            ),
+            /* @__PURE__ */ jsx(
+              "button",
+              {
+                type: "button",
+                className: "twc-dt__frm-x",
+                "aria-label": "Remove group",
+                title: "Remove group",
+                onClick: () => setFilters((arr) => dtRemoveAt(arr, path)),
+                children: /* @__PURE__ */ jsx(Svg, { d: I.x })
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "twc-dt__fgroup-body", children: [
+            renderFilterNodes(n.children, path, conj, seq),
+            /* @__PURE__ */ jsxs(
+              "button",
+              {
+                type: "button",
+                className: "twc-dt__mi twc-dt__fgroup-add",
+                disabled: filterableCols.length === 0,
+                onClick: () => addInGroup(path),
+                children: [
+                  /* @__PURE__ */ jsx(Svg, { d: I.plus }),
+                  " Add condition"
+                ]
+              }
+            )
+          ] })
+        ] }, n.id);
+      }
+      const col = colByField[n.field] || cols[0];
+      const ops = opsFor(filterTypeOf(col));
+      const op = ops.find((o) => o.value === n.op) || ops[0];
+      const first = seq.n++ === 0;
+      return /* @__PURE__ */ jsxs("div", { className: "twc-dt__frow", "data-neg": n.negate ? "" : void 0, ...fDropProps(path), children: [
+        fDragHandle(path, i, nodes.length),
+        /* @__PURE__ */ jsxs("div", { className: "twc-dt__f-logic", children: [
+          fConnective(n, path, i, parentConj),
+          fieldHandle("logic", first)
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "twc-dt__f-col", children: [
+          /* @__PURE__ */ jsx(
+            Select,
+            {
+              size: "sm",
+              portal: true,
+              value: n.field,
+              "aria-label": `Column for condition ${i + 1}`,
+              options: filterableCols.map((c) => ({ value: c.field, label: colLabel(c) })),
+              onChange: (v) => {
+                const nc = colByField[v];
+                setNode(path, (x) => ({ ...x, field: v, op: opsFor(filterTypeOf(nc))[0].value, value: "" }));
+              }
+            }
+          ),
+          fieldHandle("col", first)
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "twc-dt__f-op", children: [
+          /* @__PURE__ */ jsx(
+            Select,
+            {
+              size: "sm",
+              portal: true,
+              value: n.op,
+              "aria-label": `Operator for condition ${i + 1}`,
+              options: ops.map((o) => ({ value: o.value, label: o.label })),
+              onChange: (v) => setNode(path, (x) => {
+                const nextMulti = isMultiOp(v);
+                const wasArr = Array.isArray(x.value);
+                return { ...x, op: v, value: nextMulti ? wasArr ? x.value : [] : wasArr ? "" : x.value };
+              })
+            }
+          ),
+          fieldHandle("op", first)
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "twc-dt__f-val", children: [
+          op.noInput ? null : op.multi ? col.loadValueOptions ? /* @__PURE__ */ jsx(AsyncFilterValue, { col, value: n.value, onChange: (vals) => setNode(path, (x) => ({ ...x, value: vals })) }) : /* @__PURE__ */ jsx(
+            MultiSelect,
+            {
+              portal: true,
+              placeholder: "Any of\u2026",
+              value: Array.isArray(n.value) ? n.value : [],
+              options: optionsForField(n.field),
+              onChange: (vals) => setNode(path, (x) => ({ ...x, value: vals }))
+            }
+          ) : filterTypeOf(col) === "date" ? (
+            /* #602: the calendar escapes this scroll box the same way the Selects do — DatePicker
+            portals to <body> with fixed positioning. `editable` keeps the keyboard path: the
+            trigger is a text input, so a date can be typed. */
+            /* @__PURE__ */ jsx(
+              DatePicker,
+              {
+                size: "sm",
+                editable: true,
+                clearable: true,
+                placeholder: "Pick a date",
+                value: dtIsoToDate(n.value),
+                onChange: (d) => setNode(path, (x) => ({ ...x, value: dtDateToIso(d) }))
+              }
+            )
+          ) : /* @__PURE__ */ jsx(
+            Input,
+            {
+              size: "sm",
+              clearable: true,
+              type: filterTypeOf(col) === "number" ? "number" : "text",
+              placeholder: "Value",
+              value: n.value,
+              onChange: (e) => setNode(path, (x) => ({ ...x, value: e.target.value }))
+            }
+          ),
+          fieldHandle("val", first)
+        ] }),
+        /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            className: "twc-dt__frm-x",
+            "aria-label": `Add an alternative condition on ${colLabel(col)}`,
+            title: "Add an alternative condition on this column",
+            onClick: () => addAlternative(path),
+            children: /* @__PURE__ */ jsx(Svg, { d: I.plus })
+          }
+        ),
+        /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            className: "twc-dt__frm-x",
+            "aria-label": "Duplicate condition",
+            title: "Duplicate condition",
+            onClick: () => duplicateNode(path),
+            children: /* @__PURE__ */ jsx(Svg, { d: I.copy })
+          }
+        ),
+        /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            className: "twc-dt__frm-x",
+            "aria-label": "Remove filter",
+            onClick: () => setFilters((arr) => dtRemoveAt(arr, path)),
+            children: /* @__PURE__ */ jsx(Svg, { d: I.x })
+          }
+        )
+      ] }, n.id);
+    });
     const orderIdxOf = (f) => {
       const i = order.indexOf(f);
       return i === -1 ? 9999 : i;
@@ -13737,7 +14876,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
             children: [
               /* @__PURE__ */ jsx(Svg, { d: I.filter }),
               /* @__PURE__ */ jsx("span", { className: "twc-dt__tlabel", children: "Filters" }),
-              filters.length ? /* @__PURE__ */ jsx("span", { className: "twc-dt__tbadge", children: filters.length }) : null
+              flatClauses.length ? /* @__PURE__ */ jsx("span", { className: "twc-dt__tbadge", children: flatClauses.length }) : null
             ]
           }
         ) : null,
@@ -14077,7 +15216,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
                   })
                 ] }, ri)) : (displayItems ? displayItems.length === 0 : paged.length === 0) ? (
                   // #121: customizable, filter-aware empty state. #122: grid roles on the empty row.
-                  /* @__PURE__ */ jsx("tr", { role: "row", "aria-rowindex": 2, children: /* @__PURE__ */ jsx("td", { className: "twc-dt__td", role: "gridcell", colSpan: totalCols, style: { maxWidth: "none" }, children: /* @__PURE__ */ jsx("div", { className: "twc-dt__empty", children: renderEmpty ? renderEmpty() : emptyMessage ?? (filters.length > 0 || quick.trim() !== "" ? "No rows match your filters" : "No rows") }) }) })
+                  /* @__PURE__ */ jsx("tr", { role: "row", "aria-rowindex": 2, children: /* @__PURE__ */ jsx("td", { className: "twc-dt__td", role: "gridcell", colSpan: totalCols, style: { maxWidth: "none" }, children: /* @__PURE__ */ jsx("div", { className: "twc-dt__empty", children: renderEmpty ? renderEmpty() : emptyMessage ?? (flatClauses.length > 0 || quick.trim() !== "" ? "No rows match your filters" : "No rows") }) }) })
                 ) : displayItems ? (() => {
                   let li = -1;
                   return displayItems.map((item) => item.kind === "group" ? renderGroupRow(item) : renderLeaf(item.row, ++li));
@@ -14685,7 +15824,6 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
                 {
                   size: "sm",
                   portal: true,
-                  matchTriggerWidth: false,
                   value: combineDraft.layout,
                   options: [{ value: "inline", label: "Inline" }, { value: "stack", label: "Stacked" }],
                   onChange: (v) => setCombineDraft((d) => ({ ...d, layout: v }))
@@ -14915,107 +16053,46 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
                 filters.length ? /* @__PURE__ */ jsx("button", { type: "button", className: "twc-dt__link", onClick: () => setFilters([]), children: "Clear all" }) : null
               ] })
             ] }),
-            /* @__PURE__ */ jsx("div", { className: "twc-dt__frows", children: filters.length === 0 ? /* @__PURE__ */ jsx("div", { className: "twc-dt__empty", style: { padding: "16px 12px" }, children: "No filters applied" }) : filters.map((f, i) => {
-              const col = colByField[f.field] || cols[0];
-              const ops = opsFor(filterTypeOf(col));
-              const op = ops.find((o) => o.value === f.op) || ops[0];
-              return /* @__PURE__ */ jsxs("div", { className: "twc-dt__frow", children: [
-                /* @__PURE__ */ jsxs("div", { className: "twc-dt__f-logic", children: [
-                  i === 0 ? /* @__PURE__ */ jsx("span", { className: "twc-dt__f-where", children: "Where" }) : /* @__PURE__ */ jsx(
-                    Select,
-                    {
-                      size: "sm",
-                      portal: true,
-                      "aria-label": `Combine condition ${i + 1} with the one above`,
-                      value: f.logic === "or" || f.logic === "and" ? f.logic : filterLogic,
-                      options: [{ value: "and", label: "And" }, { value: "or", label: "Or" }],
-                      onChange: (v) => setFilters((arr) => arr.map((x) => x.id === f.id ? { ...x, logic: v } : x))
-                    }
-                  ),
-                  fieldHandle("logic", i)
-                ] }),
-                /* @__PURE__ */ jsxs("div", { className: "twc-dt__f-col", children: [
-                  /* @__PURE__ */ jsx(
-                    Select,
-                    {
-                      size: "sm",
-                      portal: true,
-                      value: f.field,
-                      options: filterableCols.map((c) => ({ value: c.field, label: colLabel(c) })),
-                      onChange: (v) => {
-                        const nc = colByField[v];
-                        setFilters((arr) => arr.map((x) => x.id === f.id ? { ...x, field: v, op: opsFor(filterTypeOf(nc))[0].value, value: "" } : x));
-                      }
-                    }
-                  ),
-                  fieldHandle("col", i)
-                ] }),
-                /* @__PURE__ */ jsxs("div", { className: "twc-dt__f-op", children: [
-                  /* @__PURE__ */ jsx(
-                    Select,
-                    {
-                      size: "sm",
-                      portal: true,
-                      value: f.op,
-                      options: ops.map((o) => ({ value: o.value, label: o.label })),
-                      onChange: (v) => setFilters((arr) => arr.map((x) => {
-                        if (x.id !== f.id) return x;
-                        const nextMulti = isMultiOp(v);
-                        const wasArr = Array.isArray(x.value);
-                        return { ...x, op: v, value: nextMulti ? wasArr ? x.value : [] : wasArr ? "" : x.value };
-                      }))
-                    }
-                  ),
-                  fieldHandle("op", i)
-                ] }),
-                /* @__PURE__ */ jsxs("div", { className: "twc-dt__f-val", children: [
-                  op.noInput ? null : op.multi ? col.loadValueOptions ? /* @__PURE__ */ jsx(
-                    AsyncFilterValue,
-                    {
-                      col,
-                      value: f.value,
-                      onChange: (vals) => setFilters((arr) => arr.map((x) => x.id === f.id ? { ...x, value: vals } : x))
-                    }
-                  ) : /* @__PURE__ */ jsx(
-                    MultiSelect,
-                    {
-                      portal: true,
-                      placeholder: "Any of\u2026",
-                      value: Array.isArray(f.value) ? f.value : [],
-                      options: optionsForField(f.field),
-                      onChange: (vals) => setFilters((arr) => arr.map((x) => x.id === f.id ? { ...x, value: vals } : x))
-                    }
-                  ) : /* @__PURE__ */ jsx(
-                    Input,
-                    {
-                      size: "sm",
-                      clearable: true,
-                      type: filterTypeOf(col) === "number" ? "number" : "text",
-                      placeholder: "Value",
-                      value: f.value,
-                      onChange: (e) => setFilters((arr) => arr.map((x) => x.id === f.id ? { ...x, value: e.target.value } : x))
-                    }
-                  ),
-                  fieldHandle("val", i)
-                ] }),
-                /* @__PURE__ */ jsx("button", { type: "button", className: "twc-dt__frm-x", "aria-label": `Add another condition on ${colLabel(col)}`, title: "Add another condition on this column", onClick: () => addFilter(f.field), children: /* @__PURE__ */ jsx(Svg, { d: I.plus }) }),
-                /* @__PURE__ */ jsx("button", { type: "button", className: "twc-dt__frm-x", "aria-label": "Remove filter", onClick: () => setFilters((arr) => arr.filter((x) => x.id !== f.id)), children: /* @__PURE__ */ jsx(Svg, { d: I.x }) })
-              ] }, f.id);
-            }) }),
-            /* @__PURE__ */ jsx("div", { className: "twc-dt__f-add", style: { padding: "6px 4px 2px" }, children: /* @__PURE__ */ jsxs(
-              "button",
-              {
-                type: "button",
-                className: "twc-dt__mi",
-                style: { color: "var(--color-primary-subtle-fg)" },
-                disabled: filterableCols.length === 0,
-                onClick: () => addFilter(filterableCols[0]?.field),
-                children: [
-                  /* @__PURE__ */ jsx(Svg, { d: I.plus, style: { color: "var(--color-primary-subtle-fg)" } }),
-                  " Add filter"
-                ]
-              }
-            ) }),
+            /* @__PURE__ */ jsxs("div", { className: "twc-dt__frows", children: [
+              filters.length === 0 ? null : /* @__PURE__ */ jsxs("p", { className: "twc-dt__fsummary", children: [
+                /* @__PURE__ */ jsx("span", { className: "twc-dt__fsummary-k", children: "Matching rows:" }),
+                " ",
+                /* @__PURE__ */ jsx("strong", { children: dtDescribe(filters, filterLogic, clauseText) })
+              ] }),
+              filters.length === 0 ? /* @__PURE__ */ jsx("div", { className: "twc-dt__empty", style: { padding: "16px 12px" }, children: "No filters applied" }) : renderFilterNodes(filters, [], null, { n: 0 }),
+              /* @__PURE__ */ jsx("span", { "aria-live": "polite", className: "twc-dt__sr", children: fMoveMsg })
+            ] }),
+            /* @__PURE__ */ jsxs("div", { className: "twc-dt__f-add", style: { padding: "6px 4px 2px" }, children: [
+              /* @__PURE__ */ jsxs(
+                "button",
+                {
+                  type: "button",
+                  className: "twc-dt__mi",
+                  style: { color: "var(--color-primary-subtle-fg)" },
+                  disabled: filterableCols.length === 0,
+                  onClick: () => addFilter(filterableCols[0]?.field),
+                  children: [
+                    /* @__PURE__ */ jsx(Svg, { d: I.plus, style: { color: "var(--color-primary-subtle-fg)" } }),
+                    " Add filter"
+                  ]
+                }
+              ),
+              /* @__PURE__ */ jsxs(
+                "button",
+                {
+                  type: "button",
+                  className: "twc-dt__mi",
+                  style: { color: "var(--color-primary-subtle-fg)" },
+                  disabled: filterableCols.length === 0,
+                  title: "Add a bracketed group of conditions",
+                  onClick: addGroup,
+                  children: [
+                    /* @__PURE__ */ jsx(Svg, { d: I.group, style: { color: "var(--color-primary-subtle-fg)" } }),
+                    " Add group"
+                  ]
+                }
+              )
+            ] }),
             resizableFilters ? /* @__PURE__ */ jsx(
               "span",
               {
@@ -15657,562 +16734,6 @@ border: none; background: transparent; color: var(--color-primary-subtle-fg); cu
         ]
       }
     );
-  }
-  var FIELD_CSS3 = `
-.twc-field { display: flex; flex-direction: column; gap: var(--space-1-5); }
-
-.twc-field[data-reserve-footer]:not(:has(> .twc-field__footer, > .twc-field__hint, > .twc-field__error))::after,
-[data-reserve-footer] .twc-field:not(:has(> .twc-field__footer, > .twc-field__hint, > .twc-field__error))::after {
-content: "\\00a0"; font-size: var(--text-xs); user-select: none; }
-.twc-field__label { font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--color-text); display: flex; gap: 4px; align-items: center; }
-.twc-field__req { color: var(--color-danger); }
-.twc-field__hint { font-size: var(--text-xs); color: var(--color-text-muted); }
-.twc-field__error { font-size: var(--text-xs); color: var(--color-danger-subtle-fg); font-weight: var(--font-medium); }
-`;
-  var DATEPICKER_CSS = `
-.twc-dp { position: relative; display: flex; flex-direction: column; gap: var(--space-1-5); }
-.twc-dp__label { font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--color-text); }
-.twc-dp__control {
-display: flex; align-items: center; gap: var(--space-2); --_h: var(--control-h-md); height: var(--_h); padding: 0 var(--space-3);
-background: var(--color-surface); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md);
-cursor: pointer; transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
-}
-.twc-dp__control:hover:not([data-open="true"]) { border-color: var(--color-border-strong); }
-
-.twc-dp__control { --_accent: var(--color-primary); --_ring: var(--ring); }
-.twc-dp__control[data-size="sm"] { --_h: var(--control-h-sm); }
-.twc-dp__control[data-size="lg"] { --_h: var(--control-h-lg); }
-.twc-dp__control[data-tone="success"] { --_accent: var(--color-success); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-success) 32%, transparent); }
-.twc-dp__control[data-tone="warning"] { --_accent: var(--color-warning); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-warning) 32%, transparent); }
-.twc-dp__control[data-tone="danger"]  { --_accent: var(--color-danger);  --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-danger) 32%, transparent); }
-.twc-dp__control[data-tone="info"]    { --_accent: var(--color-info);    --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-info) 32%, transparent); }
-.twc-dp__control[data-tone="neutral"] { --_accent: var(--color-border-strong); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-text) 14%, transparent); }
-.twc-dp__control[data-open="true"] { border-color: var(--_accent); box-shadow: var(--_ring); }
-.twc-dp__control[data-invalid="true"] { border-color: var(--color-danger); }
-.twc-dp__control[data-invalid="true"][data-open="true"] { box-shadow: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-danger) 28%, transparent); }
-.twc-dp__control[data-disabled="true"] { background: var(--color-surface-sunken); opacity: 0.7; cursor: not-allowed; }
-.twc-dp__field { position: relative; display: flex; flex-direction: column; }
-.twc-dp__control[data-has-clear="true"] { padding-inline-end: 34px; }
-.twc-dp__ic { flex: none; color: var(--color-text-subtle); display: inline-flex; }
-.twc-dp__ic svg { width: 17px; height: 17px; }
-.twc-dp__text { flex: 1; font-size: var(--text-sm); color: var(--color-text); }
-.twc-dp__text[data-placeholder="true"] { color: var(--color-text-subtle); }
-.twc-dp__clear { position: absolute; inset-inline-end: 10px; top: 50%; transform: translateY(-50%); display: inline-grid; place-items: center; width: 20px; height: 20px; border: none; background: transparent; color: var(--color-text-subtle); cursor: pointer; border-radius: var(--radius-full); }
-.twc-dp__clear:hover { background: var(--color-surface-sunken); color: var(--color-text); }
-.twc-dp__clear svg { width: 14px; height: 14px; }
-
-.twc-dp__control--editable { cursor: text; gap: 0; padding-inline-end: var(--space-1); }
-.twc-dp__input { flex: 1; min-width: 0; height: 100%; border: none; background: transparent; outline: none; padding: 0;
-font-family: inherit; font-size: var(--text-sm); color: var(--color-text); }
-.twc-dp__input::placeholder { color: var(--color-text-subtle); }
-.twc-dp__input:disabled { cursor: not-allowed; }
-.twc-dp__clear--inline { position: static; transform: none; flex: none; }
-.twc-dp__toggle { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border: none; background: transparent;
-color: var(--color-text-subtle); cursor: pointer; border-radius: var(--radius-md); transition: background-color var(--duration-fast), color var(--duration-fast); }
-.twc-dp__toggle:hover:not(:disabled) { background: var(--color-surface-sunken); color: var(--color-text); }
-.twc-dp__toggle:disabled { cursor: not-allowed; }
-.twc-dp__toggle svg { width: 17px; height: 17px; }
-
-.twc-dp__pop {
-position: fixed; z-index: var(--z-popover); width: 280px;
-background: var(--color-surface-raised); border: var(--border-thin) solid var(--color-border);
-border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: var(--space-3);
-animation: twico-scale-in var(--duration-fast) var(--ease-spring); transform-origin: top;
-}
-.twc-dp__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
-.twc-dp__nav { display: inline-grid; place-items: center; width: 30px; height: 30px; border: none; background: transparent; color: var(--color-text-muted); cursor: pointer; border-radius: var(--radius-md); transition: background-color var(--duration-fast); }
-.twc-dp__nav:hover { background: var(--color-surface-sunken); color: var(--color-text); }
-.twc-dp__nav svg { width: 17px; height: 17px; }
-.twc-dp__title { font-size: var(--text-sm); font-weight: var(--font-bold); color: var(--color-text); border: none; background: transparent; cursor: pointer; padding: 5px 10px; border-radius: var(--radius-md); }
-.twc-dp__title:hover { background: var(--color-surface-sunken); }
-.twc-dp__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
-.twc-dp__dow { text-align: center; font-size: 11px; font-weight: var(--font-bold); color: var(--color-text-subtle); padding: 4px 0; text-transform: uppercase; }
-.twc-dp__day { aspect-ratio: 1; display: grid; place-items: center; border: none; background: transparent; cursor: pointer;
-font-family: inherit; font-size: var(--text-sm); color: var(--color-text); border-radius: var(--radius-md);
-transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
-.twc-dp__day:hover:not(:disabled):not([data-selected="true"]) { background: var(--color-surface-sunken); }
-
-.twc-dp__day[data-outside="true"] { color: var(--color-text-muted); }
-.twc-dp__day[data-today="true"] { font-weight: var(--font-bold); box-shadow: inset 0 0 0 1px var(--color-primary-border); }
-.twc-dp__day[data-selected="true"] { background: var(--color-primary); color: var(--color-primary-fg); font-weight: var(--font-bold); }
-.twc-dp__day:disabled { color: var(--color-text-subtle); opacity: 0.4; cursor: not-allowed; }
-.twc-dp__sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.twc-dp__day:focus-visible { outline: none; box-shadow: var(--ring); }
-.twc-dp__months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-.twc-dp__mo { padding: 10px 0; border: none; background: transparent; cursor: pointer; font-family: inherit; font-size: var(--text-sm); color: var(--color-text); border-radius: var(--radius-md); }
-.twc-dp__mo:hover { background: var(--color-surface-sunken); }
-.twc-dp__mo[data-selected="true"] { background: var(--color-primary); color: var(--color-primary-fg); font-weight: var(--font-bold); }
-.twc-dp__years { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-.twc-dp__yr { padding: 10px 0; border: none; background: transparent; cursor: pointer; font-family: inherit; font-size: var(--text-sm); color: var(--color-text); border-radius: var(--radius-md); }
-.twc-dp__yr:hover:not(:disabled) { background: var(--color-surface-sunken); }
-
-.twc-dp__yr[data-outside="true"] { color: var(--color-text-muted); }
-.twc-dp__yr[data-selected="true"] { background: var(--color-primary); color: var(--color-primary-fg); font-weight: var(--font-bold); }
-.twc-dp__yr:disabled { opacity: 0.4; cursor: not-allowed; }
-[dir="rtl"] .twc-dp__nav svg { transform: scaleX(-1); }
-`;
-  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  var DOW = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
-  var monthNames = (locale) => {
-    const f = new Intl.DateTimeFormat(locale, { month: "long" });
-    return Array.from({ length: 12 }, (_, i) => f.format(new Date(2021, i, 1)));
-  };
-  var monthShortNames = (locale) => {
-    const f = new Intl.DateTimeFormat(locale, { month: "short" });
-    return Array.from({ length: 12 }, (_, i) => f.format(new Date(2021, i, 1)));
-  };
-  var weekdayNames = (locale, weekStartsOn) => {
-    const f = new Intl.DateTimeFormat(locale, { weekday: "short" });
-    return Array.from({ length: 7 }, (_, i) => f.format(new Date(2021, 7, 1 + (i + weekStartsOn) % 7)));
-  };
-  var sameDay = (a, b) => a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-  function DatePicker({
-    label,
-    hint,
-    error,
-    required = false,
-    value,
-    defaultValue = null,
-    placeholder = "Select date",
-    min,
-    max,
-    disabledDate,
-    disabled = false,
-    tone = "primary",
-    size = "md",
-    clearable = true,
-    editable = false,
-    parse,
-    format,
-    locale,
-    weekStartsOn = 0,
-    onChange,
-    id,
-    className = "",
-    reserveFooter = false,
-    ...rest
-  }) {
-    const __twcStyles0 = useScopedStyles("twc-field-styles", FIELD_CSS3);
-    const __twcStyles1 = useScopedStyles("twc-datepicker-styles", DATEPICKER_CSS);
-    const autoId = import_react.default.useId();
-    const fieldId = id || autoId;
-    const descId = `${fieldId}-desc`;
-    const invalid = Boolean(error);
-    const [internal, setInternal] = import_react.default.useState(defaultValue);
-    const selected = value !== void 0 ? value : internal;
-    const [open, setOpen] = import_react.default.useState(false);
-    const [view, setView] = import_react.default.useState(selected || /* @__PURE__ */ new Date());
-    const [mode, setMode] = import_react.default.useState("days");
-    const [focusDate, setFocusDate] = import_react.default.useState(null);
-    const [focusMonth, setFocusMonth] = import_react.default.useState(null);
-    const [focusYear, setFocusYear] = import_react.default.useState(null);
-    const [editText, setEditText] = import_react.default.useState(null);
-    const [coords, setCoords] = import_react.default.useState(null);
-    const wrapRef = import_react.default.useRef(null);
-    const triggerRef = import_react.default.useRef(null);
-    const popRef = import_react.default.useRef(null);
-    const gridRef = import_react.default.useRef(null);
-    const POP_W = 280;
-    const place = import_react.default.useCallback(() => {
-      const el = triggerRef.current;
-      if (!el) return;
-      const r2 = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const below = vh - r2.bottom;
-      const flip = below < 360 && r2.top > below;
-      let left = Math.min(r2.left, window.innerWidth - POP_W - 8);
-      left = Math.max(8, left);
-      setCoords({ left, top: flip ? void 0 : Math.round(r2.bottom + 6), bottom: flip ? Math.round(vh - r2.top + 6) : void 0 });
-    }, []);
-    import_react.default.useEffect(() => {
-      if (!open) return void 0;
-      place();
-      const onMove = () => place();
-      window.addEventListener("scroll", onMove, true);
-      window.addEventListener("resize", onMove);
-      let ro;
-      const rt = triggerRef.current;
-      if (rt && typeof ResizeObserver !== "undefined") {
-        ro = new ResizeObserver(onMove);
-        ro.observe(rt);
-      }
-      return () => {
-        window.removeEventListener("scroll", onMove, true);
-        window.removeEventListener("resize", onMove);
-        ro?.disconnect();
-      };
-    }, [open, place]);
-    import_react.default.useEffect(() => {
-      if (!open) return;
-      setView(selected || /* @__PURE__ */ new Date());
-      setMode("days");
-      setFocusDate(null);
-      const onDown = (e) => {
-        if (wrapRef.current && wrapRef.current.contains(e.target)) return;
-        if (popRef.current && popRef.current.contains(e.target)) return;
-        setOpen(false);
-      };
-      const onKey = (e) => {
-        if (e.key === "Escape") setOpen(false);
-      };
-      document.addEventListener("mousedown", onDown);
-      document.addEventListener("keydown", onKey);
-      return () => {
-        document.removeEventListener("mousedown", onDown);
-        document.removeEventListener("keydown", onKey);
-      };
-    }, [open]);
-    useFocusTrap(popRef, open && !!coords, { initialFocus: () => gridRef.current?.querySelector('[tabindex="0"]') });
-    const months = import_react.default.useMemo(() => locale === void 0 ? MONTHS : monthNames(locale), [locale]);
-    const monthsShort = import_react.default.useMemo(() => locale === void 0 ? MONTHS.map((n) => n.slice(0, 3)) : monthShortNames(locale), [locale]);
-    const dows = import_react.default.useMemo(
-      () => locale === void 0 ? Array.from({ length: 7 }, (_, i) => DOW[(i + weekStartsOn) % 7]) : weekdayNames(locale, weekStartsOn),
-      [locale, weekStartsOn]
-    );
-    const fmt = (d) => {
-      if (!d) return "";
-      if (format) return format(d);
-      return d.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
-    };
-    const pick = (d) => {
-      if (value === void 0) setInternal(d);
-      onChange?.(d);
-      setEditText(null);
-      setOpen(false);
-    };
-    const parseTyped = (s) => {
-      const str = s.trim();
-      if (str === "") return null;
-      if (parse) {
-        const d = parse(str);
-        return d instanceof Date && !Number.isNaN(d.getTime()) ? d : void 0;
-      }
-      const t = Date.parse(str);
-      return Number.isNaN(t) ? void 0 : new Date(t);
-    };
-    const commitText = () => {
-      if (editText == null) return;
-      const parsed = parseTyped(editText);
-      if (parsed === null) {
-        setEditText(null);
-        if (selected) pick(null);
-        return;
-      }
-      if (parsed === void 0 || outOfRange(parsed)) {
-        setEditText(null);
-        return;
-      }
-      pick(parsed);
-    };
-    const y = view.getFullYear(), m = view.getMonth();
-    const decadeStart = Math.floor(y / 10) * 10;
-    const yearCells = Array.from({ length: 12 }, (_, i) => decadeStart - 1 + i);
-    const first = new Date(y, m, 1);
-    const startOffset = (first.getDay() - weekStartsOn + 7) % 7;
-    const gridStart = new Date(y, m, 1 - startOffset);
-    const today = /* @__PURE__ */ new Date();
-    const outOfRange = (d) => min && d < new Date(min.getFullYear(), min.getMonth(), min.getDate()) || max && d > new Date(max.getFullYear(), max.getMonth(), max.getDate()) || Boolean(disabledDate && disabledDate(d));
-    const keyOf = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-    const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-    const addMonths = (d, n) => {
-      const last = new Date(d.getFullYear(), d.getMonth() + n + 1, 0);
-      return new Date(last.getFullYear(), last.getMonth(), Math.min(d.getDate(), last.getDate()));
-    };
-    const cells = Array.from({ length: 42 }, (_, i) => new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i));
-    const tabbableDate = (focusDate && cells.some((c) => sameDay(c, focusDate)) ? focusDate : null) || (selected && cells.some((c) => sameDay(c, selected)) ? selected : null) || (cells.some((c) => sameDay(c, today)) ? today : null) || new Date(y, m, 1);
-    import_react.default.useEffect(() => {
-      if (!open || mode !== "days" || !focusDate) return;
-      gridRef.current?.querySelector(`[data-key="${keyOf(focusDate)}"]`)?.focus();
-    }, [focusDate, open, mode]);
-    import_react.default.useEffect(() => {
-      if (!open || mode !== "months" || focusMonth == null) return;
-      gridRef.current?.querySelector(`[data-mo="${focusMonth}"]`)?.focus();
-    }, [focusMonth, open, mode]);
-    const onMonthsKeyDown = (e) => {
-      const cur = focusMonth == null ? m : focusMonth;
-      let next;
-      if (e.key === "ArrowRight") next = cur + 1;
-      else if (e.key === "ArrowLeft") next = cur - 1;
-      else if (e.key === "ArrowDown") next = cur + 3;
-      else if (e.key === "ArrowUp") next = cur - 3;
-      else if (e.key === "Home") next = 0;
-      else if (e.key === "End") next = 11;
-      else return;
-      e.preventDefault();
-      if (next < 0) {
-        setView(new Date(y - 1, 0, 1));
-        next += 12;
-      } else if (next > 11) {
-        setView(new Date(y + 1, 0, 1));
-        next -= 12;
-      }
-      setFocusMonth(next);
-    };
-    import_react.default.useEffect(() => {
-      if (!open || mode !== "years" || focusYear == null) return;
-      gridRef.current?.querySelector(`[data-yr="${focusYear}"]`)?.focus();
-    }, [focusYear, open, mode]);
-    const onYearsKeyDown = (e) => {
-      const cur = focusYear == null ? y : focusYear;
-      let next;
-      if (e.key === "ArrowRight") next = cur + 1;
-      else if (e.key === "ArrowLeft") next = cur - 1;
-      else if (e.key === "ArrowDown") next = cur + 3;
-      else if (e.key === "ArrowUp") next = cur - 3;
-      else if (e.key === "Home") next = decadeStart;
-      else if (e.key === "End") next = decadeStart + 9;
-      else return;
-      e.preventDefault();
-      setView(new Date(next, m, 1));
-      setFocusYear(next);
-    };
-    const onGridKeyDown = (e) => {
-      const btn = e.target.closest?.("[data-key]");
-      if (!btn) return;
-      const [fy, fm, fd] = btn.getAttribute("data-key").split("-").map(Number);
-      const cur = new Date(fy, fm, fd);
-      let step;
-      if (e.key === "ArrowLeft") step = (d) => addDays(d, -1);
-      else if (e.key === "ArrowRight") step = (d) => addDays(d, 1);
-      else if (e.key === "ArrowUp") step = (d) => addDays(d, -7);
-      else if (e.key === "ArrowDown") step = (d) => addDays(d, 7);
-      else if (e.key === "Home") step = (d) => addDays(d, -((d.getDay() - weekStartsOn + 7) % 7));
-      else if (e.key === "End") step = (d) => addDays(d, 6 - (d.getDay() - weekStartsOn + 7) % 7);
-      else if (e.key === "PageUp") step = (d) => addMonths(d, -1);
-      else if (e.key === "PageDown") step = (d) => addMonths(d, 1);
-      else return;
-      e.preventDefault();
-      let next = step(cur);
-      let guard = 0;
-      while (outOfRange(next) && guard < 366) {
-        next = step(next);
-        guard += 1;
-      }
-      if (outOfRange(next)) return;
-      setFocusDate(next);
-      if (next.getFullYear() !== y || next.getMonth() !== m) setView(new Date(next.getFullYear(), next.getMonth(), 1));
-    };
-    return /* @__PURE__ */ jsxs("div", { className: `twc-dp twc-field ${className}`, ref: wrapRef, ...rest, "data-reserve-footer": reserveFooter || void 0, children: [
-      __twcStyles0,
-      __twcStyles1,
-      label ? /* @__PURE__ */ jsxs("label", { className: "twc-field__label", id: `${fieldId}-label`, children: [
-        label,
-        required ? /* @__PURE__ */ jsx("span", { className: "twc-field__req", children: "*" }) : null
-      ] }) : null,
-      /* @__PURE__ */ jsx("div", { className: "twc-dp__field", children: editable ? (
-        // #105: typed entry — the trigger is a real text input with a trailing
-        // calendar toggle button; typing commits via `parse` on Enter/blur.
-        /* @__PURE__ */ jsxs(
-          "div",
-          {
-            className: "twc-dp__control twc-dp__control--editable",
-            "data-open": open || void 0,
-            "data-disabled": disabled || void 0,
-            "data-tone": tone,
-            "data-invalid": invalid || void 0,
-            "data-size": size,
-            children: [
-              /* @__PURE__ */ jsx(
-                "input",
-                {
-                  ref: triggerRef,
-                  className: "twc-dp__input",
-                  id: fieldId,
-                  type: "text",
-                  inputMode: "numeric",
-                  autoComplete: "off",
-                  disabled,
-                  placeholder,
-                  value: editText != null ? editText : selected ? fmt(selected) : "",
-                  "aria-haspopup": "dialog",
-                  "aria-expanded": open,
-                  "aria-labelledby": label ? `${fieldId}-label` : void 0,
-                  "aria-invalid": invalid || void 0,
-                  "aria-describedby": error || hint ? descId : void 0,
-                  onChange: (e) => setEditText(e.target.value),
-                  onKeyDown: (e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      commitText();
-                    } else if (e.key === "ArrowDown" && (e.altKey || !open)) {
-                      e.preventDefault();
-                      setOpen(true);
-                    } else if (e.key === "Escape" && open) setOpen(false);
-                  },
-                  onBlur: (e) => {
-                    if (popRef.current && popRef.current.contains(e.relatedTarget)) return;
-                    commitText();
-                  }
-                }
-              ),
-              clearable && selected && !disabled ? /* @__PURE__ */ jsx(
-                "button",
-                {
-                  type: "button",
-                  className: "twc-dp__clear twc-dp__clear--inline",
-                  "aria-label": "Clear",
-                  tabIndex: -1,
-                  onMouseDown: (e) => e.preventDefault(),
-                  onClick: () => pick(null),
-                  children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "M18 6 6 18M6 6l12 12" }) })
-                }
-              ) : null,
-              /* @__PURE__ */ jsx(
-                "button",
-                {
-                  type: "button",
-                  className: "twc-dp__toggle",
-                  "aria-label": "Open calendar",
-                  tabIndex: -1,
-                  disabled,
-                  onClick: () => !disabled && setOpen((o) => !o),
-                  children: /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", children: [
-                    /* @__PURE__ */ jsx("rect", { x: "3", y: "4", width: "18", height: "18", rx: "2" }),
-                    /* @__PURE__ */ jsx("path", { d: "M16 2v4M8 2v4M3 10h18" })
-                  ] })
-                }
-              )
-            ]
-          }
-        )
-      ) : /* @__PURE__ */ jsxs(Fragment, { children: [
-        /* @__PURE__ */ jsxs(
-          "div",
-          {
-            ref: triggerRef,
-            className: "twc-dp__control",
-            id: fieldId,
-            "data-open": open || void 0,
-            "data-disabled": disabled || void 0,
-            "data-size": size,
-            "data-tone": tone,
-            "data-has-clear": clearable && selected && !disabled ? "true" : void 0,
-            "data-invalid": invalid || void 0,
-            role: "button",
-            tabIndex: disabled ? -1 : 0,
-            "aria-haspopup": "dialog",
-            "aria-expanded": open,
-            "aria-disabled": disabled || void 0,
-            "aria-labelledby": label ? `${fieldId}-label` : void 0,
-            "aria-invalid": invalid || void 0,
-            "aria-describedby": error || hint ? descId : void 0,
-            onClick: () => !disabled && setOpen((o) => !o),
-            onKeyDown: (e) => {
-              if ((e.key === "Enter" || e.key === " ") && !disabled) {
-                e.preventDefault();
-                setOpen((o) => !o);
-              }
-            },
-            children: [
-              /* @__PURE__ */ jsx("span", { className: "twc-dp__ic", "aria-hidden": "true", children: /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", children: [
-                /* @__PURE__ */ jsx("rect", { x: "3", y: "4", width: "18", height: "18", rx: "2" }),
-                /* @__PURE__ */ jsx("path", { d: "M16 2v4M8 2v4M3 10h18" })
-              ] }) }),
-              /* @__PURE__ */ jsx("span", { className: "twc-dp__text", "data-placeholder": !selected || void 0, children: selected ? fmt(selected) : placeholder })
-            ]
-          }
-        ),
-        clearable && selected && !disabled ? /* @__PURE__ */ jsx("button", { type: "button", className: "twc-dp__clear", "aria-label": "Clear", onClick: (e) => {
-          e.stopPropagation();
-          pick(null);
-        }, children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "M18 6 6 18M6 6l12 12" }) }) }) : null
-      ] }) }),
-      open && coords ? (0, import_react_dom.createPortal)(
-        /* @__PURE__ */ jsxs(
-          "div",
-          {
-            className: "twc-dp__pop",
-            ref: popRef,
-            role: "dialog",
-            "aria-modal": "true",
-            "aria-label": "Choose date",
-            style: { position: "fixed", left: coords.left, right: "auto", top: coords.top, bottom: coords.bottom, zIndex: "var(--z-floating)" },
-            children: [
-              /* @__PURE__ */ jsxs("div", { className: "twc-dp__head", children: [
-                /* @__PURE__ */ jsx("button", { type: "button", className: "twc-dp__nav", "aria-label": mode === "years" ? "Previous decade" : mode === "months" ? "Previous year" : "Previous month", onClick: () => setView(mode === "years" ? new Date(y - 10, m, 1) : mode === "months" ? new Date(y - 1, m, 1) : new Date(y, m - 1, 1)), children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "m15 18-6-6 6-6" }) }) }),
-                /* @__PURE__ */ jsx("button", { type: "button", className: "twc-dp__title", onClick: () => {
-                  if (mode === "days") {
-                    setFocusMonth(m);
-                    setMode("months");
-                  } else if (mode === "months") {
-                    setFocusYear(y);
-                    setMode("years");
-                  } else setMode("days");
-                }, children: mode === "days" ? `${months[m]} ${y}` : mode === "months" ? y : `${decadeStart}\u2013${decadeStart + 9}` }),
-                /* @__PURE__ */ jsx("span", { className: "twc-dp__sr", "aria-live": "polite", children: mode === "days" ? `${months[m]} ${y}` : mode === "months" ? y : `${decadeStart}\u2013${decadeStart + 9}` }),
-                /* @__PURE__ */ jsx("button", { type: "button", className: "twc-dp__nav", "aria-label": mode === "years" ? "Next decade" : mode === "months" ? "Next year" : "Next month", onClick: () => setView(mode === "years" ? new Date(y + 10, m, 1) : mode === "months" ? new Date(y + 1, m, 1) : new Date(y, m + 1, 1)), children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "m9 18 6-6-6-6" }) }) })
-              ] }),
-              mode === "days" ? /* @__PURE__ */ jsxs("div", { className: "twc-dp__grid", ref: gridRef, onKeyDown: onGridKeyDown, children: [
-                dows.map((d, i) => /* @__PURE__ */ jsx("div", { className: "twc-dp__dow", children: d }, i)),
-                cells.map((d, i) => {
-                  const outside = d.getMonth() !== m;
-                  return /* @__PURE__ */ jsx(
-                    "button",
-                    {
-                      type: "button",
-                      className: "twc-dp__day",
-                      disabled: outOfRange(d),
-                      "data-outside": outside || void 0,
-                      "data-today": sameDay(d, today) || void 0,
-                      "data-selected": sameDay(d, selected) || void 0,
-                      "data-key": keyOf(d),
-                      tabIndex: sameDay(d, tabbableDate) ? 0 : -1,
-                      "aria-pressed": !!sameDay(d, selected),
-                      "aria-current": sameDay(d, today) ? "date" : void 0,
-                      "aria-label": locale === void 0 ? d.toDateString() : d.toLocaleDateString(locale, { weekday: "long", year: "numeric", month: "long", day: "numeric" }),
-                      onClick: () => pick(d),
-                      children: d.getDate()
-                    },
-                    i
-                  );
-                })
-              ] }) : mode === "months" ? /* @__PURE__ */ jsx("div", { className: "twc-dp__months", ref: gridRef, onKeyDown: onMonthsKeyDown, role: "grid", children: monthsShort.map((name, i) => /* @__PURE__ */ jsx(
-                "button",
-                {
-                  type: "button",
-                  className: "twc-dp__mo",
-                  role: "gridcell",
-                  "data-mo": i,
-                  tabIndex: i === (focusMonth ?? m) ? 0 : -1,
-                  "data-selected": selected && selected.getFullYear() === y && selected.getMonth() === i || void 0,
-                  onClick: () => {
-                    setView(new Date(y, i, 1));
-                    setMode("days");
-                  },
-                  children: name
-                },
-                i
-              )) }) : /* @__PURE__ */ jsx("div", { className: "twc-dp__years", ref: gridRef, onKeyDown: onYearsKeyDown, role: "grid", children: yearCells.map((yr) => {
-                const outside = yr < decadeStart || yr > decadeStart + 9;
-                const disabled2 = min && yr < min.getFullYear() || max && yr > max.getFullYear();
-                return /* @__PURE__ */ jsx(
-                  "button",
-                  {
-                    type: "button",
-                    className: "twc-dp__yr",
-                    role: "gridcell",
-                    "data-yr": yr,
-                    "data-outside": outside || void 0,
-                    disabled: disabled2,
-                    "data-selected": selected && selected.getFullYear() === yr || void 0,
-                    tabIndex: yr === (focusYear ?? y) ? 0 : -1,
-                    onClick: () => {
-                      setView(new Date(yr, m, 1));
-                      setFocusMonth(m);
-                      setMode("months");
-                    },
-                    children: yr
-                  },
-                  yr
-                );
-              }) })
-            ]
-          }
-        ),
-        document.body
-      ) : null,
-      error ? /* @__PURE__ */ jsx("span", { id: descId, className: "twc-field__error", children: error }) : hint ? /* @__PURE__ */ jsx("span", { id: descId, className: "twc-field__hint", children: hint }) : null
-    ] });
   }
   var FIELD_CSS4 = `
 .twc-field { display: flex; flex-direction: column; gap: var(--space-1-5); }
@@ -20501,14 +21022,7 @@ animation: twico-shimmer 1.4s infinite; }
       if (!sortable || !sort.field) return dataRows;
       const col = cols.find((c) => c.field === sort.field);
       if (!col) return dataRows;
-      const sorted = [...dataRows].sort((a, b) => {
-        const av = a[sort.field], bv = b[sort.field];
-        if (av == null) return 1;
-        if (bv == null) return -1;
-        if (typeof av === "number" && typeof bv === "number") return av - bv;
-        return String(av).localeCompare(String(bv));
-      });
-      return sort.dir === "desc" ? sorted.reverse() : sorted;
+      return [...dataRows].sort(makeRowComparator(col, sort.dir, (r2) => r2[sort.field], { runtimeNumeric: true }));
     }, [dataRows, cols, sort, sortable]);
     function toggleSort(field) {
       const next = sort.field === field ? { field, dir: sort.dir === "asc" ? "desc" : "asc" } : { field, dir: "asc" };

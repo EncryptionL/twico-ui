@@ -1255,7 +1255,7 @@ Props:
 - `portal` — `boolean` · default `false` — Renders the dropdown in a body portal so it is never clipped, auto-flipping when near the viewport bottom.
 - `minWidth` — `number` · default `0` — Sets the minimum popover width in pixels when portaled, ensuring the menu stays at least this wide.
 - `clearable` — `boolean` · default `false` — Show a clear (×) affix when a value is selected; Delete/Backspace on the closed trigger also clears. Emits onChange(null).
-- `matchTriggerWidth` — `boolean` · default `true` — Pin the popover to the trigger's width. Set false to size it to the widest option (clamped to the viewport).
+- `matchTriggerWidth` — `boolean` · default `true` — Popover is at least the trigger's width and grows to the widest option; false sizes it to content alone, which may be narrower.
 - `loading` — `boolean` · default `false` — Show a loading row instead of the option list / empty state (e.g. while fetching options).
 - `emptyText` — `string` · default `"No results found"` — Text shown when no options match.
 - `name` — `string` — Name for a hidden form field so the selected value participates in native form submission.

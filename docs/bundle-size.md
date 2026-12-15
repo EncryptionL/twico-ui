@@ -14,13 +14,26 @@ brotli'd**, which is what a consumer's network actually pays:
 
 | entry | limit | today |
 | --- | --- | --- |
-| ESM, full barrel (`dist/index.mjs`) | **126 kB** | 119.68 kB |
-| `{ Button }`, tree-shaken | 4.5 kB | 3.10 kB |
-| `{ Card }`, tree-shaken | 3.6 kB | 3.08 kB |
+| ESM, full barrel (`dist/index.mjs`) | **128 kB** | 126.43 kB |
+| `{ Button }`, tree-shaken | 4.5 kB | 3.17 kB |
+| `{ Card }`, tree-shaken | 3.6 kB | 3.15 kB |
 
 The full-barrel limit was **140 kB** and sat at 139.84 kB — 0.16 kB spare, so any CSS addition failed
-CI. It is now 126 kB: ~6 kB of room for real additions, and tight enough that the 20 kB described
-below **fails the build if it ever creeps back**.
+CI. It was cut to 126 kB after the saving below: ~6 kB of room for real additions, and tight enough
+that the 20 kB described below **fails the build if it ever creeps back**.
+
+**Raised to 128 kB in 1.60.0.** That ~6 kB of room had been spent by real additions across 1.37–1.59,
+and the 1.60 filter work (the recursive condition builder and its engines, the `date` filter type,
+the shared column comparator) cost **2.64 kB** brotli'd — 123.79 kB → 126.43 kB — which took it 428 B
+over. The number to keep in view is that the budget exists to catch the 20 kB CSS-comment regression
+creeping back, not to block feature work: at 128 kB a return of those comments still fails by ~12 kB.
+Measure before raising it — `git worktree add <tmp> v<last>` then `npm run build && npm run size`
+gives the honest delta for the release, which is what belongs in a commit message.
+
+One cost worth naming because `size-limit` does **not** measure it: `Datatable` now imports
+`DatePicker` (the #602 `date` filter value input), so a consumer importing `{ Datatable }` alone pulls
+`DatePicker` + `Calendar` with it. The full barrel already contained both, so the table above is
+unchanged; there is no per-component entry for `Datatable` to catch it.
 
 ---
 

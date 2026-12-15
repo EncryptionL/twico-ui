@@ -346,9 +346,9 @@
   (typed on `DatatableState`, sanitized on restore — unknown fields dropped, target normalized to index 0,
   entries need ≥1 source). No recursion when a target lists its own field: `srcCols` resolve against the
   pre-resolution `byField` snapshot (built before the loop reassigns `out[i]`). Editor styled with
-  `.twc-dt__combine-hint`/`-opts`/`-opt`/`-foot`/`-apply` (plain DT_CSS literals); the Layout `Select` uses
-  `matchTriggerWidth={false}` so its "Inline"/"Stacked" options size to content instead of clipping to the
-  narrow trigger.
+  `.twc-dt__combine-hint`/`-opts`/`-opt`/`-foot`/`-apply` (plain DT_CSS literals). The Layout `Select` used to
+  need `matchTriggerWidth={false}` so its "Inline"/"Stacked" options sized to content instead of clipping to
+  the narrow trigger; the menu-width floor made that the default for every portaled option list, so the prop was dropped here.
 
   **Source hiding + stack wrapping are DERIVED, not stored** (adversarial-review hardening): `combineSources`
   (all runtime combine sources) and `stackCombineTargets` (declarative + runtime stack combines) feed
@@ -1075,3 +1075,63 @@ Three of those failed first, and only one was the implementation:
    dragging — otherwise a silent miss reads as "the feature does not work".
 3. **`textContent` concatenates with no separator.** CardGrid's footer "1–8 of 12" runs straight into
    the per-page selector's "12", so the total read as `1212`. Read the element, not the subtree.
+
+---
+
+## The filter condition tree (#598, #599, #600, #601) + filter types (#602, #603) + sort (#604)
+
+Tests: [`tests/issues-598-601.test.jsx`](../../tests/issues-598-601.test.jsx) — 40;
+[`tests/issues-602-603-604.test.jsx`](../../tests/issues-602-603-604.test.jsx) — 24;
+`tests/datatable-filter-logic.test.jsx` rewritten where #599/#600 changed the panel contract.
+
+### Injection-tested, and it earned its keep
+
+Every fix was reverted one at a time and the suite re-run: **16 of 16 injections caught**. Two of
+those sixteen were only caught after the check itself was fixed, and both are worth recording.
+
+**A test that passes under the broken code is not coverage.** The first null-hazard test —
+"`except name contains alpha` keeps rows with no name" — passes under a **plain `!`** too, because
+`testFilter` reads a missing cell as `""` and answers false. The rule only bites where the un-negated
+predicate *matches* an empty cell, which on the string path it never does. The discriminating case is
+**numeric**: `Number("")` and `Number(null)` are `0`, so a blank cell matches `< 5`, and a plain `!`
+drops every row whose quantity has not been entered from "except quantity under 5".
+
+Chasing that down also found the rule was **wrong** in one direction: an `isAnyOf` list that
+explicitly names the empty value is a request to *exclude* blanks, and "a missing cell always
+survives negation" kept them. That is now an exception, with its own test. Neither the rule's error
+nor its untested half was visible from reading the diff.
+
+**The move-index no-op.** `dtMoveNode` decremented the destination index for a downward move — the
+obvious-looking correction after a removal — which makes "move down one" land the node back where it
+started. A jsdom test caught it, but only because the test moved *down*; the first draft only moved
+up.
+
+### jsdom limits, and the real-browser pass
+
+Native HTML drag-and-drop does not work in jsdom (`dataTransfer` is not implemented), so the drag
+path is covered **only** in the browser harness. The keyboard path (<kbd>↑</kbd>/<kbd>↓</kbd> on the
+handle) is the one jsdom drives, and it shares `moveNode` with the drag, so the semantics — positional
+connectives, the landing announcement — are tested there. What jsdom cannot see is whether the handle
+is draggable at all.
+
+`.work/probe598/` (gitignored) serves a four-column grid, seeded through `?seed=`, against `dist/`:
+**18 of 19 assertions passed, zero page errors.** The one failure was the harness not copying
+`styles/fonts/`, confirmed by logging the failed request URLs rather than trusting the console-error
+count — a 404 for a webfont reads identically to a real error in a `console` listener.
+
+| | |
+| --- | --- |
+| #598 | the summary reads `(Name contains "alpha") or (Name contains "bravo" and Type equals "gold")` for the flat seed and `(... or ...) and ...` for the grouped one; the grouped result is 2 rows where the flat one is 3 |
+| #599 | `+` on a lone clause produces a bracket (not an appended row), the group is `or`, the **empty** alternative does not widen to every row, and filling it gives the union |
+| #600 | the top-level connective offers `And · Or · Except · Or not` |
+| #601 | <kbd>↑</kbd> on the third handle moves the clause and leaves `[null, "or", "and"]` exactly where it was |
+| #602 | the date column seeds on `after`, narrows to 3 rows, and its value control is `twc-dp__input` — a real DatePicker, not a text box |
+
+### Still uncovered
+
+- **Cross-level drag** (a row out of one bracket into another) works by construction — every row has
+  a tree path and a drop resolves against it — but is asserted nowhere. Needs a browser drag.
+- **No "wrap these two rows in a bracket" gesture.** The routes to a group are **Add group** and the
+  per-row `+`. Converting an existing flat condition means using those plus duplicate and reorder.
+- **`isAnyOf` with a blank option** is only reachable from host code, not the panel, since
+  `optionsForField` derives from row values.

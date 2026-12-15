@@ -68,6 +68,20 @@ export interface TableColumn<T = any> {
   width?: string;
   /** Disable sorting for this column when the table is sortable. */
   sortable?: boolean;
+  /** #604: value ordering, decoupled from rendering — `"date"` parses ISO, `MM/DD/YYYY` and
+   *  unpadded `M/D/YYYY` and compares by calendar day, so a date held as text stops sorting by
+   *  month. Shared verbatim with `Datatable`; see `DatatableColumn.sortType`.
+   *
+   *  With neither this nor `type` set, two runtime numbers are still subtracted rather than
+   *  compared as text, which is what `<Table>` has always done. @default type */
+  sortType?: "string" | "number" | "date";
+  /** #604: order this column with your own comparator; wins over `sortType`. Ascending-normalised —
+   *  return `< 0` when `a` comes first and never read the direction, which the table applies itself.
+   *  `null`/`undefined` never reach it: they sort last in both directions. */
+  sortComparator?: (a: any, b: any, rowA: T, rowB: T) => number;
+  /** Numeric columns subtract rather than collate. Mirrors `DatatableColumn.type` for the sort
+   *  path, so columns move between the two components without changing order. */
+  type?: "number" | string;
   /** Custom cell renderer: (value, row, index). */
   renderCell?: (value: any, row: T, index: number) => React.ReactNode;
 }

@@ -10967,7 +10967,7 @@ export const components = [
         "type": "boolean",
         "required": false,
         "default": "true",
-        "description": "Pin the popover to the trigger's width. Set false to size it to the widest option (clamped to the viewport)."
+        "description": "Popover is at least the trigger's width and grows to the widest option; false sizes it to content alone, which may be narrower."
       },
       {
         "prop": "loading",
