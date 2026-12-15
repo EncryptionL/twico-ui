@@ -258,6 +258,58 @@ mounted later. `MultiSelect` uses the same hook: its input is a `role="combobox"
 placeholder that blanks as soon as a chip exists, and its chip remove-buttons precede the input, so a wrapping
 `<label>` genuinely labels a chip rather than the combobox.
 
+## Menu width is a FLOOR on the trigger, never a cap
+
+A portaled option list (`Select`, `MultiSelect`, `Combobox`) used to be pinned to its trigger's
+**exact** width — `width: Math.max(r.width, minWidth)`. That reads as "the menu lines up with the
+trigger", but it quietly gives the menu *less* usable width than the trigger has: an option row adds a
+check column and wider padding than the trigger's value box, costing roughly **18px**. So the menu that
+exists to let you read the options could not render text the trigger displayed in full.
+
+Measured in a real browser on the Datatable filter panel, with the menus open:
+
+| menu | trigger | label needed | label had | result |
+| --- | --- | --- | --- | --- |
+| connective (`Where` / `Where not`) | 84px | 42px / 65px | 24px / 50px | `Wher…`, `Where n…` |
+| group match (`all` / `any`) | 78px | 23px | 18px | `a…` |
+| join (`And` / `Or` / `Except` / `Or not`) | 84px | 26px | 24px | `An…` |
+
+An 84px menu that cannot spell "Where" is not a sizing choice, so the trigger width is now a **floor**:
+`{ width: "auto", minWidth: max(trigger, minWidth), maxWidth: <viewport clamp> }`. A menu whose content
+fits still renders at exactly the trigger width (the floor wins), so only the menus that *were* clipping
+change — measured again after the fix, 84→102, 78→83, 84→86, and the ones that already fit (118, 130)
+did not move. This is also what MUI's `Select` does: its default `autoWidth={false}` sets the menu's
+**minimum** width from the trigger rather than pinning it.
+
+`MultiSelect` and `Combobox` had the same bug with **no escape hatch at all** — no `matchTriggerWidth`
+prop — so they were fixed the same way rather than given a new prop.
+
+### `matchTriggerWidth={false}` now means what its docs always said
+
+Its documented behaviour was "size it to the widest option (clamped to the viewport)", but the
+implementation also kept an undocumented `minWidth: trigger` floor — which, once `true` floors too,
+would have made the prop a no-op. `false` now drops the floor and sizes the popover to its content
+alone, which may leave it **narrower** than the trigger. Nobody who set it to avoid clipping is
+affected: both modes clip nothing. Its one in-repo use (the Datatable combine editor's Layout select,
+added for exactly this clipping) was removed — the default now does the job.
+
+### The trap this opens: a search row will inflate the menu
+
+A bare `<input>` has an intrinsic width around 160px, so the moment the popover is `width: auto` the
+**search row**, not the options, decides how wide it gets. The Datatable operator menu went 130px →
+208px while its widest label ("is not empty") needed nothing extra. The fix is `width: 0` alongside
+`flex: 1` on `.twc-pop__search input`: its max-content contribution drops to nothing while it still
+stretches to fill. Reach for the same trick before putting any other intrinsically-sized element in a
+popover that sizes to content.
+
+### Verifying this
+
+jsdom performs no layout and applies no scoped stylesheet, so it cannot catch any of it — the unit
+tests in `tests/dropdown-menu-width.test.jsx` assert the *style contract* (`width: auto` + a trigger
+`minWidth` + a `maxWidth` clamp) and the CSS rule, and a real browser is what proves the pixels. The
+measurement loop: open each menu, then compare `scrollWidth` with `clientWidth` on every
+`.twc-opt__label` — they differ exactly when the text is ellipsised.
+
 ## Tests
 
 - `tests/useFocusTrap.test.jsx` — focus-in, restore (and `restoreFocus:false`), and

@@ -41,11 +41,16 @@ describe("Portaled dropdown tracks trigger resize", () => {
       const trigger = screen.getByRole("combobox");
       act(() => trigger.focus());
       act(() => trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })));
-      expect(document.querySelector(".twc-pop").style.width).toBe("150px"); // matched the trigger
+      // The trigger width is now the menu's FLOOR, not an exact width: a menu pinned to the trigger's
+      // exact width has less room for a label than the trigger does (an option row adds a check column
+      // and wider padding), so it ellipsised text the trigger displayed in full. The re-tracking
+      // contract this test exists for is unchanged - it is the floor that re-tracks.
+      expect(document.querySelector(".twc-pop").style.minWidth).toBe("150px"); // floored at the trigger
+      expect(document.querySelector(".twc-pop").style.width).toBe("auto");     // ...and free to grow
 
       triggerW = 300; // widen the trigger, then fire the observer (no window event would)
       act(() => roCb([]));
-      expect(document.querySelector(".twc-pop").style.width).toBe("300px"); // menu re-tracked it
+      expect(document.querySelector(".twc-pop").style.minWidth).toBe("300px"); // menu re-tracked it
     });
   });
 });

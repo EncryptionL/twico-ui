@@ -72,7 +72,11 @@ export interface SelectProps extends Omit<React.HTMLAttributes<HTMLButtonElement
   portal?: boolean;
   /** Minimum popover width in px when portaled (useful when the trigger is narrow). @default 0 */
   minWidth?: number;
-  /** Pin the popover to the trigger's width. Set false to size it to the widest option (clamped to the viewport). @default true */
+  /** Treat the trigger's width as the popover's MINIMUM width: it grows to fit the widest option and is
+   *  clamped to the viewport, so a label is never ellipsised in the menu that exists to let you read it
+   *  (an exactly-pinned menu has less room for a label than the trigger, because an option row adds
+   *  a check column and wider padding). Set false to drop that floor and size the popover to its content
+   *  alone, which may leave it NARROWER than the trigger. @default true */
   matchTriggerWidth?: boolean;
   /** Show a loading row instead of the option list / empty state (e.g. while fetching options). @default false */
   loading?: boolean;

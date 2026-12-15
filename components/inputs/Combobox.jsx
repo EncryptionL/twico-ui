@@ -201,7 +201,11 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
     const vh = window.innerHeight;
     const below = vh - r.bottom;
     const flip = placement === "top" || (below < 260 && r.top > below);
-    setCoords({ left: r.left, width: Math.max(r.width, minWidth),
+    // Menu width is a FLOOR, not an exact cap - see Select. An option row's check column and padding leave the
+    // menu less room for a label than the trigger has, so an exactly-matched menu ellipsised text the
+    // trigger itself displayed in full.
+    setCoords({ left: r.left, width: "auto", minWidth: Math.max(r.width, minWidth),
+      maxWidth: Math.max(160, window.innerWidth - r.left - 8),
       top: flip ? undefined : Math.round(r.bottom + 6),
       bottom: flip ? Math.round(vh - r.top + 6) : undefined, flip });
   }, [placement, minWidth]);
@@ -396,7 +400,7 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
       popEl = RD.createPortal(
         <div className="twc-pop twc-pop--portal" ref={popRef}
           data-placement={coords.flip ? "top" : "bottom"}
-          style={{ position: "fixed", left: coords.left, top: coords.top, bottom: coords.bottom, width: coords.width, right: "auto", zIndex: "var(--z-floating)" }}>
+          style={{ position: "fixed", left: coords.left, top: coords.top, bottom: coords.bottom, width: coords.width, minWidth: coords.minWidth, maxWidth: coords.maxWidth, right: "auto", zIndex: "var(--z-floating)" }}>
           {popInner}
         </div>, document.body);
     } else if (!portal) {

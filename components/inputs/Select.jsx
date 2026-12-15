@@ -68,7 +68,7 @@ const SELECT_CSS = `
 .twc-pop[data-placement="top"] { top: auto; bottom: calc(100% + 6px); transform-origin: bottom; }
 .twc-pop__search { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-bottom: var(--border-thin) solid var(--color-divider); }
 .twc-pop__search svg { width: 15px; height: 15px; color: var(--color-text-subtle); flex: none; }
-.twc-pop__search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: inherit; font-size: var(--text-sm); color: var(--color-text); -webkit-appearance: none; appearance: none; border-radius: 0; box-shadow: none; padding: 2px 0; }
+.twc-pop__search input { flex: 1; width: 0; min-width: 0; border: none; outline: none; background: transparent; font-family: inherit; font-size: var(--text-sm); color: var(--color-text); -webkit-appearance: none; appearance: none; border-radius: 0; box-shadow: none; padding: 2px 0; }
 .twc-pop__search input:focus, .twc-pop__search input:focus-visible { outline: none; box-shadow: none; border: none; }
 .twc-pop__search input::placeholder { color: var(--color-text-subtle); }
 .twc-pop__list { max-height: 260px; overflow-y: auto; padding: var(--space-1-5); }
@@ -223,11 +223,17 @@ export const Select = /*#__PURE__*/ React.forwardRef(function Select({
     const vh = window.innerHeight;
     const below = vh - r.bottom;
     const flip = placement === "top" || (below < 260 && r.top > below);
-    // #47: match the trigger width by default; otherwise size to content (min = trigger),
-    // clamped to the viewport so long options are readable instead of truncated.
+    // #47 + menu-width floor: the trigger width is a FLOOR on the menu, never an exact cap. An option row carries more
+    // horizontal chrome than the trigger does - a check column and wider padding - so a menu pinned to the
+    // trigger's EXACT width has ~18px less room for the label than the trigger itself. Text that rendered
+    // fine in the trigger was then ellipsised in the menu that exists to let you read it: an 84px menu
+    // could not spell "Where", a 78px one turned "any" into "a...". Floor it and let it grow to the widest
+    // option, clamped to the viewport. MUI's Select does the same - autoWidth={false}, its default, sets
+    // the menu's MIN width from the trigger rather than pinning it.
+    const clamp = Math.max(160, window.innerWidth - r.left - 8);
     const widthStyle = matchTriggerWidth
-      ? { width: Math.max(r.width, minWidth) }
-      : { width: "auto", minWidth: Math.max(r.width, minWidth), maxWidth: Math.max(160, window.innerWidth - r.left - 8) };
+      ? { width: "auto", minWidth: Math.max(r.width, minWidth), maxWidth: clamp }
+      : { width: "auto", minWidth, maxWidth: clamp };
     setCoords({ left: r.left, ...widthStyle,
       top: flip ? undefined : Math.round(r.bottom + 6),
       bottom: flip ? Math.round(vh - r.top + 6) : undefined, flip });
