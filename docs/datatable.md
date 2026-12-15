@@ -1768,7 +1768,7 @@ Cross-level drag works (every row has a tree path, and a drop resolves against i
 per-row `+`, which produces one. Converting an existing flat condition means using those plus
 duplicate and reorder.
 
-#### Two follow-ups from the first session with the panel
+#### Three follow-ups from the first session with the panel
 
 Both defects were introduced by the work above, and both only showed up once somebody built a real
 condition with it.
@@ -1795,6 +1795,34 @@ widest label (#330 on top of #289's measurer), and that measurer was handed the 
 and `"Or not"`, every one wider than the field's 84px floor, and nothing updated the measurement. The
 field therefore sat at its floor and ellipsised its own trigger: a `Select` too narrow to spell the
 option it had selected. The set is now `ALL_LOGIC_LABELS`, measured like `ALL_OP_LABELS` beside it.
+
+**One plain filter wrapped its own actions onto a second line.** Nothing touched, one condition added,
+and `+` / duplicate / `×` sat *below* the row instead of at its right. The row had quietly grown ~94px
+that no one budgeted for — a drag handle (18px) and a duplicate action (30px + a gap) from #601, and a
+connective field now auto-fitting `"Where not"` rather than `"And"` (84 → 118) — while the panel default
+stayed at the 620px chosen for the row as it was before any of that. Measured in a browser, the row
+needs **664px** and gets 606px.
+
+Two things were wrong, not one:
+
+- The **default panel width** was stale. It is now 700px; wrapping stops at 680px, so that leaves a
+  little headroom. `DT_FILTER_PANEL_W` (the JS mirror feeding the resize grip's `aria-valuetext` and the
+  open-position clamp) and the header comment quoting the rule both had to move with it — its comment
+  has always said "Edit together", and now a test enforces it, having caught the two 80px apart.
+- The **column auto-fit budget** was wrong twice over. Its own comment read
+  `op(118) − add/remove(2×30) − 5 gaps`: two actions where there are three, five gaps where there are
+  seven, a flat 118 for the operator instead of its measured width, and the whole sum charged against
+  the *panel's* width when the row is 22px narrower (panel padding + row padding). It now budgets
+  against the **narrowest row's** content box — narrowest because a row inside a group is indented and
+  has less to give than the panel suggests.
+
+Nothing clipped to make any of this visible: `.twc-dt__frow` is `flex-wrap` by design (#289's safety
+net for a genuinely narrow panel), so the overflow just silently became a second line.
+
+> The sharp edge worth remembering: **`flex-wrap` turns a layout overflow into a layout change instead
+> of a visible defect.** A row that outgrows its container does not look broken, it looks rearranged —
+> so the arithmetic has to be checked deliberately, and jsdom (no layout) will never do it for you.
+
 
 > Worth generalising: **adding a label to a control that auto-fits is a change to the measurement**,
 > not just to the options. jsdom has no canvas text metrics, so none of this can be caught by a unit

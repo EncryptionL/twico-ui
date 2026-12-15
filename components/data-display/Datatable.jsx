@@ -14,11 +14,11 @@ import { useComponentDefaults } from "../_defaults.js";
 
 // #330: default Filters-panel width, shared by the JS-side consumers (resize-grip aria-valuetext fallback,
 // open-position clamp) so they stay in lockstep with the CSS default. NOTE: must equal the literal in DT_CSS
-// below — `.twc-dt__filters { width: var(--twc-dt-panel-w, 620px) }`. Intentionally NOT interpolated into
+// below — `.twc-dt__filters { width: var(--twc-dt-panel-w, 700px) }`. Intentionally NOT interpolated into
 // DT_CSS: doing so turns that big scoped-CSS string into a non-constant template literal esbuild can no
 // longer tree-shake (it leaked ~8.6 kB of Datatable CSS into every single-component bundle). Edit together.
 // (The And/Or connector width is not a constant — it is a resizable filter field; see F_MIN/F_SEL.logic.)
-const DT_FILTER_PANEL_W = 620;
+const DT_FILTER_PANEL_W = 700;
 
 // #399: block javascript:/data:/vbscript: URLs from reaching a row-action anchor (consumer hrefs are
 // untrusted). Mirrors the shared `safeHref` used in the nav components (Menu, Breadcrumbs, …).
@@ -619,7 +619,12 @@ th.twc-dt__rownum .twc-dt__th-inner { padding-inline: 8px; gap: 2px; justify-con
      equal-specificity 'position: relative' defined later would clobber it, dropping the popover into normal
      flow below the table. The panel stays position: fixed, which already anchors the absolutely-positioned
      .twc-dt__pop-grip; per-field handles anchor to their own position: relative .twc-dt__f-* fields. */
-  width: var(--twc-dt-panel-w, 620px); max-width: calc(100vw - 32px);
+  /* 620px was tuned for the pre-#601 row. That row has since gained a drag handle (18), a duplicate
+     action (30 + a gap) and a connective field that auto-fits "Where not" rather than "And" (84 -> 118):
+     ~94px of new chrome against an unchanged default, so one plain filter wrapped its own actions onto
+     a second line out of the box. The floor row - handle + logic + col + op + value + three actions +
+     gaps + padding - needs ~652px; 700 clears it and leaves f-col room to auto-fit a little. */
+  width: var(--twc-dt-panel-w, 700px); max-width: calc(100vw - 32px);
   height: var(--twc-dt-panel-h, auto); max-height: calc(100vh - 32px);
   display: flex; flex-direction: column;
 }
@@ -4715,10 +4720,27 @@ export function Datatable(twcProps) {
       // CSS. The floor fits "And"/"Or"/"Where" at the default font but NOT "Where not", so the set is
       // measured rather than assumed; still grow-only like col/op (no post-measure shrink).
       const logicW = Math.min(180, Math.max(84, Math.ceil(widest(ALL_LOGIC_LABELS) + chrome)));
-      // available for f-col = panel − logic − op(118) − add/remove(2×30) − f-val floor(140) − 5 gaps(6) − 2 pad(4)
-      const colCap = Math.max(118, Math.min(210, el.clientWidth - logicW - 118 - 30 - 30 - 140 - 5 * 6 - 2 * 4));
-      const colW = Math.min(colCap, Math.max(118, Math.ceil(widest(filterableCols.map((c) => colLabel(c))) + chrome)));
       const opW = Math.min(170, Math.max(118, Math.ceil(widest(ALL_OP_LABELS) + chrome)));
+      // What is left for f-col once the rest of the row is paid for. The old budget was written against
+      // a row that no longer exists: it assumed TWO actions and no drag handle (#601 added a duplicate
+      // and a handle), counted five gaps where there are seven, and spent a flat 118 on the operator
+      // instead of its own measured width. Running ~58px over, col auto-fit into space the row did not
+      // have — and because .twc-dt__frow is flex-wrap (a deliberate safety net, #289), nothing clipped
+      // to make it visible: the three actions silently dropped onto a line of their own.
+      const ROW_CHROME = 18 /*drag handle*/ + 3 * 30 /*+, duplicate, remove*/ + 7 * 6 /*gaps*/ + 2 /*rounding*/;
+      // Budget against the ROW's content box, not the panel's width: the panel carries padding of its
+      // own, so spending the panel width here charged that padding to nobody and let col auto-fit ~14px
+      // past what the row could actually hold. Take the NARROWEST row, because a row nested in a group
+      // is indented and so has less to give than the panel suggests.
+      let avail = null;
+      for (const r of el.querySelectorAll(".twc-dt__frow")) {
+        const rcs = getComputedStyle(r);
+        const w = r.clientWidth - ((parseFloat(rcs.paddingLeft) || 0) + (parseFloat(rcs.paddingRight) || 0));
+        if (w > 0) avail = avail == null ? w : Math.min(avail, w);
+      }
+      if (avail == null) avail = el.clientWidth - 22; // no rows yet (empty panel)
+      const colCap = Math.max(118, Math.min(210, avail - logicW - opW - 140 /*f-val floor*/ - ROW_CHROME));
+      const colW = Math.min(colCap, Math.max(118, Math.ceil(widest(filterableCols.map((c) => colLabel(c))) + chrome)));
       // #292: write the MEASURED tier only (-fit). A user drag writes -usr, which wins in the clamp()
       // cascade; this measurer never reads -usr, so a re-measure can't clobber a user width.
       if (Number.isFinite(logicW)) el.style.setProperty("--twc-dt-flogic-fit", `${logicW}px`);

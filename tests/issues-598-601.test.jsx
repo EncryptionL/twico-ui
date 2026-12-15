@@ -551,3 +551,65 @@ describe("the group connective, and a measurer that was never told about it", ()
     for (const label of rendered) expect(known, `"${label}" is measured`).toContain(label);
   });
 });
+
+// One plain filter, nothing touched, and the row's three actions sat on a line of their own. The row
+// had quietly grown ~94px that nobody budgeted for: a drag handle (18) and a duplicate action (30 + a
+// gap) from #601, and a connective field that auto-fits "Where not" rather than "And" (84 -> 118). The
+// panel default was still 620px, tuned for the row as it stood before any of that. Worse, the auto-fit
+// budget for the column field was computed against the PANEL's width while the row is 22px narrower,
+// and claimed only two actions and five gaps — so col grew into space the row did not have. Because
+// .twc-dt__frow is flex-wrap by design (#289's safety net), the overflow never clipped; it just wrapped.
+// Measured in a browser: the row needs 664px and the floor row ~674px; wrapping stops at 680px.
+// jsdom performs no layout, so this guards the arithmetic that measurement settled.
+describe("the filter row fits its own actions at the default panel width", () => {
+  const src = () => readFileSync(resolve(process.cwd(), "components/data-display/Datatable.jsx"), "utf8");
+  const floorOf = (s, cls) => {
+    const m = new RegExp("\\." + cls + " \\{[^}]*?min-width: (\\d+)px").exec(s);
+    expect(m, cls + " still declares a floor").toBeTruthy();
+    return Number(m[1]);
+  };
+  const rowChrome = (s) => {
+    const m = /const ROW_CHROME = ([^;]+);/.exec(s);
+    expect(m, "ROW_CHROME still exists").toBeTruthy();
+    return m[1].replace(/\/\*[\s\S]*?\*\//g, "").split("+")
+      .reduce((sum, term) => sum + term.split("*").reduce((a, t) => a * Number(/(\d+)/.exec(t)[1]), 1), 0);
+  };
+
+  it("the default panel width covers every floor in the row plus its chrome", () => {
+    const s = src();
+    const m = /width: var\(--twc-dt-panel-w, (\d+)px\); max-width: calc\(100vw - 32px\);/.exec(s);
+    expect(m, "the panel still has a default width").toBeTruthy();
+    const needed = ["twc-dt__f-logic", "twc-dt__f-col", "twc-dt__f-op", "twc-dt__f-val"]
+      .reduce((t, c) => t + floorOf(s, c), 0) + rowChrome(s) + 22 /*panel + row padding*/;
+    expect(Number(m[1]), `default panel width must hold ${needed}px of floors + chrome`).toBeGreaterThanOrEqual(needed);
+  });
+
+  // A tripwire, deliberately: the default above was settled by measuring a real browser, which jsdom
+  // cannot do. If the row gains or loses chrome, this fails and the default has to be re-measured
+  // rather than guessed at.
+  it("row chrome is what the measured default was chosen against", () => {
+    expect(rowChrome(src()),
+      "row chrome changed — re-measure the panel default in a browser before updating this").toBe(152);
+  });
+
+  // DT_FILTER_PANEL_W feeds the resize grip's aria-valuetext and the open-position clamp, and its
+  // comment has always said it must equal the CSS literal. Nothing checked, and raising only the CSS
+  // left the two disagreeing by 80px — the panel one width, everything reasoning about it another.
+  it("the JS panel-width constant matches the CSS literal", () => {
+    const s = src();
+    const css = /width: var\(--twc-dt-panel-w, (\d+)px\); max-width: calc\(100vw - 32px\);/.exec(s);
+    const js = /const DT_FILTER_PANEL_W = (\d+);/.exec(s);
+    // the header comment quotes the rule too, and "Edit together" has to mean all three
+    const doc = /`\.twc-dt__filters \{ width: var\(--twc-dt-panel-w, (\d+)px\) \}`/.exec(s);
+    expect(css && js && doc, "the CSS default, the JS constant and the quoted comment all still exist").toBeTruthy();
+    expect(Number(js[1]), "DT_FILTER_PANEL_W must equal the CSS default").toBe(Number(css[1]));
+    expect(Number(doc[1]), "the comment quoting the rule must equal it too").toBe(Number(css[1]));
+  });
+
+  it("the column auto-fit budgets against the row, not the panel", () => {
+    const s = src();
+    const body = s.slice(s.indexOf("const ROW_CHROME ="), s.indexOf("const colW ="));
+    expect(body, "takes the narrowest row's content box").toContain('querySelectorAll(".twc-dt__frow")');
+    expect(body, "and spends the operator's measured width, not a flat 118").toContain("- opW");
+  });
+});
