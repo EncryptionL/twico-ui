@@ -2,6 +2,19 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+# [1.60.0](https://github.com/EncryptionL/twico-ui/compare/v1.59.2...v1.60.0) (2026-12-15)
+
+### Bug Fixes
+
+* **datatable:** a group gets Or, and the width measurer learns the new labels ([49a80c1](https://github.com/EncryptionL/twico-ui/commit/49a80c14c504742269dc896b006b782d50e2331e))
+* **datatable:** one filter no longer wraps its own actions onto a second line ([8bf5831](https://github.com/EncryptionL/twico-ui/commit/8bf5831b48a6fd2ca8bf988fd8beec233ab99f94)), closes [#289](https://github.com/EncryptionL/twico-ui/issues/289)
+* **select:** a portaled menu is floored at the trigger width, not capped ([eeeee9b](https://github.com/EncryptionL/twico-ui/commit/eeeee9b5595117597702f7797651ce7f14791a53))
+
+### Features
+
+* **datatable:** bracketed filter groups, Except, and reorderable conditions ([6ca7627](https://github.com/EncryptionL/twico-ui/commit/6ca762775fdc1d6b39223ab6dfd3ea3afbe41881)), closes [#598](https://github.com/EncryptionL/twico-ui/issues/598) [#599](https://github.com/EncryptionL/twico-ui/issues/599) [#600](https://github.com/EncryptionL/twico-ui/issues/600) [#601](https://github.com/EncryptionL/twico-ui/issues/601)
+* **datatable:** date filter type, blanks on number columns, and a sort escape hatch ([40d5ca5](https://github.com/EncryptionL/twico-ui/commit/40d5ca5ab576f282ec63c161d87c8208a5c62cee)), closes [#602](https://github.com/EncryptionL/twico-ui/issues/602) [#603](https://github.com/EncryptionL/twico-ui/issues/603) [#604](https://github.com/EncryptionL/twico-ui/issues/604)
+
 ## [1.59.2](https://github.com/EncryptionL/twico-ui/compare/v1.59.1...v1.59.2) (2026-12-14)
 
 ### Bug Fixes
