@@ -43,7 +43,7 @@ env:
   # share their minor's docs (point at the latest patch tag). Keep this matched to the
   # snapshot entries in site/public/versions.json — only the latest ~2 prior minors, so
   # the version switcher stays short and we don't rebuild ancient docs on every deploy.
-  DOC_SNAPSHOTS: "1.58=v1.58.0 1.57=v1.57.0 1.56=v1.56.0"
+  DOC_SNAPSHOTS: "1.59=v1.59.2 1.58=v1.58.0 1.57=v1.57.0"
 
 jobs:
   build:
