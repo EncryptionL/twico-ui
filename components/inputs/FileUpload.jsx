@@ -19,6 +19,24 @@ const UPLOAD_CSS = `
   transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
 .twc-upload__zone:hover { border-color: var(--color-primary); background: var(--color-surface-sunken); }
+/* #606: the zone absorbs whatever height the root is given, instead of holding its natural height
+   with dead space under the dashed border - the drop target ended up SMALLER than the empty area
+   around it. Unconditional because it is a no-op wherever the root is content-sized: a column flex
+   container sized by its children has no free space to distribute. Measured in Chromium across ten
+   layouts - every content-sized root was byte-identical, and the four surplus-height ones (a root
+   given flex:1, a row-flex item, a grid item, an explicit height) went from 117-179px of dead space
+   to 0. Deliberately flex-grow alone, never paired with min-height: 0 - that removes the automatic
+   minimum size and crushed a 163px zone into a 90px root, clipping the icon and the prompt. */
+.twc-upload__zone { flex-grow: 1; }
+/* #606: fullHeight - the root claims its parent's height, so the rule above has something to fill.
+   A consumer stretching the root themselves does not need it; a consumer who just wants the zone to
+   fill a dialog or panel does, because nothing else gives a content-sized root a height.
+   min-height, NOT height: an explicit height cancels a flex parent's align-items: stretch and then
+   resolves against an indefinite height, which measured as collapsing a stretched 300px box to its
+   20px content. min-height leaves height: auto intact, so stretch still applies, and it still
+   resolves against a definite height in a block or column-flex parent. Card data-full uses
+   height: 100% for the same prop name; this one differs on purpose. */
+.twc-upload[data-full="true"] { min-height: 100%; }
 /* tone → focus/open accent (default primary; reproduces current look). */
 .twc-upload__zone { --_accent: var(--color-primary); --_ring: var(--ring); }
 .twc-upload__zone[data-tone="success"] { --_accent: var(--color-success); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-success) 32%, transparent); }
@@ -45,7 +63,11 @@ const UPLOAD_CSS = `
 .twc-upload__file-ic { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-sm);
   background: var(--color-surface-sunken); color: var(--color-text-muted); }
 .twc-upload__file-ic svg { width: 16px; height: 16px; }
-.twc-upload__file-main { flex: 1; min-width: 0; }
+/* The name and size are inline boxes, and overflow / text-overflow do nothing on an inline box - so
+   the ellipsis declared just below has never engaged. Measured in Chromium: a 48-character filename
+   laid out 401px wide inside a 192px slot and spilled 158px past the right edge of its own row.
+   Blockifying the two children (a column flex container does it) is what makes the clamp real. */
+.twc-upload__file-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .twc-upload__file-name { font-size: var(--text-sm); font-weight: var(--font-medium); color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .twc-upload__file-size { font-size: var(--text-xs); color: var(--color-text-subtle); }
 .twc-upload__file-x { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border: none; background: transparent; color: var(--color-text-subtle); cursor: pointer; border-radius: var(--radius-full); transition: background-color var(--duration-fast), color var(--duration-fast); }
@@ -79,6 +101,8 @@ export const FileUpload = /*#__PURE__*/ React.forwardRef(function FileUpload({
   className = "",
   trigger,
   dropOnTrigger = false,
+  fullHeight = false,
+  showList = true,
   children, // #406: destructured so a consumer's children never leak onto the root div via ...rest
   ...rest
 }, ref) {
@@ -86,11 +110,34 @@ export const FileUpload = /*#__PURE__*/ React.forwardRef(function FileUpload({
 
   const [internal, setInternal] = React.useState(defaultValue);
   const files = value !== undefined ? value : internal;
+  // #607: the authoritative selection, readable between renders. Every mutation path writes it
+  // eagerly, so two handle calls in one tick (a host looping "remove selected" over its own rows)
+  // cannot each read the same render snapshot and have the second resurrect what the first removed.
+  // Re-synced from `files` on every render, so a controlled host that ignores onChange self-corrects.
+  const filesRef = React.useRef(files);
+  filesRef.current = files;
   const [drag, setDrag] = React.useState(false);
   const inputRef = React.useRef(null);
 
   // #406: imperative handle so a custom trigger can open the picker (reusing this component's validation).
-  React.useImperativeHandle(ref, () => ({ open: () => inputRef.current?.click() }), []);
+  // #607: plus the write path a host-drawn list needs. showList={false} stops this component drawing the
+  // files but it still HOLDS them, and that hidden state is what maxFiles and the dedupe check count --
+  // so without a way to un-pick one, a host-side remove leaves a phantom file that silently eats the
+  // budget and makes re-dropping that exact file a no-op with no onChange and no onReject. remove()
+  // matches on file identity, not index, because a host drawing its rows sorted or filtered has indices
+  // that do not line up with ours. No dep array (the ImageViewer #414 pattern) - the methods must read
+  // the live selection, and a frozen handle would remove against a first-render snapshot.
+  React.useImperativeHandle(ref, () => ({
+    open: () => inputRef.current?.click(),
+    remove: (file) => {
+      if (disabled || !file) return; // #342: disabled must not remove
+      const k = fileKey(file);
+      const next = filesRef.current.filter((f) => fileKey(f) !== k);
+      if (next.length !== filesRef.current.length) set(next);
+    },
+    clear: () => { if (!disabled && filesRef.current.length) set([]); }, // #342
+    get files() { return filesRef.current.slice(); },
+  }));
 
   const autoId = React.useId();
   const fieldId = id || autoId;
@@ -99,17 +146,18 @@ export const FileUpload = /*#__PURE__*/ React.forwardRef(function FileUpload({
   const titleId = `${fieldId}-title`;
   const invalid = Boolean(error);
 
-  const set = (next) => { if (value === undefined) setInternal(next); onChange?.(next); };
+  const set = (next) => { filesRef.current = next; if (value === undefined) setInternal(next); onChange?.(next); };
 
   // #102/#103/#104: validate each incoming file against accept / maxSize / maxFiles, dedupe
   // re-adds (multiple mode), and report rejections via onReject. Shared with useFilePicker (_upload.js).
   function addFiles(list) {
-    const { accepted, rejections } = partitionFiles(list, { current: files, accept, multiple, maxSize, maxFiles });
+    const current = filesRef.current;
+    const { accepted, rejections } = partitionFiles(list, { current, accept, multiple, maxSize, maxFiles });
     if (rejections.length) onReject?.(rejections);
-    if (multiple) { if (accepted.length) set([...files.slice(), ...accepted]); }
+    if (multiple) { if (accepted.length) set([...current.slice(), ...accepted]); }
     else if (accepted.length) set(accepted.slice(0, 1));
   }
-  function remove(i) { if (disabled) return; set(files.filter((_, idx) => idx !== i)); } // #342: disabled must not remove
+  function removeAt(i) { if (disabled) return; set(filesRef.current.filter((_, idx) => idx !== i)); } // #342: disabled must not remove
 
   const hiddenInput = (
     // #415: also tabIndex=-1 + aria-hidden on the element (jsdom can't see the display:none scoped CSS) so it is
@@ -151,7 +199,7 @@ export const FileUpload = /*#__PURE__*/ React.forwardRef(function FileUpload({
   }
 
   return (
-    <div className={`twc-upload ${className}`} data-size={size} {...rest}>
+    <div className={`twc-upload ${className}`} data-size={size} data-full={fullHeight || undefined} {...rest}>
       {__twcStyles}
       {label ? (
         <label className="twc-field__label" id={labelId} onClick={() => !disabled && inputRef.current?.click()}>
@@ -180,7 +228,12 @@ export const FileUpload = /*#__PURE__*/ React.forwardRef(function FileUpload({
         <span className="twc-upload__hint" id={!error && hint ? descId : undefined}>{hint || (accept ? accept.replace(/\./g, "").toUpperCase() : "Any file")}</span>
         {hiddenInput}
       </div>
-      {files.length ? (
+      {/* #607: showList={false} keeps the dropzone and hands the drawing to the host, WITHOUT making it
+          hold the files -- pinning value={[]} was the only way to stop this list, and it reroutes
+          partitionFiles' `current` to an empty array, so maxFiles and the dedupe check silently became
+          per-gesture instead of per-session. Uncontrolled here, so both keep working; the host reads the
+          list from onChange and prunes it through the ref handle's remove()/clear(). */}
+      {showList && files.length ? (
         <div className="twc-upload__list">
           {files.map((f, i) => (
             <div className="twc-upload__file" key={fileKey(f)}>
@@ -193,7 +246,7 @@ export const FileUpload = /*#__PURE__*/ React.forwardRef(function FileUpload({
               </span>
               {/* #342: no remove ✕ on a disabled control (read-only) */}
               {!disabled ? (
-                <button className="twc-upload__file-x" aria-label={`Remove ${f.name}`} onClick={() => remove(i)} type="button">
+                <button className="twc-upload__file-x" aria-label={`Remove ${f.name}`} onClick={() => removeAt(i)} type="button">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
                 </button>
               ) : null}

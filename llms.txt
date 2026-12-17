@@ -993,16 +993,21 @@ Props:
 - `multiple` — `boolean` · default `false` — Allows selecting and attaching more than one file at a time when true; defaults to single-file selection.
 - `disabled` — `boolean` · default `false` — Disables the dropzone and underlying input when true, blocking clicks, drops, and any further file changes.
 - `hint` — `React.ReactNode` — Renders a hint line under the prompt, defaulting to the accepted types or "Any file" when not provided.
-- `value` — `File[]` — Supplies the controlled array of selected File objects, making the component fully managed by parent state.
-- `onChange` — `(files: File[]) => void` — Fires with the updated File array whenever files are added or removed, letting you sync controlled state.
+- `value` — `File[]` — Controlled array of selected Files; hold the real list here, since maxFiles and the duplicate check count it.
+- `onChange` — `(files: File[]) => void` — Fires with the full accumulated File array after every add or remove — replace your state, never append.
+- `showList` — `boolean` · default `true` — Draws the built-in file list; set false to render the files yourself while the component keeps counting maxFiles.
 - `defaultValue` — `File[]` · default `[]` — Uncontrolled initial file list.
 - `label` — `React.ReactNode` — Field label rendered above the dropzone.
 - `error` — `React.ReactNode` — Error message shown below the dropzone; turns the border red (sets aria-invalid).
 - `size` — `"sm" | "md" | "lg"` · default `"md"` — Control size — scales the dropzone padding.
+- `fullHeight` — `boolean` · default `false` — Stretches the dropzone to fill the height its parent gives the component, instead of leaving dead space below.
 - `maxSize` — `number` — Max size per file in bytes; larger files are rejected (drag + browse).
 - `maxFiles` — `number` — Max number of files retained (multiple mode); extra files are rejected.
 - `onReject` — `(rejections: Array<{ file: File; reason: "type" | "size" | "count" }>) => void` — Called with the files that failed validation: `{ file, reason }` where reason is "type" | "size" | "count".
+- `trigger` — `React.ReactNode` — Headless mode — renders this element instead of the dropzone and list; clicking it opens the validated picker.
+- `dropOnTrigger` — `boolean` · default `false` — Also accepts files dropped onto the custom trigger element; only meaningful alongside the trigger prop.
 - `required` — `boolean` · default `false` — Marks the field required (adds an asterisk to the label).
+- `id` — `string` — Id applied to the dropzone element rather than the root, so a label or aria attribute can target it.
 
 ```jsx
 import { FileUpload } from "twico-ui";

@@ -165,7 +165,7 @@ export type { DrawerProps } from "../components/overlay/Drawer";
 export type { EmptyStateProps } from "../components/feedback/EmptyState";
 export type { FieldProps } from "../components/inputs/Field";
 export type { FieldRowProps } from "../components/inputs/FieldRow";
-export type { FileUploadProps } from "../components/inputs/FileUpload";
+export type { FileUploadProps, FileUploadHandle } from "../components/inputs/FileUpload";
 export type { IconButtonProps } from "../components/buttons/IconButton";
 export type { ToggleGroupProps, ToggleGroupItem } from "../components/buttons/ToggleGroup";
 export type { InputProps } from "../components/inputs/Input";

@@ -1143,8 +1143,18 @@ export const VARIATIONS = [
   },
   {
     "component": "FileUpload",
-    "title": "All props",
+    "title": "Full-bleed dropzone",
     "i": 4
+  },
+  {
+    "component": "FileUpload",
+    "title": "Your own file list",
+    "i": 5
+  },
+  {
+    "component": "FileUpload",
+    "title": "All props",
+    "i": 6
   },
   {
     "component": "FilterBar",
