@@ -2,6 +2,12 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+# [1.61.0](https://github.com/EncryptionL/twico-ui/compare/v1.60.0...v1.61.0) (2026-12-17)
+
+### Features
+
+* **fileupload:** the dropzone can fill its container, and the host can own the file list ([0b083ee](https://github.com/EncryptionL/twico-ui/commit/0b083ee6cf93dd76ca313c056a29df7c6932642f)), closes [#606](https://github.com/EncryptionL/twico-ui/issues/606) [#607](https://github.com/EncryptionL/twico-ui/issues/607)
+
 # [1.60.0](https://github.com/EncryptionL/twico-ui/compare/v1.59.2...v1.60.0) (2026-12-15)
 
 ### Bug Fixes
