@@ -95,6 +95,14 @@ current usage.
 | --- | --- |
 | Versioned docs | Pin docs per minor in GH Pages subfolders — only worth it once releases actually flow. CI change. |
 
+### Reviewed while fixing FileUpload #606/#607 (2026-12-17), deliberately not shipped
+| Item | Why deferred |
+| --- | --- |
+| `FileUpload.renderList?: (files, api) => ReactNode` | #607's own suggestion 2. Rejected for now because its output renders *inside* `.twc-upload`, between the zone and the error, so it cannot place rows in the host's own grid — which is literally what #607 asks for — and it would be silently inert in headless `trigger` mode. `showList={false}` + the ref handle is strictly more capable. Revisit only if a host asks to draw **in place** with the component's own spacing. |
+| A `"duplicate"` reason on `FileUpload.onReject` | `partitionFiles` `continue`s on a re-added identical file before building a rejection, so a duplicate is a no-op with no `onChange` and no `onReject`. With the built-in list that silence read as "it is already listed below"; with a host-drawn list (`showList={false}`) there is nothing to point at. Deferred because it widens a public union consumers switch on **and** fires `onReject` where it never fired before — a behaviour change neither issue asked for. Worth its own `feat:` with a note in `tests/FileUpload.test.jsx`, whose #104 case currently pins the silence. |
+| `Card.fullHeight` has the same `height: 100%` trap | Measured 2026-12-17: an explicit height cancels a flex parent's `align-items: stretch` and resolves against an indefinite height, collapsing an already-stretched 300px box to its 20px content. So `<Card fullHeight>` in a **flex row** is actively worse than no prop (a grid row is fine, which is the documented use). FileUpload's new `data-full` uses `min-height: 100%` for exactly this reason. Not changed here: Card is outside #606/#607 and `card-light.png` / `card-dark.png` *are* in the Playwright baseline set. |
+| `docs/README.md`'s hook count | Its "At a glance" line says "a 26-hook API (incl. useToast)". `hooks/index.js` has 26 exports and `useToast` makes 27, while CLAUDE.md says "26 standalone" in §1 and "the 25-hook API" in §2, and `hooks/index.d.ts` declares 25. The component half of that line (66 → 84) was corrected on 2026-12-17; the hook half needs someone to decide what the published figure counts before `tests/component-count.test.js` can be extended to cover this file too. |
+
 ### Possible future consistency pass
 | Item | Why deferred |
 | --- | --- |

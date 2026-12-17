@@ -2,7 +2,7 @@
 
 - **Group:** inputs
 - **Status:** clean
-- **Reviewed:** 2026-09-23
+- **Reviewed:** 2026-12-17
 
 ## Open issues
 
@@ -13,6 +13,37 @@
 None identified.
 
 ## Enhancements
+
+- [x] **[#606] the dropzone could not fill its container** - the root is a column flex container and
+  the zone had no height rule, so stretching the root (style, a flex/grid parent, an explicit height)
+  left the dashed box at its natural ~163px with the gained height as dead space beneath it; the drop
+  target ended up smaller than the empty area around it. The zone now takes an unconditional
+  `flex-grow: 1` (measured as a no-op at every content-sized root, including Dialog/Drawer/AppShell/
+  FieldRow/Card-body/table-cell, and worth 117-179px at the four surplus-height ones), and a new
+  `fullHeight` prop reflects `data-full="true"` -> `min-height: 100%` so a content-sized root can
+  claim its parent's height without the consumer writing any CSS. `min-height`, not Card's
+  `height: 100%`: an explicit height cancels a flex parent's `align-items: stretch` and collapsed an
+  already-stretched 300px box to 20px. `docs/fileupload.md`, `tests/issues-606-607.test.jsx`.
+  `FileUpload.jsx`/`.d.ts` - fixed 2026-12-17
+
+- [x] **[#607] no way to use the dropzone without its built-in file list** - the only way to suppress
+  `.twc-upload__list` was pinning `value` to a constant empty array, which reroutes `partitionFiles`'
+  `current` and silently scopes `maxFiles` and the duplicate check to a single gesture (verified
+  against 1.60.0: four files accepted against `maxFiles={2}`, `onReject` never fired). New
+  `showList={false}` keeps the dropzone and drops the list while the component stays **uncontrolled**,
+  so both checks keep counting across gestures - shipped together with `remove(file)` / `clear()` /
+  `files` on the ref handle, because suppressing the list alone leaves phantom files that eat the
+  budget and make a re-drop a no-op with no `onChange` and no `onReject`. `FileUploadHandle` is now
+  exported from the barrel (it never was, so the ref could not be typed). `docs/fileupload.md`,
+  `tests/issues-606-607.test.jsx`, `tests/types/fileupload-handle.tsx` - fixed 2026-12-17
+
+- [x] **the file row's ellipsis had never engaged** - `.twc-upload__file-name` declares
+  `overflow: hidden; text-overflow: ellipsis`, but it and its sibling are bare spans inside a plain
+  block, and both properties are no-ops on an inline box. Measured: a 48-character filename laid out
+  401px wide in a 192px slot and spilled 158px past the right edge of its row. `.twc-upload__file-main`
+  is now a column flex container, which blockifies them. Found while fixing #607, not filed separately.
+  `FileUpload.jsx` - fixed 2026-12-17
+
 
 - **[#342] `disabled` suppresses the per-file remove ✕** — the per-file remove "✕" (and its `remove()` sink)
   had no `disabled` guard, so a disabled FileUpload holding files (via `value`/`defaultValue`) still let each
@@ -38,7 +69,7 @@ None identified.
 - Tone variants apply to drop zone border and background
 - All tone variants have proper color intents
 - aria-label on remove buttons (line 260 in source)
-- Hidden file input element (position:absolute, opacity:0)
+- Hidden file input element (display:none + tabIndex=-1 + aria-hidden, since #415)
 - Accepts MIME type filtering via `accept` prop
 - File extension icon not rendered (just generic file icon)
 - SSR-safe: useInsertionEffect

@@ -8400,14 +8400,21 @@ export const components = [
         "type": "File[]",
         "required": false,
         "default": "—",
-        "description": "Supplies the controlled array of selected File objects, making the component fully managed by parent state."
+        "description": "Controlled array of selected Files; hold the real list here, since maxFiles and the duplicate check count it."
       },
       {
         "prop": "onChange",
         "type": "(files: File[]) => void",
         "required": false,
         "default": "—",
-        "description": "Fires with the updated File array whenever files are added or removed, letting you sync controlled state."
+        "description": "Fires with the full accumulated File array after every add or remove — replace your state, never append."
+      },
+      {
+        "prop": "showList",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Draws the built-in file list; set false to render the files yourself while the component keeps counting maxFiles."
       },
       {
         "prop": "defaultValue",
@@ -8438,6 +8445,13 @@ export const components = [
         "description": "Control size — scales the dropzone padding."
       },
       {
+        "prop": "fullHeight",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Stretches the dropzone to fill the height its parent gives the component, instead of leaving dead space below."
+      },
+      {
         "prop": "maxSize",
         "type": "number",
         "required": false,
@@ -8457,6 +8471,20 @@ export const components = [
         "required": false,
         "default": "—",
         "description": "Called with the files that failed validation: `{ file, reason }` where reason is \"type\" | \"size\" | \"count\"."
+      },
+      {
+        "prop": "trigger",
+        "type": "React.ReactNode",
+        "required": false,
+        "default": "—",
+        "description": "Headless mode — renders this element instead of the dropzone and list; clicking it opens the validated picker."
+      },
+      {
+        "prop": "dropOnTrigger",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Also accepts files dropped onto the custom trigger element; only meaningful alongside the trigger prop."
       },
       {
         "prop": "required",
@@ -8512,7 +8540,7 @@ export const components = [
         "type": "string",
         "required": false,
         "default": "—",
-        "description": "Id applied to the root element, handy for labels and aria wiring."
+        "description": "Id applied to the dropzone element rather than the root, so a label or aria attribute can target it."
       },
       {
         "prop": "style",
