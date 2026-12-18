@@ -1,0 +1,385 @@
+# The select family — `options` vs `value`, and observing the query
+
+Covers `Select`, `Combobox` and `MultiSelect`, and the three 2026-12-17/18 issues that all turned out
+to be the same misunderstanding wearing different clothes: **`options` is a pool, not the display.**
+
+| Issue | One line |
+| --- | --- |
+| [#609] | A selected value with no matching option rendered **nothing** — and the placeholder showed. |
+| [#610] | The `+N more` pill carried its labels in a native `title` only: no keyboard, no screen reader, no touch. |
+| [#611] | `onInputChange` is typing-only; the component's own four query clears were silent. |
+
+---
+
+## 1. The contract, stated once
+
+Two props, two jobs, and they had been quietly conflated:
+
+- **`options` is the option *pool*** — what the user can pick from — **and a label *lookup***.
+- **`value` is the source of truth for what is *displayed*.**
+
+`options` need **not** contain an option for every selected value. Where it doesn't, the control falls
+back to the raw value as the label. That is now true of all three components, and it is the sentence
+that was missing: nothing in the old API suggested `options` was also the label source for the current
+value, so every host that reached for async options had to rediscover it.
+
+### What #609 actually was
+
+`MultiSelect` built its chips from the pool:
+
+```js
+const selectedOpts = flat.filter((o) => selected.includes(o.value));   // before
+```
+
+and then drove *every* part of the display from that list — the chips, the `+N more` summary, **and
+the placeholder** (`placeholder={selectedOpts.length ? "" : placeholder}`). So a selected value whose
+option was absent was invisible three times over: no chip, no entry in `+N more`, and — because the
+placeholder was gated on the derived list rather than on `selected` — a control whose selection was
+*entirely* unknown rendered its **placeholder**, exactly as if nothing were selected. The value stayed
+in the host's `value` array and still submitted.
+
+A host reading its own state saw one selection; the user saw none. They disagreed silently, in the
+direction where the user ships a value they believe they removed.
+
+`Select` had the same shape (`{selected ? selected.label : placeholder}`) and `Combobox` the same again
+(`displayValue = open ? query : (selected ? selected.label : "")` — an empty input).
+
+### This was not only the async case
+
+Three *in-repo* paths reach it with no async anywhere, which is why the fix belongs in the components
+rather than in a note telling hosts to merge their pools:
+
+- **`Datatable.optionsForField`** ([Datatable.jsx:3716](../components/data-display/Datatable.jsx#L3716))
+  derives the "is any of" pool from `rows` and **caps it at 80 distinct values** (`if (seen.size > 80) break;`).
+  A filter on the 81st value filtered invisibly.
+- **`FilterBar`** passes a pool that may be a *function of the current values* (cascading), so picking in
+  field A can delete an option that field B has selected.
+- **`Datatable.AsyncFilterValue`** ([Datatable.jsx:1517-1521](../components/data-display/Datatable.jsx#L1517-L1521))
+  already shipped this exact synthesis as a local workaround — *"Keep already-selected values labelled
+  even when they're outside the current result page"*, with `{ value: v, label: String(v) }`. The library
+  hit the bug itself and patched around it in one consumer. The fix is that workaround moved into the
+  component, where every consumer gets it.
+
+> `AsyncFilterValue`'s `merged` prepend is **deliberately left in place**. It is now redundant for
+> labelling, but it also injects the unknown value as a *checkable row in the option list*, which this
+> fix does not do. Removing it would silently drop those rows.
+
+### Chip order flipped, on purpose
+
+Chips now render in **selection order** (`value` order), not option order:
+
+```js
+const byValue = React.useMemo(() => new Map(flat.map((o) => [o.value, o])), [flat]);
+const selectedOpts = React.useMemo(() => {
+  const out = [], seen = new Set();
+  for (const v of selected) {
+    if (seen.has(v)) continue;          // dedupe: selected.map over a repeat emits two chips, one key
+    seen.add(v);
+    out.push(byValue.get(v) || { value: v, label: String(v) });
+  }
+  return out;
+}, [selected, byValue]);
+```
+
+The alternative — keep option order and append unknowns at the end — only half-fixes the reported
+scenario. When the option finally arrives, the chip would do **two** things at once: re-label *and*
+teleport from the end of the row into its sorted slot. Under `maxTagCount` it can teleport straight into
+`+N more` and vanish a second time.
+
+Selection order makes the chip set a **pure function of `value`**, so option-pool churn can never
+reorder or hide a chip. It also puts the display in step with three things that already used selection
+order: the hidden `<input name=…>`s this component submits, `Backspace` removing the last element, and
+`toggle()` appending picks. (Before, an uncontrolled MultiSelect *stored* click order while *displaying*
+option order.) And `Backspace` now removes the chip the user can see is last.
+
+**The honest cost:** `Datatable`'s "is any of" filter chips and `FilterBar`'s go from alphabetical
+(`optionsForField` sorts by label) to click order. Any consumer who sorts `options` while `value` holds
+click order sees their chip row reshuffle once. No test asserted chip order, and MultiSelect has no
+pixel baseline.
+
+### `data-placeholder` must not be set for an unknown value
+
+`Select`'s value box paints `data-placeholder="true"` in `--color-text-subtle`. A real value in
+placeholder grey reads as "nothing selected" — the bug restated rather than fixed. So:
+
+```js
+const hasValue = current != null && current !== "";
+const shownLabel = selected ? selected.label : hasValue ? String(current) : null;
+```
+
+`""` is excluded because an option with an empty value is how the library's own `FilterBar` spells
+"Any".
+
+This also closed an existing split: `Select`'s `handleKeyDown` already cleared on Delete/Backspace gated
+on `current != null`, so an unknown value *was* clearable by keyboard while showing no ✕. The ✕ now
+renders on `(selected || hasValue)`.
+
+### Deliberately **not** built
+
+- **`renderUnknownTag` / `getOptionLabel`** (the issue's option 3). Unknown-*only* labelling is a special
+  case of a label pipeline that no major library models. If twico ever wants host-owned labels, the
+  correctly-named props already exist in the ecosystem — `renderValue` (owns the whole display, MUI
+  `Select`) or `getOptionLabel` (owns the whole label, MUI `Autocomplete`). Shipping the narrow name
+  burns the naming space and guarantees a future overlap. Every host that *can* label an unfetched value
+  already can: put it in `options`, as `AsyncFilterValue` does in four lines.
+- **A dev `warnOnce`** (the issue's option 4). There is no predicate that separates "host bug" from
+  "options haven't arrived yet": `options={[]}` with a seeded `value` is the *correct* SSR/async mount,
+  and narrowing it to `options.length > 0 && !byValue.has(v)` still fires on the issue's own repro.
+  `warnOnce` fires once per key per process, so one false positive silences the channel for good. MUI
+  Autocomplete's "None of the options match" is the cautionary precedent.
+- **A `data-unknown` chip style.** It would need specifying across six tones and three densities, and it
+  would make the legitimate "label hasn't arrived" state *look* like an error. An unknown chip should be
+  indistinguishable from a labelled one.
+
+### Prior art
+
+**Ant Design / rc-select is the model**: `getLabeledValue` falls back to the raw `value`, and
+`displayValues` map over `value`, so chips are in selection order. **MUI `Select multiple` is the
+counter-example** and the thing being fixed *away from*: it iterates `React.Children`, renders nothing
+for an unrecognised value, and answers with a dev warning ("You have provided an out-of-range value…")
+rather than a fallback — note it deliberately excludes `value === ''`, which is where the `!== ""` guard
+comes from. **MUI `Autocomplete`** sidesteps the bug structurally because its `value` holds option
+*objects*; twico's `value?: string[]` is a key list, MUI `Select multiple`'s shape, which is precisely
+why the bug exists here.
+
+---
+
+## 2. The `+N more` pill (#610)
+
+With `maxTagCount` set, the chips past the cap collapse into a summary pill whose only carrier for the
+hidden labels was a native `title`. No `tabIndex`, no `role`, no `aria-label`, and not in the field's
+accessible description either — `describedBy` was `error || hint ? descId : undefined`. A keyboard user
+could not reach it (no focus, so no tooltip and nothing announced); a screen reader got a bare "+3"; a
+touch user had no affordance at all. Opening the popover is not the escape hatch it looks like: the
+hidden values are *selected*, so finding them means scrolling the list hunting for ticks.
+
+### Why the pill cannot be the carrier
+
+Two structural facts rule out making it focusable:
+
+1. **The input is deliberately this control's only tab stop.** `.twc-ms__chip-x`, `.twc-ms__clear` and
+   `.twc-ms__chev` are all `tabIndex={-1}` — that is what closed #99, and the issue explicitly warns any
+   fix here must not add N more stops.
+2. **`.twc-ms__control`'s `onClick` focuses the input on any click inside it.** A focusable pill would
+   hand focus away the instant it was activated.
+
+And a `Tooltip` does not help: Tooltip associates its text by cloning its child with `aria-describedby`,
+so on a **non-focusable** child the focused control never carries it. That is the #582 lesson, recorded
+verbatim in [CardGrid.jsx:506-511](../components/data-display/CardGrid.jsx#L506-L511). On a pill that is
+non-focusable by design, a Tooltip is hover-only — exactly what `title` already does, for a portal and a
+measurement pass.
+
+### So: give it content, not a name
+
+```
+.twc-ms__sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+```
+
+```jsx
+{hiddenOpts.length ? (
+  <>
+    <span className="twc-ms__more" title={hiddenOpts.map((o) => o.label).join(", ")}>+{hiddenOpts.length} more</span>
+    <span id={tagsId} className="twc-ms__sr">{`${selectedOpts.length} selected: ${…}`}</span>
+  </>
+) : null}
+```
+
+No naming rule applies to text *content*, which sidesteps the `role=generic` problem rather than working
+around it. (HTML-AAM maps a bare `<span>` to `generic`; WAI-ARIA 1.2 §5.2.8.6 lists `generic` under
+"roles which cannot be named", and axe-core flags `aria-label` there via `aria-prohibited-attr`.) One
+node does two jobs: it sits in browse-mode reading order — restoring values that are currently **not in
+the DOM at all** — and it is the `aria-describedby` target for forms mode.
+
+The summary counts the **whole** selection and lists every label, because "+3 more: D, E, F" read on its
+own never says three more than *what*.
+
+The summary is a **sibling** of the pill, not a child, and the visible glyph is **not** `aria-hidden`.
+Nesting it would have put the whole summary inside `.twc-ms__more`'s `textContent` (fragile for
+consumers asserting on the pill) and would have relied on `aria-hidden` falling through correctly under
+VoiceOver direct-touch, which could not be verified without a device. Browse mode now reads
+"+3 more" then the summary — mildly redundant, never wrong.
+
+`.twc-ms__sr` is `position: absolute`, so it is out of flow, is not a flex item of the control, and
+consumes none of its `gap`. **No layout shift.** It is written as a local rule rather than by importing
+`VisuallyHidden`, because CLAUDE.md §5 enumerates the cross-component imports a component may make and
+MultiSelect is not on that list.
+
+### A latent bug found on the way
+
+MultiSelect set `aria-describedby` **before** `{...rest}`. Spreading last meant a consumer's own
+`aria-describedby` *replaced* the library's — silently dropping the error/hint association. Now composed
+and placed after the spread, exactly as [Input.jsx:180-182](../components/inputs/Input.jsx#L180-L182)
+already does:
+
+```js
+const ariaInvalid = error ? true : (rest["aria-invalid"] ?? undefined);
+const describedBy = [error || hint ? descId : null, hiddenOpts.length ? tagsId : null, rest["aria-describedby"]]
+  .filter(Boolean).join(" ") || undefined;
+```
+
+`aria-describedby` is an ID *reference list*; these compose rather than compete. `aria-label` stays
+*before* the spread — `useFallbackName` already accounts for `rest["aria-label"]`, and moving it after
+would overwrite a consumer's value with `undefined`.
+
+### Where this degrades
+
+A filter cell with `maxTagCount={1}` over 40 selected values produces a ~400-character description the
+user cannot step through per item. There the issue's own option 2 is the better answer — a `Popover`
+behind the pill listing the hidden options with remove controls, which also fixes the separate gap that
+over-cap chips have no remove affordance at all. This recommendation assumes the single-digit N that
+`maxTagCount` is designed for. The enumeration is deliberately **not** capped, because capping recreates
+the exact hole #610 reports.
+
+---
+
+## 3. Observing the query (#611)
+
+`onInputChange` fired from exactly one place — the input's own `onChange`. But MultiSelect cleared
+`query` itself in **four** others, and none notified:
+
+| site | when |
+| --- | --- |
+| `toggle()` | after every pick **and** un-pick (and the chip ✕) |
+| `handleKeyDown` | Escape |
+| outside-mousedown effect | click-away |
+| the Clear-all ✕ | **the fourth site, which the issue's own table misses** |
+
+So a host keeping its own copy of the query desynced on the commonest gesture there is: the user picks,
+our box empties, and the host still believes the old text is in it. Anything rendered from that copy — a
+"showing results for…" line, a narrowed list, a clear button — now describes a query that is not on
+screen.
+
+### Why `onInputChange` could not simply be made to fire on the clears
+
+Because twico's **own** Datatable is written as the handler the issue predicts.
+[`AsyncFilterValue`](../components/data-display/Datatable.jsx#L1499-L1524):
+
+```js
+const onInput = React.useCallback((q) => {
+  clearTimeout(debRef.current);
+  debRef.current = setTimeout(() => load(q), 250);
+}, [load]);
+```
+
+Fire `onInputChange("")` on the clears and every Datatable with a `loadValueOptions` column issues a
+server request after every pick, every Escape and every click-away — and the response **replaces `opts`
+under the user's cursor mid-multi-pick**, which is the exact gesture an "is any of" filter exists for.
+That is breaking by *frequency* rather than by signature, shipped silently to every third party who
+followed our own documented recipe. Adding a `reason` argument to the existing prop does not help: a
+host already written `(q) => search(q)` never reads it and still gets the extra fetches.
+
+### The shape
+
+```ts
+export type MultiSelectQueryReason = "input" | "select" | "clear" | "close";
+export type ComboboxQueryReason    = "input" | "select" | "close" | "seed";
+
+onQueryChange?: (query: string, reason: …QueryReason) => void;
+```
+
+`onInputChange` keeps its exact signature and its exact firing times, and its doc now says **"typing
+only"** in so many words — the issue is right that that single sentence is most of the value here.
+`onQueryChange` ⊇ `onInputChange`; that set relation is the whole disambiguation and is stated in both
+prop docs, along with *use one or the other, not both* (a handler fed by both fetches twice per
+keystroke).
+
+The unions are per-component on purpose: each `.d.ts` is a standalone contract, and the emitted sets
+genuinely differ — Combobox has `"seed"` and no `"clear"`, MultiSelect the reverse. A shared union would
+promise members a component never emits.
+
+**The change-guard is not an optimisation.** Without it, Escape on an already-empty box and a pick with
+nothing typed would each emit a phantom `("")`:
+
+```js
+const setQ = React.useCallback((next, reason) => {
+  if (queryRef.current === next) return;
+  queryRef.current = next;
+  setQuery(next);
+  onQueryChangeRef.current?.(next, reason);
+}, []);
+```
+
+The ref mirror matters too: never call the host from inside a `setState` updater, which StrictMode
+double-invokes.
+
+### Why `onOpenChange` is not the fix — and why MultiSelect got it anyway
+
+The issue's shape #4 (infer the clears from the popover closing) fails on MultiSelect for a reason worth
+recording: **the chevron toggles `open` without clearing the query.** Type `samb`, click the chevron, and
+the box is closed *with `samb` still visible in it*. A host treating `onOpenChange(false)` as "the query
+is now empty" would report a clear that never happened. It also covers only 2 of the 4 clear sites, and
+not the headline gesture.
+
+`Combobox` is different, and the issue is wrong to say it has the same hole: #425 already closed it. The
+invariant there is `query === "" whenever open === false` (`openMenu` sets query *and* opens; typing sets
+query *and* opens; `close()` clears *and* closes), so every non-typed change is paired with an `open`
+transition — and a pick is distinguishable (`onChange` then `onOpenChange(false)`) from a dismissal
+(`onOpenChange(false)` alone). Combobox gets `onQueryChange` for **parity and directness**, not because
+anything was broken.
+
+MultiSelect additionally gains **`onOpenChange`**, a straight copy of Combobox's #425 effect. That is
+*parity work*, justified by its own use case (commit-on-close for a cell editor) — **not** the #611 fix,
+and it is described that way in the release note.
+
+### `Select` is out of scope, and the issue's closing claim is refuted
+
+`Select` has **no `onInputChange` at all**: its search box is `onChange={(e) => setQuery(e.target.value)}`,
+it has no `filter` prop (the local matcher is hard-coded), and it clears on close. There is no
+server-search host to desync, so *"same shape in … Select"* is wrong. Adding an observation hook there
+without a `filter={false}` escape hatch would be a trap — it invites "so can I do remote search in
+Select?", and the answer is no. The real `Select` ask is a `filter` prop; nobody has filed it.
+
+### Deliberately **not** built
+
+- **Controlled `query` + `onQueryChange`** (shape #3). The reported failure is *observation*, not
+  control. With four internal clear sites a controlled `query` only helps if each clear is *refusable*,
+  which is a retention prop, not this one — and MUI warns at runtime about the uncontrolled→controlled
+  `inputValue` transition for exactly this reason.
+- **`keepQueryOnSelect`** (Ant's `autoClearSearchValue`, Ark's `selectionBehavior: "preserve"`). This is
+  the live risk in the recommendation: if the filer's real workflow is *multi-pick from one search*
+  rather than the "showing results for…" line in their repro, `onQueryChange` closes #611 on paper and
+  leaves them where they started. The tell would be a follow-up asking for retention. Observation ships
+  first because it changes no behaviour the library currently guarantees; retention would.
+- **Migrating `AsyncFilterValue` to `onQueryChange`.** It would fix the stale-list bug still live in
+  twico's own UI *and* add a `loadValueOptions("")` round-trip per pick for every consumer of that
+  column feature. That is a Datatable UX judgement; shipping it inside #611 would smuggle a behaviour
+  change for Datatable consumers under a MultiSelect bug fix.
+
+---
+
+## Verified in a browser, on the built docs site
+
+Two new variations on `/#/components/multiselect` carry #609 and #610, measured in Chromium against
+`site/dist` at 1320x900:
+
+| Check | Result |
+| --- | --- |
+| `maxTagCount={2}` over 5 selections | pill `textContent` is exactly `"+3 more"` |
+| the input's `aria-describedby` target | `"5 selected: Apple, Banana, Cherry, Mango, Orange"` |
+| the SR summary's `tabIndex` | no element with `tabIndex >= 0` - it adds no tab stop |
+| `defaultValue={["react", "ember"]}` with no `ember` option | chips read `["React", "ember"]` |
+
+The last row is #609 end to end: the known value takes its option's label, the unknown value falls back
+to its raw text instead of vanishing, and both sit in `value` order. The pill assertion is the one that
+protects `select-family.test.jsx:108` - the SR summary is a *sibling* of `.twc-ms__more`, not a child,
+precisely so the pill's own text stays `"+3 more"` and nothing is read twice.
+
+---
+
+## Generalisations worth keeping
+
+> **A derived list must not gate the "is it empty?" question.** The placeholder was wrong because it
+> asked `selectedOpts.length` instead of `selected.length`. Gate emptiness on the *raw* input, so the
+> gate can never again inherit a bug from the derivation.
+
+> **`aria-label` on a bare `<span>` is not merely ignored — it is prohibited.** `role=generic` does not
+> support name-from-author. Reach for text content plus `aria-describedby` instead of trying to name an
+> element that cannot be named.
+
+> **Breaking by frequency is still breaking.** `onInputChange(query)` → `onInputChange(query, reason)`
+> is arity-compatible and looks free. The signature is not what breaks; *when it fires* is.
+
+[#609]: https://github.com/EncryptionL/twico-ui/issues/609
+[#610]: https://github.com/EncryptionL/twico-ui/issues/610
+[#611]: https://github.com/EncryptionL/twico-ui/issues/611

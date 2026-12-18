@@ -1,6 +1,10 @@
 Searchable single-select, MUI-Autocomplete style — type directly in the field
 to filter; the overlay shows only options. Supports groups + two-line options.
 
+A `value` with no matching option shows the raw value rather than an empty field. `onInputChange` is
+**typing only**; `onQueryChange(query, reason)` also reports the pick, the close and the `defaultQuery`
+seed, and `onOpenChange` reports every open/close.
+
 ```jsx
 import { Combobox } from "./Combobox";
 

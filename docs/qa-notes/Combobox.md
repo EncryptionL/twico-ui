@@ -2,7 +2,7 @@
 
 - **Group:** inputs
 - **Status:** open
-- **Reviewed:** 2026-09-23
+- **Reviewed:** 2026-12-18
 
 ## Open issues
 
@@ -15,6 +15,23 @@
 - [ ] **[P2] Backspace with selected item keeps selection** — Line 182 has a comment "keep selection; user can clear" but the logic does nothing — just returns early. User expects Backspace to be able to clear the field when empty. Consider allowing a second press to clear, or document this behavior. `Combobox.jsx:182`.
 
 ## Enhancements
+
+- **[#609] an unknown value rendered an EMPTY input** - indistinguishable from nothing selected, while
+  the value stayed in the host's state. `shownLabel` now falls back to the raw value and feeds all four
+  sites: `displayValue`, the `placeholder` (that line exists to *name* the input, so it has to carry the
+  fallback too), the clear button's gate, and Backspace-to-clear - which previously refused to clear a
+  value it was also refusing to show. `""` is excluded, as in Select. See [selects.md](../selects.md).
+  - fixed 2026-12-18
+
+- **[#611] `onQueryChange` added, for parity rather than because anything was broken.** Combobox hosts
+  were already covered: #425's `onOpenChange` fires on every open-close transition, and the invariant here
+  is `query === "" whenever open === false`, so every non-typed change is paired with an open transition -
+  and a pick (`onChange` then `onOpenChange(false)`) is distinguishable from a dismissal (`onOpenChange
+  (false)` alone). So the issue is wrong to say Combobox has MultiSelect's hole. `onQueryChange` lands
+  anyway because a stated reason beats an inference and the pair should not differ. It reports the
+  `defaultQuery` seed as `reason: "seed"` - `onInputChange` still does not, per #425's decision that a
+  seed is not a user-typed change. - added 2026-12-18
+
 
 - **[#342] `disabled` fully suppresses the clear ✕** — the clear "✕" render condition
   (`clearable && selected && !open`) lacked a `!disabled` term, so a disabled Combobox still rendered a

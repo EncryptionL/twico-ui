@@ -122,7 +122,7 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
   label, hint, error, required = false, size = "md", tone = "primary",
   placeholder = "Select…", options, value, defaultValue = null, defaultQuery,
   onChange, clearable = false, disabled = false, placement = "bottom", portal = true, minWidth = 0,
-  onInputChange, onOpenChange, filter, loading = false, emptyText = "No results found", name,
+  onInputChange, onQueryChange, onOpenChange, filter, loading = false, emptyText = "No results found", name,
   virtualized: virtualizedProp = false, overscan = 8, wrapOptions = false, renderOption,
   id, className = "", onFocus, onKeyDown, reserveFooter = false, ...rest
 }, ref) {
@@ -154,6 +154,21 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
   const popRef = React.useRef(null);
   const listRef = React.useRef(null);
   const activeRef = React.useRef(null);
+
+  // #611: parity with MultiSelect. Combobox hosts were already covered - #425's onOpenChange fires on
+  // every open-close transition and the query invariant here is that query === "" whenever open is
+  // false, so every non-typed change is paired with an open transition and a pick is distinguishable
+  // (onChange then onOpenChange(false)) from a dismissal (onOpenChange(false) alone). onQueryChange
+  // lands anyway because a stated reason beats an inference, and because the pair should not differ.
+  // onInputChange is untouched: it still means "the user typed".
+  const queryRef = React.useRef(query); queryRef.current = query;
+  const onQueryChangeRef = React.useRef(onQueryChange); onQueryChangeRef.current = onQueryChange;
+  const setQ = React.useCallback((next, reason) => {
+    if (queryRef.current === next) return;
+    queryRef.current = next;
+    setQuery(next);
+    onQueryChangeRef.current?.(next, reason);
+  }, []);
 
   // Filtered groups + flat visible list. #88: `filter === false` skips client filtering
   // (server-ranked); a function replaces the default `matches`.
@@ -289,20 +304,21 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
   function openMenu() {
     if (disabled) return;
     // #425: seed the input with defaultQuery on open (caret at end) so a host can pre-fill the search
-    // (e.g. a cell editor opening with the current value staged). setQuery is state, not the input's
-    // onChange, so this never emits onInputChange — it's a seed, not a user-typed change.
+    // (e.g. a cell editor opening with the current value staged). This is not the input's onChange, so
+    // it still never emits onInputChange - it's a seed, not a user-typed change. #611's onQueryChange
+    // DOES report it, with reason "seed", because the box really does now read defaultQuery.
     const seed = defaultQuery || "";
-    setQuery(seed);
+    setQ(seed, "seed"); // #611: onQueryChange DOES report the seed - the box really does now read it
     setOpen(true);
     if (seed) requestAnimationFrame(() => { const el = inputRef.current; if (el) el.setSelectionRange(seed.length, seed.length); });
   }
-  function close() { setOpen(false); setQuery(""); }
+  function close(reason = "close") { setOpen(false); setQ("", reason); }
   function commit(v) {
     if (disabled) return; // #342: a disabled control must never clear/change its value
     const o = flat.find((x) => x.value === v);
     if (o && o.disabled) return; // #90
     if (value === undefined) setInternal(v);
-    onChange?.(v); close();
+    onChange?.(v); close("select");
   }
   function handleKeyDown(e) {
     if (e.key === "ArrowDown") { e.preventDefault(); if (!open) { openMenu(); return; } setActive((a) => nextEnabled(a, 1)); }
@@ -310,10 +326,14 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
     else if (e.key === "Enter") { e.preventDefault(); if (open && visible[active]) commit(visible[active].value); }
     else if (e.key === "Escape") { if (open) { e.preventDefault(); close(); } } // #389/#412: close the list (keeping focus in the input, WAI-ARIA combobox); never blur; when closed let Escape bubble
     // #94: Backspace on an empty input clears the current selection (parity with MultiSelect).
-    else if (e.key === "Backspace" && !query && selected) { e.preventDefault(); commit(null); }
+    else if (e.key === "Backspace" && !query && shownLabel != null) { e.preventDefault(); commit(null); } // #609: an unknown value is clearable too
   }
 
-  const displayValue = open ? query : (selected ? selected.label : "");
+  // #609: a value with no matching option used to render an EMPTY input - indistinguishable from
+  // nothing selected, while the value stayed in the host's state. Fall back to the raw value. ""
+  // is excluded because an option whose value is "" is how FilterBar spells "Any".
+  const shownLabel = selected ? selected.label : (current != null && current !== "" ? String(current) : null);
+  const displayValue = open ? query : (shownLabel == null ? "" : shownLabel);
   const listboxId = `${fieldId}-listbox`;
   const optionId = (i) => `${fieldId}-opt-${i}`;
   const activeId = open && visible[active] ? optionId(active) : undefined;
@@ -424,14 +444,14 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
             ref={setInputRef} id={fieldId} className="twc-cb__input" role="combobox" aria-expanded={open} aria-autocomplete="list"
             aria-controls={open ? listboxId : undefined} aria-activedescendant={activeId}
             aria-invalid={Boolean(error) || undefined} aria-describedby={describedBy}
-            placeholder={selected && !open ? selected.label : placeholder}
+            placeholder={shownLabel != null && !open ? shownLabel : placeholder} /* #609: names the input, so it carries the fallback too */
             value={displayValue} disabled={disabled}
             onFocus={(e) => { onFocus?.(e); if (!open) openMenu(); }}
-            onChange={(e) => { setQuery(e.target.value); setOpen(true); onInputChange?.(e.target.value); }}
+            onChange={(e) => { setQ(e.target.value, "input"); setOpen(true); onInputChange?.(e.target.value); }}
             onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) handleKeyDown(e); }}
             {...rest}
           />
-          {clearable && selected && !open && !disabled ? (
+          {clearable && shownLabel != null && !open && !disabled ? (
             <button type="button" className="twc-cb__clear" aria-label="Clear" onClick={(e) => { e.stopPropagation(); commit(null); }}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </button>

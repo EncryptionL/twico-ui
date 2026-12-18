@@ -9,7 +9,7 @@ const DATA = Array.from({ length: 40 }, (_, i) => ({
 }));
 
 const ProductCard = (p) => (
-  <Card style={{ height: "100%" }}>
+  <Card fullHeight>
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <Heading level={4} style={{ margin: 0 }}>{p.name}</Heading>
       <Badge variant="soft" size="sm" tone="neutral">{p.category}</Badge>
@@ -56,6 +56,29 @@ const variations = [
   renderCard={(p) => <ProductCard {...p} />} />`,
     render: () => (
       <CardGrid rows={DATA} rowKey="id" minChildWidth="14rem" pageSize={8} pageSizeOptions={[8, 16, 40]} renderCard={ProductCard} />
+    ),
+  },
+  {
+    title: "Pagination off",
+    description: "pageSize={0} renders every row and draws no footer at all — for a short, complete list that should not be cut into pages. Two things to know: CardGrid has no virtualization, so a long list really does mount every card; and in serverMode the emitted query carries pageSize: 0, which the backend must read as \"no limit\", not \"fetch nothing\".",
+    code: `<CardGrid rows={items.slice(0, 13)} rowKey="id" pageSize={0}
+  minChildWidth="14rem" renderCard={(p) => <ProductCard {...p} />} />`,
+    render: () => (
+      <CardGrid rows={DATA.slice(0, 13)} rowKey="id" minChildWidth="14rem" pageSize={0} renderCard={ProductCard} />
+    ),
+  },
+  {
+    title: "Footer only when it pages",
+    description: 'showFooter="auto" keeps the footer while there is more than one page and hides it once a single page covers every row — search for "Desks" here and eight of the forty rows match, one page holds them, and the footer goes. Pass false to hide it always, or leave the default true to keep the row count visible even on one page (including the "0 of 0" that tells a reader their search found nothing).',
+    code: `<CardGrid
+  rows={items}
+  searchable
+  pageSize={8}
+  showFooter="auto"   // true (default) | false | "auto"
+  renderCard={(p) => <ProductCard {...p} />}
+/>`,
+    render: () => (
+      <CardGrid rows={DATA} rowKey="id" minChildWidth="14rem" pageSize={8} searchable showFooter="auto" renderCard={ProductCard} />
     ),
   },
   {

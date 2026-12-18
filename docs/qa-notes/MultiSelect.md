@@ -2,7 +2,7 @@
 
 - **Group:** inputs
 - **Status:** clean
-- **Reviewed:** 2026-09-22
+- **Reviewed:** 2026-12-18
 
 ## Open issues
 
@@ -36,6 +36,50 @@ None identified.
 - [x] **[#468] group label divs are `role="presentation"`** - see Select. `MultiSelect.jsx:334,341` - fixed 2026-10-07
 
 - [x] **[#459 review 2] the sibling case was left standing: the combobox lost its name as soon as it had a value** - the input is a `role="combobox"` whose only name source is its placeholder (HTML-AAM: label -> title -> placeholder), and `placeholder={selectedOpts.length ? "" : placeholder}` blanks it the moment one chip exists. In-repo failure: Datatable's pivot panel captions are plain `<span>`s, not `<label>`s, so "Add row fields" / "Add column fields" / "Any of..." all went unnamed once used. It now uses the shared `useFallbackName` hook. Note the chip remove-buttons precede the input, so a consumer's wrapping `<label>` genuinely labels a CHIP rather than the combobox - which is exactly when the fallback has to step in, and why `el.labels` is the right test rather than `closest("label")`. `MultiSelect.jsx:411` - fixed 2026-10-07
+
+## #609 / #610 / #611 (2026-12-18) - see [selects.md](../selects.md)
+
+- **[#609] a selected value with no matching option rendered NOTHING** - no chip, no entry in `+N more`,
+  and because the placeholder was gated on the derived `selectedOpts` rather than on `selected`, a control
+  whose selection was *entirely* unknown showed its **placeholder** while still submitting every value. A
+  host reading its own state saw one selection; the user saw none. Chips now derive from `value`, falling
+  back to `String(value)`, in **selection order** and deduped. Not only the async case: `Datatable
+  .optionsForField` caps its derived pool at 80 distinct values, `FilterBar` can pass a pool that is a
+  function of the current values, and `Datatable.AsyncFilterValue` already shipped this exact synthesis as
+  a local workaround - the fix is that workaround moved into the component. The ordering change is
+  deliberate and visible: Datatable's "is any of" filter chips go from alphabetical to click order.
+  Declined: `renderUnknownTag` (no library models unknown-only labelling; `renderValue`/`getOptionLabel`
+  are the correctly-named supersets) and a dev `warnOnce` (no predicate separates "host bug" from
+  "options haven't arrived", and one false positive burns the channel permanently). - fixed 2026-12-18
+
+- **[#610] the `+N more` pill carried its labels in a native `title` only** - no focus, no role, not in
+  the field's accessible description. The pill **cannot** be the carrier: the input is deliberately this
+  control's only tab stop (chip-x / clear / chevron are all `tabIndex={-1}`, which closed #99), and
+  `.twc-ms__control`'s `onClick` focuses the input on any click inside it, so a focusable pill would hand
+  focus away the instant it was activated - and it renders *before* the input, so it would become the
+  field's FIRST stop. A `Tooltip` is dead weight too: it associates its text by cloning its child with
+  `aria-describedby`, so on a non-focusable child the focused control never carries it (the #582 lesson,
+  recorded in CardGrid.jsx). Fixed by giving the pill **content** instead of trying to name it - a
+  `.twc-ms__sr` visually-hidden sibling carrying "N selected: ..." for the WHOLE selection, referenced
+  from the input's `aria-describedby`. No naming rule applies to text content, which sidesteps
+  `role=generic` being un-nameable entirely. Out of flow, so it cannot move a pixel. - fixed 2026-12-18
+
+- **Latent bug found on the way:** `aria-describedby` was set BEFORE `{...rest}`, so a consumer's own
+  value *replaced* the library's and silently dropped the error/hint association. Now composed and placed
+  after the spread, exactly as `Input.jsx` already does, along with `aria-invalid`. `aria-label` stays
+  before the spread - `useFallbackName` already accounts for `rest["aria-label"]`, and moving it would
+  overwrite a consumer's value with `undefined`. - fixed 2026-12-18
+
+- **[#611] `onInputChange` is typing-only** and the component's own **four** query clears were silent -
+  a pick or un-pick, Escape, click-away, and the Clear-all button (the issue's own table lists three).
+  Making `onInputChange` fire on them was **rejected on in-repo evidence**: `Datatable.AsyncFilterValue`
+  is written as exactly the handler the issue predicts (debounced `loadValueOptions`), so it would issue
+  a server request after every pick and replace the option list under the user's cursor mid-multi-pick -
+  breaking by *frequency*, not by signature, for everyone who followed our documented recipe. Shipped
+  `onQueryChange?: (query, reason)` as the superset, with a change-guard so an already-empty box stays
+  silent. `onOpenChange` was ALSO added, as Combobox parity - but it is **not** the #611 fix: the chevron
+  toggles `open` *without* clearing the query, so on MultiSelect a close does not imply an empty box, and
+  it misses the pick, the chip-x and Clear-all entirely. - fixed 2026-12-18
 
 ## Verified OK
 

@@ -95,6 +95,7 @@ export function CardGrid(twcProps) {
   onPageChange,
   onPageSizeChange,
   showPageSize = true,
+  showFooter = true,
   // query / server contract (mirrors Datatable serverMode)
   serverMode = false,
   rowCount,
@@ -166,7 +167,14 @@ export function CardGrid(twcProps) {
   const mounted = React.useRef(false);
   React.useEffect(() => { if (!mounted.current) { mounted.current = true; return; } commitPage(0); }, [filtersKey]); // eslint-disable-line
 
-  const paginated = sizeVal > 0;
+  // #613: read the PROP, not `sizeVal`. The prop doc has always promised "0 disables pagination",
+  // but both arms that resolve `sizeVal` coerce 0 back to 12 (so the divisor in Math.ceil(total /
+  // sizeVal) and the from/to arithmetic below can never be zero - Datatable keeps its own 10-coercion
+  // at the same two places for the same reason). Deriving `paginated` from the coerced value made it
+  // unconditionally true, so `pageSize={0}` silently sliced to 12: a host that dropped 13 files saw
+  // 12 cards and still submitted all 13, with nothing anywhere saying a page boundary existed.
+  // Mirrors Datatable's `const paginated = pageSize > 0`.
+  const paginated = pageSize > 0;
   const query = { page: pageVal, pageSize: paginated ? sizeVal : 0, sort: sortVal, filters, quickFilter: String(quickVal || "").trim() };
 
   // Client mode reuses the exact Datatable query semantics; server mode consumes the
@@ -208,7 +216,10 @@ export function CardGrid(twcProps) {
   const clampedFiltersKey = React.useRef(filtersKey);
   React.useEffect(() => {
     if (clampedFiltersKey.current !== filtersKey) { clampedFiltersKey.current = filtersKey; return; }
-    if (pageKnowable && pageVal > lastPage) commitPage(lastPage);
+    // #613: `paginated &&` - with pagination off, lastPage is 0, so without this guard a host passing
+    // page={n>0} alongside pageSize={0} got an unasked-for onPageChange(0) on mount, rewriting a
+    // URL-persisted page. There is nothing to clamp when every row is on the one page.
+    if (pageKnowable && paginated && pageVal > lastPage) commitPage(lastPage);
   }, [lastPage, pageVal, pageKnowable, filtersKey]); // eslint-disable-line
 
   const onServerChangeRef = React.useRef(onServerChange);
@@ -387,6 +398,19 @@ export function CardGrid(twcProps) {
   const from = total === 0 ? 0 : Math.min(shownPage * sizeVal + 1, total);
   const to = paginated ? Math.min((shownPage + 1) * sizeVal, total) : total;
   const rppOptions = Array.from(new Set([...(pageSizeOptions || []), pageSize].filter((n) => n > 0))).sort((a, b) => a - b).map((n) => ({ value: String(n), label: String(n) }));
+  // #613: footer visibility. The old gate was `paginated && totalPages > 0`, and totalPages is
+  // Math.max(1, ...), so the second half was a tautology - the strip rendered under every grid,
+  // however small, and showPageSize={false} removed only the selector. `true` keeps that (byte for
+  // byte); `"auto"` is the single-page suppression the issue asked for, as an opt-in rather than a
+  // default: a default gate would silently delete the "1-3 of 3" count from every small grid, which
+  // is exactly the count that confirms a `searchable` query matched something - and the repo's own
+  // tests/cardgrid-page-clamp.test.jsx asserts "No results" on an empty grid. `|| !pageKnowable`
+  // reuses #461's variable deliberately: without it "auto" would hide the pager in the two states
+  // where the total is unknowable - serverMode with no rowCount (total degenerates to the length of
+  // the page the host sent, so totalPages is permanently 1) and mid-loading (the strip would flicker
+  // out and back on every page change). `pageSize={0}` has no footer at all, whatever this says.
+  const footerVisible = paginated
+    && (showFooter === "auto" ? (totalPages > 1 || !pageKnowable) : showFooter !== false);
   const sortSelectOptions = sortOptions ? [{ value: "", label: "Sort by…" }, ...sortOptions.map((o) => ({ value: o.field, label: o.label || o.field }))] : null;
   // #226: size the sort trigger to its widest label so long option labels aren't clipped
   // (the Select value box ellipsizes). `sortMinWidth` overrides the estimate.
@@ -430,8 +454,8 @@ export function CardGrid(twcProps) {
       {checkboxSelection && showSelectAll && pickableKeys.length > 0 && selected.size === 0 ? (
         <label className="twc-cardgrid__selall">
           <Checkbox checked={allPageSelected} indeterminate={somePageSelected} onChange={togglePage}
-            aria-label="Select all on this page" />
-          Select all on this page
+            aria-label={paginated ? "Select all on this page" : "Select all"} />
+          {paginated ? "Select all on this page" : "Select all"}
         </label>
       ) : null}
 
@@ -451,8 +475,8 @@ export function CardGrid(twcProps) {
           {showSelectAll && pickableKeys.length > 0 ? (
             <label className="twc-cardgrid__selall">
               <Checkbox checked={allPageSelected} indeterminate={somePageSelected} onChange={togglePage}
-                aria-label="Select all on this page" />
-              This page
+                aria-label={paginated ? "Select all on this page" : "Select all"} />
+              {paginated ? "This page" : "All"}
             </label>
           ) : null}
           <div className="twc-cardgrid__batch-actions">
@@ -540,7 +564,7 @@ export function CardGrid(twcProps) {
         )}
       </div>
 
-      {paginated && totalPages > 0 ? (
+      {footerVisible ? (
         <div className="twc-cardgrid__footer">
           <span className="twc-cardgrid__count">{total === 0 ? "No results" : `${from}–${to} of ${total}`}</span>
           <Pagination size="sm" page={shownPage + 1} total={totalPages} boundaries={1} siblings={1}

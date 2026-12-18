@@ -200,8 +200,14 @@ export const Select = /*#__PURE__*/ React.forwardRef(function Select({
   }, [virtualized, fGroups, rowH]);
 
   const selected = flat.find((o) => o.value === current);
-
-  // #90: find the next non-disabled option index in a direction (no wrap), else stay.
+  // #609: a value with no matching option used to render the PLACEHOLDER - identical to "nothing
+  // selected", while the value stayed in the host's state and still submitted. Fall back to the raw
+  // value so the control can never claim to be empty when it is not. `hasValue` deliberately excludes
+  // "" because an option with an empty value is how the library's own FilterBar spells "Any", and
+  // handleKeyDown's Delete/Backspace clear is already gated on `current != null` - so today an unknown
+  // value is clearable from the keyboard while showing no clear button, a split this closes too.
+  const hasValue = current != null && current !== "";
+  const shownLabel = selected ? selected.label : hasValue ? String(current) : null;
   const nextEnabled = (from, dir) => {
     // #463: self-healing from an OUT-OF-RANGE `from`. `active` is only reset by the [query] (and
     // [open]) effects, so an `options` prop that shrinks while the list is open - the documented
@@ -528,8 +534,11 @@ export const Select = /*#__PURE__*/ React.forwardRef(function Select({
           aria-invalid={Boolean(error) || undefined} aria-describedby={describedBy}
           onClick={(e) => { onClick?.(e); if (!e.defaultPrevented) setOpen((o) => !o); }}
           onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) handleKeyDown(e); }} {...rest}>
-          <span className="twc-sel__value" data-placeholder={!selected || undefined}>{selected ? selected.label : placeholder}</span>
-          {clearable && selected && !disabled ? (
+          {/* #609: data-placeholder must NOT be set for an unknown value - it paints the text in
+              --color-text-subtle, and a real value in placeholder grey reads as "nothing selected",
+              which is the bug restated rather than fixed. */}
+          <span className="twc-sel__value" data-placeholder={shownLabel == null || undefined}>{shownLabel == null ? placeholder : shownLabel}</span>
+          {clearable && (selected || hasValue) && !disabled ? (
             <span className="twc-sel__clear" aria-hidden="true" onClick={(e) => { e.stopPropagation(); clear(); }}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </span>

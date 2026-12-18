@@ -10,6 +10,9 @@ import type { Option, OptionGroup } from "./options";
  *
  * @startingPoint section="Selects" subtitle="Multi-select with chips & inline search" viewport="700x180"
  */
+/** Who changed the search text, passed to `onQueryChange` (#611). */
+export type MultiSelectQueryReason = "input" | "select" | "clear" | "close";
+
 export interface MultiSelectProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "value" | "defaultValue" | "onChange"> {
   label?: React.ReactNode;
   hint?: React.ReactNode;
@@ -72,8 +75,22 @@ export interface MultiSelectProps extends Omit<React.InputHTMLAttributes<HTMLInp
   /** Text shown when no options match. @default "No results found" */
   emptyText?: string;
   /** Fires with the raw typed query — drive a debounced remote fetch (pair with `loading` and
-   *  `filter={false}` so server-ranked results aren't re-filtered locally). */
+   *  `filter={false}` so server-ranked results aren't re-filtered locally).
+   *
+   *  **Typing only.** The component also clears the query itself — after a pick or un-pick, on
+   *  Escape, on click-away, and on the Clear-all button — and none of those fire this (#611). If you
+   *  keep your own copy of the query, use `onQueryChange`, which reports all of them with a reason. */
   onInputChange?: (query: string) => void;
+  /** Fires on EVERY change to the search text, the component's own included: `"input"` the user typed,
+   *  `"select"` a pick or un-pick cleared it, `"clear"` the Clear-all button, `"close"` Escape or
+   *  click-away (#611). A superset of `onInputChange` — use one or the other, not both, or a handler
+   *  that fetches will fire twice per keystroke. Never fires when the text did not actually change,
+   *  so Escape on an already-empty box is silent. */
+  onQueryChange?: (query: string, reason: MultiSelectQueryReason) => void;
+  /** Called with `true` when the menu opens and `false` when it closes. Note the chevron toggles the
+   *  menu **without** clearing the query, so a close here does not imply an empty search box — use
+   *  `onQueryChange` for that. */
+  onOpenChange?: (open: boolean) => void;
   /** `false` shows `options` as-is (server-ranked passthrough); a function replaces the default
    *  label/description matcher. Omit for the built-in local filter. */
   filter?: boolean | ((option: MultiSelectOption, query: string) => boolean);

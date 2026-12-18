@@ -1,5 +1,5 @@
 import React from "react";
-import { Accordion } from "twico-ui";
+import { Accordion, Card, Text } from "twico-ui";
 
 const HelpIcon = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
@@ -23,6 +23,8 @@ function AccordionAllProps() {
     <div style={{ width: 480, maxWidth: "100%" }}>
       <Accordion
         multiple
+        size="md"
+        variant="outline"
         open={open}
         onOpenChange={setOpen}
         items={[
@@ -112,12 +114,45 @@ const variations = [
     ),
   },
   {
+    title: "Sizes",
+    description: "size scales the trigger and the panel padding together. md is the default; sm is for a disclosure nested inside a card, where md spends about 54px of height saying one line; lg suits a standalone FAQ that is the page.",
+    code: `<Accordion size="sm" items={faq} />
+<Accordion size="md" items={faq} />   // default
+<Accordion size="lg" items={faq} />`,
+    render: () => (
+      <div style={{ display: "grid", gap: 16, width: 480, maxWidth: "100%" }}>
+        {["sm", "md", "lg"].map((s) => (
+          <div key={s}>
+            <Text size="sm" tone="muted" style={{ marginBottom: 6 }}>size="{s}"</Text>
+            <Accordion size={s} items={faq.slice(0, 2)} />
+          </div>
+        ))}
+      </div>
+    ),
+  },
+  {
+    title: "Ghost - no chrome",
+    description: 'variant="ghost" drops the border, the rounded corners and the surface background, leaving only the triggers and the divider between them. Use it when the accordion already sits inside a card or a sidebar, so the frame is not drawn twice.',
+    code: `<Card title="Shipping">
+  <Accordion variant="ghost" size="sm" items={faq} />
+</Card>`,
+    render: () => (
+      <div style={{ width: 480, maxWidth: "100%" }}>
+        <Card title="Shipping">
+          <Accordion variant="ghost" size="sm" items={faq} />
+        </Card>
+      </div>
+    ),
+  },
+  {
     title: "All props",
-    description: "Every Accordion-specific prop in one place — items (with value/label/content/icon), multiple, and the controlled open + onOpenChange pair (use defaultOpen instead for uncontrolled open-on-mount).",
+    description: "Every Accordion-specific prop in one place — items (with value/label/content/icon), multiple, size, variant, and the controlled open + onOpenChange pair (use defaultOpen instead for uncontrolled open-on-mount).",
     code: `const [open, setOpen] = React.useState(["help"]);
 
 <Accordion
   multiple                       // allow several panels open at once
+  size="md"                      // sm | md | lg - trigger + panel padding
+  variant="outline"              // outline | ghost - ghost drops the frame
   open={open}                    // controlled open values...
   onOpenChange={setOpen}         // ...paired with onOpenChange
   // defaultOpen={["help"]}      // or defaultOpen for uncontrolled open-on-mount

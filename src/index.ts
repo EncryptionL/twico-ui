@@ -147,7 +147,7 @@ export type { BoxplotDatum, BoxplotProps } from "../components/data-display/Boxp
 export type { RangeDatum, RangeChartProps } from "../components/data-display/RangeChart";
 export type { CheckboxProps } from "../components/inputs/Checkbox";
 export type { ColorPickerProps } from "../components/inputs/ColorPicker";
-export type { ComboboxProps, ComboboxOption, ComboboxGroup } from "../components/inputs/Combobox";
+export type { ComboboxProps, ComboboxOption, ComboboxGroup, ComboboxQueryReason } from "../components/inputs/Combobox";
 export type { Command, CommandPaletteProps } from "../components/overlay/CommandPalette";
 export type { CurrencyOption, CurrencyFieldProps } from "../components/inputs/CurrencyField";
 export type { CurrencyProps } from "../components/inputs/Currency";
@@ -172,7 +172,7 @@ export type { InputProps } from "../components/inputs/Input";
 export type { KanbanColumn, KanbanCard, KanbanProps } from "../components/data-display/Kanban";
 export type { ListItemData, ListProps } from "../components/data-display/List";
 export type { MenuItemDef, MenuProps } from "../components/overlay/Menu";
-export type { MultiSelectProps, MultiSelectOption, MultiSelectGroup } from "../components/inputs/MultiSelect";
+export type { MultiSelectProps, MultiSelectOption, MultiSelectGroup, MultiSelectQueryReason } from "../components/inputs/MultiSelect";
 export type { NavbarLink, NavbarProps } from "../components/navigation/Navbar";
 export type { PaginationProps } from "../components/data-display/Pagination";
 export type { PopoverProps } from "../components/overlay/Popover";

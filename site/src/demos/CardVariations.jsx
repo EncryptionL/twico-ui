@@ -56,9 +56,10 @@ const variations = [
   },
   {
     title: "Padding",
-    description: "Control inner spacing — or remove it with none for edge-to-edge content.",
+    description: "Control inner spacing on the usual sm | md | lg step scale — or remove it with none for edge-to-edge content. sm (12px) is for dense grids, where md's 20px a side is the largest fixed cost per card.",
     code: `<Card padding="lg" title="Large padding">Roomy interior.</Card>
 <Card padding="md" title="Medium padding">The default.</Card>
+<Card padding="sm" title="Small padding">Dense — for a grid of many.</Card>
 <Card variant="outline" padding="none">
   <div style={{ padding: "12px 16px" }}>No padding — manage it yourself.</div>
 </Card>`,
@@ -69,6 +70,9 @@ const variations = [
         </div>
         <div style={{ width: 220 }}>
           <Card padding="md" title="Medium padding">The default.</Card>
+        </div>
+        <div style={{ width: 220 }}>
+          <Card padding="sm" title="Small padding">Dense — for a grid of many.</Card>
         </div>
         <div style={{ width: 220 }}>
           <Card variant="outline" padding="none">
@@ -94,14 +98,14 @@ const variations = [
   },
   {
     title: "All props",
-    description: "Every Card-specific prop in one place — title and subtitle render the header, footer holds actions, variant/padding set the look, interactive adds the hover-lift, and fullHeight stretches the card to fill its grid/flex cell. children is the body content.",
+    description: "Every Card-specific prop in one place — title and subtitle render the header, footer holds actions, variant/padding set the look, interactive adds the hover-lift, and fullHeight stretches the card to fill its grid/flex cell (as min-height, so it fills a flex row too). children is the body content.",
     code: `<Card
   title="Monthly revenue"          // header title (ReactNode)
   subtitle="June 2026"             // muted subtitle under the title
   variant="outline"               // elevated | outline | soft
-  padding="lg"                    // none | md | lg
+  padding="lg"                    // none | sm | md | lg
   interactive={true}              // hover-lift + pointer cursor
-  fullHeight={false}              // set true to fill a grid/flex cell (height: 100%)
+  fullHeight={false}              // set true to fill a grid/flex cell (min-height: 100%)
   footer={
     <>
       <Button size="sm">View report</Button>

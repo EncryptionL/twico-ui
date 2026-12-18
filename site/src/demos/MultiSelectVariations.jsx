@@ -34,6 +34,9 @@ function MultiSelectAllProps() {
         placement="bottom"
         portal
         minWidth={320}
+        maxTagCount={4}
+        onQueryChange={() => {}}
+        onOpenChange={() => {}}
         onFocus={() => {}}
         onKeyDown={() => {}}
       />
@@ -212,9 +215,48 @@ const variations = [
     },
   },
   {
+    title: "Collapsed chips",
+    description: 'maxTagCount keeps the field one line tall: the first N selections stay as chips and the rest collapse into a "+K more" pill. The hidden labels are not lost to assistive tech — the whole selection is also published as the field\'s accessible description, so a screen reader reads "5 selected: Apple, Banana, Cherry, Mango, Orange" rather than stopping at the pill.',
+    code: `<MultiSelect
+  label="Fruits"
+  maxTagCount={2}
+  options={["Apple", "Banana", "Cherry", "Mango", "Orange", "Pear"]}
+  defaultValue={["Apple", "Banana", "Cherry", "Mango", "Orange"]}
+/>`,
+    render: () => (
+      <div style={{ width: 340, maxWidth: "100%" }}>
+        <MultiSelect
+          label="Fruits"
+          maxTagCount={2}
+          options={fruitOptions}
+          defaultValue={["Apple", "Banana", "Cherry", "Mango", "Orange"]}
+        />
+      </div>
+    ),
+  },
+  {
+    title: "A value with no matching option",
+    description: "options is the option pool and the label lookup, not the gate on what may be selected. A value with no matching option still renders — as a chip labelled with the raw value — so a selection restored from storage, or one whose option has since been retired, stays visible and removable instead of vanishing while the form still submits it. Chips follow value order.",
+    code: `// "ember" is not in options - it still shows, labelled with its raw value
+<MultiSelect
+  label="Tech stack"
+  options={stackOptions}
+  defaultValue={["react", "ember"]}
+/>`,
+    render: () => (
+      <div style={{ width: 340, maxWidth: "100%" }}>
+        <MultiSelect
+          label="Tech stack"
+          options={stackOptions}
+          defaultValue={["react", "ember"]}
+        />
+      </div>
+    ),
+  },
+  {
     title: "All props",
     description:
-      "Every MultiSelect-specific prop in one place — label/hint (error replaces hint), required, size, tone, placeholder, grouped options, controlled value + onChange, clearable, disabled, placement, portal, minWidth, plus the composed onFocus and onKeyDown handlers. The value is controlled here; swap in defaultValue for an uncontrolled field.",
+      "Every MultiSelect-specific prop in one place — label/hint (error replaces hint), required, size, tone, placeholder, grouped options, controlled value + onChange, clearable, disabled, placement, portal, minWidth, maxTagCount, the onQueryChange/onOpenChange reporters, plus the composed onFocus and onKeyDown handlers. The value is controlled here; swap in defaultValue for an uncontrolled field.",
     code: `const [value, setValue] = React.useState(["react", "tailwind"]);
 
 <MultiSelect
@@ -239,6 +281,9 @@ const variations = [
   placement="bottom"    // bottom | top
   portal                // false renders the dropdown inline
   minWidth={320}        // min popover width in px when portaled
+  maxTagCount={4}       // collapse chips past 4 into a "+K more" pill
+  onQueryChange={(q, reason) => {}} // "input" | "select" | "clear" | "close"
+  onOpenChange={(open) => {}}
   onFocus={(e) => {}}   // runs before the field's open-on-focus
   onKeyDown={(e) => {}} // runs before the field's keyboard nav
 />`,
