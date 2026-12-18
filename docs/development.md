@@ -89,6 +89,25 @@ change is the honest signal that content moved (24,162 → 26,454 px tall, there
 Datatable variations); a few dozen pixels at `maxDelta ≤ 3/255` inside `y=17..46` is the navbar
 re-antialiasing and means nothing.
 
+**A stale baseline does not announce itself — the 2% tolerance hides it.**
+`playwright.config.ts` sets `maxDiffPixelRatio: 0.02`, so a page can be wrong by up to 2% of its
+pixels and still pass `mode=compare` forever. Found on 2026-12-18 while reseeding for the #609–#614
+work: `datatable-light/dark` came back with **14,078 pixels** differing above `2/255`, `maxDelta`
+193, in a 407x331 box at `y≈23671` — the `filterLogic` and `onFilterLogicChange` props rows, still
+showing the text they had *before* `1b706d1` reworded them. The reason is commit order: `d72df61`
+("reseed the Datatable visual baselines for the reworded props") is an **ancestor** of the commit
+that did the rewording, so it froze the old text. At 0.0402% of a 1280x27677 page, every compare
+run since has passed. The dimensions never moved, so only the pixel diff could see it.
+
+Two consequences for anyone reseeding:
+
+- **Reseed after the content commit, never before it.** If the reword and the reseed are separate
+  commits, the reseed has to be the later one, and on the same branch state CI will compare against.
+- **Read the diff report even for pages you did not touch.** `maxDelta ≤ 3` with nothing over
+  `2/255` is noise; thousands of pixels at `maxDelta > 100` is content, whatever you believe you
+  changed. Crop the bounding box out of both PNGs and *look* at it before deciding — that is what
+  turned "Datatable changed somehow?" into "the baseline has been stale for four days".
+
 ## Branch flow
 
 - **`dev`** — integration branch. Do day-to-day work here, or on `feat/*` / `fix/*` branches that
