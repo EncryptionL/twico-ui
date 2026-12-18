@@ -1620,12 +1620,25 @@ the data columns — not part of `columns`, not sortable/hideable/reorderable. T
 pinned-left data columns is `leadW = (checkboxSelection ? 44 : 0) + (rowNumbers ? 56 : 0)`, and the
 number column itself is pinned at `numLeft = checkboxSelection ? 44 : 0`; the edge shadow moves to
 whichever leading column is right-most. The displayed value is
-`((paginated || serverMode) ? page × pageSize : 0) + rowIndex + 1`, so numbering **follows the current
-sort/filter order and continues across pages** (page 2 of a 10-row page starts at 11; server mode uses
-the current page index). Header/skeleton/aggregation-footer all get a matching cell so columns stay
-aligned, and `totalCols` (group rows, empty state, virtualization spacers) counts it. The cells are
-`aria-hidden` — screen readers already get each row's position from `aria-rowindex`, so the gutter is
-purely visual and isn't double-counted in `aria-colcount`/`aria-colindex`.
+`(paginated ? page × pageSize : 0) + rowIndex + 1`, so numbering **follows the current sort/filter
+order and continues across pages** (page 2 of a 10-row page starts at 11; server mode uses the current
+page index, since that is exactly the offset the server was asked for). It read
+`(paginated || serverMode) ? …` until #620 — see the follow-up under *Server mode* for why that extra
+leg was compensation for a bug rather than a rule. Header/skeleton/aggregation-footer all get a
+matching cell so columns stay aligned, and `totalCols` (group rows, empty state, virtualization
+spacers) counts it.
+
+The cells are `aria-hidden`, on the stated reasoning that "screen readers already get each row's
+position from `aria-rowindex`, so the gutter is purely visual". **In server mode that premise does not
+hold**, and it is a separate, pre-existing defect rather than anything #620 changed: `aria-rowindex`
+(`Datatable.jsx:5389`) gates on `paginated && !serverMode`, so a server-mode page announces rows
+`2…N+1` while `aria-rowcount` (`:5813`) is the full `rowCount`. Measured: `serverMode pageSize={10}
+page={300} rowCount={5000}` renders `aria-rowcount="5001"` with body `aria-rowindex` `2–11` and a
+visible gutter reading `3001–3010` — so the one number that is right is the one hidden from assistive
+technology. Client mode is correct (`32–41` for rows 31–40). Filed as **#621**; not fixed here, because
+changing announced position touches every server-mode grid in existence, and because the fix needs a
+decision the issue spells out: with `rowCount` omitted in server mode, `aria-rowcount` falls back to the
+current page's length, so a global `aria-rowindex` would exceed it — which the spec forbids.
 
 **Show/hide at runtime.** The `rowNumbers` prop is only the *initial* state: rendering reads a
 `showRowNum` state (seeded from the prop), and when the feature is enabled the **Columns** toolbar
