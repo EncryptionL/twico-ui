@@ -2,7 +2,14 @@
 
 - **Group:** inputs
 - **Status:** clean
-- **Reviewed:** 2026-12-17
+- **Reviewed:** 2026-12-18
+
+> **`--_pad-y` / `--_pad-x` are now DECLARED on `.twc-upload`, not left to the `var()` fallback on the
+> zone.** A fallback applies only while nobody has set the property, and custom properties inherit, so
+> an ancestor declaring the same name captured the dropzone's padding - Accordion's new `size` scale
+> did exactly that for one commit, pulling a default zone from 32px/24px to 16px/16px. Setting a value
+> on the root makes an inherited one unreachable; the `[data-size]` rules still win on specificity.
+> See [density-and-chrome.md](../density-and-chrome.md). - fixed 2026-12-18
 
 ## Open issues
 

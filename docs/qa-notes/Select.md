@@ -2,7 +2,7 @@
 
 - **Group:** inputs
 - **Status:** open
-- **Reviewed:** 2026-09-22
+- **Reviewed:** 2026-12-18
 
 ## Open issues
 
@@ -13,6 +13,23 @@
 - [ ] **[P2] Popover viewport flip animation mismatch** — When menu flips to top, transform-origin is set to bottom (CSS line 53) but animation timing remains the same (line 52). During the flip-and-open transition, the visual effect might feel jerky. Consider adding a CSS animation-delay or transform-origin class based on data-placement. `Select.jsx:52-53`.
 
 ## Enhancements
+
+- **[#609] an unknown value rendered the PLACEHOLDER** - identical to "nothing selected", while the value
+  stayed in the host's state and still submitted. Now falls back to the raw value, and crucially does
+  **not** set `data-placeholder`: that paints the text in `--color-text-subtle`, and a real value in
+  placeholder grey reads as "nothing selected", which is the bug restated rather than fixed. `""` is
+  excluded from the fallback because an option whose value is `""` is how the library's own FilterBar
+  spells "Any". This also closed an existing split - `handleKeyDown` already cleared on Delete/Backspace
+  gated on `current != null`, so an unknown value was clearable from the keyboard while showing no clear
+  button; the x now renders on `(selected || hasValue)`. See [selects.md](../selects.md).
+  - fixed 2026-12-18
+
+- **#611 is out of scope here, and the issue's closing claim is refuted.** Select has **no**
+  `onInputChange` at all - its search box is a local `setQuery`, it has no `filter` prop (the matcher is
+  hard-coded) and it clears on close. There is no server-search host to desync. Adding an observation
+  hook without a `filter={false}` escape hatch would be a trap: it invites "so can I do remote search in
+  Select?", and the answer is no. The real ask would be a `filter` prop; nobody has filed it. - 2026-12-18
+
 
 - **[#326] Richer options — `renderOption` + option `icon`/`hint`** — options may add `icon` (leading, in
   `.twc-opt__icon`) and `hint` (trailing muted, in `.twc-opt__hint`); `renderOption(option, { selected, active })

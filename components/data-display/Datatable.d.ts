@@ -121,7 +121,11 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
   rowSelectionDisabledReason?: (row: T, index: number) => React.ReactNode;
   /** Render a leading auto-numbered row column (1, 2, 3…). The number reflects each row's position in
    *  the current sorted/filtered order and continues across pages (page 2 starts where page 1 ended;
-   *  in server mode it uses the current page × pageSize). Sits after the checkbox column, sticky-left.
+   *  in server mode it uses the current page × pageSize). With `pageSize={0}` there are no pages, so
+   *  it numbers the whole set from 1 — in server mode too, where the host has been asked for every row
+   *  (#620). The cells are `aria-hidden`: `aria-rowindex` carries the position for assistive
+   *  technology, and since #621 the two agree in every mode (`aria-rowindex === gutter + 1`, the
+   *  header being row 1). Sits after the checkbox column, sticky-left.
    *  This prop is the initial state — when enabled, users can hide/show the column from the toolbar's
    *  **Columns** panel ("Row number"). @default false */
   rowNumbers?: boolean;
@@ -314,8 +318,10 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
   /** Row height preset. With `showDensity`, the toolbar density button cycles it locally; changing this prop re-applies it. @default "comfortable" */
   density?: "compact" | "standard" | "comfortable";
   /**
-   * Rows per page. 0 disables pagination. Uncontrolled by default (changing the prop
-   * re-applies it and resets to the first page); becomes **controlled** when
+   * Rows per page. 0 disables pagination — every row renders, the pager and the footer's
+   * `from–to` range go away, and in `serverMode` the emitted `DatatableQuery.pageSize` is `0`
+   * too (#620; read it as *no limit*, not as `LIMIT 0`). Uncontrolled by default (changing the
+   * prop re-applies it and resets to the first page); becomes **controlled** when
    * `onPageSizeChange` is supplied. @default 10
    */
   pageSize?: number;
@@ -323,7 +329,10 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
   pageSizeOptions?: number[];
   /** Controlled current page (0-based). When set, the table renders this page and reports changes via `onPageChange` instead of managing its own. */
   page?: number;
-  /** Fires with the next 0-based page on user pagination (and when a page-size/query change resets to page 0). Required to control `page`. */
+  /** Fires with the next 0-based page on user pagination (and when a page-size/query change resets to page 0).
+   *  Required to control `page`. Never fires to clamp a page while `pageSize={0}` — with pagination off
+   *  there is one page and nothing to clamp to, so a host passing `page={3}` alongside it keeps the value
+   *  it passed instead of having a URL-persisted page rewritten on mount (#620; CardGrid's #613 guard). */
   onPageChange?: (page: number) => void;
   /** Fires with the next rows-per-page when the user picks one; supplying it makes `pageSize` controlled. */
   onPageSizeChange?: (pageSize: number) => void;
@@ -417,7 +426,12 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
    * the right slice. Provide `rowCount` for correct page counts. @default false
    */
   serverMode?: boolean;
-  /** Total row count on the server (required for pagination in server mode). */
+  /** Total row count on the server (required for pagination in server mode). Omitting it in
+   *  `serverMode` **while paginated** means the grid genuinely does not know the total, so it reports
+   *  `aria-rowcount="-1"` — ARIA's sentinel for an unknown total — rather than the current page's
+   *  length, which a global `aria-rowindex` would exceed (#621). With `pageSize={0}` the host was asked
+   *  for every row, so the rows in hand are the total and it is reported as such, `rowCount` or not.
+   *  `rowCount={0}` is a *known* total. A numeric string is coerced before use. */
   rowCount?: number;
   /** Server-mode callback fired (debounced) whenever the query changes. The query now
    *  includes `visibleColumns`/`hiddenColumns` so you can project only the shown columns. */
@@ -845,7 +859,11 @@ export type DatatableFilterNode = DatatableFilter | DatatableFilterGroup;
 export interface DatatableQuery {
   /** Zero-based page index. */
   page: number;
-  /** Current rows per page. */
+  /** Current rows per page — **`0` when pagination is off** (`pageSize={0}`). Treat `0` as *no
+   *  limit*, not as *fetch nothing*: a literal `LIMIT :pageSize` would return an empty page.
+   *  Before #620 this reported the coerced `10` while the grid rendered unpaginated, so a
+   *  server-mode grid asked for ten rows and then printed the full `rowCount` beside them.
+   *  Matches `CardGridQuery.pageSize`. */
   pageSize: number;
   /** Active sort, or null. */
   sort: { field: string; dir: "asc" | "desc" } | null;
@@ -917,7 +935,9 @@ export interface DatatableState {
   quickFilter: string;
   /** Zero-based current page. */
   page: number;
-  /** Rows per page. */
+  /** Rows per page — `0` when pagination is off, mirroring `DatatableQuery.pageSize` (#620).
+   *  Restoring a snapshot that carries `0` leaves the live `pageSize` prop in charge of whether
+   *  the grid paginates, and seeds the internal rows-per-page with the `10` default. */
   pageSize: number;
   /** Column `field`s in their current left-to-right order. */
   columnOrder: string[];

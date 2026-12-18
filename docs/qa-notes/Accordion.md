@@ -2,7 +2,13 @@
 
 - **Group:** navigation
 - **Status:** clean
-- **Reviewed:** 2026-10-06
+- **Reviewed:** 2026-12-18
+
+> The size scale first shipped as `--_pad-y` / `--_pad-x` - the names FileUpload reads with a `var()`
+> fallback. Custom properties inherit, so a default dropzone inside an accordion panel fell from
+> 32px/24px to 16px/16px. Renamed to `--_acc-pad-*`, FileUpload now declares its own default, and a
+> contract test forbids any new cross-component `--_*` name. See
+> [density-and-chrome.md](../density-and-chrome.md).
 
 ## Open issues
 
@@ -21,6 +27,34 @@
   commit: no blank frame, and the open transition still runs. Only the item content is deferred - the
   panel/inner/content elements stay mounted, so `aria-controls` never dangles. No CSS change.
   `Accordion.jsx`/`.d.ts`; `tests/accordion-mount-on-open.test.jsx` (9). - fixed 2026-10-06
+
+## Enhancements
+
+- **[#614] `size` and `variant`** - Accordion had no density control and no way to drop its chrome, which
+  made its most natural use (a one-item disclosure inside a Card) a bordered box inside an already-outlined
+  container, spending ~54px of trigger padding to say one line. `size?: "sm" | "md" | "lg"` (default `md`,
+  byte-identical to today) scales trigger AND panel padding through **one custom property per axis**
+  (`--_acc-pad-y` / `--_acc-pad-x`), so the panel's inline padding cannot drift out of line with the trigger's -
+  a structural guarantee rather than a comment. Steps follow `Table`, the library's other padding-sized
+  container: 8/12 - 16/16 - 20/24. Font size deliberately does **not** scale (the trigger is wrapped in a
+  heading element; `--text-xs` at `sm` would put a 12px semibold heading above its own 14px body), which is
+  also what the whole input family does. `variant?: "outline" | "ghost"` (default `outline`, today's look)
+  drops border, radius, surface and the corner clipping; it KEEPS the per-item divider and the trigger
+  hover. Rejected: `plain` (no such word in twico's variant vocabulary) and `bordered={false}` (a name the
+  repo is retiring - EmptyState deprecated it in 1.4 - and a negative-default boolean that cannot express
+  "border off, surface on"). Ant Design independently ships `size` + `ghost` and deprecated its own
+  `bordered` in 5.6.0. See [density-and-chrome.md](../density-and-chrome.md). - added 2026-12-18
+
+- **Known hole in `ghost`:** inside `<Card variant="soft">` the trigger's hover tint and the card's own
+  background both resolve to `--color-surface-sunken`, so `ghost` has **no visible hover state** there -
+  in both themes, and in precisely the nesting case the variant was designed for. `outline` hid the
+  collision by painting its own surface first. The fix is to mix the hover from `currentColor` (as
+  Button's `neutral` tone does), which wants its own contrast pass across both themes and all three Card
+  variants; stated in the prop doc until then. - open 2026-12-18
+
+- **`ghost` fixes a pre-existing clip:** `--ring` is an outward `box-shadow` and the root has no padding,
+  so the first and last trigger's focus ring is clipped at the root's edge. `ghost` sets
+  `overflow: visible` and un-clips it. `outline` still clips (fixing it there needs the radius). - 2026-12-18
 
 ## Verified OK
 

@@ -2042,6 +2042,11 @@ export function Datatable(twcProps) {
   const pageSizeControlled = onPageSizeChange !== undefined;
   const pageVal = pageControlled ? page : internalPage;
   const sizeVal = pageSizeControlled ? (pageSize > 0 ? pageSize : 10) : internalRpp;
+  // #620: hoisted from where `totalPages` is computed, ~800 lines down. It derives from the `pageSize`
+  // PROP alone, so it was never waiting on anything, and both outbound payloads now have to read it -
+  // including the persist effect, whose dep array sat ABOVE the old declaration. A dep array is
+  // evaluated during render, so naming it there threw "Cannot access 'paginated' before initialization".
+  const paginated = pageSize > 0;
   const commitPage = (next) => { onPageChange?.(next); if (!pageControlled) setInternalPage(next); };
   const commitPageSize = (next) => { onPageSizeChange?.(next); if (!pageSizeControlled) setInternalRpp(next); commitPage(0); };
   const [colQuery, setColQuery] = React.useState("");
@@ -2282,7 +2287,7 @@ export function Datatable(twcProps) {
     sort,
     quickFilter: quick,
     page: pageVal,
-    pageSize: sizeVal,
+    pageSize: paginated ? sizeVal : 0, // #620: the contract, not the coerced divisor
     columnOrder: order,
     columnWidths: widths,
     columnVisibility: Object.fromEntries([...hidden].map((f) => [f, false])), // absent = visible
@@ -2463,7 +2468,7 @@ export function Datatable(twcProps) {
     writeStore();
     return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters, filterLogic, sort, quick, pageVal, sizeVal, order, widths, hidden, pins, density, fWidths, fPanelSize, popSizes, userCombine, batchNameW, stateKey, groupBy, collapsedKey, dragRowH, rowHeights, persistRowHeights, gridH, hResizing, rowResizing, resizing, kbResizing]);
+  }, [filters, filterLogic, sort, quick, pageVal, sizeVal, paginated, order, widths, hidden, pins, density, fWidths, fPanelSize, popSizes, userCombine, batchNameW, stateKey, groupBy, collapsedKey, dragRowH, rowHeights, persistRowHeights, gridH, hResizing, rowResizing, resizing, kbResizing]); // #620: `paginated` - see the server-query effect
   // Reads localStorage[stateKey] (else initialState) and applies it. Cheap to call more than once —
   // applyState is idempotent for a given snapshot — but callers gate it (see the two effects below).
   const restoreState = () => {
@@ -2840,9 +2845,21 @@ export function Datatable(twcProps) {
     return out;
   }, [rows, quick, filters, filterLogic, sort, visibleCols, colByField, serverMode, rowOrder, searchFields]);
 
-  const paginated = pageSize > 0;
   const serverTotal = rowCount == null ? processed.length : rowCount;
   const totalRows = serverMode ? serverTotal : processed.length;
+  // #621: in server mode WITHOUT `rowCount` the grid does not know the total - `serverTotal` falls back
+  // to the rows it was handed, i.e. the current page. That fallback is right for the footer and the
+  // pager (there is nothing better to show), but it cannot be `aria-rowcount`: the row index below is
+  // now global, so on page 3 the indices would run 32-41 against a count of 11, and the spec requires
+  // the index to be <= the count. `-1` is ARIA's own sentinel for "total unknown; do not count".
+  //   `paginated &&` is the third term, and it is not belt-and-braces: with `pageSize={0}` server mode
+  // means the host was asked for EVERY row (#620's contract, which `runDatatableQuery` honours by
+  // returning the set unsliced), so `processed.length` IS the total and the index offset is 0 - the
+  // overflow this sentinel exists to prevent cannot arise. Without the term the first version of #621
+  // regressed that case from a correct `41` to `-1`, withholding a total it had: an adversarial review
+  // caught it, and the invariant test that would have failed (`max(index) <= count` -> `41 <= -1`) had
+  // no case for it because every "no pagination" fixture passed a `rowCount`.
+  const rowTotalUnknown = serverMode && rowCount == null && paginated;
   const totalPages = paginated ? Math.max(1, Math.ceil(totalRows / sizeVal)) : 1;
   // #460: memoized. As a bare slice this was a new array identity on every render, which rippled
   // through leafRows -> keyIndex -> the effects keyed on them (see the reveal effect below).
@@ -2850,7 +2867,11 @@ export function Datatable(twcProps) {
     () => (!paginated || serverMode ? processed : processed.slice(pageVal * sizeVal, pageVal * sizeVal + sizeVal)),
     [processed, paginated, serverMode, pageVal, sizeVal]
   );
-  React.useEffect(() => { if (pageVal > totalPages - 1) commitPage(0); }, [totalPages]);
+  // #620 follow-up: `paginated &&`, mirroring the guard CardGrid grew in #613. With pagination off
+  // `totalPages` is the constant 1, so ANY page the host passes (or a snapshot restores) is "past the
+  // end" and this fired an unasked-for `onPageChange(0)` on mount - rewriting a URL-persisted page for
+  // a grid that has no pages to clamp to. There is nothing to clamp when every row is on the one page.
+  React.useEffect(() => { if (paginated && pageVal > totalPages - 1) commitPage(0); }, [totalPages, paginated]);
 
   // #359: client-mode lazy row-tree — when `getSubRows` is provided (and not serverMode), flatten each
   // expanded parent's children in AFTER it as first-class rows (same columns). Runs after pagination so
@@ -2982,6 +3003,27 @@ export function Datatable(twcProps) {
   const leafRows = React.useMemo(
     () => (displayItems ? displayItems.filter((i) => i.kind === "leaf").map((i) => i.row) : (treeRows ? treeRows.map((t) => t.row) : paged)),
     [displayItems, treeRows, paged]
+  );
+  // #621: the count has to cover what is actually RENDERED, so it is computed down here, below
+  // `leafRows` - the first cut of this fix put it beside `rowTotalUnknown` 140 lines up, where naming
+  // `leafRows` is a temporal-dead-zone throw on every render (a `const` dep read during render, the
+  // same trap #620's `paginated` hoist hit).
+  //   Two things it has to cover. (a) #252 documents a window where the rows outrun the total: in
+  // server mode a page change briefly keeps the previous page's rows (a full `sizeVal`) while `pageVal`
+  // has already jumped, and the footer carries a `Math.min(..., totalRows)` clamp for exactly that. The
+  // row index cannot take the same clamp - clamping would repeat an index, and ARIA requires each to be
+  // GREATER than the one before - so the count rises to meet it instead, which is a no-op outside the
+  // transient (`offset + leafRows.length <= totalRows` whenever the rows match the page) and corrects
+  // itself the moment the fetch lands. (b) the empty-state row below is a real row with
+  // `aria-rowindex={2}`, so an empty grid declared `aria-rowcount="1"` next to a row calling itself
+  // number 2 - the same index > count violation, in the one case that has no rows at all.
+  //   `Number(...)` because `rowCount` is never coerced on the way in, and a host passing the string
+  // "40" made this line concatenate to "401".
+  const emptyRowShown = displayItems ? displayItems.length === 0 : paged.length === 0;
+  const ariaRowTotal = Math.max(
+    Number(totalRows) || 0,
+    (paginated ? pageVal * sizeVal : 0) + leafRows.length,
+    emptyRowShown ? 1 : 0
   );
   // #393: controlled/uncontrolled toggle — always report via onCollapsedGroupsChange; only self-update when uncontrolled.
   // #393 (review): uncontrolled toggles use the functional updater so two synchronous toggles both apply
@@ -3533,7 +3575,13 @@ export function Datatable(twcProps) {
     if (!serverMode) return;
     const t = setTimeout(() => {
       onServerChangeRef.current?.({
-        page: pageVal, pageSize: sizeVal, sort,
+        // #620: `pageSize={0}` means "pagination off" everywhere else in this component - `paginated`
+        // gates the slice, the pager and the footer's range text - but THIS query carried the coerced
+        // `sizeVal`, a 10 the prop never asked for. So a server-mode grid told to show everything asked
+        // its host for ten rows and then printed the full `rowCount` beside them. `sizeVal` itself has
+        // to stay coerced (it is the divisor for `totalPages`), so the query reports the contract
+        // instead, exactly as CardGrid does since #613.
+        page: pageVal, pageSize: paginated ? sizeVal : 0, sort,
         // #523: do not ask the server to apply a clause the UI cannot show or remove.
         // #596: repaired the same way the engines do, so the server is asked the question the user
         // can still see rather than the narrower one the bare drop would have produced.
@@ -3553,8 +3601,14 @@ export function Datatable(twcProps) {
     // grid kept asking the server to apply a clause the Filters panel had already dropped, which is the
     // very thing #523 set out to prevent. A joined string rather than `cols`/`colByField`, whose
     // identity churns every render and would re-notify the server constantly.
+    // #620: `paginated` as well as `sizeVal`, because the two can move independently. Flipping the
+    // prop 10 -> 0 leaves the coerced `sizeVal` at 10 (`internalRpp` keeps its value; the controlled
+    // branch coerces 0 back to 10), so without this dep the effect would not re-run and the server
+    // would keep being asked for ten rows after pagination was switched off.
+    // NOTE: this directive covers the NEXT line only, so nothing may be inserted between it and the
+    // dep array - a comment slipped in here once and silently disabled the suppression (#620 review).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [serverMode, pageVal, sizeVal, sort, filters, filterLogic, quick, visibleColumns, hiddenColumns, treeExpandedKey, filterableSig]);
+  }, [serverMode, pageVal, sizeVal, paginated, sort, filters, filterLogic, quick, visibleColumns, hiddenColumns, treeExpandedKey, filterableSig]);
 
   // #191: report column show/hide toggles from the built-in Columns menu so a consumer can
   // drive server-side column projection off the same control. Fires on change, not on mount.
@@ -5366,7 +5420,17 @@ export function Datatable(twcProps) {
       ? (rowGrab.index >= keyIndexMid.get(rowGrab.key) ? "after" : "before") : undefined;
     return (
       <React.Fragment key={(pinSide ? "p-" : "") + k}>
-      <tr className={userRowClass ? `twc-dt__row ${userRowClass}` : "twc-dt__row"} role="row" aria-rowindex={treeSeqByKey ? treeSeqByKey.get(k) + 2 : (paginated && !serverMode ? pageVal * sizeVal : 0) + ri + 2}
+      {/* #621: `paginated`, not `paginated && !serverMode`. `aria-rowcount` has always been global (it
+          reads `rowCount`, the server's total), while this index dropped its page offset in server mode -
+          so a server-mode page announced rows 2..N+1 against a count of 5,001, and a screen reader on
+          page 301 heard "row 2 of 5,000" for every first row. The one number that was right, the
+          `rowNumbers` gutter, is deliberately `aria-hidden` ON THE GROUND that this attribute carries
+          the position. `pageVal * sizeVal` is exactly the offset the server was asked for, which is why
+          the gutter has always used it; since the #620 follow-up the gutter reads the same expression,
+          so these two lines now agree instead of contradicting each other. `+ 2` because the header row
+          is `aria-rowindex={1}` and ARIA counts it. The `treeSeqByKey` branch is untouched: it is a
+          separate GLOBAL sequence over every processed row, and it is client-mode only. */}
+      <tr className={userRowClass ? `twc-dt__row ${userRowClass}` : "twc-dt__row"} role="row" aria-rowindex={treeSeqByKey ? treeSeqByKey.get(k) + 2 : (paginated ? pageVal * sizeVal : 0) + ri + 2}
         aria-selected={(checkboxSelection ? sel : rowActive) || undefined}
         data-op={row.__diffop || undefined}
         data-selected={sel || undefined} data-active={rowActive || undefined}
@@ -5426,7 +5490,14 @@ export function Datatable(twcProps) {
         ) : null}
         {showRowNum ? (
           <td className="twc-dt__td twc-dt__rownum" role="gridcell" aria-hidden="true" data-pin="left" data-pin-edge={visLeft.length ? undefined : "left"} style={{ insetInlineStart: numLeft, width: NUM_W }}>
-            {treeSeqByKey ? (treeSeqByKey.get(k) + 1) : (typeof ri === "number" ? ((paginated || serverMode ? pageVal * sizeVal : 0) + ri + 1) : "")}
+            {/* #620 follow-up: `paginated`, not `paginated || serverMode`. The extra leg differed from
+                `paginated` in exactly one state - serverMode with pagination OFF - and there it was
+                compensation for the bug this issue fixed: the query used to carry `pageSize: sizeVal`,
+                so a server honouring `{page: 3, pageSize: 10}` returned dataset rows 31-40 and the
+                labels 31-40 matched. Now the query carries `pageSize: 0` (no limit) and the host - the
+                library's own `runDatatableQuery` included - returns every row from offset 0, so the
+                page offset numbered an unsliced set. `paginated` already covers the server-PAGED case. */}
+            {treeSeqByKey ? (treeSeqByKey.get(k) + 1) : (typeof ri === "number" ? ((paginated ? pageVal * sizeVal : 0) + ri + 1) : "")}
           </td>
         ) : null}
         {ordered.map((c, ci) => {
@@ -5783,7 +5854,7 @@ export function Datatable(twcProps) {
         onMouseOver={onOverflowOver} onMouseOut={onOverflowOut} onFocus={onOverflowFocus} onBlur={hideOverflowTip}>
         <table className="twc-dt__table" style={{ width: tableMinWidth, minWidth: "100%" }}
           ref={gridRef} role="grid" aria-label={ariaLabelAttr || ariaLabel}
-          aria-rowcount={(treeSeqByKey ? treeSeqByKey.size : totalRows) + 1} aria-colcount={ordered.length + (checkboxSelection ? 1 : 0) + (hasExpandCol ? 1 : 0)}
+          aria-rowcount={rowTotalUnknown ? -1 : (treeSeqByKey ? treeSeqByKey.size : ariaRowTotal) + 1} aria-colcount={ordered.length + (checkboxSelection ? 1 : 0) + (hasExpandCol ? 1 : 0)}
           aria-multiselectable={selectionMode === "cell" || undefined} aria-activedescendant={activeCellId}
           aria-busy={loading || undefined} onKeyDown={onGridKeyDown} onKeyDownCapture={cellNavigation === "widget" ? onGridKeyDownCapture : undefined} onPaste={onGridPaste} onBlur={cellNavigation === "widget" ? onGridBlur : undefined}>
           <thead ref={theadRef}>
@@ -5906,8 +5977,12 @@ export function Datatable(twcProps) {
                   })}
                 </tr>
               ))
-            ) : (displayItems ? displayItems.length === 0 : paged.length === 0) ? (
+            ) : emptyRowShown ? (
               // #121: customizable, filter-aware empty state. #122: grid roles on the empty row.
+              // #621: this row claims index 2, so `ariaRowTotal` has to count it - an empty grid used to
+              // declare `aria-rowcount="1"` (the header alone) beside a row saying it was number 2, the
+              // exact index > count violation this issue is about. It is modelled as a real row rather
+              // than presentation, so the honest repair is to count it, not to strip its index.
               <tr role="row" aria-rowindex={2}><td className="twc-dt__td" role="gridcell" colSpan={totalCols} style={{ maxWidth: "none" }}>
                 <div className="twc-dt__empty">
                   {renderEmpty ? renderEmpty() : (emptyMessage ?? ((flatClauses.length > 0 || quick.trim() !== "") ? "No rows match your filters" : "No rows"))}

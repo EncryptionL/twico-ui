@@ -13,9 +13,13 @@ export interface CardGridFilter {
   value: unknown;
 }
 
-/** The query object emitted to `onServerChange` — identical to Datatable's server query (minus columns). */
+/** The query object emitted to `onServerChange` — the same shape as Datatable's server query (minus
+ *  columns), `pageSize` included: at `pageSize={0}` both emit `0`. They briefly disagreed on `dev`
+ *  while #613 was fixed here and #620 was still open on Datatable, but the two land in the same
+ *  release, so no published version shows that gap. See docs/cardgrid-pagination.md. */
 export interface CardGridQuery {
   page: number;
+  /** 0 when pagination is off (`pageSize={0}`) — treat it as "no limit", not as "fetch nothing". */
   pageSize: number;
   sort: CardGridSort | null;
   filters: CardGridFilter[];
@@ -76,7 +80,12 @@ export interface CardGridProps<Row = any> extends Omit<React.HTMLAttributes<HTML
   columns?: number | Record<string, number>;
   /** Grid gap on the token scale. @default 4 */
   gap?: number | string;
-  /** Cards per page (0 disables pagination). @default 12 */
+  /** Cards per page. `0` disables pagination outright: every row renders and no footer is drawn
+   *  (#613 — before 1.62 a 0 here was silently coerced to 12, so rows past the twelfth vanished while
+   *  the host still counted and submitted them). Two things to know before passing 0: CardGrid has no
+   *  virtualization, so 5,000 rows means 5,000 cards; and in `serverMode` the emitted
+   *  `CardGridQuery.pageSize` is then 0, which a backend doing `LIMIT :pageSize` must read as
+   *  "no limit". @default 12 */
   pageSize?: number;
   /** Options for the "per page" selector. @default [12, 24, 48, 96] */
   pageSizeOptions?: number[];
@@ -95,6 +104,18 @@ export interface CardGridProps<Row = any> extends Omit<React.HTMLAttributes<HTML
   onPageSizeChange?: (pageSize: number) => void;
   /** Show the "per page" selector in the footer. @default true */
   showPageSize?: boolean;
+  /** Footer visibility (#613). `true` always draws it; `"auto"` draws it only when the footer still has
+   *  something to offer, so a grid of three does not carry a dead pager; `false` never draws it, for a
+   *  host that brings its own pager via `page`/`onPageChange`. Outranks `showPageSize`, which only ever
+   *  hid the selector. No effect when `pageSize={0}` — pagination off has no footer either way.
+   *  `"auto"` keeps the footer in three cases beyond "more than one page": while `loading`, and in
+   *  `serverMode` without `rowCount` (the real total is unknowable in both, and the pager is needed
+   *  most there) — and while `showPageSize` is on and the row count still exceeds the SMALLEST offer in
+   *  `pageSizeOptions`. That third case matters because the per-page selector lives only inside this
+   *  footer: without it, a user who picked a page size large enough to cover every row would delete the
+   *  control they had just used, with no way back short of remounting the grid.
+   *  @default true */
+  showFooter?: boolean | "auto";
   /** Emit a query and consume `rows`/`rowCount`/`loading` instead of filtering locally. @default false */
   serverMode?: boolean;
   /** Total row count for pagination in `serverMode`. */

@@ -11,5 +11,5 @@ import { Card } from "./Card";
 ```
 
 Variants: `elevated` · `outline` · `soft`. Props: `title`, `subtitle`, `actions` (header slot rendered
-top-right, opposite the title — e.g. a button or menu), `footer`, `padding` (none/md/lg), `interactive`.
+top-right, opposite the title — e.g. a button or menu), `footer`, `padding` (none/sm/md/lg), `interactive`, `fullHeight` (min-height: 100%, so it still fills a flex row).
 `sx` — style escape hatch: flat CSS inline; nested keys like `"&:hover"` / `"@media …"` compile to a scoped stylesheet.

@@ -3,7 +3,13 @@ import { useScopedStyles } from "../_styles.js";
 import { fileKey, partitionFiles } from "../_upload.js";
 
 const UPLOAD_CSS = `
-.twc-upload { display: flex; flex-direction: column; gap: var(--space-3); }
+/* The two pad variables are declared HERE rather than left to the var() fallback on the zone below.
+   A fallback applies only while NOBODY has set the property, and custom properties inherit, so any
+   ancestor that happened to declare the same name captured this component's padding - Accordion did
+   exactly that for one commit, pulling a default dropzone from 32px/24px down to 16px/16px. Setting
+   a value on the root makes an inherited one unreachable. The [data-size] rules below still win on
+   specificity. */
+.twc-upload { display: flex; flex-direction: column; gap: var(--space-3); --_pad-y: var(--space-8); --_pad-x: var(--space-6); }
 .twc-upload[data-size="sm"] { --_pad-y: var(--space-5); --_pad-x: var(--space-4); }
 .twc-upload[data-size="lg"] { --_pad-y: var(--space-10); --_pad-x: var(--space-8); }
 .twc-field__label { font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--color-text); display: flex; gap: 4px; align-items: center; }

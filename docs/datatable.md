@@ -112,6 +112,98 @@ the one piece of server-side glue that would otherwise force consumers to re-imp
 operator semantics by hand, so it lives **in the library**, not in the docs — the docs just call it.
 The exported function reuses the component's own `testFilter`, so the two can never drift.
 
+### `pageSize={0}` emits `pageSize: 0` — *no limit*, not `LIMIT 0` (#620)
+
+`pageSize={0}` has always meant "pagination off": `const paginated = pageSize > 0`
+(`Datatable.jsx:2049`) gates the row slice, the pager and the footer's `from–to` range. Until #620 the
+**query did not say so**. `sizeVal` — the internal rows-per-page — coerces a 0 back to `10`, because it
+is the divisor in `Math.ceil(totalRows / sizeVal)` and the multiplier in the footer's range arithmetic,
+where a 0 is a division by zero. Both outbound payloads carried that coerced value:
+
+```js
+// before #620
+onServerChange({ page: pageVal, pageSize: sizeVal, … })   // 10, from a prop that said 0
+```
+
+So a server-mode grid told to show everything asked its host for **ten rows** — and then, because
+`paginated` was false, the footer took its no-range branch and printed the full `rowCount` beside them:
+
+```jsx
+<Datatable serverMode rowCount={5000} pageSize={0} rows={tenRowsTheServerSent} … />
+// footer: "5,000 rows"      body: 10 rows      pager: none
+```
+
+No error, no warning, nothing to reach the other 4,990 with. Both payloads now report the contract:
+
+```js
+pageSize: paginated ? sizeVal : 0     // the server query AND the state snapshot
+```
+
+which is what `CardGrid` has emitted since #613, so one `onServerChange` adapter shared across both
+components sees one shape again. `runDatatableQuery` already read `0` as every row
+(`const page = pageSize > 0 ? out.slice(…) : out`), so piping the payload straight into it now returns
+the grid the prop asked for.
+
+**`paginated` is in both effects' dep arrays, and that is not boilerplate.** Flipping the prop
+`10 → 0` at runtime leaves `sizeVal` at `10` on *both* paths — uncontrolled keeps `internalRpp`, and the
+controlled branch coerces the 0 straight back — so `sizeVal` never changes and, without the extra dep,
+neither effect re-runs: the server would go on being asked for ten rows after pagination was switched
+off. Adding the dep is what made `paginated` move from where `totalPages` is computed up beside
+`sizeVal`; a dep array is evaluated **during render**, so naming it from an effect **above** its old
+declaration threw `Cannot access 'paginated' before initialization`. Only one of the two effects was
+above it — measured in `bfb4844`, the persist effect's dep array sat at line 2466 and the declaration at
+2843, 377 lines below it, while the server-query effect's dep array was at 3557 and never had a problem.
+(The ~800 figure in the source comment at `Datatable.jsx:2045` is a different measurement: the distance
+the declaration MOVED, 2843 → 2049.) It derives from the `pageSize` prop alone, so there was never
+anything for it to wait on.
+
+**Two things the fix broke, caught by an adversarial review and fixed with it.**
+
+*The row-number gutter numbered an unsliced set.* Its offset read
+`paginated || serverMode ? pageVal * sizeVal : 0`. That extra leg differs from `paginated` in exactly
+one state — server mode with pagination **off** — and there it was *compensation for this very bug*:
+the old query carried `pageSize: sizeVal`, so a server honouring `{page: 3, pageSize: 10}` returned
+dataset rows 31–40 and the labels 31–40 matched. Once the query carries `pageSize: 0`, the host (the
+library's own `runDatatableQuery` included) returns every row from offset 0 while the labels were still
+shifted by `page × size`:
+
+```jsx
+// a grid restored from a snapshot holding { page: 3, pageSize: 25 }
+<Datatable serverMode rowNumbers pageSize={0} stateKey="grid" rowCount={40} … />
+// 40 rows rendered, numbered 76-115, under a correct "40 rows" footer
+```
+
+Reduced to `paginated ? pageVal * sizeVal : 0` (the `twc-dt__rownum` cell, `Datatable.jsx:5500`), which already covered the
+server-**paged** case on its own. This is the shape of regression a correct fix can only create by
+being correct: nothing was wrong with the untouched line until the payload beside it stopped lying.
+
+*The page clamp had no `paginated` guard.* With pagination off `totalPages` is the constant `1`, so
+**any** page the host passes — or a snapshot restores — looks past the end, and the grid fired an
+unasked-for `onPageChange(0)` on mount, rewriting a URL-persisted page for a grid that has no pages to
+clamp to. This was pre-existing and is precisely what CardGrid grew `paginated &&` for in #613, so the
+two agree again (the `totalPages` clamp effect, `Datatable.jsx:2874`). `paginated` is in that effect's deps too, and it is not
+decorative: with **fewer rows than one page**, turning pagination on moves `totalPages` 1 → 1, so a
+`[totalPages]`-only dep array never re-runs and a genuinely out-of-range page is never clamped.
+
+**Migration — the one shape that breaks.** An adapter that interpolates the field literally:
+
+```js
+`SELECT … LIMIT ${query.pageSize} OFFSET ${query.page * query.pageSize}`   // 0 -> fetches nothing
+```
+
+was being saved by the coerced `10` and now receives `0`. Guard it:
+
+```js
+const limit = query.pageSize || undefined;   // 0 = no limit
+```
+
+This shipped as a `fix:`, not a major: the documented contract always read "0 disables pagination", the
+only hosts affected are those pairing `serverMode` with `pageSize={0}` — a combination the docs steer
+away from anyway, since asking a server for every row is the thing `serverMode` exists to avoid (the
+windowing guidance pairs `pageSize={0}` with `virtualized`, a client-side pattern) — and a host that had
+already worked around the old behaviour keyed off its own knowledge of the prop it passed, not off the
+literal `10` arriving back.
+
 **Every write works in server mode too.** `editable` columns, the batch editor, `checkboxSelection`
 batch actions, and a per-row `actions` column are all independent of `serverMode`. The grid never
 mutates your `rows`; it only reports intent — `onRowUpdate(updatedRow, …)`,
@@ -1528,12 +1620,18 @@ the data columns — not part of `columns`, not sortable/hideable/reorderable. T
 pinned-left data columns is `leadW = (checkboxSelection ? 44 : 0) + (rowNumbers ? 56 : 0)`, and the
 number column itself is pinned at `numLeft = checkboxSelection ? 44 : 0`; the edge shadow moves to
 whichever leading column is right-most. The displayed value is
-`((paginated || serverMode) ? page × pageSize : 0) + rowIndex + 1`, so numbering **follows the current
-sort/filter order and continues across pages** (page 2 of a 10-row page starts at 11; server mode uses
-the current page index). Header/skeleton/aggregation-footer all get a matching cell so columns stay
-aligned, and `totalCols` (group rows, empty state, virtualization spacers) counts it. The cells are
-`aria-hidden` — screen readers already get each row's position from `aria-rowindex`, so the gutter is
-purely visual and isn't double-counted in `aria-colcount`/`aria-colindex`.
+`(paginated ? page × pageSize : 0) + rowIndex + 1`, so numbering **follows the current sort/filter
+order and continues across pages** (page 2 of a 10-row page starts at 11; server mode uses the current
+page index, since that is exactly the offset the server was asked for). It read
+`(paginated || serverMode) ? …` until #620 — see the follow-up under *Server mode* for why that extra
+leg was compensation for a bug rather than a rule. Header/skeleton/aggregation-footer all get a
+matching cell so columns stay aligned, and `totalCols` (group rows, empty state, virtualization
+spacers) counts it.
+
+The cells are `aria-hidden`, on the stated reasoning that "screen readers already get each row's
+position from `aria-rowindex`, so the gutter is purely visual". **Until #621 that premise was false in
+server mode**, and the gutter is the reason it mattered: the library hid the number that was right and
+announced a wrong one in its place. See *Row position for assistive technology* below.
 
 **Show/hide at runtime.** The `rowNumbers` prop is only the *initial* state: rendering reads a
 `showRowNum` state (seeded from the prop), and when the feature is enabled the **Columns** toolbar
@@ -1544,13 +1642,128 @@ edge-shadow all key off `showRowNum`, so the rest of the grid re-flows with no o
 header menu reuses the shared `colMenu` state with a `"__rownum__"` sentinel field (branched before
 the normal `colByField[...]` lookup, which would otherwise be undefined for the gutter).
 
+### Row position for assistive technology — `aria-rowindex` / `aria-rowcount` (#621)
+
+`aria-rowcount` has always been **global**: in server mode it reads `rowCount`, the server's total. The
+per-row `aria-rowindex` gated on `paginated && !serverMode`, so it dropped its page offset in exactly
+the mode where the attribute carries weight — MDN notes these attributes matter chiefly for *partially
+loaded or virtualised* grids, which is to say server mode is the case they exist for, and it was the
+case that was wrong. Measured against `dist/index.mjs`, one column plus `rowNumbers`:
+
+| config | `aria-rowcount` | body `aria-rowindex` | gutter | |
+| --- | --- | --- | --- | --- |
+| `serverMode pageSize={10} page={300} rowCount={5000}` | `5001` | was `2–11`, now **`3002–3011`** | `3001–3010` | fixed |
+| `serverMode pageSize={10} page={3} rowCount={40}` | `41` | was `2–11`, now **`32–41`** | `31–40` | fixed |
+| `serverMode pageSize={10} page={3}`, **no `rowCount`** | was `11`, now **`-1`** | `32–41` | `31–40` | fixed |
+| client `pageSize={10} page={3}` | `41` | `32–41` | `31–40` | already right |
+| either mode, `pageSize={0}` | `41` | `2–41` | `1–40` | already right |
+| `serverMode pageSize={0}`, **no `rowCount`** | `41` | `2–41` | `1–40` | regressed, then fixed |
+| `serverMode rowCount={45} pageSize={10} page={4}`, 10 **stale** rows | was `46`, now **`51`** | `42–51` | `41–50` | fixed |
+| `rowCount={"40"}` (a numeric string) | was `401`, now **`41`** | `2–11` | `1–10` | fixed |
+| any mode, **no rows** | was `1`, now **`2`** | `2` (the empty-state row) | — | fixed |
+
+A screen reader on page 301 of a 5,000-row grid used to hear *"row 2 of 5,000"* for every first row.
+
+**The index now reads `paginated ? pageVal * sizeVal : 0`** (`Datatable.jsx:5433`; the count is the
+`ariaRowTotal` at `:3023`, gated by `rowTotalUnknown` at `:2862` and emitted at `:5857`), which is the same
+expression the row-number gutter uses since the #620 follow-up — so the two lines agree instead of
+contradicting each other, and `index === gutter + 1` holds in every mode (the header row is
+`aria-rowindex={1}`, and ARIA counts it). There is a test asserting that identity across all seven
+mode combinations, because it is the identity the `aria-hidden` gutter depends on.
+
+**`aria-rowcount` had to learn to say "I don't know".** Making the index global exposed a latent
+contradiction the issue called out as the one thing that blocks a naive fix: in server mode *without*
+`rowCount`, `serverTotal` falls back to the rows it was handed — the current page — so page 3 would have
+reported indices `32–41` against a count of `11`, and [MDN][mdn-ri] requires the index to be **≤ the
+count**. The grid now emits `aria-rowcount="-1"`, ARIA's own sentinel for an unknown total, when
+`serverMode && rowCount == null && paginated`. Note `== null`, not falsy: `rowCount={0}` is a *known*
+total of zero. Client mode never reports `-1` — it can always count.
+
+The third term, `paginated`, is **not** belt-and-braces, and the first cut of this fix shipped without
+it. With `pageSize={0}` server mode has asked the host for *every* row (#620's contract), so the rows in
+hand **are** the total and the index offset is `0` — the overflow the sentinel exists to prevent cannot
+arise, and emitting it threw away a total the grid knew: an adversarial review measured `-1` where the
+commit before it had correctly reported `41`. The invariant test that would have caught it
+(`max(index) ≤ count` → `41 ≤ -1`) had no case for it, because every "no pagination" fixture in the
+suite passed a `rowCount`. Three of them now deliberately omit it.
+
+**Two more ways the count could be wrong, from the same review.** `aria-rowcount` has to bound what is
+actually *rendered*, which `totalRows` alone does not:
+
+- **A stale page can outrun the total.** #252 documents the window: in server mode a page change keeps
+  the previous page's rows on screen for a beat while `pageVal` has already jumped, so
+  `rowCount={45} pageSize={10} page={4}` with page 0's ten rows still mounted produced indices `42–51`
+  against a count of `46`. The footer carries a `Math.min(…, totalRows)` clamp for exactly this window,
+  but the index **cannot** take the same clamp — clamping repeats an index and ARIA requires each to be
+  strictly greater than the last — so the count rises to meet the index instead. Outside the transient
+  the term is a no-op (`offset + leafRows.length ≤ totalRows` whenever the rows match the page) and it
+  corrects itself the moment the fetch lands.
+- **An empty grid renders a row and did not count it.** The empty state is modelled as a real
+  `role="row"` with `aria-rowindex={2}`, so a grid with no rows declared `aria-rowcount="1"` — the
+  header alone — beside a row calling itself number 2. Counted now (so an empty grid reports `2`),
+  rather than stripping the index, because the row genuinely is one.
+
+**And `rowCount` is coerced before it is added to.** It is never coerced on the way in, so a host that
+read its total out of a JSON header and passed the string `"40"` made the `+ 1` for the header row a
+*concatenation*: `aria-rowcount="401"`. `Number(totalRows) || 0` now fronts it.
+
+**What was deliberately left alone:**
+
+- **The row-tree branch.** `treeSeqByKey` is a separate global walk over every processed row including
+  expanded children, and it is client-mode only. It already produced correct absolute indices and is
+  untouched — pinned by a test on **page 1** of a paginated tree, where the global walk gives `6, 7`
+  and a page index would give `4, 5`. (The first draft of that test used page 0, where the two
+  coincide; deleting the tree branch still passed it. The injection sweep caught that.)
+- **Virtualization.** `ri` comes from `keyIndex`, built over `leafRows` — the current page's rows — not
+  from the window position, so a windowed grid reports absolute indices with gaps at the window edges,
+  which is precisely what the attribute exists for. Measured at **16 of 200** rows rendered under
+  jsdom, first index `5002` (`25 × 200 + 0 + 2`).
+- **`aria-rowindextext`.** Not set, and not needed: it exists to override a numeric index that would
+  read wrongly, and the numeric index is now right.
+
+**Still open, and NOT part of #621** — four things, all pre-existing and none affected by the offset
+change. This list was written with the first two only, and an adversarial review found the other two:
+
+- With `rowPinning`, a pinned row renders at the top while keeping its natural index, so
+  `aria-rowindex` is not monotonic in DOM order — which the spec requires. Measured on eight rows with
+  the 5th pinned: `[6, 2, 3, 4, 5, 7, 8, 9]`.
+- Skeleton rows during `loading` carry `role="row"` with no `aria-rowindex` at all.
+- **Group-header rows** are `role="row"` with no `aria-rowindex`, and `aria-rowcount` does not count
+  them: six rows in three groups measured `aria-rowcount="7"` with
+  `[1, NONE(group), 2, 3, NONE(group), 4, 5, NONE(group), 6, 7]` — the leaves number straight through
+  the group rows as if they were not there.
+- **`renderRowDetail` rows** do the same: three rows with two expanded measured `aria-rowcount="4"` and
+  `[1, 2, NONE, 3, NONE, 4]`.
+
+— and, found while filing the issue below, the **`<tfoot>` aggregation row** (`Datatable.jsx:6008`),
+which appeared in no prior list at all. The four `role="row"` sites in the **pivot** table are *not* in
+violation: that table (`:5635`) declares no `aria-rowcount`.
+
+The last three are a design question rather than a line of code — either structural rows take positions
+(renumbering every leaf in a grouped grid, and putting the gutter and the index back into disagreement
+by the number of group rows above), or they leave the accessibility tree, or the grid becomes a
+`treegrid` when hierarchical and drops the index in favour of `aria-level`/`posinset`/`setsize` — so
+they are **filed as #622** with the measurements, the three options costed against this codebase, and
+what four comparable grids do, rather than fixed in passing. Two notes from that research correct the
+framing above: per-row `aria-rowindex` is a `SHOULD` in ARIA 1.2/1.3 and the strictly-increasing `MUST`
+is **not** violated (it predicates only on rows that have a value) — what is probably violated is
+`aria-rowcount`'s `MUST` to equal "the number of rows in the full table"; and `role="presentation"` is
+**not** an available repair, because ARIA in HTML allows a `tr` inside a `role="grid"` table no role
+other than `row`.
+
+[mdn-ri]: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-rowindex
+
 ### Empty-state vs. collapsed groups (fix)
 
 The "No rows match your filters" empty state must distinguish "no data" from "all groups collapsed."
 `leafRows` is derived from the **leaf** items of `displayItems`, so collapsing every group leaves it
 empty even though the group-header rows should still render. The empty check therefore keys off the
 *displayed* item count, not `leafRows`: `displayItems ? displayItems.length === 0 : paged.length === 0`
-— grouped mode shows the collapsed headers, flat mode falls back to the current page's row count.
+— grouped mode shows the collapsed headers, flat mode falls back to the current page's row count. Since
+the #621 follow-up that expression is hoisted to `emptyRowShown` and read in two places: here, and by
+`ariaRowTotal`, which has to count the empty-state row it produces (see *Row position for assistive
+technology* above). It is one binding rather than two copies precisely so the count and the render can
+never disagree about whether the grid is empty.
 
 ### Per-clause connective: how a mixed condition became expressible (#593)
 

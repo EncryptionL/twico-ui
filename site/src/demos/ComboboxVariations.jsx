@@ -65,6 +65,7 @@ function ComboboxAllProps() {
         placement="bottom"   // bottom | top
         portal               // render the dropdown in a portal (default true)
         minWidth={240}       // minimum popover width in px when portaled
+        onQueryChange={() => {}} // (query, reason) on every query change, clears included
         onFocus={() => {}}   // runs before the open-on-focus behavior
         onKeyDown={() => {}} // runs before the built-in keyboard navigation
       />
@@ -267,7 +268,7 @@ const variations = [
   {
     title: "Spot-edit cell editor (defaultQuery + onOpenChange)",
     description:
-      "As a datatable cell editor the field owns its text: the typed query is internal, close() (chevron / Escape / outside click) resets it silently, and there was no way to pre-fill it. `defaultQuery` seeds the box on open (caret at the end) so one character can be corrected without retyping; `onOpenChange(open)` fires on every open↔close so a host that staged the query (e.g. with the grid) can withdraw it when the control drops it.",
+      "As a datatable cell editor the field owns its text: the typed query is internal, close() (chevron / Escape / outside click) resets it, and there was no way to pre-fill it. `defaultQuery` seeds the box on open (caret at the end) so one character can be corrected without retyping; `onOpenChange(open)` fires on every open↔close so a host that staged the query (e.g. with the grid) can withdraw it when the control drops it. Those resets stay silent to `onInputChange`, which reports typing only — `onQueryChange(query, reason)` reports them too, with reason \"select\", \"close\" or \"seed\", if you would rather watch the query than the open flag.",
     code: `function CellEditor() {
   const [staged, setStaged] = React.useState(null);
   const [committed, setCommitted] = React.useState("Mango");
@@ -290,7 +291,7 @@ const variations = [
   {
     title: "All props",
     description:
-      "Every Combobox-specific prop in one place — label/hint/required, size, tone, placeholder, grouped options, the controlled value + onChange pair (defaultValue for uncontrolled), clearable, disabled, placement, portal, minWidth, plus the composed onFocus/onKeyDown handlers. Pass error instead of hint for the invalid state.",
+      "Every Combobox-specific prop in one place — label/hint/required, size, tone, placeholder, grouped options, the controlled value + onChange pair (defaultValue for uncontrolled), clearable, disabled, placement, portal, minWidth, the onQueryChange reporter, plus the composed onFocus/onKeyDown handlers. Pass error instead of hint for the invalid state.",
     code: `const [value, setValue] = React.useState("jp"); // or defaultValue for uncontrolled
 
 <Combobox
@@ -317,6 +318,7 @@ const variations = [
   placement="bottom"   // bottom | top
   portal               // render the dropdown in a portal (default true)
   minWidth={240}       // minimum popover width in px when portaled
+  onQueryChange={(q, reason) => {}} // "input" | "select" | "close" | "seed"
   onFocus={() => {}}   // runs before the open-on-focus behavior
   onKeyDown={() => {}} // runs before the built-in keyboard navigation
 />`,

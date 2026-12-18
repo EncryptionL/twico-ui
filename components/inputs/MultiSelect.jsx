@@ -100,6 +100,11 @@ const MULTI_CSS = `
 .twc-pop__loading { display: flex; align-items: center; justify-content: center; gap: var(--space-2); padding: 14px 12px; font-size: var(--text-sm); color: var(--color-text-muted); }
 .twc-pop__spinner { width: 15px; height: 15px; border-radius: var(--radius-full); border: 2px solid var(--color-border); border-top-color: var(--color-primary); animation: twico-spin 0.7s linear infinite; }
 .twc-ms__more { flex: none; align-self: center; font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text-muted); background: var(--color-surface-sunken); border-radius: var(--radius-sm); padding: 2px 7px; }
+/* #610: the labels hidden behind the +N pill, for assistive tech. Out of flow, so it is not a flex item
+   of the control and consumes none of its gap - it cannot move a pixel. Written as a local rule rather
+   than by importing VisuallyHidden, because CLAUDE.md section 5 enumerates the cross-component imports
+   a component may make and MultiSelect is not on that list. */
+.twc-ms__sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 `;
 
 function toOpt(o) { return typeof o === "string" ? { value: o, label: o } : o; }
@@ -132,7 +137,7 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
   placeholder = "Select…", options, value, defaultValue = [],
   onChange, clearable = false, disabled = false, placement = "bottom", portal = true, minWidth = 0,
   loading = false, emptyText = "No results found", name, max, maxTagCount,
-  filter, onInputChange,
+  filter, onInputChange, onQueryChange, onOpenChange,
   virtualized: virtualizedProp = false, overscan = 8, renderOption,
   id, className = "", onFocus, onKeyDown, reserveFooter = false, ...rest
 }, ref) {
@@ -162,6 +167,35 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
   const popRef = React.useRef(null);
   const listRef = React.useRef(null);
   const activeRef = React.useRef(null);
+
+  // #611: onInputChange fires from exactly one place - the input's own onChange - but the component
+  // clears `query` itself in FOUR others (a pick or un-pick, Escape, click-away, and the Clear-all
+  // button, which the issue's own table misses). A host keeping its own copy of the query therefore
+  // desynced on the commonest gesture there is: the user picks, our box empties, and the host still
+  // believes the old text is in it. onInputChange cannot simply be made to fire on those, because
+  // twico's OWN Datatable (AsyncFilterValue) is written as the handler the issue predicts -
+  // onInputChange -> debounced loadValueOptions - so firing it on the clears would issue a server
+  // request after every pick and replace the option list under the user's cursor mid-multi-pick. That
+  // is breaking by frequency, not by signature, for everyone who followed our documented recipe.
+  // So onInputChange keeps its exact meaning (the user typed) and onQueryChange is the superset, with
+  // a reason saying who did it. The change-guard is not an optimisation: without it, Escape on an
+  // already-empty box, and a pick with nothing typed, would both emit a phantom ("").
+  const queryRef = React.useRef(query); queryRef.current = query;
+  const onQueryChangeRef = React.useRef(onQueryChange); onQueryChangeRef.current = onQueryChange;
+  const setQ = React.useCallback((next, reason) => {
+    if (queryRef.current === next) return;
+    queryRef.current = next;
+    setQuery(next);
+    onQueryChangeRef.current?.(next, reason);
+  }, []);
+  // Parity with Combobox's #425 effect, which MultiSelect simply never got - the one observable in the
+  // pair that was missing. An effect catches every path (focus, typing, chevron, Escape, click-away);
+  // the mount is skipped so no spurious `false` fires. NOTE this is NOT the answer to #611 on its own:
+  // the chevron toggles `open` WITHOUT clearing the query, so on MultiSelect a close does not imply an
+  // empty box, and it misses the pick, the chip-x and Clear-all entirely - 2 of the 4 clear sites.
+  const onOpenChangeRef = React.useRef(onOpenChange); onOpenChangeRef.current = onOpenChange;
+  const prevOpenRef = React.useRef(open);
+  React.useEffect(() => { if (prevOpenRef.current !== open) { prevOpenRef.current = open; onOpenChangeRef.current?.(open); } }, [open]);
 
   // #208: `filter={false}` shows options as-is (server-ranked async results); a function replaces
   // the default label/description matcher; otherwise the built-in local `matches` filter runs.
@@ -242,7 +276,7 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
     const onDown = (e) => {
       if (wrapRef.current && wrapRef.current.contains(e.target)) return;
       if (popRef.current && popRef.current.contains(e.target)) return;
-      setOpen(false); setQuery("");
+      setOpen(false); setQ("", "close");
     };
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
@@ -293,23 +327,67 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
     const isSel = selected.includes(v);
     if (!isSel && o && isOptDisabled(o)) return; // #90/#98: can't add a disabled/over-cap option
     commit(isSel ? selected.filter((x) => x !== v) : [...selected, v]);
-    setQuery("");
+    setQ("", "select");
     inputRef.current?.focus();
   }
   function handleKeyDown(e) {
     if (e.key === "ArrowDown") { e.preventDefault(); if (!open) setOpen(true); else setActive((a) => nextEnabled(a, 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => nextEnabled(a, -1)); }
     else if (e.key === "Enter") { e.preventDefault(); if (open && visible[active]) toggle(visible[active].value); }
-    else if (e.key === "Escape") { if (open) e.preventDefault(); setOpen(false); setQuery(""); } // #389: consume Escape only when open
+    else if (e.key === "Escape") { if (open) e.preventDefault(); setOpen(false); setQ("", "close"); } // #389: consume Escape only when open
     else if (e.key === "Backspace" && !query && selected.length) { commit(selected.slice(0, -1)); }
   }
 
-  const selectedOpts = flat.filter((o) => selected.includes(o.value));
+  // #609: the chips derive from `value`, not from `options`. `options` is the option POOL and a label
+  // LOOKUP; it is not the source of truth for what is displayed. Filtering the pool meant a selected
+  // value whose option is absent rendered nothing at all - no chip, no entry in +N more, and because
+  // the placeholder was gated on this list rather than on `selected`, a control whose selection was
+  // entirely unknown showed its PLACEHOLDER while still submitting every value. Three in-repo paths
+  // reach it with no async anywhere: Datatable.optionsForField caps its derived pool at 80 distinct
+  // values, FilterBar passes a pool that can be a function of the current values (cascading), and
+  // Datatable.AsyncFilterValue already ships this exact synthesis as a local workaround.
+  // Selection order, not option order: it makes the chip set a pure function of `value`, so pool churn
+  // can never reorder or hide a chip - a late-arriving option re-labels its chip IN PLACE instead of
+  // teleporting it into a sorted slot (and, under maxTagCount, possibly straight back out of sight).
+  // It also puts the display in step with three things that already used selection order - the hidden
+  // inputs this component submits, Backspace removing the last element, and toggle() appending picks.
+  // Deduped because selected.map over a repeated value would emit two chips sharing one React key.
+  const byValue = React.useMemo(() => new Map(flat.map((o) => [o.value, o])), [flat]);
+  const selectedOpts = React.useMemo(() => {
+    const out = [], seen = new Set();
+    for (const v of selected) {
+      if (seen.has(v)) continue;
+      seen.add(v);
+      out.push(byValue.get(v) || { value: v, label: String(v) });
+    }
+    return out;
+  }, [selected, byValue]);
   const listboxId = `${fieldId}-listbox`;
   const optionId = (i) => `${fieldId}-opt-${i}`;
   const activeId = open && visible[active] ? optionId(active) : undefined;
   const descId = `${fieldId}-desc`;
-  const describedBy = error || hint ? descId : undefined;
+  // #610: the chips past maxTagCount collapsed into a pill whose ONLY carrier for their labels was a
+  // native title - no focus, no role, not in the field's accessible description. A keyboard user could
+  // not reach it (no focus, so no tooltip and nothing announced), a screen reader got a bare "+3", and
+  // touch has no title affordance at all. The pill cannot be the carrier: the input is deliberately
+  // this control's only tab stop (chip-x, clear and chevron are all tabIndex={-1}, which is what closed
+  // #99), and .twc-ms__control's onClick focuses the input on any click inside it, so a focusable pill
+  // would hand focus away the instant it was activated. A Tooltip does not help either - it associates
+  // its text by cloning its child with aria-describedby, so on a non-focusable child the focused
+  // control never carries it (the #582 lesson, recorded in CardGrid.jsx).
+  // So: give the pill CONTENT instead of trying to name it, and point the input's description at that.
+  // No naming rule applies to text content, which sidesteps role=generic being un-nameable entirely.
+  // The summary counts the WHOLE selection and lists every label, because "+3 more: D, E, F" read on
+  // its own never says three more than what.
+  const hiddenOpts = maxTagCount != null ? selectedOpts.slice(maxTagCount) : [];
+  const tagsId = `${fieldId}-tags`;
+  // #610 (review): aria-invalid and aria-describedby are composed and then placed AFTER {...rest},
+  // exactly as Input.jsx does. Today they sit BEFORE the spread, so a consumer who passes their own
+  // aria-describedby silently REPLACES the library's - which means they lose the error/hint
+  // association without being told. aria-describedby is an id reference list; these compose.
+  const ariaInvalid = error ? true : (rest["aria-invalid"] ?? undefined);
+  const describedBy = [error || hint ? descId : null, hiddenOpts.length ? tagsId : null, rest["aria-describedby"]]
+    .filter(Boolean).join(" ") || undefined;
 
   // #326: renamed from renderOption so the new prop of that name controls the row BODY (the checkbox stays).
   const renderRow = (o, idx) => {
@@ -428,22 +506,32 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
               ) : null}
             </span>
           ))}
-          {maxTagCount != null && selectedOpts.length > maxTagCount ? (
-            <span className="twc-ms__more" title={selectedOpts.slice(maxTagCount).map((o) => o.label).join(", ")}>+{selectedOpts.length - maxTagCount} more</span>
+          {hiddenOpts.length ? (
+            <>
+              <span className="twc-ms__more" title={hiddenOpts.map((o) => o.label).join(", ")}>+{hiddenOpts.length} more</span>
+              <span id={tagsId} className="twc-ms__sr">{`${selectedOpts.length} selected: ${selectedOpts.map((o) => o.label).join(", ")}`}</span>
+            </>
           ) : null}
           <input ref={setInputRef} id={fieldId} className="twc-ms__input" role="combobox" aria-expanded={open} aria-autocomplete="list"
                  aria-controls={open ? listboxId : undefined} aria-activedescendant={activeId}
-                 aria-invalid={Boolean(error) || undefined} aria-describedby={describedBy}
-                 placeholder={selectedOpts.length ? "" : placeholder} value={query} disabled={disabled}
+                 placeholder={selected.length ? "" : placeholder} value={query} disabled={disabled}
                  aria-label={msFallbackName}
-                 onFocus={(e) => { onFocus?.(e); setOpen(true); }}
-                 onChange={(e) => { setQuery(e.target.value); setOpen(true); onInputChange?.(e.target.value); }}
-                 onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) handleKeyDown(e); }} {...rest} />
+                 onFocus={(e) => { onFocus?.(e); if (!open) setOpen(true); }} /* guarded: see the chevron below */
+                 onChange={(e) => { setQ(e.target.value, "input"); setOpen(true); onInputChange?.(e.target.value); }}
+                 onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) handleKeyDown(e); }} {...rest}
+                 aria-invalid={ariaInvalid} aria-describedby={describedBy} />
           {clearable && selected.length > 0 && !disabled ? (
-            <button type="button" tabIndex={-1} className="twc-ms__clear" aria-label="Clear all" onClick={(e) => { e.stopPropagation(); commit([]); setQuery(""); }}>
+            <button type="button" tabIndex={-1} className="twc-ms__clear" aria-label="Clear all" onClick={(e) => { e.stopPropagation(); commit([]); setQ("", "clear"); }}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </button>
           ) : null}
+          {/* The chevron used to be a dead toggle. Its onClick queues setOpen(o => !o) and then calls
+              inputRef.current.focus(), which dispatches focus SYNCHRONOUSLY inside the same React
+              event - so an unguarded onFocus={setOpen(true)} landed after the toggle in the same
+              batch and re-opened every time. Measured before the fix: three consecutive chevron
+              clicks left aria-expanded="true" throughout and onOpenChange fired true once, false
+              never. The guard above reads the CURRENT render's `open`, which is still true while the
+              toggle is only queued, so the close survives. Combobox has always had this guard. */}
           <button type="button" className="twc-ms__chev" aria-label="Toggle" tabIndex={-1}
                   onClick={(e) => { e.stopPropagation(); if (!disabled) { setOpen((o) => !o); inputRef.current?.focus(); } }}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>

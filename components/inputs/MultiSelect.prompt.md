@@ -1,6 +1,12 @@
 Multi-select, MUI-Autocomplete style — type among the chips to filter; the
 overlay shows checkable options. Supports groups + two-line options.
 
+`options` is the option *pool* and a label *lookup*; `value` is what gets displayed. It need not contain
+an option for every selected value — one that is missing renders as a chip labelled with its raw value
+rather than vanishing. Chips render in `value` order. `onInputChange` is **typing only**; use
+`onQueryChange(query, reason)` to also see the clears the component makes itself (a pick, Escape,
+click-away, Clear-all).
+
 ```jsx
 import { MultiSelect } from "./MultiSelect";
 

@@ -23,8 +23,18 @@ export const VARIATIONS = [
   },
   {
     "component": "Accordion",
-    "title": "All props",
+    "title": "Sizes",
     "i": 4
+  },
+  {
+    "component": "Accordion",
+    "title": "Ghost - no chrome",
+    "i": 5
+  },
+  {
+    "component": "Accordion",
+    "title": "All props",
+    "i": 6
   },
   {
     "component": "Alert",
@@ -298,33 +308,43 @@ export const VARIATIONS = [
   },
   {
     "component": "CardGrid",
-    "title": "Search + sort toolbar",
+    "title": "Pagination off",
     "i": 1
   },
   {
     "component": "CardGrid",
-    "title": "Server mode",
+    "title": "Footer only when it pages",
     "i": 2
   },
   {
     "component": "CardGrid",
-    "title": "Selection and batch actions",
+    "title": "Search + sort toolbar",
     "i": 3
   },
   {
     "component": "CardGrid",
-    "title": "Selection control inside your own card",
+    "title": "Server mode",
     "i": 4
   },
   {
     "component": "CardGrid",
-    "title": "Empty state",
+    "title": "Selection and batch actions",
     "i": 5
   },
   {
     "component": "CardGrid",
-    "title": "A selection the host owns",
+    "title": "Selection control inside your own card",
     "i": 6
+  },
+  {
+    "component": "CardGrid",
+    "title": "Empty state",
+    "i": 7
+  },
+  {
+    "component": "CardGrid",
+    "title": "A selection the host owns",
+    "i": 8
   },
   {
     "component": "Card",
@@ -1533,8 +1553,18 @@ export const VARIATIONS = [
   },
   {
     "component": "MultiSelect",
-    "title": "All props",
+    "title": "Collapsed chips",
     "i": 6
+  },
+  {
+    "component": "MultiSelect",
+    "title": "A value with no matching option",
+    "i": 7
+  },
+  {
+    "component": "MultiSelect",
+    "title": "All props",
+    "i": 8
   },
   {
     "component": "Navbar",

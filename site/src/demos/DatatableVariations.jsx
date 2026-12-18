@@ -808,7 +808,7 @@ const variations = [
   {
     title: "Server-side data — sort, filter, page, edit & batch update",
     description:
-      "The same Datatable in server mode against a simulated 300-row backend. Reads round-trip through onServerChange (sort, the per-column filter panel, quick search, paging, and the totals footer). So do ALL the writes: inline-edit a cell (onRowUpdate), batch-update a column across selected rows (onBatchUpdate), batch-delete selected rows, or delete a single row from its ⋮ menu — each one mutates the backend and re-fetches the current page, with a skeleton while in flight and stale responses dropped.",
+      "The same Datatable in server mode against a simulated 300-row backend. Reads round-trip through onServerChange (sort, the per-column filter panel, quick search, paging, and the totals footer). So do ALL the writes: inline-edit a cell (onRowUpdate), batch-update a column across selected rows (onBatchUpdate), batch-delete selected rows, or delete a single row from its ⋮ menu — each one mutates the backend and re-fetches the current page, with a skeleton while in flight and stale responses dropped. One contract to know: pageSize={0} turns pagination off and the query then reports pageSize: 0, meaning NO LIMIT — not LIMIT 0. runDatatableQuery already reads it that way; a hand-written adapter wants const limit = query.pageSize || undefined.",
     code: `import { Datatable, runDatatableQuery } from "twico-ui";
 
 const DB = makePeople(300); // your data (or a REST / GraphQL endpoint)

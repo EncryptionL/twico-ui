@@ -22,6 +22,10 @@ const [v, setV] = React.useState(null);
 />
 ```
 
+A `value` with no matching option renders the raw value rather than falling back to the placeholder —
+`options` is a label lookup, so a value that arrives before its options load, or from a row the list no
+longer carries, still shows (and `clearable` still clears it). Pass `null` or `""` for "nothing selected".
+
 Options: strings, `{value,label,description}`, or `{group,options}` groups. An option may set
 `disabled` (skipped by keyboard nav, not selectable). More props: `name` (hidden form field),
 `loading` (spinner row), `emptyText`, `matchTriggerWidth={false}` (size the popover to its content alone,

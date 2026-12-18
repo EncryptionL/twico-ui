@@ -17,6 +17,19 @@ export interface AccordionProps extends React.HTMLAttributes<HTMLDivElement> {
   onOpenChange?: (values: string[]) => void;
   /** Heading level wrapping each trigger button (document-outline semantics). @default 3 */
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+  /** Padding scale for the trigger and the panel, on the library's usual steps (#614): `sm` 8/12px,
+   *  `md` 16px, `lg` 20/24px (block/inline). Font size does NOT scale with it — the trigger is inside
+   *  a heading element, so shrinking the type would leave the heading smaller than the body it heads.
+   *  `sm` puts the trigger at about 34px, which meets WCAG 2.5.8 Target Size (Minimum, AA) but not the
+   *  44px of 2.5.5 (AAA); `md` and `lg` meet both. @default "md" */
+  size?: "sm" | "md" | "lg";
+  /** Chrome (#614). `outline` is today's look — a hairline border, rounded corners and a surface
+   *  background. `ghost` drops all three (and the corner clipping with them), for a disclosure nested
+   *  inside an already-outlined container such as a `Card`, where the default reads as a box in a box.
+   *  The per-item divider and the trigger's hover tint are kept in both. One caveat: inside
+   *  `<Card variant="soft">` the hover tint and the card's own background resolve to the same token, so
+   *  `ghost` has no visible hover state there. @default "outline" */
+  variant?: "outline" | "ghost";
   /** #446: render each panel's `content` only once the item has first been opened, then keep it
    *  mounted so BOTH the open and close animations still have something to animate (the panel
    *  interpolates `grid-template-rows: 0fr -> 1fr` from its real content, so an emptied panel would

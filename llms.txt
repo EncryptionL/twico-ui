@@ -1,6 +1,6 @@
 # Twico UI — LLM usage guide (llms.txt)
 
-Twico UI is a free, MIT-licensed **React component library**: 62 components and 23 standalone
+Twico UI is a free, MIT-licensed **React component library**: 84 components and 26 standalone
 hooks (plus the `useToast` hook), with dark mode, motion, accessibility, RTL, a density scale, and
 design tokens. **Zero runtime dependencies** (peer: `react`/`react-dom` >= 18).
 
@@ -656,17 +656,18 @@ Props:
 - `tone` — `"primary" | "success" | "warning" | "danger" | "info" | "neutral"` · default `"primary"` — Recolors the focus/open accent (border + ring) using one of six semantic intents; defaults to primary.
 - `placeholder` — `string` · default `"Select…"` — Sets the muted text shown in the empty field before the user types to filter or selects an option.
 - `options` — `Array<string | ComboboxOption | ComboboxGroup>` · **required** — Defines the selectable items as plain strings, value/label/description objects, or grouped option collections.
-- `value` — `string | null` — Sets the selected option's value in controlled mode, pairing with onChange to keep the field in sync.
+- `value` — `string | null` — Sets the selected option's value in controlled mode; a value with no matching option displays the raw value rather than an empty field.
 - `defaultValue` — `string | null` · default `null` — Provides the initial selection for uncontrolled usage, defaulting to null so the field starts empty.
-- `defaultQuery` — `string` — Seeds the search text each time the menu opens (caret at the end) without emitting onInputChange; matched against option labels/descriptions, so a cell editor pre-fills with the option's label, not its value.
+- `defaultQuery` — `string` — Seeds the search text each time the menu opens (caret at the end), silent to onInputChange but reported to onQueryChange as "seed"; matched against option labels/descriptions, so a cell editor pre-fills with the option's label, not its value.
 - `onChange` — `(value: string | null) => void` — Fires with the newly selected value, or null when the selection is cleared, so you can update state.
 - `clearable` — `boolean` · default `false` — Adds a clear button when a value is selected, letting users reset the field back to an empty selection.
 - `disabled` — `boolean` · default `false` — Blocks typing and selection while dimming the field, indicating the control is currently unavailable.
 - `placement` — `"bottom" | "top"` · default `"bottom"` — Open the menu upward instead of down (e.g. near a viewport bottom).
 - `portal` — `boolean` · default `false` — Render the dropdown in a portal (position:fixed on document.body) so it is never clipped by a scrolling/overflow-hidden ancestor; auto-flips up near the viewport bottom.
 - `minWidth` — `number` · default `0` — Minimum popover width in px when portaled (useful when the control is narrow).
-- `onInputChange` — `(query: string) => void` — Called with the raw query on every keystroke — drive a debounced remote fetch (with `loading` + `filter={false}`).
-- `onOpenChange` — `(open: boolean) => void` — Fires with true when the menu opens and false when it closes (including the silent close() that resets the typed query), so a host staging that query can withdraw it.
+- `onInputChange` — `(query: string) => void` — Called with the raw query on every keystroke only — drive a debounced remote fetch (with `loading` + `filter={false}`); onQueryChange adds the internal clears.
+- `onQueryChange` — `(query: string, reason: ComboboxQueryReason) => void` — Fires on every query change with why it changed — "input", "select", "close" or "seed" — including the clears the component makes itself.
+- `onOpenChange` — `(open: boolean) => void` — Fires with true when the menu opens and false when it closes, including the close that resets the typed query (onQueryChange reports that reset too).
 - `filter` — `boolean | ((option: ComboboxOption, query: string) => boolean)` — Client-side filtering: `false` shows options as-is (server-ranked); a function replaces the default label/description match.
 - `loading` — `boolean` · default `false` — Show a loading row instead of the option list / empty state.
 - `emptyText` — `string` · default `"No results found"` — Text shown when no options match.
@@ -1109,7 +1110,7 @@ MultiSelect is a MUI-Autocomplete-style multi-select where chosen values appear 
 `import { MultiSelect } from "twico-ui"`
 
 Props:
-- `options` — `Array<string | MultiSelectOption | MultiSelectGroup>` · **required** — Supplies the selectable options as plain strings, {value,label,description} objects, or {group,options} grouped sections.
+- `options` — `Array<string | MultiSelectOption | MultiSelectGroup>` · **required** — Supplies the selectable option pool and the label lookup for the chips: plain strings, {value,label,description} objects, or {group,options} grouped sections.
 - `label` — `React.ReactNode` — Renders a label node above the control so the multi-select has an accessible, visible name for the user.
 - `hint` — `React.ReactNode` — Shows helper text below the control to guide selection; it is hidden once an error message is present.
 - `reserveFooter` — `boolean` · default `false` — Always render the footer lane, empty when there is nothing to say, so this field is the same height as one that has a hint, an error or a counter. A row of fields aligned with align="flex-end" splits onto two lines the moment ONE of them has a hint — that field grows a footer and the others do not, so the caption ends up moving a different control. align cannot fix it: flex-start lines up the labels instead, so the controls part company as soon as one label wraps. Set it per field, or once on any ancestor (data-reserve-footer) for everything inside — the safer habit in a row, since with a per-field prop alone, adding a field later and forgetting it brings the misalignment straight back.
@@ -1119,7 +1120,7 @@ Props:
 - `renderOption` — `(option, state) => React.ReactNode` — Render a custom body per option; twico keeps the checkbox, keyboard nav, and ARIA. Disables virtualized.
 - `required` — `boolean` · default `false` — Marks the field as required and adds an asterisk to the label to signal a mandatory selection; defaults to false.
 - `placeholder` — `string` · default `"Select…"` — Sets the prompt text shown when no chips are selected, defaulting to "Select…" to invite a choice.
-- `value` — `string[]` — Controls the selected values as a string array, making the component fully controlled when paired with onChange.
+- `value` — `string[]` — Controls the selected values, rendered as chips in value order; a value with no matching option still shows, labelled with the raw value.
 - `defaultValue` — `string[]` · default `[]` — Seeds the initially selected values for uncontrolled usage, defaulting to an empty array of no selections.
 - `onChange` — `(values: string[]) => void` — Fires with the new array of selected values whenever a chip is added or removed from the selection.
 - `disabled` — `boolean` · default `false` — Disables the control and blocks all interaction when set to true, greying out the field; defaults to false.
@@ -1131,10 +1132,12 @@ Props:
 - `minWidth` — `number` · default `0` — Minimum popover width in px when portaled (useful when the control is narrow).
 - `loading` — `boolean` · default `false` — Show a loading row instead of the option list / empty state.
 - `emptyText` — `string` · default `"No results found"` — Text shown when no options match.
-- `onInputChange` — `(query: string) => void` — Fires with the raw typed query — drive a debounced remote fetch (pair with `loading` and `filter={false}` so server-ranked results aren't re-filtered locally).
+- `onInputChange` — `(query: string) => void` — Fires with the raw typed query only — drive a debounced remote fetch (pair with `loading` and `filter={false}`); onQueryChange also reports internal clears.
+- `onQueryChange` — `(query: string, reason: MultiSelectQueryReason) => void` — Fires on every query change with why it changed — "input", "select", "clear" or "close" — including the clears the component makes itself.
+- `onOpenChange` — `(open: boolean) => void` — Fires with true when the overlay opens and false when it closes, so a host staging the typed query can withdraw it.
 - `filter` — `boolean | ((option: MultiSelectOption, query: string) => boolean)` — `false` shows `options` as-is (server-ranked passthrough); a function replaces the default label/description matcher. Omit for the built-in local filter.
 - `max` — `number` — Cap the number of selectable values; once reached, unselected options become disabled.
-- `maxTagCount` — `number` — Collapse chips after N into a "+K more" pill.
+- `maxTagCount` — `number` — Collapse chips after N into a "+K more" pill; the hidden labels are also exposed to screen readers as the field's description.
 - `name` — `string` — Form field name submitted with the value.
 - `readOnly` — `boolean` · default `false` — Makes the field non-editable while still focusable/selectable.
 - `autoComplete` — `string` — Browser autocomplete hint (e.g. "email", "off").
@@ -1252,7 +1255,7 @@ Props:
 - `searchPlaceholder` — `string` · default `"Search…"` — Placeholder text for the in-popover search box, defaulting to "Search…" to invite filtering of options.
 - `searchable` — `boolean` — Shows the filter search box inside the popover, auto-enabling when more than five options exist if left unset.
 - `options` — `Array<string | SelectOption | SelectGroup>` · **required** — The selectable items as plain strings, {value,label,description} objects, or {group,options} groups for two-line or grouped lists.
-- `value` — `string | null` — Controlled selected value as a string or null, letting the parent own which option is currently chosen.
+- `value` — `string | null` — Controlled selected value, or null for none; a value with no matching option displays the raw value rather than the placeholder.
 - `defaultValue` — `string | null` · default `null` — Initial selected value for uncontrolled usage, defaulting to null so nothing is selected at first.
 - `onChange` — `(value: string) => void` — Fires with the chosen value string when the user selects an option from the popover.
 - `disabled` — `boolean` · default `false` — Disables the trigger so the popover cannot open and no selection can be made.
@@ -1550,9 +1553,9 @@ Props:
 - `actions` — `React.ReactNode` — Header actions rendered top-right, opposite the title/subtitle (e.g. a button or overflow menu).
 - `footer` — `React.ReactNode` — Renders pinned footer content such as action buttons below the card body, separated from the main content.
 - `variant` — `"elevated" | "outline" | "soft"` · default `"elevated"` — Selects the surface treatment from elevated, outline, or soft to control how the card stands out from the page.
-- `padding` — `"none" | "md" | "lg"` · default `"md"` — Sets the card's inner padding to none, md, or lg, with none useful for edge-to-edge media or custom layouts.
+- `padding` — `"none" | "sm" | "md" | "lg"` · default `"md"` — Sets the card's inner padding on the usual step scale: sm 12px, md 20px, lg 24px, or none for edge-to-edge media.
 - `interactive` — `boolean` · default `false` — When true, adds a hover-lift effect and pointer cursor to signal the whole card is clickable.
-- `fullHeight` — `boolean` · default `false` — Stretches the card to fill its parent cell (height: 100%) so cards in a grid or flex row align to equal height.
+- `fullHeight` — `boolean` · default `false` — Stretches the card to fill its parent cell as min-height: 100%, so cards align to equal height in a grid row and in a flex row alike.
 - `children` — `React.ReactNode` — The main body content of the card, rendered between the optional header and footer regions.
 - `sx` — `Sx` — Style escape hatch: flat CSS goes inline (wins over base); nested selectors/at-rules like "&:hover" or "@media …" compile to a scoped stylesheet.
 
@@ -1585,13 +1588,14 @@ Props:
 - `minChildWidth` — `string | number` · default `"18rem"` — Minimum card width for the responsive auto-fill grid (forwarded to Grid's minChildWidth).
 - `columns` — `number | Record<string, number>` — Fixed column count (a responsive object is allowed); overrides minChildWidth when set.
 - `gap` — `number | string` · default `4` — Gap between cards on the spacing token scale, forwarded to the underlying Grid.
-- `pageSize` — `number` · default `12` — Cards shown per page; set 0 to disable pagination and render every row.
+- `pageSize` — `number` · default `12` — Cards shown per page; 0 disables pagination — every row renders and no footer is drawn, and serverMode then emits pageSize: 0, meaning "no limit".
 - `pageSizeOptions` — `number[]` · default `[12, 24, 48, 96]` — Choices offered by the footer's per-page selector.
 - `page` — `number` — Controlled 0-based page index; omit to let the grid manage its own page.
 - `defaultPage` — `number` · default `0` — Initial 0-based page when uncontrolled (no page prop).
 - `onPageChange` — `(page: number) => void` — Fires with the new 0-based page when the user navigates the pagination.
 - `onPageSizeChange` — `(pageSize: number) => void` — Fires with the new page size when the per-page selector changes (makes pageSize controlled).
 - `showPageSize` — `boolean` · default `true` — Render the per-page selector in the footer next to the pagination.
+- `showFooter` — `boolean | "auto"` · default `true` — Controls the pagination footer: "auto" hides it once the footer has nothing left to offer, false always hides it, true always shows it.
 - `serverMode` — `boolean` · default `false` — Emit a query and consume rows/rowCount/loading instead of filtering, sorting, and paging locally.
 - `rowCount` — `number` — Total number of rows, used to compute the page count in serverMode.
 - `loading` — `boolean` · default `false` — Show the loading overlay and dim the grid, typically while a serverMode fetch is in flight.
@@ -1703,7 +1707,7 @@ Props:
 - `selectedKeys` — `Array<string | number>` · default `-` — The selected row keys. Uncontrolled when omitted, controlled when passed — lets a host prune keys whose rows a refresh removed.
 - `onSelectionChange` — `(keys)=>void` · default `-` — Fires from the gesture that changes the selection with the complete next key list; pair with selectedKeys to control it.
 - `density` — `compact|standard|comfortable` · default `comfortable` — Sets the row height preset (compact, standard, or comfortable) to trade vertical space for readability, defaulting to comfortable.
-- `pageSize` — `number` · default `10` — Rows per page (0 disables pagination). Uncontrolled by default (changing it re-applies + resets to page 0); controlled when onPageSizeChange is set.
+- `pageSize` — `number` · default `10` — Rows per page; 0 disables pagination entirely — every row renders, the pager goes away, and serverMode reports pageSize: 0. Controlled when onPageSizeChange is set.
 - `page` — `number` — Controlled current page (0-based); when set, the table renders this page and reports changes via onPageChange.
 - `onPageChange` — `(page: number) => void` — Fires with the next 0-based page on user pagination (and when a size/query change resets to page 0). Required to control page.
 - `onPageSizeChange` — `(pageSize: number) => void` — Fires with the next rows-per-page when the user picks one; supplying it makes pageSize controlled.
@@ -1713,8 +1717,8 @@ Props:
 - `heightMax` — `number | false` · default `-` — Ceiling for a heightResize drag. Defaults to 95% of the window; a number sets one, false removes it.
 - `onHeightResize` — `(height)=>void` · default `-` — Fires once per completed height gesture with the new px, or null when the user double-clicks to reset.
 - `serverMode` — `boolean` · default `false` — Switches to server-side data handling so sorting, filtering, and paging are delegated to your backend; off by default.
-- `rowCount` — `number` · default `-` — Tells the grid the total number of server-side rows so pagination can render correctly in serverMode.
-- `onServerChange` — `(state)=>void` · default `-` — Fires (debounced) with the serverMode query — sort, filters, filterLogic ('and'|'or'), page, quickFilter, and visibleColumns/hiddenColumns — so you fetch and project the data.
+- `rowCount` — `number` · default `-` — Tells the grid the server-side total so pagination renders correctly in serverMode; omit it while paginated and it reports aria-rowcount="-1" (total unknown).
+- `onServerChange` — `(state)=>void` · default `-` — Fires (debounced) with the serverMode query — sort, filters, filterLogic ('and'|'or'), page, pageSize (0 = no limit, not LIMIT 0), quickFilter, and visibleColumns/hiddenColumns — so you fetch and project the data.
 - `onColumnVisibilityChange` — `(visible)=>void` · default `-` — Fires with the visible column fields whenever the built-in Columns menu shows or hides a column, so a server can project columns.
 - `showExport` — `boolean` · default `false` — Shows the toolbar Export button (CSV split button with a format menu); hidden by default — enable it to expose exporting.
 - `showDensity` — `boolean` · default `false` — Shows the toolbar density button that cycles compact/standard/comfortable; hidden by default (the density prop still sets the row height).
@@ -1766,7 +1770,7 @@ Props:
 - `virtualized` — `boolean` · default `false` — Opt into row virtualization (windowing). Independent of pagination - a paginated grid windows within its current page - but still ignored while row grouping is active. Pair with a fixed height. Selection/inline-edit keep working because they key off the row id, not the rendered index.
 - `overscan` — `number` · default `8` — Extra rows rendered above and below the visible window for smoother fast scrolling when virtualized.
 - `rowHeight` — `number` — Estimated/fixed row height in px used to compute the virtualization window. Set if rows have a custom height so the scrollbar stays accurate.
-- `rowNumbers` — `boolean` · default `false` — Render a leading auto-numbered row column (1, 2, 3…). The number reflects each row's position in the current sorted/filtered order and continues across pages (page 2 starts where page 1 ended; in server mode it uses the current page × pageSize). Sits after the checkbox column, sticky-left. This prop is the initial state — when enabled, users can hide/show the column from the toolbar's **Columns** panel ("Row number").
+- `rowNumbers` — `boolean` · default `false` — Render a leading auto-numbered row column (1, 2, 3…). The number reflects each row's position in the current sorted/filtered order and continues across pages (page 2 starts where page 1 ended; in server mode it uses the current page × pageSize). The cells are aria-hidden because aria-rowindex carries the position for assistive technology; since #621 the two agree (index === number + 1). Sits after the checkbox column, sticky-left. This prop is the initial state — when enabled, users can hide/show the column from the toolbar's **Columns** panel ("Row number").
 - `getRowStyle` — `(row: T, index: number) => React.CSSProperties | undefined` — Inline style for a WHOLE row from its own state — the row-level counterpart to a column's cellStyle, so marking a row no longer means repeating cellStyle on every column. A background (or backgroundColor) reaches the row's cells through the --twc-dt-row-bg custom property, since each cell paints its own opaque surface; every other declaration lands on the <tr>. Sticky positioning and measured row height are applied after yours, so it cannot break row pinning or row resizing. Layering is one rule: the tint is the bottom layer above the cell's plain surface and every built-in state covers it — hover, selection, activeRowId, a pinned or grabbed row, the diff washes, cell selection/editing, and an inline cellStyle over all of them — because a data-derived wash should never hide an interaction state. (So a row pinned from the ⋮ menu loses its background tint while pinned, like a selected one; use getRowClassName with a rule outranking (0,3,0) if you need a tint that beats hover — and note .twc-dt__row.my-row .twc-dt__td is itself (0,3,0), a tie, so add an element: tr.twc-dt__row.my-row .twc-dt__td.) Applies to every data row, pinned ones included — not to group-header or pivot aggregate rows, which have no row to pass. No stripe in that stack: Datatable does not zebra-stripe data rows at all, only the pivot grid does.
 - `verticalAlign` — `"top" | "middle" | "bottom"` — Default vertical alignment for every body cell. The transpose of a column's align: align decides where content sits across the column's width, this decides where it sits down the row's height. Only visible once rows vary in height — a wrapText column, a multi-line renderCell, or a drag-resized row. Precedence, lowest first: this → getRowVerticalAlign → the column's verticalAlign. Resolved in one place and emitted as a single data-valign on the cell rather than as three competing CSS rules, so the order cannot be changed by an unrelated stylesheet edit.
 - `getRowVerticalAlign` — `(row: T, index: number) => "top" | "middle" | "bottom" | undefined` — Vertical alignment for one row's cells, called (row, index) like getRowStyle; return undefined to leave a row on the table default. Overrides verticalAlign but NOT a column's own verticalAlign — an explicit column value is a property of that column's content type and is almost always a deliberate exemption (the actions column stays centred while the rest of the row moves). To move every cell in a row, leave the columns' values unset. index is page-relative, like getRowStyle.
@@ -2768,6 +2772,8 @@ Accordion renders vertically stacked, expandable disclosure panels with a smooth
 
 Props:
 - `items` — `AccordionItem[]` · **required** — The array of disclosure panels to render, each an { value, label, content, icon? } object keyed by its unique value.
+- `size` — `"sm" | "md" | "lg"` · default `"md"` — Scales the trigger and panel padding together — sm suits a disclosure nested inside a card, lg a standalone FAQ.
+- `variant` — `"outline" | "ghost"` · default `"outline"` — "ghost" drops the border, the rounded corners and the surface background, so the accordion sits flush inside a card or sidebar.
 - `multiple` — `boolean` · default `false` — When true, lets several panels stay open simultaneously instead of collapsing others as each new panel expands.
 - `defaultOpen` — `string[]` · default `[]` — The list of item values that should start expanded on first render, useful for surfacing key sections by default.
 - `open` — `string[]` — Controlled open panel values; pair with onOpenChange. When set, internal state is bypassed and defaultOpen is ignored.

@@ -4,11 +4,46 @@ import { useScopedStyles } from "../_styles.js";
 const ACCORDION_CSS = `
 .twc-accordion { display: flex; flex-direction: column; 
   border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface); }
+/* #614: the size scale, as ONE custom property per axis rather than six literal overrides. The panel's
+   inline padding MUST equal the trigger's or the body text stops lining up under the label, so sharing
+   a variable makes that a structural guarantee instead of a comment someone has to honour at the next
+   refactor. md resolves to var(--space-4) on both axes - character for character today's values, so
+   nothing moves. The steps follow Table, not Button: Table is the library's other padding-sized (rather
+   than --control-h-* height-sized) container, and its sm is var(--space-2) var(--space-3). The issue
+   asked for 8px inline too; it gets 12px, because 8px inside a 1px border is cramped and every other
+   sm in the library lands on var(--space-3) inline.
+   Font size deliberately does NOT scale. The trigger is wrapped in an <h1>-<h6>, so --text-xs at sm
+   would put a 12px semibold heading directly above its own 14px panel body. The whole input family
+   (Input, Select, Combobox, MultiSelect, the pickers) likewise holds --text-sm across all three sizes;
+   only Button and Table-lg scale type. size is a padding knob, which is what the issue asked for.
+   Note sm's ~34px trigger clears WCAG 2.5.8 Target Size (Minimum, AA, 24px) but not 2.5.5 (AAA, 44px);
+   md and lg clear both. */
+/* Prefixed --_acc-*, NOT the bare --_pad-* these started life as. Custom properties INHERIT, and
+   FileUpload reads padding: var(--_pad-y, var(--space-8)) var(--_pad-x, var(--space-6)) - a fallback
+   that only applies while nobody has set the property. Declaring --_pad-* on this root silently
+   captured every default FileUpload rendered inside an accordion panel: measured 32px/24px standalone
+   but 16px/16px inside a default accordion, 8px/12px inside size="sm". A --_* name is private to a
+   component only by convention; inheritance does not honour the convention. */
+.twc-accordion { --_acc-pad-y: var(--space-4); --_acc-pad-x: var(--space-4); }
+.twc-accordion[data-size="sm"] { --_acc-pad-y: var(--space-2); --_acc-pad-x: var(--space-3); }
+.twc-accordion[data-size="lg"] { --_acc-pad-y: var(--space-5); --_acc-pad-x: var(--space-6); }
+/* #614: variant="ghost" - no border, no radius, no surface, for a disclosure that lives INSIDE an
+   already-outlined container (a Card), where the default reads as a box in a box. ghost is the word
+   Button and IconButton already use for exactly "no border, no background"; plain exists nowhere in
+   the library, and bordered={false} is a name the repo is actively retiring (EmptyState deprecated
+   it in 1.4) besides being a negative-default boolean that cannot express "border off, surface on".
+   overflow goes visible because its only job was clipping item backgrounds to the radius - which also
+   un-clips the first and last trigger's focus ring, --ring being an outward box-shadow on a root with
+   no padding. The per-item divider and the trigger hover STAY: the divider is the only thing grouping
+   a trigger with its panel in a multi-item stack (and a single-item accordion has none anyway), and a
+   borderless disclosure still needs a hover affordance. Known hole: inside Card variant="soft" the
+   hover token and the card's own background are the same colour, so ghost has no visible hover there. */
+.twc-accordion[data-variant="ghost"] { border: none; border-radius: 0; background: transparent; overflow: visible; }
 .twc-accordion__item { border-bottom: var(--border-thin) solid var(--color-divider); }
 .twc-accordion__item:last-child { border-bottom: none; }
 .twc-accordion__trigger {
   display: flex; align-items: center; gap: var(--space-3); width: 100%;
-  padding: var(--space-4); border: none; background: transparent; cursor: pointer;
+  padding: var(--_acc-pad-y) var(--_acc-pad-x); border: none; background: transparent; cursor: pointer;
   font-family: inherit; font-size: var(--text-sm); font-weight: var(--font-semibold);
   color: var(--color-text); text-align: start;
   transition: background-color var(--duration-fast) var(--ease-standard);
@@ -26,7 +61,7 @@ const ACCORDION_CSS = `
 .twc-accordion__panel[data-open="true"] { grid-template-rows: 1fr; visibility: visible;
   transition: grid-template-rows var(--duration-base) var(--ease-standard), visibility 0s; }
 .twc-accordion__panel-inner { overflow: hidden; }
-.twc-accordion__content { padding: 0 var(--space-4) var(--space-4); font-size: var(--text-sm); color: var(--color-text-muted); line-height: var(--leading-normal); }
+.twc-accordion__content { padding: 0 var(--_acc-pad-x) var(--_acc-pad-y); font-size: var(--text-sm); color: var(--color-text-muted); line-height: var(--leading-normal); }
 /* WCAG 2.3.3: panels expand/collapse (and the chevron rotates) instantly under reduced motion
    — visibility still toggles, so open/closed state is unchanged. */
 @media (prefers-reduced-motion: reduce) {
@@ -42,6 +77,8 @@ export function Accordion({
   open: openProp,
   onOpenChange,
   headingLevel = 3,
+  size = "md",
+  variant = "outline",
   mountOnOpen = false,
   unmountOnClose = false,
   className = "",
@@ -114,7 +151,7 @@ export function Accordion({
   }
 
   return (
-    <div ref={rootRef} className={`twc-accordion ${className}`} onKeyDown={handleKeyDown} {...rest}>
+    <div ref={rootRef} className={`twc-accordion ${className}`} data-size={size} data-variant={variant} onKeyDown={handleKeyDown} {...rest}>
       {__twcStyles}
       {items.map((it, i) => {
         const isOpen = open.has(it.value);

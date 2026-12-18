@@ -10,6 +10,10 @@ import type { Option, OptionGroup } from "./options";
  *
  * @startingPoint section="Selects" subtitle="Searchable single-select dropdown" viewport="700x160"
  */
+/** Who changed the search text, passed to `onQueryChange` (#611). `"seed"` has no MultiSelect
+ *  counterpart (only Combobox has `defaultQuery`), and `"clear"` has no Combobox counterpart. */
+export type ComboboxQueryReason = "input" | "select" | "close" | "seed";
+
 export interface ComboboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "value" | "defaultValue" | "onChange"> {
   label?: React.ReactNode;
   hint?: React.ReactNode;
@@ -72,8 +76,15 @@ export interface ComboboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
   portal?: boolean;
   /** Minimum popover width in px when portaled (useful when the control is narrow). @default 0 */
   minWidth?: number;
-  /** Called with the raw query on every keystroke — drive a debounced remote fetch (with `loading` + `filter={false}`). */
+  /** Called with the raw query on every keystroke — drive a debounced remote fetch (with `loading` +
+   *  `filter={false}`). **Typing only**: the component's own query changes (a pick, Escape,
+   *  click-away, the `defaultQuery` seed) do not fire it — see `onQueryChange` (#611). */
   onInputChange?: (query: string) => void;
+  /** Fires on EVERY change to the search text, the component's own included: `"input"` the user typed,
+   *  `"select"` a pick cleared it, `"close"` Escape or click-away, `"seed"` `defaultQuery` filled it on
+   *  open (#611). A superset of `onInputChange` — use one or the other, not both. Never fires when the
+   *  text did not actually change. */
+  onQueryChange?: (query: string, reason: ComboboxQueryReason) => void;
   /** Called with `true` when the menu opens and `false` when it closes (including when `close()` silently resets the
    *  typed query) — a host staging that query (e.g. a cell editor) can withdraw it on close. */
   onOpenChange?: (open: boolean) => void;

@@ -152,6 +152,20 @@ export const components = [
         "description": "The array of disclosure panels to render, each an { value, label, content, icon? } object keyed by its unique value."
       },
       {
+        "prop": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "required": false,
+        "default": "\"md\"",
+        "description": "Scales the trigger and panel padding together — sm suits a disclosure nested inside a card, lg a standalone FAQ."
+      },
+      {
+        "prop": "variant",
+        "type": "\"outline\" | \"ghost\"",
+        "required": false,
+        "default": "\"outline\"",
+        "description": "\"ghost\" drops the border, the rounded corners and the surface background, so the accordion sits flush inside a card or sidebar."
+      },
+      {
         "prop": "multiple",
         "type": "boolean",
         "required": false,
@@ -1312,10 +1326,10 @@ export const components = [
       },
       {
         "prop": "padding",
-        "type": "\"none\" | \"md\" | \"lg\"",
+        "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
         "required": false,
         "default": "\"md\"",
-        "description": "Sets the card's inner padding to none, md, or lg, with none useful for edge-to-edge media or custom layouts."
+        "description": "Sets the card's inner padding on the usual step scale: sm 12px, md 20px, lg 24px, or none for edge-to-edge media."
       },
       {
         "prop": "interactive",
@@ -1329,7 +1343,7 @@ export const components = [
         "type": "boolean",
         "required": false,
         "default": "false",
-        "description": "Stretches the card to fill its parent cell (height: 100%) so cards in a grid or flex row align to equal height."
+        "description": "Stretches the card to fill its parent cell as min-height: 100%, so cards align to equal height in a grid row and in a flex row alike."
       },
       {
         "prop": "children",
@@ -4678,7 +4692,7 @@ export const components = [
         "type": "string | null",
         "required": false,
         "default": "—",
-        "description": "Sets the selected option's value in controlled mode, pairing with onChange to keep the field in sync."
+        "description": "Sets the selected option's value in controlled mode; a value with no matching option displays the raw value rather than an empty field."
       },
       {
         "prop": "defaultValue",
@@ -4692,7 +4706,7 @@ export const components = [
         "type": "string",
         "required": false,
         "default": "—",
-        "description": "Seeds the search text each time the menu opens (caret at the end) without emitting onInputChange; matched against option labels/descriptions, so a cell editor pre-fills with the option's label, not its value."
+        "description": "Seeds the search text each time the menu opens (caret at the end), silent to onInputChange but reported to onQueryChange as \"seed\"; matched against option labels/descriptions, so a cell editor pre-fills with the option's label, not its value."
       },
       {
         "prop": "onChange",
@@ -4741,14 +4755,21 @@ export const components = [
         "type": "(query: string) => void",
         "required": false,
         "default": "—",
-        "description": "Called with the raw query on every keystroke — drive a debounced remote fetch (with `loading` + `filter={false}`)."
+        "description": "Called with the raw query on every keystroke only — drive a debounced remote fetch (with `loading` + `filter={false}`); onQueryChange adds the internal clears."
+      },
+      {
+        "prop": "onQueryChange",
+        "type": "(query: string, reason: ComboboxQueryReason) => void",
+        "required": false,
+        "default": "—",
+        "description": "Fires on every query change with why it changed — \"input\", \"select\", \"close\" or \"seed\" — including the clears the component makes itself."
       },
       {
         "prop": "onOpenChange",
         "type": "(open: boolean) => void",
         "required": false,
         "default": "—",
-        "description": "Fires with true when the menu opens and false when it closes (including the silent close() that resets the typed query), so a host staging that query can withdraw it."
+        "description": "Fires with true when the menu opens and false when it closes, including the close that resets the typed query (onQueryChange reports that reset too)."
       },
       {
         "prop": "filter",
@@ -5545,7 +5566,7 @@ export const components = [
         "type": "number",
         "required": false,
         "default": "10",
-        "description": "Rows per page (0 disables pagination). Uncontrolled by default (changing it re-applies + resets to page 0); controlled when onPageSizeChange is set."
+        "description": "Rows per page; 0 disables pagination entirely — every row renders, the pager goes away, and serverMode reports pageSize: 0. Controlled when onPageSizeChange is set."
       },
       {
         "prop": "page",
@@ -5615,14 +5636,14 @@ export const components = [
         "type": "number",
         "required": false,
         "default": "-",
-        "description": "Tells the grid the total number of server-side rows so pagination can render correctly in serverMode."
+        "description": "Tells the grid the server-side total so pagination renders correctly in serverMode; omit it while paginated and it reports aria-rowcount=\"-1\" (total unknown)."
       },
       {
         "prop": "onServerChange",
         "type": "(state)=>void",
         "required": false,
         "default": "-",
-        "description": "Fires (debounced) with the serverMode query — sort, filters, filterLogic ('and'|'or'), page, quickFilter, and visibleColumns/hiddenColumns — so you fetch and project the data."
+        "description": "Fires (debounced) with the serverMode query — sort, filters, filterLogic ('and'|'or'), page, pageSize (0 = no limit, not LIMIT 0), quickFilter, and visibleColumns/hiddenColumns — so you fetch and project the data."
       },
       {
         "prop": "onColumnVisibilityChange",
@@ -5986,7 +6007,7 @@ export const components = [
         "type": "boolean",
         "required": false,
         "default": "false",
-        "description": "Render a leading auto-numbered row column (1, 2, 3…). The number reflects each row's position in the current sorted/filtered order and continues across pages (page 2 starts where page 1 ended; in server mode it uses the current page × pageSize). Sits after the checkbox column, sticky-left. This prop is the initial state — when enabled, users can hide/show the column from the toolbar's **Columns** panel (\"Row number\")."
+        "description": "Render a leading auto-numbered row column (1, 2, 3…). The number reflects each row's position in the current sorted/filtered order and continues across pages (page 2 starts where page 1 ended; in server mode it uses the current page × pageSize). The cells are aria-hidden because aria-rowindex carries the position for assistive technology; since #621 the two agree (index === number + 1). Sits after the checkbox column, sticky-left. This prop is the initial state — when enabled, users can hide/show the column from the toolbar's **Columns** panel (\"Row number\")."
       },
       {
         "prop": "getRowStyle",
@@ -6263,7 +6284,7 @@ export const components = [
         "type": "number",
         "required": false,
         "default": "12",
-        "description": "Cards shown per page; set 0 to disable pagination and render every row."
+        "description": "Cards shown per page; 0 disables pagination — every row renders and no footer is drawn, and serverMode then emits pageSize: 0, meaning \"no limit\"."
       },
       {
         "prop": "pageSizeOptions",
@@ -6306,6 +6327,13 @@ export const components = [
         "required": false,
         "default": "true",
         "description": "Render the per-page selector in the footer next to the pagination."
+      },
+      {
+        "prop": "showFooter",
+        "type": "boolean | \"auto\"",
+        "required": false,
+        "default": "true",
+        "description": "Controls the pagination footer: \"auto\" hides it once the footer has nothing left to offer, false always hides it, true always shows it."
       },
       {
         "prop": "serverMode",
@@ -9721,7 +9749,7 @@ export const components = [
         "type": "Array<string | MultiSelectOption | MultiSelectGroup>",
         "required": true,
         "default": "—",
-        "description": "Supplies the selectable options as plain strings, {value,label,description} objects, or {group,options} grouped sections."
+        "description": "Supplies the selectable option pool and the label lookup for the chips: plain strings, {value,label,description} objects, or {group,options} grouped sections."
       },
       {
         "prop": "label",
@@ -9791,7 +9819,7 @@ export const components = [
         "type": "string[]",
         "required": false,
         "default": "—",
-        "description": "Controls the selected values as a string array, making the component fully controlled when paired with onChange."
+        "description": "Controls the selected values, rendered as chips in value order; a value with no matching option still shows, labelled with the raw value."
       },
       {
         "prop": "defaultValue",
@@ -9875,7 +9903,21 @@ export const components = [
         "type": "(query: string) => void",
         "required": false,
         "default": "—",
-        "description": "Fires with the raw typed query — drive a debounced remote fetch (pair with `loading` and `filter={false}` so server-ranked results aren't re-filtered locally)."
+        "description": "Fires with the raw typed query only — drive a debounced remote fetch (pair with `loading` and `filter={false}`); onQueryChange also reports internal clears."
+      },
+      {
+        "prop": "onQueryChange",
+        "type": "(query: string, reason: MultiSelectQueryReason) => void",
+        "required": false,
+        "default": "—",
+        "description": "Fires on every query change with why it changed — \"input\", \"select\", \"clear\" or \"close\" — including the clears the component makes itself."
+      },
+      {
+        "prop": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "default": "—",
+        "description": "Fires with true when the overlay opens and false when it closes, so a host staging the typed query can withdraw it."
       },
       {
         "prop": "filter",
@@ -9896,7 +9938,7 @@ export const components = [
         "type": "number",
         "required": false,
         "default": "—",
-        "description": "Collapse chips after N into a \"+K more\" pill."
+        "description": "Collapse chips after N into a \"+K more\" pill; the hidden labels are also exposed to screen readers as the field's description."
       },
       {
         "prop": "onFocus",
@@ -10939,7 +10981,7 @@ export const components = [
         "type": "string | null",
         "required": false,
         "default": "—",
-        "description": "Controlled selected value as a string or null, letting the parent own which option is currently chosen."
+        "description": "Controlled selected value, or null for none; a value with no matching option displays the raw value rather than the placeholder."
       },
       {
         "prop": "defaultValue",

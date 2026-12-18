@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":3,"namespace":"TwicoUiDesignSystem_f2f16a","components":[{"name":"Breadcrumb","sourcePath":"components/navigation/Breadcrumb.jsx"},{"name":"Button","sourcePath":"components/buttons/Button.jsx"},{"name":"IconButton","sourcePath":"components/buttons/IconButton.jsx"},{"name":"Carousel","sourcePath":"components/data-display/Carousel.jsx"},{"name":"Chart","sourcePath":"components/data-display/Chart.jsx"},{"name":"ColorPicker","sourcePath":"components/inputs/ColorPicker.jsx"},{"name":"CommandPalette","sourcePath":"components/overlay/CommandPalette.jsx"},{"name":"Avatar","sourcePath":"components/data-display/Avatar.jsx"},{"name":"AvatarMenu","sourcePath":"components/data-display/AvatarMenu.jsx"},{"name":"Badge","sourcePath":"components/data-display/Badge.jsx"},{"name":"Card","sourcePath":"components/data-display/Card.jsx"},{"name":"Tag","sourcePath":"components/data-display/Tag.jsx"},{"name":"Datatable","sourcePath":"components/data-display/Datatable.jsx"},{"name":"DateRangePicker","sourcePath":"components/inputs/DateRangePicker.jsx"},{"name":"DatePicker","sourcePath":"components/inputs/DatePicker.jsx"},{"name":"Divider","sourcePath":"components/layout/Divider.jsx"},{"name":"Drawer","sourcePath":"components/overlay/Drawer.jsx"},{"name":"EmptyState","sourcePath":"components/feedback/EmptyState.jsx"},{"name":"Alert","sourcePath":"components/feedback/Alert.jsx"},{"name":"Progress","sourcePath":"components/feedback/Progress.jsx"},{"name":"Skeleton","sourcePath":"components/feedback/Skeleton.jsx"},{"name":"Spinner","sourcePath":"components/feedback/Spinner.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"ToastViewport","sourcePath":"components/feedback/Toast.jsx"},{"name":"FileUpload","sourcePath":"components/inputs/FileUpload.jsx"},{"name":"CURRENCIES","sourcePath":"components/inputs/Currency.jsx"},{"name":"CURRENCY_OPTIONS","sourcePath":"components/inputs/Currency.jsx"},{"name":"Currency","sourcePath":"components/inputs/Currency.jsx"},{"name":"CurrencyField","sourcePath":"components/inputs/CurrencyField.jsx"},{"name":"Input","sourcePath":"components/inputs/Input.jsx"},{"name":"Textarea","sourcePath":"components/inputs/Textarea.jsx"},{"name":"Kanban","sourcePath":"components/data-display/Kanban.jsx"},{"name":"List","sourcePath":"components/data-display/List.jsx"},{"name":"Navbar","sourcePath":"components/navigation/Navbar.jsx"},{"name":"Accordion","sourcePath":"components/navigation/Accordion.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Dialog","sourcePath":"components/overlay/Dialog.jsx"},{"name":"Menu","sourcePath":"components/overlay/Menu.jsx"},{"name":"Tooltip","sourcePath":"components/overlay/Tooltip.jsx"},{"name":"Popover","sourcePath":"components/overlay/Popover.jsx"},{"name":"Rating","sourcePath":"components/inputs/Rating.jsx"},{"name":"Combobox","sourcePath":"components/inputs/Combobox.jsx"},{"name":"MultiSelect","sourcePath":"components/inputs/MultiSelect.jsx"},{"name":"Select","sourcePath":"components/inputs/Select.jsx"},{"name":"Sidebar","sourcePath":"components/navigation/Sidebar.jsx"},{"name":"Slider","sourcePath":"components/inputs/Slider.jsx"},{"name":"Stat","sourcePath":"components/data-display/Stat.jsx"},{"name":"Stepper","sourcePath":"components/navigation/Stepper.jsx"},{"name":"Pagination","sourcePath":"components/data-display/Pagination.jsx"},{"name":"Table","sourcePath":"components/data-display/Table.jsx"},{"name":"Timeline","sourcePath":"components/data-display/Timeline.jsx"},{"name":"Checkbox","sourcePath":"components/inputs/Checkbox.jsx"},{"name":"Radio","sourcePath":"components/inputs/Radio.jsx"},{"name":"Switch","sourcePath":"components/inputs/Switch.jsx"},{"name":"TreeView","sourcePath":"components/navigation/TreeView.jsx"}],"sourceHashes":{"components/TwicoProvider.jsx":"62b3dee5a483","components/buttons/Button.jsx":"cba4ca6bac13","components/buttons/IconButton.jsx":"9625cb6f6231","components/buttons/ToggleGroup.jsx":"dfd6ec02e607","components/data-display/Avatar.jsx":"19fb80348fc4","components/data-display/AvatarMenu.jsx":"88d8f92a0e72","components/data-display/Badge.jsx":"ed2b004fe902","components/data-display/Boxplot.jsx":"2238629e229e","components/data-display/BubbleChart.jsx":"7e5e9c5f55a8","components/data-display/Candlestick.jsx":"aeb17bb3a03c","components/data-display/Card.jsx":"2a04c008b8a7","components/data-display/CardGrid.jsx":"b2eb237bd4e7","components/data-display/Carousel.jsx":"663301f5f002","components/data-display/Chart.jsx":"ed918e115072","components/data-display/Datatable.jsx":"4d3a1fef819b","components/data-display/DiffTable.jsx":"556beb2d7089","components/data-display/DonutChart.jsx":"2acda70aae2b","components/data-display/FunnelChart.jsx":"3794f273e39b","components/data-display/Gauge.jsx":"9cf38a78f6c3","components/data-display/Heatmap.jsx":"674d25706b6b","components/data-display/Image.jsx":"79c72470804e","components/data-display/ImageViewer.jsx":"c0e5bd3a59ef","components/data-display/Kanban.jsx":"c1c54a97fa4b","components/data-display/List.jsx":"4b911e7e6211","components/data-display/Pagination.jsx":"d416e6d6435b","components/data-display/PieChart.jsx":"0ba2bb0aceef","components/data-display/PolarAreaChart.jsx":"62e59743dd72","components/data-display/RadarChart.jsx":"47e2064bebc3","components/data-display/RangeChart.jsx":"036f8a9b1ce1","components/data-display/ScatterChart.jsx":"d24f08403615","components/data-display/Sparkline.jsx":"12e9c8142f7d","components/data-display/Stat.jsx":"2fa0e2d767f0","components/data-display/Table.jsx":"a48fdd9c7419","components/data-display/Tag.jsx":"74b31562c55f","components/data-display/Timeline.jsx":"8d43346e2b60","components/data-display/Treemap.jsx":"669553f2c7d3","components/feedback/Alert.jsx":"bfeea0edbf52","components/feedback/EmptyState.jsx":"1e1093812348","components/feedback/Progress.jsx":"24b5c2cca6b0","components/feedback/Skeleton.jsx":"1e6493f826fd","components/feedback/Spinner.jsx":"ac147d577015","components/feedback/Toast.jsx":"09486e872aa9","components/feedback/ToastProvider.jsx":"60da6c16b038","components/inputs/Checkbox.jsx":"fd991f217462","components/inputs/ColorPicker.jsx":"deae0cb20d21","components/inputs/Combobox.jsx":"840bf14bb592","components/inputs/Currency.jsx":"186e8743dfc7","components/inputs/CurrencyField.jsx":"6117a20400b6","components/inputs/DatePicker.jsx":"e4efd6090473","components/inputs/DateRangePicker.jsx":"d9d283b9e420","components/inputs/DateTimePicker.jsx":"10eb35093dbd","components/inputs/Field.jsx":"ba5ab4960818","components/inputs/FieldRow.jsx":"a44ad0193fe9","components/inputs/FileUpload.jsx":"80532eba1be8","components/inputs/FilterBar.jsx":"df6872b9005d","components/inputs/Form.jsx":"36b87e621b74","components/inputs/Input.jsx":"519e936f4099","components/inputs/Label.jsx":"dfdad32670fd","components/inputs/MultiSelect.jsx":"9059bc8611d4","components/inputs/Radio.jsx":"d499663673fb","components/inputs/RadioGroup.jsx":"40bb7800dc90","components/inputs/Rating.jsx":"eb841fc84469","components/inputs/Select.jsx":"00d41067e25a","components/inputs/Slider.jsx":"a6937b91154b","components/inputs/Switch.jsx":"0db034bc6737","components/inputs/Textarea.jsx":"6b6f8f5d2642","components/inputs/TimePicker.jsx":"f3c3ee758f8f","components/layout/AppShell.jsx":"6d922b91f5ba","components/layout/Box.jsx":"724003a42299","components/layout/ColorSchemeScript.jsx":"d26533a93034","components/layout/Container.jsx":"baa21c063fe4","components/layout/Divider.jsx":"eb122a52126f","components/layout/Grid.jsx":"cac42c569080","components/layout/Portal.jsx":"4760a37d634a","components/layout/Stack.jsx":"b0045c78a736","components/layout/ThemeProvider.jsx":"5939adede045","components/layout/VisuallyHidden.jsx":"57ea77870c8d","components/navigation/Accordion.jsx":"620239f7f59d","components/navigation/Anchor.jsx":"e5c9a898a0d7","components/navigation/Breadcrumb.jsx":"81da7c00cd34","components/navigation/Navbar.jsx":"8102bd5a45d7","components/navigation/Sidebar.jsx":"381c26969813","components/navigation/Stepper.jsx":"60ba7ccbd1c8","components/navigation/Tabs.jsx":"c8931a9dc92f","components/navigation/TreeView.jsx":"ea74f166fbe5","components/overlay/CommandPalette.jsx":"9d90aa90091d","components/overlay/Dialog.jsx":"87c40d5fc8ed","components/overlay/Drawer.jsx":"9ee607766262","components/overlay/Menu.jsx":"2c9ec395a8e0","components/overlay/Popover.jsx":"fa5d8e2b7023","components/overlay/Tooltip.jsx":"0c81df406763","components/typography/Code.jsx":"a6a74f93cb2b","components/typography/Heading.jsx":"851279ac7563","components/typography/Kbd.jsx":"ff96e9dbdbe0","components/typography/Pre.jsx":"97379158f0ce","components/typography/Text.jsx":"0c8ada482c42","src/index.ts":"309df55c7463"},"inlinedExternals":[],"builtBy":"scripts/gen-ds-bundle.mjs"} */
+/* @ds-bundle: {"format":3,"namespace":"TwicoUiDesignSystem_f2f16a","components":[{"name":"Breadcrumb","sourcePath":"components/navigation/Breadcrumb.jsx"},{"name":"Button","sourcePath":"components/buttons/Button.jsx"},{"name":"IconButton","sourcePath":"components/buttons/IconButton.jsx"},{"name":"Carousel","sourcePath":"components/data-display/Carousel.jsx"},{"name":"Chart","sourcePath":"components/data-display/Chart.jsx"},{"name":"ColorPicker","sourcePath":"components/inputs/ColorPicker.jsx"},{"name":"CommandPalette","sourcePath":"components/overlay/CommandPalette.jsx"},{"name":"Avatar","sourcePath":"components/data-display/Avatar.jsx"},{"name":"AvatarMenu","sourcePath":"components/data-display/AvatarMenu.jsx"},{"name":"Badge","sourcePath":"components/data-display/Badge.jsx"},{"name":"Card","sourcePath":"components/data-display/Card.jsx"},{"name":"Tag","sourcePath":"components/data-display/Tag.jsx"},{"name":"Datatable","sourcePath":"components/data-display/Datatable.jsx"},{"name":"DateRangePicker","sourcePath":"components/inputs/DateRangePicker.jsx"},{"name":"DatePicker","sourcePath":"components/inputs/DatePicker.jsx"},{"name":"Divider","sourcePath":"components/layout/Divider.jsx"},{"name":"Drawer","sourcePath":"components/overlay/Drawer.jsx"},{"name":"EmptyState","sourcePath":"components/feedback/EmptyState.jsx"},{"name":"Alert","sourcePath":"components/feedback/Alert.jsx"},{"name":"Progress","sourcePath":"components/feedback/Progress.jsx"},{"name":"Skeleton","sourcePath":"components/feedback/Skeleton.jsx"},{"name":"Spinner","sourcePath":"components/feedback/Spinner.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"ToastViewport","sourcePath":"components/feedback/Toast.jsx"},{"name":"FileUpload","sourcePath":"components/inputs/FileUpload.jsx"},{"name":"CURRENCIES","sourcePath":"components/inputs/Currency.jsx"},{"name":"CURRENCY_OPTIONS","sourcePath":"components/inputs/Currency.jsx"},{"name":"Currency","sourcePath":"components/inputs/Currency.jsx"},{"name":"CurrencyField","sourcePath":"components/inputs/CurrencyField.jsx"},{"name":"Input","sourcePath":"components/inputs/Input.jsx"},{"name":"Textarea","sourcePath":"components/inputs/Textarea.jsx"},{"name":"Kanban","sourcePath":"components/data-display/Kanban.jsx"},{"name":"List","sourcePath":"components/data-display/List.jsx"},{"name":"Navbar","sourcePath":"components/navigation/Navbar.jsx"},{"name":"Accordion","sourcePath":"components/navigation/Accordion.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Dialog","sourcePath":"components/overlay/Dialog.jsx"},{"name":"Menu","sourcePath":"components/overlay/Menu.jsx"},{"name":"Tooltip","sourcePath":"components/overlay/Tooltip.jsx"},{"name":"Popover","sourcePath":"components/overlay/Popover.jsx"},{"name":"Rating","sourcePath":"components/inputs/Rating.jsx"},{"name":"Combobox","sourcePath":"components/inputs/Combobox.jsx"},{"name":"MultiSelect","sourcePath":"components/inputs/MultiSelect.jsx"},{"name":"Select","sourcePath":"components/inputs/Select.jsx"},{"name":"Sidebar","sourcePath":"components/navigation/Sidebar.jsx"},{"name":"Slider","sourcePath":"components/inputs/Slider.jsx"},{"name":"Stat","sourcePath":"components/data-display/Stat.jsx"},{"name":"Stepper","sourcePath":"components/navigation/Stepper.jsx"},{"name":"Pagination","sourcePath":"components/data-display/Pagination.jsx"},{"name":"Table","sourcePath":"components/data-display/Table.jsx"},{"name":"Timeline","sourcePath":"components/data-display/Timeline.jsx"},{"name":"Checkbox","sourcePath":"components/inputs/Checkbox.jsx"},{"name":"Radio","sourcePath":"components/inputs/Radio.jsx"},{"name":"Switch","sourcePath":"components/inputs/Switch.jsx"},{"name":"TreeView","sourcePath":"components/navigation/TreeView.jsx"}],"sourceHashes":{"components/TwicoProvider.jsx":"62b3dee5a483","components/buttons/Button.jsx":"cba4ca6bac13","components/buttons/IconButton.jsx":"9625cb6f6231","components/buttons/ToggleGroup.jsx":"dfd6ec02e607","components/data-display/Avatar.jsx":"19fb80348fc4","components/data-display/AvatarMenu.jsx":"88d8f92a0e72","components/data-display/Badge.jsx":"ed2b004fe902","components/data-display/Boxplot.jsx":"2238629e229e","components/data-display/BubbleChart.jsx":"7e5e9c5f55a8","components/data-display/Candlestick.jsx":"aeb17bb3a03c","components/data-display/Card.jsx":"499b67e4a7cb","components/data-display/CardGrid.jsx":"63aa933c10f0","components/data-display/Carousel.jsx":"663301f5f002","components/data-display/Chart.jsx":"ed918e115072","components/data-display/Datatable.jsx":"9e10e8a111ea","components/data-display/DiffTable.jsx":"556beb2d7089","components/data-display/DonutChart.jsx":"2acda70aae2b","components/data-display/FunnelChart.jsx":"3794f273e39b","components/data-display/Gauge.jsx":"9cf38a78f6c3","components/data-display/Heatmap.jsx":"674d25706b6b","components/data-display/Image.jsx":"79c72470804e","components/data-display/ImageViewer.jsx":"c0e5bd3a59ef","components/data-display/Kanban.jsx":"c1c54a97fa4b","components/data-display/List.jsx":"4b911e7e6211","components/data-display/Pagination.jsx":"d416e6d6435b","components/data-display/PieChart.jsx":"0ba2bb0aceef","components/data-display/PolarAreaChart.jsx":"62e59743dd72","components/data-display/RadarChart.jsx":"47e2064bebc3","components/data-display/RangeChart.jsx":"036f8a9b1ce1","components/data-display/ScatterChart.jsx":"d24f08403615","components/data-display/Sparkline.jsx":"12e9c8142f7d","components/data-display/Stat.jsx":"2fa0e2d767f0","components/data-display/Table.jsx":"a48fdd9c7419","components/data-display/Tag.jsx":"74b31562c55f","components/data-display/Timeline.jsx":"8d43346e2b60","components/data-display/Treemap.jsx":"669553f2c7d3","components/feedback/Alert.jsx":"bfeea0edbf52","components/feedback/EmptyState.jsx":"1e1093812348","components/feedback/Progress.jsx":"24b5c2cca6b0","components/feedback/Skeleton.jsx":"1e6493f826fd","components/feedback/Spinner.jsx":"ac147d577015","components/feedback/Toast.jsx":"09486e872aa9","components/feedback/ToastProvider.jsx":"60da6c16b038","components/inputs/Checkbox.jsx":"fd991f217462","components/inputs/ColorPicker.jsx":"deae0cb20d21","components/inputs/Combobox.jsx":"4ec84e34e009","components/inputs/Currency.jsx":"186e8743dfc7","components/inputs/CurrencyField.jsx":"6117a20400b6","components/inputs/DatePicker.jsx":"e4efd6090473","components/inputs/DateRangePicker.jsx":"d9d283b9e420","components/inputs/DateTimePicker.jsx":"10eb35093dbd","components/inputs/Field.jsx":"ba5ab4960818","components/inputs/FieldRow.jsx":"a44ad0193fe9","components/inputs/FileUpload.jsx":"6aee4f146c5c","components/inputs/FilterBar.jsx":"df6872b9005d","components/inputs/Form.jsx":"36b87e621b74","components/inputs/Input.jsx":"519e936f4099","components/inputs/Label.jsx":"dfdad32670fd","components/inputs/MultiSelect.jsx":"f83206a98726","components/inputs/Radio.jsx":"d499663673fb","components/inputs/RadioGroup.jsx":"40bb7800dc90","components/inputs/Rating.jsx":"eb841fc84469","components/inputs/Select.jsx":"96761dc606e6","components/inputs/Slider.jsx":"a6937b91154b","components/inputs/Switch.jsx":"0db034bc6737","components/inputs/Textarea.jsx":"6b6f8f5d2642","components/inputs/TimePicker.jsx":"f3c3ee758f8f","components/layout/AppShell.jsx":"6d922b91f5ba","components/layout/Box.jsx":"724003a42299","components/layout/ColorSchemeScript.jsx":"d26533a93034","components/layout/Container.jsx":"baa21c063fe4","components/layout/Divider.jsx":"eb122a52126f","components/layout/Grid.jsx":"cac42c569080","components/layout/Portal.jsx":"4760a37d634a","components/layout/Stack.jsx":"b0045c78a736","components/layout/ThemeProvider.jsx":"5939adede045","components/layout/VisuallyHidden.jsx":"57ea77870c8d","components/navigation/Accordion.jsx":"1bff539d4a6e","components/navigation/Anchor.jsx":"e5c9a898a0d7","components/navigation/Breadcrumb.jsx":"81da7c00cd34","components/navigation/Navbar.jsx":"8102bd5a45d7","components/navigation/Sidebar.jsx":"381c26969813","components/navigation/Stepper.jsx":"60ba7ccbd1c8","components/navigation/Tabs.jsx":"c8931a9dc92f","components/navigation/TreeView.jsx":"ea74f166fbe5","components/overlay/CommandPalette.jsx":"9d90aa90091d","components/overlay/Dialog.jsx":"87c40d5fc8ed","components/overlay/Drawer.jsx":"9ee607766262","components/overlay/Menu.jsx":"2c9ec395a8e0","components/overlay/Popover.jsx":"fa5d8e2b7023","components/overlay/Tooltip.jsx":"0c81df406763","components/typography/Code.jsx":"a6a74f93cb2b","components/typography/Heading.jsx":"851279ac7563","components/typography/Kbd.jsx":"ff96e9dbdbe0","components/typography/Pre.jsx":"97379158f0ce","components/typography/Text.jsx":"0c8ada482c42","src/index.ts":"4e1ce43b627d"},"inlinedExternals":[],"builtBy":"scripts/gen-ds-bundle.mjs"} */
 "use strict";
 "use client";
 var TwicoUiDesignSystem_f2f16a = (() => {
@@ -1198,11 +1198,17 @@ background: var(--color-surface); border: var(--border-thin) solid var(--color-b
   var ACCORDION_CSS = `
 .twc-accordion { display: flex; flex-direction: column;
 border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface); }
+
+.twc-accordion { --_acc-pad-y: var(--space-4); --_acc-pad-x: var(--space-4); }
+.twc-accordion[data-size="sm"] { --_acc-pad-y: var(--space-2); --_acc-pad-x: var(--space-3); }
+.twc-accordion[data-size="lg"] { --_acc-pad-y: var(--space-5); --_acc-pad-x: var(--space-6); }
+
+.twc-accordion[data-variant="ghost"] { border: none; border-radius: 0; background: transparent; overflow: visible; }
 .twc-accordion__item { border-bottom: var(--border-thin) solid var(--color-divider); }
 .twc-accordion__item:last-child { border-bottom: none; }
 .twc-accordion__trigger {
 display: flex; align-items: center; gap: var(--space-3); width: 100%;
-padding: var(--space-4); border: none; background: transparent; cursor: pointer;
+padding: var(--_acc-pad-y) var(--_acc-pad-x); border: none; background: transparent; cursor: pointer;
 font-family: inherit; font-size: var(--text-sm); font-weight: var(--font-semibold);
 color: var(--color-text); text-align: start;
 transition: background-color var(--duration-fast) var(--ease-standard);
@@ -1220,7 +1226,7 @@ transition: grid-template-rows var(--duration-base) var(--ease-standard), visibi
 .twc-accordion__panel[data-open="true"] { grid-template-rows: 1fr; visibility: visible;
 transition: grid-template-rows var(--duration-base) var(--ease-standard), visibility 0s; }
 .twc-accordion__panel-inner { overflow: hidden; }
-.twc-accordion__content { padding: 0 var(--space-4) var(--space-4); font-size: var(--text-sm); color: var(--color-text-muted); line-height: var(--leading-normal); }
+.twc-accordion__content { padding: 0 var(--_acc-pad-x) var(--_acc-pad-y); font-size: var(--text-sm); color: var(--color-text-muted); line-height: var(--leading-normal); }
 
 @media (prefers-reduced-motion: reduce) {
 .twc-accordion__panel, .twc-accordion__panel[data-open="true"] { transition: none; }
@@ -1234,6 +1240,8 @@ transition: grid-template-rows var(--duration-base) var(--ease-standard), visibi
     open: openProp,
     onOpenChange,
     headingLevel = 3,
+    size = "md",
+    variant = "outline",
     mountOnOpen = false,
     unmountOnClose = false,
     className = "",
@@ -1307,7 +1315,7 @@ transition: grid-template-rows var(--duration-base) var(--ease-standard), visibi
       e.preventDefault();
       triggers[next].focus();
     }
-    return /* @__PURE__ */ jsxs("div", { ref: rootRef, className: `twc-accordion ${className}`, onKeyDown: handleKeyDown, ...rest, children: [
+    return /* @__PURE__ */ jsxs("div", { ref: rootRef, className: `twc-accordion ${className}`, "data-size": size, "data-variant": variant, onKeyDown: handleKeyDown, ...rest, children: [
       __twcStyles,
       items.map((it, i) => {
         const isOpen = open.has(it.value);
@@ -2401,7 +2409,9 @@ border-color var(--duration-base) var(--ease-standard);
 .twc-card[data-interactive="true"] { cursor: pointer; }
 .twc-card[data-interactive="true"]:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--color-primary-border); }
 
-.twc-card[data-full="true"] { height: 100%; }
+.twc-card[data-full="true"] { min-height: 100%; }
+
+.twc-card[data-pad="sm"] { padding: var(--space-3); }
 .twc-card[data-pad="md"] { padding: var(--space-5); }
 .twc-card[data-pad="lg"] { padding: var(--space-6); }
 .twc-card[data-pad="none"] { padding: 0; }
@@ -6746,6 +6756,7 @@ transition: background-color var(--duration-fast) var(--ease-standard);
     portal = true,
     minWidth = 0,
     onInputChange,
+    onQueryChange,
     onOpenChange,
     filter,
     loading = false,
@@ -6785,6 +6796,16 @@ transition: background-color var(--duration-fast) var(--ease-standard);
     const popRef = import_react.default.useRef(null);
     const listRef = import_react.default.useRef(null);
     const activeRef = import_react.default.useRef(null);
+    const queryRef = import_react.default.useRef(query);
+    queryRef.current = query;
+    const onQueryChangeRef = import_react.default.useRef(onQueryChange);
+    onQueryChangeRef.current = onQueryChange;
+    const setQ = import_react.default.useCallback((next, reason) => {
+      if (queryRef.current === next) return;
+      queryRef.current = next;
+      setQuery(next);
+      onQueryChangeRef.current?.(next, reason);
+    }, []);
     const fGroups = import_react.default.useMemo(() => {
       const q = query.trim();
       const fn = filter === false ? null : typeof filter === "function" ? filter : matches;
@@ -6910,16 +6931,16 @@ transition: background-color var(--duration-fast) var(--ease-standard);
     function openMenu() {
       if (disabled) return;
       const seed = defaultQuery || "";
-      setQuery(seed);
+      setQ(seed, "seed");
       setOpen(true);
       if (seed) requestAnimationFrame(() => {
         const el = inputRef.current;
         if (el) el.setSelectionRange(seed.length, seed.length);
       });
     }
-    function close() {
+    function close(reason = "close") {
       setOpen(false);
-      setQuery("");
+      setQ("", reason);
     }
     function commit(v) {
       if (disabled) return;
@@ -6927,7 +6948,7 @@ transition: background-color var(--duration-fast) var(--ease-standard);
       if (o && o.disabled) return;
       if (value === void 0) setInternal(v);
       onChange?.(v);
-      close();
+      close("select");
     }
     function handleKeyDown(e) {
       if (e.key === "ArrowDown") {
@@ -6948,12 +6969,13 @@ transition: background-color var(--duration-fast) var(--ease-standard);
           e.preventDefault();
           close();
         }
-      } else if (e.key === "Backspace" && !query && selected) {
+      } else if (e.key === "Backspace" && !query && shownLabel != null) {
         e.preventDefault();
         commit(null);
       }
     }
-    const displayValue = open ? query : selected ? selected.label : "";
+    const shownLabel = selected ? selected.label : current != null && current !== "" ? String(current) : null;
+    const displayValue = open ? query : shownLabel == null ? "" : shownLabel;
     const listboxId = `${fieldId}-listbox`;
     const optionId = (i) => `${fieldId}-opt-${i}`;
     const activeId = open && visible[active] ? optionId(active) : void 0;
@@ -7087,7 +7109,7 @@ transition: background-color var(--duration-fast) var(--ease-standard);
                   "aria-activedescendant": activeId,
                   "aria-invalid": Boolean(error) || void 0,
                   "aria-describedby": describedBy,
-                  placeholder: selected && !open ? selected.label : placeholder,
+                  placeholder: shownLabel != null && !open ? shownLabel : placeholder,
                   value: displayValue,
                   disabled,
                   onFocus: (e) => {
@@ -7095,7 +7117,7 @@ transition: background-color var(--duration-fast) var(--ease-standard);
                     if (!open) openMenu();
                   },
                   onChange: (e) => {
-                    setQuery(e.target.value);
+                    setQ(e.target.value, "input");
                     setOpen(true);
                     onInputChange?.(e.target.value);
                   },
@@ -7106,7 +7128,7 @@ transition: background-color var(--duration-fast) var(--ease-standard);
                   ...rest
                 }
               ),
-              clearable && selected && !open && !disabled ? /* @__PURE__ */ jsx("button", { type: "button", className: "twc-cb__clear", "aria-label": "Clear", onClick: (e) => {
+              clearable && shownLabel != null && !open && !disabled ? /* @__PURE__ */ jsx("button", { type: "button", className: "twc-cb__clear", "aria-label": "Clear", onClick: (e) => {
                 e.stopPropagation();
                 commit(null);
               }, children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "M18 6 6 18M6 6l12 12" }) }) }) : null,
@@ -7739,6 +7761,8 @@ transition: background-color var(--duration-fast) var(--ease-standard);
       return { rows: rows2, totalH: off };
     }, [virtualized, fGroups, rowH]);
     const selected = flat.find((o) => o.value === current);
+    const hasValue = current != null && current !== "";
+    const shownLabel = selected ? selected.label : hasValue ? String(current) : null;
     const nextEnabled = (from, dir) => {
       let i = from >= visible.length ? dir > 0 ? visible.length - 1 : 0 : from + dir;
       while (i >= 0 && i < visible.length) {
@@ -8061,8 +8085,8 @@ transition: background-color var(--duration-fast) var(--ease-standard);
             },
             ...rest,
             children: [
-              /* @__PURE__ */ jsx("span", { className: "twc-sel__value", "data-placeholder": !selected || void 0, children: selected ? selected.label : placeholder }),
-              clearable && selected && !disabled ? /* @__PURE__ */ jsx("span", { className: "twc-sel__clear", "aria-hidden": "true", onClick: (e) => {
+              /* @__PURE__ */ jsx("span", { className: "twc-sel__value", "data-placeholder": shownLabel == null || void 0, children: shownLabel == null ? placeholder : shownLabel }),
+              clearable && (selected || hasValue) && !disabled ? /* @__PURE__ */ jsx("span", { className: "twc-sel__clear", "aria-hidden": "true", onClick: (e) => {
                 e.stopPropagation();
                 clear();
               }, children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "M18 6 6 18M6 6l12 12" }) }) }) : null,
@@ -8537,6 +8561,8 @@ color: var(--color-primary-fg); transition: background-color var(--duration-fast
 .twc-pop__loading { display: flex; align-items: center; justify-content: center; gap: var(--space-2); padding: 14px 12px; font-size: var(--text-sm); color: var(--color-text-muted); }
 .twc-pop__spinner { width: 15px; height: 15px; border-radius: var(--radius-full); border: 2px solid var(--color-border); border-top-color: var(--color-primary); animation: twico-spin 0.7s linear infinite; }
 .twc-ms__more { flex: none; align-self: center; font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text-muted); background: var(--color-surface-sunken); border-radius: var(--radius-sm); padding: 2px 7px; }
+
+.twc-ms__sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 `;
   function toOpt3(o) {
     return typeof o === "string" ? { value: o, label: o } : o;
@@ -8593,6 +8619,8 @@ color: var(--color-primary-fg); transition: background-color var(--duration-fast
     maxTagCount,
     filter,
     onInputChange,
+    onQueryChange,
+    onOpenChange,
     virtualized: virtualizedProp = false,
     overscan = 8,
     renderOption,
@@ -8625,6 +8653,25 @@ color: var(--color-primary-fg); transition: background-color var(--duration-fast
     const popRef = import_react.default.useRef(null);
     const listRef = import_react.default.useRef(null);
     const activeRef = import_react.default.useRef(null);
+    const queryRef = import_react.default.useRef(query);
+    queryRef.current = query;
+    const onQueryChangeRef = import_react.default.useRef(onQueryChange);
+    onQueryChangeRef.current = onQueryChange;
+    const setQ = import_react.default.useCallback((next, reason) => {
+      if (queryRef.current === next) return;
+      queryRef.current = next;
+      setQuery(next);
+      onQueryChangeRef.current?.(next, reason);
+    }, []);
+    const onOpenChangeRef = import_react.default.useRef(onOpenChange);
+    onOpenChangeRef.current = onOpenChange;
+    const prevOpenRef = import_react.default.useRef(open);
+    import_react.default.useEffect(() => {
+      if (prevOpenRef.current !== open) {
+        prevOpenRef.current = open;
+        onOpenChangeRef.current?.(open);
+      }
+    }, [open]);
     const fGroups = import_react.default.useMemo(() => {
       const q = query.trim();
       const fn = filter === false ? null : typeof filter === "function" ? filter : matches2;
@@ -8702,7 +8749,7 @@ color: var(--color-primary-fg); transition: background-color var(--duration-fast
         if (wrapRef.current && wrapRef.current.contains(e.target)) return;
         if (popRef.current && popRef.current.contains(e.target)) return;
         setOpen(false);
-        setQuery("");
+        setQ("", "close");
       };
       document.addEventListener("mousedown", onDown);
       return () => document.removeEventListener("mousedown", onDown);
@@ -8746,7 +8793,7 @@ color: var(--color-primary-fg); transition: background-color var(--duration-fast
       const isSel = selected.includes(v);
       if (!isSel && o && isOptDisabled(o)) return;
       commit(isSel ? selected.filter((x) => x !== v) : [...selected, v]);
-      setQuery("");
+      setQ("", "select");
       inputRef.current?.focus();
     }
     function handleKeyDown(e) {
@@ -8763,17 +8810,29 @@ color: var(--color-primary-fg); transition: background-color var(--duration-fast
       } else if (e.key === "Escape") {
         if (open) e.preventDefault();
         setOpen(false);
-        setQuery("");
+        setQ("", "close");
       } else if (e.key === "Backspace" && !query && selected.length) {
         commit(selected.slice(0, -1));
       }
     }
-    const selectedOpts = flat.filter((o) => selected.includes(o.value));
+    const byValue = import_react.default.useMemo(() => new Map(flat.map((o) => [o.value, o])), [flat]);
+    const selectedOpts = import_react.default.useMemo(() => {
+      const out = [], seen2 = /* @__PURE__ */ new Set();
+      for (const v of selected) {
+        if (seen2.has(v)) continue;
+        seen2.add(v);
+        out.push(byValue.get(v) || { value: v, label: String(v) });
+      }
+      return out;
+    }, [selected, byValue]);
     const listboxId = `${fieldId}-listbox`;
     const optionId = (i) => `${fieldId}-opt-${i}`;
     const activeId = open && visible[active] ? optionId(active) : void 0;
     const descId = `${fieldId}-desc`;
-    const describedBy = error || hint ? descId : void 0;
+    const hiddenOpts = maxTagCount != null ? selectedOpts.slice(maxTagCount) : [];
+    const tagsId = `${fieldId}-tags`;
+    const ariaInvalid = error ? true : rest["aria-invalid"] ?? void 0;
+    const describedBy = [error || hint ? descId : null, hiddenOpts.length ? tagsId : null, rest["aria-describedby"]].filter(Boolean).join(" ") || void 0;
     const renderRow = (o, idx) => {
       const isSel = selected.includes(o.value);
       const optDisabled = isOptDisabled(o);
@@ -8908,10 +8967,13 @@ color: var(--color-primary-fg); transition: background-color var(--duration-fast
                   toggle(o.value);
                 }, children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.6", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "M18 6 6 18M6 6l12 12" }) }) }) : null
               ] }, o.value)),
-              maxTagCount != null && selectedOpts.length > maxTagCount ? /* @__PURE__ */ jsxs("span", { className: "twc-ms__more", title: selectedOpts.slice(maxTagCount).map((o) => o.label).join(", "), children: [
-                "+",
-                selectedOpts.length - maxTagCount,
-                " more"
+              hiddenOpts.length ? /* @__PURE__ */ jsxs(Fragment, { children: [
+                /* @__PURE__ */ jsxs("span", { className: "twc-ms__more", title: hiddenOpts.map((o) => o.label).join(", "), children: [
+                  "+",
+                  hiddenOpts.length,
+                  " more"
+                ] }),
+                /* @__PURE__ */ jsx("span", { id: tagsId, className: "twc-ms__sr", children: `${selectedOpts.length} selected: ${selectedOpts.map((o) => o.label).join(", ")}` })
               ] }) : null,
               /* @__PURE__ */ jsx(
                 "input",
@@ -8924,18 +8986,16 @@ color: var(--color-primary-fg); transition: background-color var(--duration-fast
                   "aria-autocomplete": "list",
                   "aria-controls": open ? listboxId : void 0,
                   "aria-activedescendant": activeId,
-                  "aria-invalid": Boolean(error) || void 0,
-                  "aria-describedby": describedBy,
-                  placeholder: selectedOpts.length ? "" : placeholder,
+                  placeholder: selected.length ? "" : placeholder,
                   value: query,
                   disabled,
                   "aria-label": msFallbackName,
                   onFocus: (e) => {
                     onFocus?.(e);
-                    setOpen(true);
+                    if (!open) setOpen(true);
                   },
                   onChange: (e) => {
-                    setQuery(e.target.value);
+                    setQ(e.target.value, "input");
                     setOpen(true);
                     onInputChange?.(e.target.value);
                   },
@@ -8943,13 +9003,15 @@ color: var(--color-primary-fg); transition: background-color var(--duration-fast
                     onKeyDown?.(e);
                     if (!e.defaultPrevented) handleKeyDown(e);
                   },
-                  ...rest
+                  ...rest,
+                  "aria-invalid": ariaInvalid,
+                  "aria-describedby": describedBy
                 }
               ),
               clearable && selected.length > 0 && !disabled ? /* @__PURE__ */ jsx("button", { type: "button", tabIndex: -1, className: "twc-ms__clear", "aria-label": "Clear all", onClick: (e) => {
                 e.stopPropagation();
                 commit([]);
-                setQuery("");
+                setQ("", "clear");
               }, children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "M18 6 6 18M6 6l12 12" }) }) }) : null,
               /* @__PURE__ */ jsx(
                 "button",
@@ -11433,6 +11495,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
     const pageSizeControlled = onPageSizeChange !== void 0;
     const pageVal = pageControlled ? page : internalPage;
     const sizeVal = pageSizeControlled ? pageSize > 0 ? pageSize : 10 : internalRpp;
+    const paginated = pageSize > 0;
     const commitPage = (next) => {
       onPageChange?.(next);
       if (!pageControlled) setInternalPage(next);
@@ -11538,7 +11601,8 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       sort,
       quickFilter: quick,
       page: pageVal,
-      pageSize: sizeVal,
+      pageSize: paginated ? sizeVal : 0,
+      // #620: the contract, not the coerced divisor
       columnOrder: order,
       columnWidths: widths,
       columnVisibility: Object.fromEntries([...hidden].map((f) => [f, false])),
@@ -11680,7 +11744,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       if (hResizing || rowResizing != null || resizing || kbResizing) return void 0;
       writeStore();
       return void 0;
-    }, [filters, filterLogic, sort, quick, pageVal, sizeVal, order, widths, hidden, pins, density, fWidths, fPanelSize, popSizes, userCombine, batchNameW, stateKey, groupBy, collapsedKey, dragRowH, rowHeights, persistRowHeights, gridH, hResizing, rowResizing, resizing, kbResizing]);
+    }, [filters, filterLogic, sort, quick, pageVal, sizeVal, paginated, order, widths, hidden, pins, density, fWidths, fPanelSize, popSizes, userCombine, batchNameW, stateKey, groupBy, collapsedKey, dragRowH, rowHeights, persistRowHeights, gridH, hResizing, rowResizing, resizing, kbResizing]);
     const restoreState = () => {
       let saved = null;
       if (stateKey) {
@@ -12032,17 +12096,17 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       }
       return out;
     }, [rows, quick, filters, filterLogic, sort, visibleCols, colByField, serverMode, rowOrder, searchFields]);
-    const paginated = pageSize > 0;
     const serverTotal = rowCount == null ? processed.length : rowCount;
     const totalRows = serverMode ? serverTotal : processed.length;
+    const rowTotalUnknown = serverMode && rowCount == null && paginated;
     const totalPages = paginated ? Math.max(1, Math.ceil(totalRows / sizeVal)) : 1;
     const paged = import_react.default.useMemo(
       () => !paginated || serverMode ? processed : processed.slice(pageVal * sizeVal, pageVal * sizeVal + sizeVal),
       [processed, paginated, serverMode, pageVal, sizeVal]
     );
     import_react.default.useEffect(() => {
-      if (pageVal > totalPages - 1) commitPage(0);
-    }, [totalPages]);
+      if (paginated && pageVal > totalPages - 1) commitPage(0);
+    }, [totalPages, paginated]);
     const treeRows = import_react.default.useMemo(() => {
       if (serverMode || typeof getSubRows !== "function") return null;
       const out = [];
@@ -12157,6 +12221,12 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
     const leafRows = import_react.default.useMemo(
       () => displayItems ? displayItems.filter((i) => i.kind === "leaf").map((i) => i.row) : treeRows ? treeRows.map((t) => t.row) : paged,
       [displayItems, treeRows, paged]
+    );
+    const emptyRowShown = displayItems ? displayItems.length === 0 : paged.length === 0;
+    const ariaRowTotal = Math.max(
+      Number(totalRows) || 0,
+      (paginated ? pageVal * sizeVal : 0) + leafRows.length,
+      emptyRowShown ? 1 : 0
     );
     function toggleGroup(key) {
       if (collapsedControlled) {
@@ -12610,8 +12680,14 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
       if (!serverMode) return;
       const t = setTimeout(() => {
         onServerChangeRef.current?.({
+          // #620: `pageSize={0}` means "pagination off" everywhere else in this component - `paginated`
+          // gates the slice, the pager and the footer's range text - but THIS query carried the coerced
+          // `sizeVal`, a 10 the prop never asked for. So a server-mode grid told to show everything asked
+          // its host for ten rows and then printed the full `rowCount` beside them. `sizeVal` itself has
+          // to stay coerced (it is the divisor for `totalPages`), so the query reports the contract
+          // instead, exactly as CardGrid does since #613.
           page: pageVal,
-          pageSize: sizeVal,
+          pageSize: paginated ? sizeVal : 0,
           sort,
           // #523: do not ask the server to apply a clause the UI cannot show or remove.
           // #596: repaired the same way the engines do, so the server is asked the question the user
@@ -12634,7 +12710,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
         });
       }, 250);
       return () => clearTimeout(t);
-    }, [serverMode, pageVal, sizeVal, sort, filters, filterLogic, quick, visibleColumns, hiddenColumns, treeExpandedKey, filterableSig]);
+    }, [serverMode, pageVal, sizeVal, paginated, sort, filters, filterLogic, quick, visibleColumns, hiddenColumns, treeExpandedKey, filterableSig]);
     const onColVisRef = import_react.default.useRef(onColumnVisibilityChange);
     onColVisRef.current = onColumnVisibilityChange;
     const lastVisibleKey = import_react.default.useRef(null);
@@ -14498,7 +14574,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
           {
             className: userRowClass ? `twc-dt__row ${userRowClass}` : "twc-dt__row",
             role: "row",
-            "aria-rowindex": treeSeqByKey ? treeSeqByKey.get(k) + 2 : (paginated && !serverMode ? pageVal * sizeVal : 0) + ri + 2,
+            "aria-rowindex": treeSeqByKey ? treeSeqByKey.get(k) + 2 : (paginated ? pageVal * sizeVal : 0) + ri + 2,
             "aria-selected": (checkboxSelection ? sel : rowActive) || void 0,
             "data-op": row.__diffop || void 0,
             "data-selected": sel || void 0,
@@ -14547,7 +14623,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
                 ] }),
                 resizeInChk ? rowResizeHandle(k, h) : null
               ] }) : null,
-              showRowNum ? /* @__PURE__ */ jsx("td", { className: "twc-dt__td twc-dt__rownum", role: "gridcell", "aria-hidden": "true", "data-pin": "left", "data-pin-edge": visLeft.length ? void 0 : "left", style: { insetInlineStart: numLeft, width: NUM_W }, children: treeSeqByKey ? treeSeqByKey.get(k) + 1 : typeof ri === "number" ? (paginated || serverMode ? pageVal * sizeVal : 0) + ri + 1 : "" }) : null,
+              showRowNum ? /* @__PURE__ */ jsx("td", { className: "twc-dt__td twc-dt__rownum", role: "gridcell", "aria-hidden": "true", "data-pin": "left", "data-pin-edge": visLeft.length ? void 0 : "left", style: { insetInlineStart: numLeft, width: NUM_W }, children: treeSeqByKey ? treeSeqByKey.get(k) + 1 : typeof ri === "number" ? (paginated ? pageVal * sizeVal : 0) + ri + 1 : "" }) : null,
               ordered.map((c, ci) => {
                 const st = stickyOf(c.field);
                 const val = getColVal(c, row);
@@ -15008,7 +15084,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
               ref: gridRef,
               role: "grid",
               "aria-label": ariaLabelAttr || ariaLabel,
-              "aria-rowcount": (treeSeqByKey ? treeSeqByKey.size : totalRows) + 1,
+              "aria-rowcount": rowTotalUnknown ? -1 : (treeSeqByKey ? treeSeqByKey.size : ariaRowTotal) + 1,
               "aria-colcount": ordered.length + (checkboxSelection ? 1 : 0) + (hasExpandCol ? 1 : 0),
               "aria-multiselectable": selectionMode === "cell" || void 0,
               "aria-activedescendant": activeCellId,
@@ -15214,8 +15290,12 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
                     const st = stickyOf(c.field);
                     return /* @__PURE__ */ jsx("td", { className: "twc-dt__td", role: "gridcell", "data-num": c.type === "number" || void 0, "data-pin": st.pin, "data-pin-edge": st.edge, style: { width: widthOf(c), ...st.style }, children: /* @__PURE__ */ jsx("span", { className: "twc-dt__sk", "aria-hidden": "true", style: { "--_w": `${45 + (ri * 13 + ci * 29) % 45}%` } }) }, c.field);
                   })
-                ] }, ri)) : (displayItems ? displayItems.length === 0 : paged.length === 0) ? (
+                ] }, ri)) : emptyRowShown ? (
                   // #121: customizable, filter-aware empty state. #122: grid roles on the empty row.
+                  // #621: this row claims index 2, so `ariaRowTotal` has to count it - an empty grid used to
+                  // declare `aria-rowcount="1"` (the header alone) beside a row saying it was number 2, the
+                  // exact index > count violation this issue is about. It is modelled as a real row rather
+                  // than presentation, so the honest repair is to count it, not to strip its index.
                   /* @__PURE__ */ jsx("tr", { role: "row", "aria-rowindex": 2, children: /* @__PURE__ */ jsx("td", { className: "twc-dt__td", role: "gridcell", colSpan: totalCols, style: { maxWidth: "none" }, children: /* @__PURE__ */ jsx("div", { className: "twc-dt__empty", children: renderEmpty ? renderEmpty() : emptyMessage ?? (flatClauses.length > 0 || quick.trim() !== "" ? "No rows match your filters" : "No rows") }) }) })
                 ) : displayItems ? (() => {
                   let li = -1;
@@ -16268,6 +16348,7 @@ border: none; background: transparent; color: var(--color-primary-subtle-fg); cu
       onPageChange,
       onPageSizeChange,
       showPageSize = true,
+      showFooter = true,
       // query / server contract (mirrors Datatable serverMode)
       serverMode = false,
       rowCount,
@@ -16356,7 +16437,7 @@ border: none; background: transparent; color: var(--color-primary-subtle-fg); cu
       }
       commitPage(0);
     }, [filtersKey]);
-    const paginated = sizeVal > 0;
+    const paginated = pageSize > 0;
     const query = { page: pageVal, pageSize: paginated ? sizeVal : 0, sort: sortVal, filters, quickFilter: String(quickVal || "").trim() };
     const queryCols = sortOptions ? sortOptions.map((o) => ({ field: o.field, type: o.type })) : columns;
     const client = serverMode ? null : runDatatableQuery(rows, query, { columns: queryCols, searchFields });
@@ -16372,7 +16453,7 @@ border: none; background: transparent; color: var(--color-primary-subtle-fg); cu
         clampedFiltersKey.current = filtersKey;
         return;
       }
-      if (pageKnowable && pageVal > lastPage) commitPage(lastPage);
+      if (pageKnowable && paginated && pageVal > lastPage) commitPage(lastPage);
     }, [lastPage, pageVal, pageKnowable, filtersKey]);
     const onServerChangeRef = import_react.default.useRef(onServerChange);
     onServerChangeRef.current = onServerChange;
@@ -16495,6 +16576,8 @@ border: none; background: transparent; color: var(--color-primary-subtle-fg); cu
     const from = total === 0 ? 0 : Math.min(shownPage * sizeVal + 1, total);
     const to = paginated ? Math.min((shownPage + 1) * sizeVal, total) : total;
     const rppOptions = Array.from(new Set([...pageSizeOptions || [], pageSize].filter((n) => n > 0))).sort((a, b) => a - b).map((n) => ({ value: String(n), label: String(n) }));
+    const minRpp = rppOptions.length ? Number(rppOptions[0].value) : 0;
+    const footerVisible = paginated && totalPages > 0 && (showFooter === "auto" ? totalPages > 1 || !pageKnowable || showPageSize && total > minRpp : showFooter !== false);
     const sortSelectOptions = sortOptions ? [{ value: "", label: "Sort by\u2026" }, ...sortOptions.map((o) => ({ value: o.field, label: o.label || o.field }))] : null;
     const sortAutoWidth = sortSelectOptions ? Math.min(300, Math.max(120, Math.ceil(Math.max(...sortSelectOptions.map((o) => String(o.label).length)) * 7.2) + 46)) : void 0;
     const sortWidth = sortMinWidth != null ? sortMinWidth : sortAutoWidth;
@@ -16551,10 +16634,10 @@ border: none; background: transparent; color: var(--color-primary-subtle-fg); cu
             checked: allPageSelected,
             indeterminate: somePageSelected,
             onChange: togglePage,
-            "aria-label": "Select all on this page"
+            "aria-label": paginated ? "Select all on this page" : "Select all"
           }
         ),
-        "Select all on this page"
+        paginated ? "Select all on this page" : "Select all"
       ] }) : null,
       checkboxSelection && selected.size > 0 ? /* @__PURE__ */ jsxs("div", { className: "twc-cardgrid__batch", children: [
         /* @__PURE__ */ jsx("button", { type: "button", className: "twc-cardgrid__batch-x", onClick: clearSelection, "aria-label": "Clear selection", children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "M18 6 6 18M6 6l12 12" }) }) }),
@@ -16570,10 +16653,10 @@ border: none; background: transparent; color: var(--color-primary-subtle-fg); cu
               checked: allPageSelected,
               indeterminate: somePageSelected,
               onChange: togglePage,
-              "aria-label": "Select all on this page"
+              "aria-label": paginated ? "Select all on this page" : "Select all"
             }
           ),
-          "This page"
+          paginated ? "This page" : "All"
         ] }) : null,
         /* @__PURE__ */ jsx("div", { className: "twc-cardgrid__batch-actions", children: batchActions.map((a, i) => {
           const isHidden = typeof a.hidden === "function" ? a.hidden(selKeys, selectedRows) : !!a.hidden;
@@ -16649,7 +16732,7 @@ border: none; background: transparent; color: var(--color-primary-subtle-fg); cu
           }
         )
       ] }),
-      paginated && totalPages > 0 ? /* @__PURE__ */ jsxs("div", { className: "twc-cardgrid__footer", children: [
+      footerVisible ? /* @__PURE__ */ jsxs("div", { className: "twc-cardgrid__footer", children: [
         /* @__PURE__ */ jsx("span", { className: "twc-cardgrid__count", children: total === 0 ? "No results" : `${from}\u2013${to} of ${total}` }),
         /* @__PURE__ */ jsx(
           Pagination,
@@ -18726,7 +18809,7 @@ ${FRAG} .twc-field::after { content: none; }
     return { accepted, rejections };
   }
   var UPLOAD_CSS = `
-.twc-upload { display: flex; flex-direction: column; gap: var(--space-3); }
+.twc-upload { display: flex; flex-direction: column; gap: var(--space-3); --_pad-y: var(--space-8); --_pad-x: var(--space-6); }
 .twc-upload[data-size="sm"] { --_pad-y: var(--space-5); --_pad-x: var(--space-4); }
 .twc-upload[data-size="lg"] { --_pad-y: var(--space-10); --_pad-x: var(--space-8); }
 .twc-field__label { font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--color-text); display: flex; gap: 4px; align-items: center; }

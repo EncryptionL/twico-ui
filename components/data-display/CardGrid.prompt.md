@@ -15,6 +15,11 @@ import { CardGrid } from "./CardGrid";
 />
 ```
 
+`pageSize={0}` really does disable pagination — every row renders and no footer is drawn. Two things to
+know first: CardGrid has no virtualization, so 5,000 rows means 5,000 cards; and in `serverMode` the
+emitted `CardGridQuery.pageSize` is then `0`, which your backend must read as "no limit". To keep paging
+but tidy the footer, use `showFooter` — `"auto"` hides it on a single page, `false` always.
+
 Client mode filters/sorts/paginates locally with Datatable's exact query semantics. For server data,
 set `serverMode` and consume `{ rows, rowCount, loading }` while handling the emitted query:
 

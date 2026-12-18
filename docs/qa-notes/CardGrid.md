@@ -39,6 +39,48 @@ hand-roll the fetch/paginate/sort/loading/empty loop. `CardGrid` is that missing
 
 - [x] **[#492] `selectionSummary` slot in the selection toolbar** - parity with Datatable, same contract: a node or `(keys, rows) => ReactNode`, rendered beside the "N selected" count and before the batch actions, so a size/cost/duration total sits with the count it qualifies instead of being lifted into the main `toolbar` row behind a host-side guard. `CardGrid.jsx` - added 2026-10-21
 
+## #613 - the pageSize sentinel, and a footer that was always on
+
+- **`pageSize={0}` did not disable pagination.** The prop doc had always promised "0 disables
+  pagination", but both arms resolving the effective size coerced 0 back to 12, and `paginated` was
+  derived from that coerced value - so it could never be `false` from outside. Measured: 13 rows at
+  `pageSize={0}` rendered **12 cards**, while the host's own code still counted and submitted all 13. A
+  row with no card cannot be edited, removed or deselected, and nothing said a page boundary existed.
+  Fixed by reading the PROP (`const paginated = pageSize > 0`), exactly as Datatable already did. The
+  12-coercion STAYS - `sizeVal` is the divisor in `Math.ceil(total / sizeVal)` and the from/to
+  arithmetic, and Datatable keeps its own 10-coercion for the same reason. - fixed 2026-12-18
+
+- **Side effect the issue did not name:** with pagination off `lastPage` is 0, so #461's clamp effect
+  considered any `page={n>0}` out of range and fired an unasked-for `onPageChange(0)` on mount, rewriting
+  a URL-persisted page. Guarded with `paginated &&` in the same change. - fixed 2026-12-18
+
+- **Copy:** with `!paginated`, "Select all on this page" / "This page" is wrong - the page is everything.
+  Now "Select all" / "All". - fixed 2026-12-18
+
+- **`showFooter?: boolean | "auto"`** (default `true`). The old gate was `paginated && totalPages > 0`;
+  `totalPages > 0` is **kept**. A first pass removed it as a tautology, reasoning that `Math.max(1, ...)`
+  cannot return ≤ 0 - but `Math.max(1, NaN)` is `NaN`, so it is the component's only NaN guard, and a
+  serverMode host doing `rowCount={parseInt(header, 10)}` reaches it whenever the header is missing.
+  Without it the DEFAULT path drew `NaN-NaN of NaN` with Prev and Next both enabled. Caught by an
+  adversarial review of the shipped commit; restored, with a regression test. The issue asked
+  for a default `totalPages > 1` gate; **declined**, because it is a silent and *unrecoverable* removal
+  (no prop brings the count back), because "1-3 of 3" is the only confirmation that a `searchable` query
+  matched anything, because `tests/cardgrid-page-clamp.test.jsx` asserts "No results" on an empty grid,
+  and because Ant Design ships this exact feature as opt-in (`hideOnSinglePage`, default `false`).
+  `|| !pageKnowable` in the `"auto"` arm is load-bearing: without it the footer would vanish in
+  serverMode-without-rowCount (where `total` degenerates to the host's own page length, so `totalPages`
+  is permanently 1) and mid-`loading`. So is the final `(showPageSize && total > minRpp)` clause: the
+  per-page `<Select>` is rendered **only** inside this footer, so `"auto"` without it let a user pick a
+  page size covering every row and thereby unmount the control they had just used - the same
+  "unrecoverable" objection raised against the default gate, reappearing inside the opt-in. Also caught
+  by that review. See [cardgrid-pagination.md](../cardgrid-pagination.md).
+  - added 2026-12-18, hardened the same day
+
+- **Two caveats now in the prop doc:** CardGrid has no virtualization, so a host who passed 0 on 5,000
+  rows was accidentally protected by the coerced 12 and now mounts 5,000 cards; and in `serverMode` the
+  emitted `CardGridQuery.pageSize` is now 0, which a backend doing `LIMIT :pageSize` must read as
+  "no limit" rather than "fetch nothing". - 2026-12-18
+
 ## Verified OK
 
 - Client mode: one card per row capped to `pageSize`; pagination; quick search; controlled + built-in sort.
