@@ -58,8 +58,21 @@ get it; `Card` was flagged there as carrying the trap, and this closes that note
 
 ### Why no pixel baseline moved from the CSS change
 
-`site/src/pages/ComponentsIndex.jsx` holds the repo's **only** `<Card … fullHeight>` call site, and it
-*is* on a baselined page. It sits in `<Grid minChildWidth={220}>` → `repeat(auto-fill, minmax(…, 1fr))`
+There are **two** truthy `<Card … fullHeight>` call sites in the repo, and only the first is on a
+baselined page:
+
+- `site/src/pages/ComponentsIndex.jsx:24` — `<Card interactive fullHeight>`, on a baselined page,
+  analysed below.
+- `site/src/demos/CardGridVariations.jsx:12` — added by this same change, which stopped the demo
+  hand-rolling `<Card style={{ height: "100%" }}>` and made it dogfood the prop instead. The CardGrid
+  page carries no pixel baseline, and the swap was measured as pixel-neutral anyway: the grid resolves
+  a `123.188px` row track and the card renders `123.2px` under either spelling.
+
+(An earlier draft of this section said ComponentsIndex held the *only* call site. That was true when
+written and was falsified a few commits later by the dogfooding edit above — a reminder that "the only
+X in the repo" is a fact with a short shelf life, especially when you are the one adding the second.)
+
+The ComponentsIndex card sits in `<Grid minChildWidth={220}>` → `repeat(auto-fill, minmax(…, 1fr))`
 with no `align-items`, so items stretch; the grid item is the `<Link style={{display:"block"}}>`, whose
 height is therefore definite; and the row height is set by the tallest card's own content, so no card's
 content can exceed its parent. Both spellings resolve to the same used height — confirmed by the
