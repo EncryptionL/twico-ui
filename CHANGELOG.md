@@ -2,6 +2,20 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+# [1.62.0](https://github.com/EncryptionL/twico-ui/compare/v1.61.0...v1.62.0) (2026-12-18)
+
+### Bug Fixes
+
+* **a11y:** aria-rowindex is the absolute row position in server mode too ([b59487b](https://github.com/EncryptionL/twico-ui/commit/b59487b5a2c781bc78f358306c8cd954ea85113c)), closes [#621](https://github.com/EncryptionL/twico-ui/issues/621)
+* **a11y:** four ways aria-rowcount could still be wrong, one of them mine ([a2d1a15](https://github.com/EncryptionL/twico-ui/commit/a2d1a15418592d9fe78dd48d29539b69c48b0213))
+* four defects an adversarial review found in the 609-614 commit ([7b1981e](https://github.com/EncryptionL/twico-ui/commit/7b1981e737c8259cebc6eefc93ac468b1f19cd1a))
+* serverMode + pageSize={0} asked the server for ten rows ([3fe776d](https://github.com/EncryptionL/twico-ui/commit/3fe776dc471fc2ce2552c9570f1c44b97a428cc1)), closes [#620](https://github.com/EncryptionL/twico-ui/issues/620)
+* three defects an adversarial review found in the 620 commit ([f600ddf](https://github.com/EncryptionL/twico-ui/commit/f600ddf0122c5c0d0ecd28e90c77447fbeaafbd0))
+
+### Features
+
+* density and chrome controls, a real pageSize={0}, and selects that never drop a value ([377fa72](https://github.com/EncryptionL/twico-ui/commit/377fa72cf698817e3fb0e324ac47d0fe3562e180)), closes [#609](https://github.com/EncryptionL/twico-ui/issues/609) [#610](https://github.com/EncryptionL/twico-ui/issues/610) [#611](https://github.com/EncryptionL/twico-ui/issues/611) [#612](https://github.com/EncryptionL/twico-ui/issues/612) [#613](https://github.com/EncryptionL/twico-ui/issues/613) [#614](https://github.com/EncryptionL/twico-ui/issues/614)
+
 # [1.61.0](https://github.com/EncryptionL/twico-ui/compare/v1.60.0...v1.61.0) (2026-12-17)
 
 ### Features
