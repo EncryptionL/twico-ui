@@ -85,6 +85,11 @@ import { Datatable } from "./Datatable";
 In server mode the table never sorts/filters/paginates locally — it just renders the rows you give it and
 calls `onServerChange` (debounced) whenever the query changes, so your backend does the work.
 
+`pageSize={0}` turns pagination off, and since #620 the query says so: it reports **`pageSize: 0`**, which
+means *no limit* — not `LIMIT 0`. Read it as `const limit = query.pageSize || undefined`. (It used to
+report the coerced `10`, so the grid rendered unpaginated while the server was asked for ten rows and the
+footer printed the full `rowCount` beside them.) `CardGridQuery` emits the same `0`.
+
 The query also carries `visibleColumns`/`hiddenColumns` (field ids; the built-in **Columns** menu is the
 source of truth), so a wide table can **project only the shown columns** server-side. For a change-only
 signal use `onColumnVisibilityChange={(visible) => …}` — it fires with the visible column `field`s whenever

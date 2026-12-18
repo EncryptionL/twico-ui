@@ -112,6 +112,66 @@ the one piece of server-side glue that would otherwise force consumers to re-imp
 operator semantics by hand, so it lives **in the library**, not in the docs — the docs just call it.
 The exported function reuses the component's own `testFilter`, so the two can never drift.
 
+### `pageSize={0}` emits `pageSize: 0` — *no limit*, not `LIMIT 0` (#620)
+
+`pageSize={0}` has always meant "pagination off": `const paginated = pageSize > 0`
+(`Datatable.jsx:2049`) gates the row slice, the pager and the footer's `from–to` range. Until #620 the
+**query did not say so**. `sizeVal` — the internal rows-per-page — coerces a 0 back to `10`, because it
+is the divisor in `Math.ceil(totalRows / sizeVal)` and the multiplier in the footer's range arithmetic,
+where a 0 is a division by zero. Both outbound payloads carried that coerced value:
+
+```js
+// before #620
+onServerChange({ page: pageVal, pageSize: sizeVal, … })   // 10, from a prop that said 0
+```
+
+So a server-mode grid told to show everything asked its host for **ten rows** — and then, because
+`paginated` was false, the footer took its no-range branch and printed the full `rowCount` beside them:
+
+```jsx
+<Datatable serverMode rowCount={5000} pageSize={0} rows={tenRowsTheServerSent} … />
+// footer: "5,000 rows"      body: 10 rows      pager: none
+```
+
+No error, no warning, nothing to reach the other 4,990 with. Both payloads now report the contract:
+
+```js
+pageSize: paginated ? sizeVal : 0     // the server query AND the state snapshot
+```
+
+which is what `CardGrid` has emitted since #613, so one `onServerChange` adapter shared across both
+components sees one shape again. `runDatatableQuery` already read `0` as every row
+(`const page = pageSize > 0 ? out.slice(…) : out`), so piping the payload straight into it now returns
+the grid the prop asked for.
+
+**`paginated` is in both effects' dep arrays, and that is not boilerplate.** Flipping the prop
+`10 → 0` at runtime leaves `sizeVal` at `10` on *both* paths — uncontrolled keeps `internalRpp`, and the
+controlled branch coerces the 0 straight back — so `sizeVal` never changes and, without the extra dep,
+neither effect re-runs: the server would go on being asked for ten rows after pagination was switched
+off. Adding the dep is what made `paginated` move from where `totalPages` is computed up beside
+`sizeVal`; a dep array is evaluated **during render**, so naming it from an effect 800 lines above its
+old declaration threw `Cannot access 'paginated' before initialization`. It derives from the `pageSize`
+prop alone, so there was never anything for it to wait on.
+
+**Migration — the one shape that breaks.** An adapter that interpolates the field literally:
+
+```js
+`SELECT … LIMIT ${query.pageSize} OFFSET ${query.page * query.pageSize}`   // 0 -> fetches nothing
+```
+
+was being saved by the coerced `10` and now receives `0`. Guard it:
+
+```js
+const limit = query.pageSize || undefined;   // 0 = no limit
+```
+
+This shipped as a `fix:`, not a major: the documented contract always read "0 disables pagination", the
+only hosts affected are those pairing `serverMode` with `pageSize={0}` — a combination the docs steer
+away from anyway, since asking a server for every row is the thing `serverMode` exists to avoid (the
+windowing guidance pairs `pageSize={0}` with `virtualized`, a client-side pattern) — and a host that had
+already worked around the old behaviour keyed off its own knowledge of the prop it passed, not off the
+literal `10` arriving back.
+
 **Every write works in server mode too.** `editable` columns, the batch editor, `checkboxSelection`
 batch actions, and a per-row `actions` column are all independent of `serverMode`. The grid never
 mutates your `rows`; it only reports intent — `onRowUpdate(updatedRow, …)`,

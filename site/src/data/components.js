@@ -5566,7 +5566,7 @@ export const components = [
         "type": "number",
         "required": false,
         "default": "10",
-        "description": "Rows per page (0 disables pagination). Uncontrolled by default (changing it re-applies + resets to page 0); controlled when onPageSizeChange is set."
+        "description": "Rows per page; 0 disables pagination entirely — every row renders, the pager goes away, and serverMode reports pageSize: 0. Controlled when onPageSizeChange is set."
       },
       {
         "prop": "page",
@@ -5643,7 +5643,7 @@ export const components = [
         "type": "(state)=>void",
         "required": false,
         "default": "-",
-        "description": "Fires (debounced) with the serverMode query — sort, filters, filterLogic ('and'|'or'), page, quickFilter, and visibleColumns/hiddenColumns — so you fetch and project the data."
+        "description": "Fires (debounced) with the serverMode query — sort, filters, filterLogic ('and'|'or'), page, pageSize (0 = no limit, not LIMIT 0), quickFilter, and visibleColumns/hiddenColumns — so you fetch and project the data."
       },
       {
         "prop": "onColumnVisibilityChange",

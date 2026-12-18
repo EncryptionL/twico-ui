@@ -1707,7 +1707,7 @@ Props:
 - `selectedKeys` — `Array<string | number>` · default `-` — The selected row keys. Uncontrolled when omitted, controlled when passed — lets a host prune keys whose rows a refresh removed.
 - `onSelectionChange` — `(keys)=>void` · default `-` — Fires from the gesture that changes the selection with the complete next key list; pair with selectedKeys to control it.
 - `density` — `compact|standard|comfortable` · default `comfortable` — Sets the row height preset (compact, standard, or comfortable) to trade vertical space for readability, defaulting to comfortable.
-- `pageSize` — `number` · default `10` — Rows per page (0 disables pagination). Uncontrolled by default (changing it re-applies + resets to page 0); controlled when onPageSizeChange is set.
+- `pageSize` — `number` · default `10` — Rows per page; 0 disables pagination entirely — every row renders, the pager goes away, and serverMode reports pageSize: 0. Controlled when onPageSizeChange is set.
 - `page` — `number` — Controlled current page (0-based); when set, the table renders this page and reports changes via onPageChange.
 - `onPageChange` — `(page: number) => void` — Fires with the next 0-based page on user pagination (and when a size/query change resets to page 0). Required to control page.
 - `onPageSizeChange` — `(pageSize: number) => void` — Fires with the next rows-per-page when the user picks one; supplying it makes pageSize controlled.
@@ -1718,7 +1718,7 @@ Props:
 - `onHeightResize` — `(height)=>void` · default `-` — Fires once per completed height gesture with the new px, or null when the user double-clicks to reset.
 - `serverMode` — `boolean` · default `false` — Switches to server-side data handling so sorting, filtering, and paging are delegated to your backend; off by default.
 - `rowCount` — `number` · default `-` — Tells the grid the total number of server-side rows so pagination can render correctly in serverMode.
-- `onServerChange` — `(state)=>void` · default `-` — Fires (debounced) with the serverMode query — sort, filters, filterLogic ('and'|'or'), page, quickFilter, and visibleColumns/hiddenColumns — so you fetch and project the data.
+- `onServerChange` — `(state)=>void` · default `-` — Fires (debounced) with the serverMode query — sort, filters, filterLogic ('and'|'or'), page, pageSize (0 = no limit, not LIMIT 0), quickFilter, and visibleColumns/hiddenColumns — so you fetch and project the data.
 - `onColumnVisibilityChange` — `(visible)=>void` · default `-` — Fires with the visible column fields whenever the built-in Columns menu shows or hides a column, so a server can project columns.
 - `showExport` — `boolean` · default `false` — Shows the toolbar Export button (CSV split button with a format menu); hidden by default — enable it to expose exporting.
 - `showDensity` — `boolean` · default `false` — Shows the toolbar density button that cycles compact/standard/comfortable; hidden by default (the density prop still sets the row height).

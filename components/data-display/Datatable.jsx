@@ -2042,6 +2042,11 @@ export function Datatable(twcProps) {
   const pageSizeControlled = onPageSizeChange !== undefined;
   const pageVal = pageControlled ? page : internalPage;
   const sizeVal = pageSizeControlled ? (pageSize > 0 ? pageSize : 10) : internalRpp;
+  // #620: hoisted from where `totalPages` is computed, ~800 lines down. It derives from the `pageSize`
+  // PROP alone, so it was never waiting on anything, and both outbound payloads now have to read it -
+  // including the persist effect, whose dep array sat ABOVE the old declaration. A dep array is
+  // evaluated during render, so naming it there threw "Cannot access 'paginated' before initialization".
+  const paginated = pageSize > 0;
   const commitPage = (next) => { onPageChange?.(next); if (!pageControlled) setInternalPage(next); };
   const commitPageSize = (next) => { onPageSizeChange?.(next); if (!pageSizeControlled) setInternalRpp(next); commitPage(0); };
   const [colQuery, setColQuery] = React.useState("");
@@ -2282,7 +2287,7 @@ export function Datatable(twcProps) {
     sort,
     quickFilter: quick,
     page: pageVal,
-    pageSize: sizeVal,
+    pageSize: paginated ? sizeVal : 0, // #620: the contract, not the coerced divisor
     columnOrder: order,
     columnWidths: widths,
     columnVisibility: Object.fromEntries([...hidden].map((f) => [f, false])), // absent = visible
@@ -2463,7 +2468,7 @@ export function Datatable(twcProps) {
     writeStore();
     return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters, filterLogic, sort, quick, pageVal, sizeVal, order, widths, hidden, pins, density, fWidths, fPanelSize, popSizes, userCombine, batchNameW, stateKey, groupBy, collapsedKey, dragRowH, rowHeights, persistRowHeights, gridH, hResizing, rowResizing, resizing, kbResizing]);
+  }, [filters, filterLogic, sort, quick, pageVal, sizeVal, paginated, order, widths, hidden, pins, density, fWidths, fPanelSize, popSizes, userCombine, batchNameW, stateKey, groupBy, collapsedKey, dragRowH, rowHeights, persistRowHeights, gridH, hResizing, rowResizing, resizing, kbResizing]); // #620: `paginated` - see the server-query effect
   // Reads localStorage[stateKey] (else initialState) and applies it. Cheap to call more than once —
   // applyState is idempotent for a given snapshot — but callers gate it (see the two effects below).
   const restoreState = () => {
@@ -2840,7 +2845,6 @@ export function Datatable(twcProps) {
     return out;
   }, [rows, quick, filters, filterLogic, sort, visibleCols, colByField, serverMode, rowOrder, searchFields]);
 
-  const paginated = pageSize > 0;
   const serverTotal = rowCount == null ? processed.length : rowCount;
   const totalRows = serverMode ? serverTotal : processed.length;
   const totalPages = paginated ? Math.max(1, Math.ceil(totalRows / sizeVal)) : 1;
@@ -3533,7 +3537,13 @@ export function Datatable(twcProps) {
     if (!serverMode) return;
     const t = setTimeout(() => {
       onServerChangeRef.current?.({
-        page: pageVal, pageSize: sizeVal, sort,
+        // #620: `pageSize={0}` means "pagination off" everywhere else in this component - `paginated`
+        // gates the slice, the pager and the footer's range text - but THIS query carried the coerced
+        // `sizeVal`, a 10 the prop never asked for. So a server-mode grid told to show everything asked
+        // its host for ten rows and then printed the full `rowCount` beside them. `sizeVal` itself has
+        // to stay coerced (it is the divisor for `totalPages`), so the query reports the contract
+        // instead, exactly as CardGrid does since #613.
+        page: pageVal, pageSize: paginated ? sizeVal : 0, sort,
         // #523: do not ask the server to apply a clause the UI cannot show or remove.
         // #596: repaired the same way the engines do, so the server is asked the question the user
         // can still see rather than the narrower one the bare drop would have produced.
@@ -3554,7 +3564,11 @@ export function Datatable(twcProps) {
     // very thing #523 set out to prevent. A joined string rather than `cols`/`colByField`, whose
     // identity churns every render and would re-notify the server constantly.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [serverMode, pageVal, sizeVal, sort, filters, filterLogic, quick, visibleColumns, hiddenColumns, treeExpandedKey, filterableSig]);
+    // #620: `paginated` as well as `sizeVal`, because the two can move independently. Flipping the
+    // prop 10 -> 0 leaves the coerced `sizeVal` at 10 (`internalRpp` keeps its value; the controlled
+    // branch coerces 0 back to 10), so without this dep the effect would not re-run and the server
+    // would keep being asked for ten rows after pagination was switched off.
+  }, [serverMode, pageVal, sizeVal, paginated, sort, filters, filterLogic, quick, visibleColumns, hiddenColumns, treeExpandedKey, filterableSig]);
 
   // #191: report column show/hide toggles from the built-in Columns menu so a consumer can
   // drive server-side column projection off the same control. Fires on change, not on mount.

@@ -314,8 +314,10 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
   /** Row height preset. With `showDensity`, the toolbar density button cycles it locally; changing this prop re-applies it. @default "comfortable" */
   density?: "compact" | "standard" | "comfortable";
   /**
-   * Rows per page. 0 disables pagination. Uncontrolled by default (changing the prop
-   * re-applies it and resets to the first page); becomes **controlled** when
+   * Rows per page. 0 disables pagination — every row renders, the pager and the footer's
+   * `from–to` range go away, and in `serverMode` the emitted `DatatableQuery.pageSize` is `0`
+   * too (#620; read it as *no limit*, not as `LIMIT 0`). Uncontrolled by default (changing the
+   * prop re-applies it and resets to the first page); becomes **controlled** when
    * `onPageSizeChange` is supplied. @default 10
    */
   pageSize?: number;
@@ -845,7 +847,11 @@ export type DatatableFilterNode = DatatableFilter | DatatableFilterGroup;
 export interface DatatableQuery {
   /** Zero-based page index. */
   page: number;
-  /** Current rows per page. */
+  /** Current rows per page — **`0` when pagination is off** (`pageSize={0}`). Treat `0` as *no
+   *  limit*, not as *fetch nothing*: a literal `LIMIT :pageSize` would return an empty page.
+   *  Before #620 this reported the coerced `10` while the grid rendered unpaginated, so a
+   *  server-mode grid asked for ten rows and then printed the full `rowCount` beside them.
+   *  Matches `CardGridQuery.pageSize`. */
   pageSize: number;
   /** Active sort, or null. */
   sort: { field: string; dir: "asc" | "desc" } | null;
@@ -917,7 +923,9 @@ export interface DatatableState {
   quickFilter: string;
   /** Zero-based current page. */
   page: number;
-  /** Rows per page. */
+  /** Rows per page — `0` when pagination is off, mirroring `DatatableQuery.pageSize` (#620).
+   *  Restoring a snapshot that carries `0` leaves the live `pageSize` prop in charge of whether
+   *  the grid paginates, and seeds the internal rows-per-page with the `10` default. */
   pageSize: number;
   /** Column `field`s in their current left-to-right order. */
   columnOrder: string[];

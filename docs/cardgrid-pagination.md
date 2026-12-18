@@ -25,7 +25,7 @@ files, 12 cards, and the 13th still went up.
 ### The fix is one line, and it is the one Datatable already had
 
 ```js
-const paginated = pageSize > 0;   // reads the PROP (mirrors Datatable.jsx:2843)
+const paginated = pageSize > 0;   // reads the PROP (mirrors Datatable.jsx:2049)
 ```
 
 **The `12`-coercion stays.** It is not the bug. `sizeVal` is the divisor in
@@ -65,23 +65,42 @@ read "Select all" / "All".
   `CardGridQuery.pageSize` is documented as *"0 when pagination is off — treat it as no limit, not as
   fetch nothing"*.
 
-  An earlier draft said this "matches Datatable's contract". **It does not, and the difference is worth
-  knowing**, because `CardGridQuery` is advertised as identical to Datatable's server query. The two
-  components agree on *rendering*: `Datatable.jsx:2843` is `const paginated = pageSize > 0`, which is
-  the line CardGrid now copies, so both render every row at `pageSize={0}`. They disagree on what they
-  **emit**:
+  An earlier draft said this "matches Datatable's contract". When it was written it did not, and the
+  gap was real enough to file as **#620** — now fixed, so the two components agree again. No consumer
+  ever saw the divergence (both fixes land in the same release), but the history is worth keeping,
+  because `CardGridQuery` is advertised as identical to Datatable's server query:
 
   | with `pageSize={0}`, in `serverMode` | emitted `pageSize` |
   | --- | --- |
-  | CardGrid (`pageSize: paginated ? sizeVal : 0`) | **`0`** |
-  | Datatable (`pageSize: sizeVal`, and `sizeVal = pageSize > 0 ? pageSize : 10`) | **`10`** |
+  | CardGrid (`pageSize: paginated ? sizeVal : 0`), since #613 | **`0`** |
+  | Datatable before #620 (`pageSize: sizeVal`, and `sizeVal = pageSize > 0 ? pageSize : 10`) | **`10`** |
+  | Datatable after #620 (`pageSize: paginated ? sizeVal : 0`) | **`0`** |
 
-  Datatable therefore renders unpaginated while asking its backend for ten rows, which looks like an
-  oversight on its side rather than a contract worth copying — CardGrid emitting `0` is the honest
-  signal. It is called out here rather than fixed: changing what Datatable sends is a breaking change
-  for anyone whose adapter already compensates, and it belongs in its own issue. Until then, a host
-  sharing one `onServerChange` adapter across both components must not assume the two agree on this
-  one field.
+  Datatable had been rendering unpaginated while asking its backend for ten rows. The visible symptom
+  was worse than the query alone: with `paginated` false the footer takes its no-range branch and prints
+  `<b>{totalRows}</b> rows`, so `serverMode` + `rowCount={5000}` + `pageSize={0}` displayed **"5,000
+  rows" beside ten of them**, with no pager to reach the rest and no error anywhere. The prop's own doc
+  has always read "0 disables pagination", so the coerced 10 was a contract violation, not a contract.
+
+  `sizeVal` itself stays coerced on both sides — it is the divisor for `totalPages` and the multiplier
+  for the footer's `from`/`to`, and a 0 there is a division by zero. Only what the components *emit*
+  changed.
+
+  **Migration — the one shape that breaks.** A `serverMode` adapter that interpolates the field
+  literally (`LIMIT :pageSize`) and was passed `pageSize={0}` used to receive `10` and now receives `0`,
+  which SQL reads as "fetch nothing". Guard it the same way CardGrid's doc already advises:
+
+  ```js
+  const limit = query.pageSize || undefined;   // 0 -> no limit, not LIMIT 0
+  ```
+
+  `DatatableQuery.pageSize` is documented as *"0 when pagination is off — treat it as no limit, not as
+  fetch nothing"*, matching `CardGridQuery.pageSize` word for word. This shipped as a `fix:` rather than
+  a major: the only hosts affected are those pairing `serverMode` with `pageSize={0}`, a combination the
+  docs steer away from in the first place (Datatable's own guidance pairs `pageSize={0}` with
+  `virtualized`, a client-side pattern — asking a server for every row is the thing `serverMode` exists
+  to avoid), and a host that had already compensated keyed off its own knowledge of the prop it passed,
+  not off the literal `10`.
 
 ---
 
