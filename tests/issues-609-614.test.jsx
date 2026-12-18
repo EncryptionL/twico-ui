@@ -43,7 +43,11 @@ const globAllComponents = () => {
   return out;
 };
 const ruleBody = (source, selector) => {
-  const m = source.match(new RegExp(`${selector.replace(/[.[\]="*]/g, "\\$&")}\\s*\\{([^}]*)\\}`));
+  // The class leads with `\\` deliberately: escaping the other metacharacters while leaving a
+  // literal backslash unescaped is CodeQL's js/incomplete-sanitization, and it flagged this line on
+  // the 1.62.0 release PR. No selector passed here contains one today, but an escape helper that
+  // skips the escape character is wrong on its own terms - and the next caller is the one that pays.
+  const m = source.match(new RegExp(`${selector.replace(/[\\.[\]="*]/g, "\\$&")}\\s*\\{([^}]*)\\}`));
   return m ? m[1] : null;
 };
 
@@ -695,8 +699,15 @@ describe("CardGrid: the footer gate keeps its NaN guard", () => {
   const card = (r) => <div>{r.name}</div>;
 
   it("Math.max(1, NaN) is NaN - the premise", () => {
-    expect(Math.max(1, NaN)).toBeNaN();
-    expect(NaN > 0).toBe(false);
+    // Asserted through the value the guard actually computes, not as a literal `NaN > 0`. CodeQL's
+    // js/comparison-with-nan flagged the literal form on the 1.62.0 release PR, and it was right
+    // about the expression while wrong about the intent: the comparison is tautological ON PURPOSE,
+    // because "every comparison with NaN is false" is the whole reason `totalPages > 0` works. Going
+    // through `totalPages` keeps the premise documented and makes it a statement about the real
+    // expression in CardGrid rather than about a constant.
+    const totalPages = Math.max(1, Number.NaN);
+    expect(totalPages).toBeNaN();
+    expect(totalPages > 0).toBe(false);
   });
 
   it("the guard is still in the source", () => {
