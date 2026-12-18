@@ -61,9 +61,27 @@ read "Select all" / "All".
   `virtualized`). A host who passed `0` on 5,000 rows was *accidentally protected* by the coerced 12 and
   now mounts 5,000 cards.
 - **In `serverMode` the emitted `CardGridQuery.pageSize` is now `0`.** A backend doing `LIMIT :pageSize`
-  literally would fetch nothing. This matches Datatable's contract, but it is a server-side failure the
-  component cannot see, so `CardGridQuery.pageSize` is now documented as *"0 when pagination is off —
-  treat it as no limit, not as fetch nothing"*.
+  literally would fetch nothing — a server-side failure the component cannot see — so
+  `CardGridQuery.pageSize` is documented as *"0 when pagination is off — treat it as no limit, not as
+  fetch nothing"*.
+
+  An earlier draft said this "matches Datatable's contract". **It does not, and the difference is worth
+  knowing**, because `CardGridQuery` is advertised as identical to Datatable's server query. The two
+  components agree on *rendering*: `Datatable.jsx:2843` is `const paginated = pageSize > 0`, which is
+  the line CardGrid now copies, so both render every row at `pageSize={0}`. They disagree on what they
+  **emit**:
+
+  | with `pageSize={0}`, in `serverMode` | emitted `pageSize` |
+  | --- | --- |
+  | CardGrid (`pageSize: paginated ? sizeVal : 0`) | **`0`** |
+  | Datatable (`pageSize: sizeVal`, and `sizeVal = pageSize > 0 ? pageSize : 10`) | **`10`** |
+
+  Datatable therefore renders unpaginated while asking its backend for ten rows, which looks like an
+  oversight on its side rather than a contract worth copying — CardGrid emitting `0` is the honest
+  signal. It is called out here rather than fixed: changing what Datatable sends is a breaking change
+  for anyone whose adapter already compensates, and it belongs in its own issue. Until then, a host
+  sharing one `onServerChange` adapter across both components must not assume the two agree on this
+  one field.
 
 ---
 
