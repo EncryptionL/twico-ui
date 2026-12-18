@@ -220,7 +220,10 @@ Paste commits through `onRowUpdate`/`onRowsChange` (one batched change) and anno
 `onCellsPaste({written, skipped})` to surface your own toast instead.
 
 **Accessibility** — renders as an ARIA `grid` (`role="grid"` + `aria-rowcount`/`aria-colcount`/`ariaLabel`),
-headers expose `aria-sort`, rows expose `aria-selected`/`aria-rowindex`, cells are `gridcell`s. Full keyboard
+headers expose `aria-sort`, rows expose `aria-selected`/`aria-rowindex`, cells are `gridcell`s. `aria-rowindex`
+is the row's **absolute** position (the header is row 1), in server mode as well as client mode, so it matches
+the `rowNumbers` gutter + 1; `serverMode` without `rowCount` reports `aria-rowcount="-1"`, ARIA's sentinel for
+an unknown total (#621). Full keyboard
 nav: a roving tabindex moves a focus ring with Arrow keys, Home/End (Ctrl+Home/End for first/last cell),
 Enter/Space activates a cell (edit / select / header sort). Checkboxes and sortable headers are keyboard-operable.
 

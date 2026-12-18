@@ -5636,7 +5636,7 @@ export const components = [
         "type": "number",
         "required": false,
         "default": "-",
-        "description": "Tells the grid the total number of server-side rows so pagination can render correctly in serverMode."
+        "description": "Tells the grid the server-side total so pagination renders correctly in serverMode; omit it and the grid reports aria-rowcount=\"-1\" (total unknown)."
       },
       {
         "prop": "onServerChange",
@@ -6007,7 +6007,7 @@ export const components = [
         "type": "boolean",
         "required": false,
         "default": "false",
-        "description": "Render a leading auto-numbered row column (1, 2, 3…). The number reflects each row's position in the current sorted/filtered order and continues across pages (page 2 starts where page 1 ended; in server mode it uses the current page × pageSize). Sits after the checkbox column, sticky-left. This prop is the initial state — when enabled, users can hide/show the column from the toolbar's **Columns** panel (\"Row number\")."
+        "description": "Render a leading auto-numbered row column (1, 2, 3…). The number reflects each row's position in the current sorted/filtered order and continues across pages (page 2 starts where page 1 ended; in server mode it uses the current page × pageSize). The cells are aria-hidden because aria-rowindex carries the position for assistive technology; since #621 the two agree (index === number + 1). Sits after the checkbox column, sticky-left. This prop is the initial state — when enabled, users can hide/show the column from the toolbar's **Columns** panel (\"Row number\")."
       },
       {
         "prop": "getRowStyle",

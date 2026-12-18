@@ -1629,16 +1629,63 @@ matching cell so columns stay aligned, and `totalCols` (group rows, empty state,
 spacers) counts it.
 
 The cells are `aria-hidden`, on the stated reasoning that "screen readers already get each row's
-position from `aria-rowindex`, so the gutter is purely visual". **In server mode that premise does not
-hold**, and it is a separate, pre-existing defect rather than anything #620 changed: `aria-rowindex`
-(`Datatable.jsx:5389`) gates on `paginated && !serverMode`, so a server-mode page announces rows
-`2…N+1` while `aria-rowcount` (`:5813`) is the full `rowCount`. Measured: `serverMode pageSize={10}
-page={300} rowCount={5000}` renders `aria-rowcount="5001"` with body `aria-rowindex` `2–11` and a
-visible gutter reading `3001–3010` — so the one number that is right is the one hidden from assistive
-technology. Client mode is correct (`32–41` for rows 31–40). Filed as **#621**; not fixed here, because
-changing announced position touches every server-mode grid in existence, and because the fix needs a
-decision the issue spells out: with `rowCount` omitted in server mode, `aria-rowcount` falls back to the
-current page's length, so a global `aria-rowindex` would exceed it — which the spec forbids.
+position from `aria-rowindex`, so the gutter is purely visual". **Until #621 that premise was false in
+server mode**, and the gutter is the reason it mattered: the library hid the number that was right and
+announced a wrong one in its place. See *Row position for assistive technology* below.
+
+### Row position for assistive technology — `aria-rowindex` / `aria-rowcount` (#621)
+
+`aria-rowcount` has always been **global**: in server mode it reads `rowCount`, the server's total. The
+per-row `aria-rowindex` gated on `paginated && !serverMode`, so it dropped its page offset in exactly
+the mode where the attribute carries weight — MDN notes these attributes matter chiefly for *partially
+loaded or virtualised* grids, which is to say server mode is the case they exist for, and it was the
+case that was wrong. Measured against `dist/index.mjs`, one column plus `rowNumbers`:
+
+| config | `aria-rowcount` | body `aria-rowindex` | gutter | |
+| --- | --- | --- | --- | --- |
+| `serverMode pageSize={10} page={300} rowCount={5000}` | `5001` | was `2–11`, now **`3002–3011`** | `3001–3010` | fixed |
+| `serverMode pageSize={10} page={3} rowCount={40}` | `41` | was `2–11`, now **`32–41`** | `31–40` | fixed |
+| `serverMode pageSize={10} page={3}`, **no `rowCount`** | was `11`, now **`-1`** | `32–41` | `31–40` | fixed |
+| client `pageSize={10} page={3}` | `41` | `32–41` | `31–40` | already right |
+| either mode, `pageSize={0}` | `41` | `2–41` | `1–40` | already right |
+
+A screen reader on page 301 of a 5,000-row grid used to hear *"row 2 of 5,000"* for every first row.
+
+**The index now reads `paginated ? pageVal * sizeVal : 0`** (`Datatable.jsx:5405`; the count is at
+`:5829`, gated by `rowTotalUnknown` at `:2855`), which is the same
+expression the row-number gutter uses since the #620 follow-up — so the two lines agree instead of
+contradicting each other, and `index === gutter + 1` holds in every mode (the header row is
+`aria-rowindex={1}`, and ARIA counts it). There is a test asserting that identity across all seven
+mode combinations, because it is the identity the `aria-hidden` gutter depends on.
+
+**`aria-rowcount` had to learn to say "I don't know".** Making the index global exposed a latent
+contradiction the issue called out as the one thing that blocks a naive fix: in server mode *without*
+`rowCount`, `serverTotal` falls back to the rows it was handed — the current page — so page 3 would have
+reported indices `32–41` against a count of `11`, and [MDN][mdn-ri] requires the index to be **≤ the
+count**. The grid now emits `aria-rowcount="-1"`, ARIA's own sentinel for an unknown total, when
+`serverMode && rowCount == null`. Note `== null`, not falsy: `rowCount={0}` is a *known* total of zero
+and still reports `1` (the header). Client mode never reports `-1` — it can always count.
+
+**What was deliberately left alone:**
+
+- **The row-tree branch.** `treeSeqByKey` is a separate global walk over every processed row including
+  expanded children, and it is client-mode only. It already produced correct absolute indices and is
+  untouched — pinned by a test on **page 1** of a paginated tree, where the global walk gives `6, 7`
+  and a page index would give `4, 5`. (The first draft of that test used page 0, where the two
+  coincide; deleting the tree branch still passed it. The injection sweep caught that.)
+- **Virtualization.** `ri` comes from `keyIndex`, built over `leafRows` — the current page's rows — not
+  from the window position, so a windowed grid reports absolute indices with gaps at the window edges,
+  which is precisely what the attribute exists for. Measured at **16 of 200** rows rendered under
+  jsdom, first index `5002` (`25 × 200 + 0 + 2`).
+- **`aria-rowindextext`.** Not set, and not needed: it exists to override a numeric index that would
+  read wrongly, and the numeric index is now right.
+
+**Still open, and NOT part of #621:** with `rowPinning`, a pinned row renders at the top while keeping
+its natural index, so `aria-rowindex` is not monotonic in DOM order — which the spec requires. Skeleton
+rows during `loading` carry `role="row"` with no `aria-rowindex` at all. Both predate this work and
+neither is affected by it.
+
+[mdn-ri]: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-rowindex
 
 **Show/hide at runtime.** The `rowNumbers` prop is only the *initial* state: rendering reads a
 `showRowNum` state (seeded from the prop), and when the feature is enabled the **Columns** toolbar

@@ -2847,6 +2847,12 @@ export function Datatable(twcProps) {
 
   const serverTotal = rowCount == null ? processed.length : rowCount;
   const totalRows = serverMode ? serverTotal : processed.length;
+  // #621: in server mode WITHOUT `rowCount` the grid does not know the total - `serverTotal` falls back
+  // to the rows it was handed, i.e. the current page. That fallback is right for the footer and the
+  // pager (there is nothing better to show), but it cannot be `aria-rowcount`: the row index below is
+  // now global, so on page 3 the indices would run 32-41 against a count of 11, and the spec requires
+  // the index to be <= the count. `-1` is ARIA's own sentinel for "total unknown; do not count".
+  const rowTotalUnknown = serverMode && rowCount == null;
   const totalPages = paginated ? Math.max(1, Math.ceil(totalRows / sizeVal)) : 1;
   // #460: memoized. As a bare slice this was a new array identity on every render, which rippled
   // through leafRows -> keyIndex -> the effects keyed on them (see the reveal effect below).
@@ -5386,7 +5392,17 @@ export function Datatable(twcProps) {
       ? (rowGrab.index >= keyIndexMid.get(rowGrab.key) ? "after" : "before") : undefined;
     return (
       <React.Fragment key={(pinSide ? "p-" : "") + k}>
-      <tr className={userRowClass ? `twc-dt__row ${userRowClass}` : "twc-dt__row"} role="row" aria-rowindex={treeSeqByKey ? treeSeqByKey.get(k) + 2 : (paginated && !serverMode ? pageVal * sizeVal : 0) + ri + 2}
+      {/* #621: `paginated`, not `paginated && !serverMode`. `aria-rowcount` has always been global (it
+          reads `rowCount`, the server's total), while this index dropped its page offset in server mode -
+          so a server-mode page announced rows 2..N+1 against a count of 5,001, and a screen reader on
+          page 301 heard "row 2 of 5,000" for every first row. The one number that was right, the
+          `rowNumbers` gutter, is deliberately `aria-hidden` ON THE GROUND that this attribute carries
+          the position. `pageVal * sizeVal` is exactly the offset the server was asked for, which is why
+          the gutter has always used it; since the #620 follow-up the gutter reads the same expression,
+          so these two lines now agree instead of contradicting each other. `+ 2` because the header row
+          is `aria-rowindex={1}` and ARIA counts it. The `treeSeqByKey` branch is untouched: it is a
+          separate GLOBAL sequence over every processed row, and it is client-mode only. */}
+      <tr className={userRowClass ? `twc-dt__row ${userRowClass}` : "twc-dt__row"} role="row" aria-rowindex={treeSeqByKey ? treeSeqByKey.get(k) + 2 : (paginated ? pageVal * sizeVal : 0) + ri + 2}
         aria-selected={(checkboxSelection ? sel : rowActive) || undefined}
         data-op={row.__diffop || undefined}
         data-selected={sel || undefined} data-active={rowActive || undefined}
@@ -5810,7 +5826,7 @@ export function Datatable(twcProps) {
         onMouseOver={onOverflowOver} onMouseOut={onOverflowOut} onFocus={onOverflowFocus} onBlur={hideOverflowTip}>
         <table className="twc-dt__table" style={{ width: tableMinWidth, minWidth: "100%" }}
           ref={gridRef} role="grid" aria-label={ariaLabelAttr || ariaLabel}
-          aria-rowcount={(treeSeqByKey ? treeSeqByKey.size : totalRows) + 1} aria-colcount={ordered.length + (checkboxSelection ? 1 : 0) + (hasExpandCol ? 1 : 0)}
+          aria-rowcount={rowTotalUnknown ? -1 : (treeSeqByKey ? treeSeqByKey.size : totalRows) + 1} aria-colcount={ordered.length + (checkboxSelection ? 1 : 0) + (hasExpandCol ? 1 : 0)}
           aria-multiselectable={selectionMode === "cell" || undefined} aria-activedescendant={activeCellId}
           aria-busy={loading || undefined} onKeyDown={onGridKeyDown} onKeyDownCapture={cellNavigation === "widget" ? onGridKeyDownCapture : undefined} onPaste={onGridPaste} onBlur={cellNavigation === "widget" ? onGridBlur : undefined}>
           <thead ref={theadRef}>

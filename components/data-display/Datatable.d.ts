@@ -123,7 +123,9 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
    *  the current sorted/filtered order and continues across pages (page 2 starts where page 1 ended;
    *  in server mode it uses the current page × pageSize). With `pageSize={0}` there are no pages, so
    *  it numbers the whole set from 1 — in server mode too, where the host has been asked for every row
-   *  (#620). Sits after the checkbox column, sticky-left.
+   *  (#620). The cells are `aria-hidden`: `aria-rowindex` carries the position for assistive
+   *  technology, and since #621 the two agree in every mode (`aria-rowindex === gutter + 1`, the
+   *  header being row 1). Sits after the checkbox column, sticky-left.
    *  This prop is the initial state — when enabled, users can hide/show the column from the toolbar's
    *  **Columns** panel ("Row number"). @default false */
   rowNumbers?: boolean;
@@ -424,7 +426,10 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
    * the right slice. Provide `rowCount` for correct page counts. @default false
    */
   serverMode?: boolean;
-  /** Total row count on the server (required for pagination in server mode). */
+  /** Total row count on the server (required for pagination in server mode). Omitting it in
+   *  `serverMode` means the grid genuinely does not know the total, so it reports
+   *  `aria-rowcount="-1"` — ARIA's sentinel for an unknown total — rather than the current page's
+   *  length, which a global `aria-rowindex` would exceed (#621). `rowCount={0}` is a *known* total. */
   rowCount?: number;
   /** Server-mode callback fired (debounced) whenever the query changes. The query now
    *  includes `visibleColumns`/`hiddenColumns` so you can project only the shown columns. */
