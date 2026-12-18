@@ -107,13 +107,21 @@ showFooter?: boolean | "auto";   // @default true
 ```
 
 ```js
-const footerVisible = paginated
-  && (showFooter === "auto" ? (totalPages > 1 || !pageKnowable) : showFooter !== false);
+const minRpp = rppOptions.length ? Number(rppOptions[0].value) : 0;
+const footerVisible = paginated && totalPages > 0
+  && (showFooter === "auto"
+    ? (totalPages > 1 || !pageKnowable || (showPageSize && total > minRpp))
+    : showFooter !== false);
 ```
 
-- **`true`** (default) reproduces today's tree *byte for byte* — the replaced condition was a tautology,
-  so `showFooter !== false` is provably identical.
-- **`"auto"`** is the single-page suppression the reporter asked for, as an opt-in.
+- **`true`** (default) reproduces today's tree exactly. An earlier draft of this page claimed
+  `totalPages > 0` was a tautology and dropped it; that was **wrong**, and an adversarial review of the
+  shipped commit caught it. `Math.max(1, NaN)` is `NaN`, not `1` — so that clause is the component's
+  only NaN guard, and it is load-bearing on the default path. See "The clause that was not a tautology"
+  below.
+- **`"auto"`** is the single-page suppression the reporter asked for, as an opt-in. Its last clause
+  keeps the footer alive while the per-page selector could still change something — see "The control
+  that deleted itself".
 - **`false`** never draws it, for a host bringing its own pager via `page`/`onPageChange`. It comes free
   with the union; on its own it would have been a prop nobody asked for, since it is strictly weaker
   than `pageSize={0}`.
@@ -146,8 +154,11 @@ actually rendered (1320x900, `site/dist` under `vite preview`):
 | the same grid, searched for `zzz` | 0 rows, footer gone - this is the case the default `true` keeps |
 
 That last row is the trade-off the default protects, written down: with `"auto"` a search that finds
-nothing loses the `0 of 0` line that tells the reader their query was the problem. It is why `"auto"`
-is opt-in and `true` stayed the default.
+nothing loses the footer's **`No results`** line — the one thing that tells the reader their query was
+the problem rather than the data. (An earlier draft of this page called that line `0 of 0`; the count
+span is `total === 0 ? "No results" : \`${from}–${to} of ${total}\``, and `from` is clamped to at least
+1 whenever `total > 0`, so `0 of 0` is a string CardGrid can never render.) It is why `"auto"` is
+opt-in and `true` stayed the default.
 
 The demo's own description originally told readers to search `Item 1`. That was wrong and the browser
 check caught it: `Item 1` matches `Item 10`-`Item 19`, ten rows, which is still two pages at `pageSize=8`,
@@ -156,11 +167,54 @@ a single full page.
 
 ---
 
+## What an adversarial review of the shipped commit found
+
+Both of these were in `377fa72`, both were caught by an independent review pass afterwards, and both
+are fixed. They are recorded because the *reasoning* that produced them is the reusable part.
+
+### The clause that was not a tautology
+
+I replaced `paginated && totalPages > 0` with `paginated && showFooter !== false`, having argued that
+`totalPages = Math.max(1, …)` can never be `≤ 0`. **`Math.max(1, NaN)` is `NaN`.** The identity
+"`Math.max` with a literal `1` returns at least 1" holds for every input except the one that matters.
+
+That makes the clause a NaN guard, and it is reachable from ordinary code:
+
+```js
+rowCount={parseInt(res.headers.get("X-Total-Count"), 10)}   // header missing or not CORS-exposed
+```
+
+`parseInt(null, 10)` is `NaN`; `rowCount == null ? rows.length : rowCount` does not coerce and
+`NaN == null` is false, so `total`, `from`, `to` and `totalPages` all become `NaN`. Under the old gate
+`NaN > 0` was false and the footer simply did not render. Under the new one the **default** path drew a
+footer reading `NaN–NaN of NaN` with Prev *and* Next both enabled — every comparison against `NaN` is
+false, so `disabled={page >= total}` and the `p < 1 || p > total` bounds check in Pagination both let
+the click through, emitting a `NaN` page straight back to `onServerChange`. The guard is restored.
+
+### The control that deleted itself
+
+`"auto"` originally hid the footer whenever `totalPages === 1`. The per-page `<Select>` is rendered at
+exactly one site — inside that footer. So on the page this very commit added to the docs site (40 rows,
+`pageSize={8}`, options `[8, 12, 24, 48, 96]`), a user who opened "Per page" and chose 48 got one page,
+which unmounted the footer, which took the selector with it. 8, 12 and 24 were then unreachable for the
+life of the mount. That is the same objection this page raises against making the gate a default —
+"unrecoverable" — reappearing inside the opt-in.
+
+The fix keeps the footer while `showPageSize` is on and `total` still exceeds the smallest offer.
+`rppOptions` is derived from the `pageSize` **prop**, not from the live `sizeVal`, so that floor does
+not move when the user picks a bigger size.
+
+---
+
 ## Generalisation worth keeping
 
-> **A tautological guard reads as a real one.** `paginated && totalPages > 0` looks like two conditions.
-> `totalPages` is `Math.max(1, …)`, so it was one. When a gate never fires, check whether its operands
-> can actually take both values.
+> **"It can never be ≤ 0" is a claim about the domain, not the operator.** `Math.max(1, x) > 0` reads
+> like a tautology and is one for every `x` except `NaN`. Before deleting a guard as dead, ask what the
+> *non-numbers* do — `NaN` makes every comparison false, which is exactly how a guard earns its keep.
+
+> **Hiding a container hides its contents.** `"auto"` was specified against the pager, but the footer
+> also happened to be the only home of the page-size control. When a visibility rule targets a region,
+> enumerate everything that lives in it.
 
 > **An opt-in that can be reversed beats a default that cannot.** The deciding question for #613's
 > second half was not "which rendering is nicer" but "which mistake can the consumer undo".

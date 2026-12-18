@@ -398,19 +398,33 @@ export function CardGrid(twcProps) {
   const from = total === 0 ? 0 : Math.min(shownPage * sizeVal + 1, total);
   const to = paginated ? Math.min((shownPage + 1) * sizeVal, total) : total;
   const rppOptions = Array.from(new Set([...(pageSizeOptions || []), pageSize].filter((n) => n > 0))).sort((a, b) => a - b).map((n) => ({ value: String(n), label: String(n) }));
-  // #613: footer visibility. The old gate was `paginated && totalPages > 0`, and totalPages is
-  // Math.max(1, ...), so the second half was a tautology - the strip rendered under every grid,
-  // however small, and showPageSize={false} removed only the selector. `true` keeps that (byte for
-  // byte); `"auto"` is the single-page suppression the issue asked for, as an opt-in rather than a
-  // default: a default gate would silently delete the "1-3 of 3" count from every small grid, which
-  // is exactly the count that confirms a `searchable` query matched something - and the repo's own
-  // tests/cardgrid-page-clamp.test.jsx asserts "No results" on an empty grid. `|| !pageKnowable`
-  // reuses #461's variable deliberately: without it "auto" would hide the pager in the two states
-  // where the total is unknowable - serverMode with no rowCount (total degenerates to the length of
-  // the page the host sent, so totalPages is permanently 1) and mid-loading (the strip would flicker
-  // out and back on every page change). `pageSize={0}` has no footer at all, whatever this says.
-  const footerVisible = paginated
-    && (showFooter === "auto" ? (totalPages > 1 || !pageKnowable) : showFooter !== false);
+  // #613: footer visibility. The old gate was `paginated && totalPages > 0`. `totalPages > 0` is KEPT,
+  // and an earlier draft of this comment was wrong to call it a tautology: Math.max(1, NaN) is NaN,
+  // not 1, so that half is the component's only NaN guard. A serverMode host doing the ordinary
+  // rowCount={parseInt(res.headers.get("X-Total-Count"), 10)} gets NaN whenever the header is missing
+  // or not CORS-exposed; `rowCount == null ? rows.length : rowCount` does not coerce, so total, from,
+  // to and totalPages all go NaN. Without this clause the footer renders "NaN-NaN of NaN" with Prev
+  // AND Next both enabled, because every comparison against NaN is false - and clicking one emits a
+  // NaN page back to the host. Dropping it would have regressed the DEFAULT path for every existing
+  // serverMode consumer.
+  //   `true` (default) therefore still reproduces today's tree exactly; `"auto"` is the single-page
+  // suppression the issue asked for, as an opt-in rather than a default: a default gate would
+  // silently delete the "1-3 of 3" count from every small grid, which is exactly the count that
+  // confirms a `searchable` query matched something - and the repo's own cardgrid-page-clamp spec
+  // asserts "No results" on an empty grid. `|| !pageKnowable` reuses #461's variable deliberately:
+  // without it "auto" would hide the pager in the two states where the total is unknowable -
+  // serverMode with no rowCount (total degenerates to the length of the page the host sent, so
+  // totalPages is permanently 1) and mid-loading (the strip would flicker out and back on every page
+  // change). The last clause keeps the footer while the per-page Select could still change something:
+  // that Select lives ONLY inside this footer, so without it a user who picked a page size large
+  // enough to cover every row would delete the very control they used, with no way back short of a
+  // remount. rppOptions is derived from the pageSize PROP, not from sizeVal, so the smallest offer is
+  // stable no matter what the user picks. `pageSize={0}` has no footer at all, whatever this says.
+  const minRpp = rppOptions.length ? Number(rppOptions[0].value) : 0;
+  const footerVisible = paginated && totalPages > 0
+    && (showFooter === "auto"
+      ? (totalPages > 1 || !pageKnowable || (showPageSize && total > minRpp))
+      : showFooter !== false);
   const sortSelectOptions = sortOptions ? [{ value: "", label: "Sort by…" }, ...sortOptions.map((o) => ({ value: o.field, label: o.label || o.field }))] : null;
   // #226: size the sort trigger to its widest label so long option labels aren't clipped
   // (the Select value box ellipsizes). `sortMinWidth` overrides the estimate.

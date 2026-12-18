@@ -271,6 +271,51 @@ further up; the flex-row half is where the two spellings diverge.
 
 ---
 
+## What an adversarial review of the shipped commit found
+
+The `size` scale first shipped with its two custom properties named `--_pad-y` and `--_pad-x`. Those
+are the exact names **FileUpload** reads for its dropzone padding, and it reads them in the vulnerable
+shape:
+
+```css
+/* FileUpload */
+padding: var(--_pad-y, var(--space-8)) var(--_pad-x, var(--space-6));
+```
+
+A `var()` fallback applies only while **nobody has set the property**, and custom properties
+**inherit**. Declaring `--_pad-*` on `.twc-accordion` therefore reached into every default FileUpload
+rendered inside an accordion panel. Measured in Chromium against the built bundle:
+
+| Default `.twc-upload__zone` | padding | height |
+| --- | --- | --- |
+| standalone | 32px / 24px | 167px |
+| inside a `Card` | 32px / 24px | 167px |
+| inside a default `Accordion` | **16px / 16px** | **135px** |
+| inside `size="sm"` | **8px / 12px** | **119px** |
+| inside `size="lg"` | **20px / 24px** | **143px** |
+
+Sized uploads were unaffected, because `.twc-upload[data-size="sm"|"lg"]` declare the properties
+themselves; only the **default** relied on the fallback, which is precisely the case the fallback
+exists to serve.
+
+Two changes, because either alone leaves the trap armed:
+
+1. Accordion's variables are now `--_acc-pad-y` / `--_acc-pad-x`. A `--_` prefix marks a property as
+   private **by convention**; inheritance does not read conventions.
+2. FileUpload declares its own default on `.twc-upload` instead of leaving it to the fallback. An
+   inherited value can no longer win, because the rule always sets one.
+
+`tests/issues-609-614.test.jsx` guards the general case: no component may declare a `--_*` name that a
+*different* component reads with a fallback. Five such names already existed (`--_w`, `--_c`, `--_sz`,
+`--_h`, `--_accent`) and all five were checked — every one is **unreachable**, because capture needs
+the declaring element to be an *ancestor* of the reading one and every declarer in that set is a leaf
+(Switch, Progress, Spinner, Avatar, the field components) or a reader that portals to `document.body`
+(Drawer, Toast). They are allowlisted by name with that reasoning recorded; any **new** shared name
+fails the test. Accordion was different for one reason: its panel holds arbitrary consumer children,
+so it genuinely is an ancestor of whatever goes inside.
+
+---
+
 ## Generalisations worth keeping
 
 > **An explicit height is not a stronger version of stretch — it replaces it.** `height: 100%` on a flex
@@ -282,6 +327,14 @@ further up; the flex-row half is where the two spellings diverge.
 
 > **Share a variable when two rules must agree.** The panel's inline padding has to equal the trigger's.
 > One custom property per axis makes that true by construction instead of by convention.
+
+> **A `--_` prefix is a comment, not a scope.** Custom properties inherit, so the "private" variable of
+> a component that can contain children is in scope for everything inside it. Name it after the
+> component, not after the thing it holds — `--_acc-pad-y`, never `--_pad-y`.
+
+> **A `var()` fallback is a bet that nobody else uses the name.** The declaration-plus-fallback pair
+> reads as "default to this", but it actually means "defer to any ancestor who has an opinion". If the
+> value is genuinely the component's own default, *declare* it.
 
 [#606]: https://github.com/EncryptionL/twico-ui/issues/606
 [#612]: https://github.com/EncryptionL/twico-ui/issues/612

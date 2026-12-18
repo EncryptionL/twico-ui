@@ -69,7 +69,7 @@ const variations = [
   },
   {
     title: "Footer only when it pages",
-    description: 'showFooter="auto" keeps the footer while there is more than one page and hides it once a single page covers every row — search for "Desks" here and eight of the forty rows match, one page holds them, and the footer goes. Pass false to hide it always, or leave the default true to keep the row count visible even on one page (including the "0 of 0" that tells a reader their search found nothing).',
+    description: 'showFooter="auto" keeps the footer while it still has something to offer and hides it otherwise — search for "Desks" here and eight of the forty rows match, one page holds them, and the footer goes. Enlarging the page size does NOT hide it, because the per-page selector lives in the footer and would take itself away. Pass false to hide it always, or leave the default true to keep the row count visible even on one page (including the "No results" line that tells a reader their search found nothing).',
     code: `<CardGrid
   rows={items}
   searchable

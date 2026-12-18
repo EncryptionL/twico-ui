@@ -4,6 +4,13 @@
 - **Status:** clean
 - **Reviewed:** 2026-12-18
 
+> **The chevron was a dead toggle** (found while adding `onOpenChange`, which could therefore never
+> report `false` for it). Its `onClick` queued `setOpen(o => !o)` and then called
+> `inputRef.current.focus()`; `.focus()` dispatches synchronously, so the unguarded
+> `onFocus={setOpen(true)}` landed in the same batch and re-opened every time - three clicks left
+> `aria-expanded="true"` throughout. The focus handler now carries Combobox's `if (!open)` guard.
+> See [selects.md](../selects.md). - fixed 2026-12-18
+
 ## Open issues
 
 - [x] **[#389] Escape closing an open MultiSelect inside a Dialog also closed the Dialog** — MultiSelect now preventDefaults Escape when open. `MultiSelect.jsx` — ✓ fixed 2026-09-22

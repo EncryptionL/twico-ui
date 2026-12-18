@@ -367,6 +367,38 @@ precisely so the pill's own text stays `"+3 more"` and nothing is read twice.
 
 ---
 
+## What an adversarial review of the shipped commit found: the chevron was a dead toggle
+
+Adding `onOpenChange` to MultiSelect made a pre-existing bug observable, and the review pass found it
+by asking the obvious question — *does this handler actually report every transition?*
+
+```jsx
+onFocus={(e) => { onFocus?.(e); setOpen(true); }}                      // before
+onClick={(e) => { … setOpen((o) => !o); inputRef.current?.focus(); }}  // the chevron
+```
+
+`HTMLElement.focus()` dispatches `focus` **synchronously**, inside the same React event. So the
+chevron's queued `setOpen(o => !o)` and the focus handler's `setOpen(true)` landed in one batch, and
+`true` always won. Measured in Chromium before the fix — three consecutive chevron clicks:
+
+| click | `aria-expanded` | `onOpenChange` log |
+| --- | --- | --- |
+| 1 | `true` | `true` |
+| 2 | `true` | `true` |
+| 3 | `true` | `true` |
+
+The chevron could open the overlay and never close it, in any state. Combobox has always had the
+guard (`if (!open) openMenu()`); MultiSelect now matches it. The guard works because the handler reads
+the **current render's** `open`, which is still `true` while the toggle is merely queued. After:
+
+| click | `aria-expanded` | `onOpenChange` log |
+| --- | --- | --- |
+| 1 | `true` | `true` |
+| 2 | `false` | `true, false` |
+| 3 | `true` | `true, false, true` |
+
+---
+
 ## Generalisations worth keeping
 
 > **A derived list must not gate the "is it empty?" question.** The placeholder was wrong because it
@@ -379,6 +411,14 @@ precisely so the pill's own text stays `"+3 more"` and nothing is read twice.
 
 > **Breaking by frequency is still breaking.** `onInputChange(query)` → `onInputChange(query, reason)`
 > is arity-compatible and looks free. The signature is not what breaks; *when it fires* is.
+
+> **Adding an observer is a test of the thing observed.** `onOpenChange` did not create the dead
+> chevron; it made it legible. When you expose a state transition as an event, walk every path that
+> should fire it — the one that never does is a bug you have been shipping blind.
+
+> **`.focus()` is a synchronous dispatch, not a scheduling hint.** Calling it inside a handler runs the
+> focus handler before your own returns, so a later unconditional `setState` in that handler silently
+> overrides the one you just queued.
 
 [#609]: https://github.com/EncryptionL/twico-ui/issues/609
 [#610]: https://github.com/EncryptionL/twico-ui/issues/610

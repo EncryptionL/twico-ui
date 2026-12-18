@@ -101,12 +101,16 @@ export interface CardGridProps<Row = any> extends Omit<React.HTMLAttributes<HTML
   onPageSizeChange?: (pageSize: number) => void;
   /** Show the "per page" selector in the footer. @default true */
   showPageSize?: boolean;
-  /** Footer visibility (#613). `true` always draws it; `"auto"` draws it only when there is more than
-   *  one page, so a grid of three does not carry a dead pager; `false` never draws it, for a host that
-   *  brings its own pager via `page`/`onPageChange`. Outranks `showPageSize`, which only ever hid the
-   *  selector. No effect when `pageSize={0}` — pagination off has no footer either way.
-   *  `"auto"` still shows the footer while `loading`, and in `serverMode` without `rowCount`, because
-   *  the real total is not knowable in those states and the pager is needed most there.
+  /** Footer visibility (#613). `true` always draws it; `"auto"` draws it only when the footer still has
+   *  something to offer, so a grid of three does not carry a dead pager; `false` never draws it, for a
+   *  host that brings its own pager via `page`/`onPageChange`. Outranks `showPageSize`, which only ever
+   *  hid the selector. No effect when `pageSize={0}` — pagination off has no footer either way.
+   *  `"auto"` keeps the footer in three cases beyond "more than one page": while `loading`, and in
+   *  `serverMode` without `rowCount` (the real total is unknowable in both, and the pager is needed
+   *  most there) — and while `showPageSize` is on and the row count still exceeds the SMALLEST offer in
+   *  `pageSizeOptions`. That third case matters because the per-page selector lives only inside this
+   *  footer: without it, a user who picked a page size large enough to cover every row would delete the
+   *  control they had just used, with no way back short of remounting the grid.
    *  @default true */
   showFooter?: boolean | "auto";
   /** Emit a query and consume `rows`/`rowCount`/`loading` instead of filtering locally. @default false */

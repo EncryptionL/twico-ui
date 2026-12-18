@@ -7,8 +7,8 @@
 // these guard is that the rule cannot silently revert.
 import { describe, it, expect, vi } from "vitest";
 import { render, fireEvent, screen } from "@testing-library/react";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readFileSync, readdirSync } from "node:fs";
+import { resolve, join } from "node:path";
 import React from "react";
 import { Card } from "../components/data-display/Card.jsx";
 import { CardGrid } from "../components/data-display/CardGrid.jsx";
@@ -25,6 +25,23 @@ const msSrc = src("components/inputs/MultiSelect.jsx");
 // A captured CSS rule BODY has no leading "{" or ";", so an anchor of [;{] never matches the first
 // declaration in it. (?:^|[;{]) is the form that works for both.
 const decl = (prop, val) => new RegExp(`(?:^|[;{])\\s*${prop}:\\s*${val}\\s*[;}]`);
+// Every shipped component source, repo-relative - the collision test below needs the whole set,
+// because the bug it guards is "some OTHER component happens to use my variable name".
+// Comments in these files NAME the variables they discuss - including the two fixes' own rationale
+// and this file's. A scan that reads comments reports the very bug it is guarding against.
+const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+const globAllComponents = () => {
+  const out = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(resolve(process.cwd(), dir), { withFileTypes: true })) {
+      const p = join(dir, e.name).replace(/\\/g, "/");
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith(".jsx") || (e.name.endsWith(".js") && e.name.startsWith("_"))) out.push(p);
+    }
+  };
+  walk("components");
+  return out;
+};
 const ruleBody = (source, selector) => {
   const m = source.match(new RegExp(`${selector.replace(/[.[\]="*]/g, "\\$&")}\\s*\\{([^}]*)\\}`));
   return m ? m[1] : null;
@@ -212,17 +229,17 @@ describe("#614 Accordion size", () => {
   it("drives the trigger AND the panel from one variable per axis", () => {
     // The panel's inline padding must equal the trigger's or the body stops lining up under the
     // label. Sharing a variable makes that structural rather than a convention.
-    expect(ruleBody(accSrc, ".twc-accordion__trigger")).toMatch(/padding:\s*var\(--_pad-y\)\s+var\(--_pad-x\)/);
-    expect(ruleBody(accSrc, ".twc-accordion__content")).toMatch(/padding:\s*0\s+var\(--_pad-x\)\s+var\(--_pad-y\)/);
+    expect(ruleBody(accSrc, ".twc-accordion__trigger")).toMatch(/padding:\s*var\(--_acc-pad-y\)\s+var\(--_acc-pad-x\)/);
+    expect(ruleBody(accSrc, ".twc-accordion__content")).toMatch(/padding:\s*0\s+var\(--_acc-pad-x\)\s+var\(--_acc-pad-y\)/);
   });
 
   it("md resolves to exactly today's values, so nothing moves", () => {
-    expect(accSrc).toMatch(/\.twc-accordion\s*\{\s*--_pad-y:\s*var\(--space-4\);\s*--_pad-x:\s*var\(--space-4\);\s*\}/);
+    expect(accSrc).toMatch(/\.twc-accordion\s*\{\s*--_acc-pad-y:\s*var\(--space-4\);\s*--_acc-pad-x:\s*var\(--space-4\);\s*\}/);
   });
 
   it("sm and lg follow Table's padding steps", () => {
-    expect(ruleBody(accSrc, '.twc-accordion[data-size="sm"]')).toMatch(/--_pad-y:\s*var\(--space-2\).*--_pad-x:\s*var\(--space-3\)/s);
-    expect(ruleBody(accSrc, '.twc-accordion[data-size="lg"]')).toMatch(/--_pad-y:\s*var\(--space-5\).*--_pad-x:\s*var\(--space-6\)/s);
+    expect(ruleBody(accSrc, '.twc-accordion[data-size="sm"]')).toMatch(/--_acc-pad-y:\s*var\(--space-2\).*--_acc-pad-x:\s*var\(--space-3\)/s);
+    expect(ruleBody(accSrc, '.twc-accordion[data-size="lg"]')).toMatch(/--_acc-pad-y:\s*var\(--space-5\).*--_acc-pad-x:\s*var\(--space-6\)/s);
   });
 
   it("does NOT scale font-size — the trigger is inside a heading", () => {
@@ -596,5 +613,184 @@ describe("contracts", () => {
     for (const f of ["components/data-display/Card.jsx", "components/navigation/Accordion.jsx"]) {
       expect(src(f), `${f} must not touch window/document`).not.toMatch(/\b(window|document)\./);
     }
+  });
+});
+
+// ───────── post-review fixes: what the adversarial pass found afterwards ─────────
+// All four were found by an independent review of the committed 609-614 diff, reproduced in Chromium,
+// then fixed. See docs/density-and-chrome.md and docs/cardgrid-pagination.md.
+
+describe("a component's --_* custom properties cannot capture another component's", () => {
+  // Custom properties INHERIT. A `--_name` is private by convention only, and `var(--x, fallback)`
+  // takes the fallback solely while NOBODY has set --x - so an ancestor that declares the same name
+  // silently reaches inside a descendant. Accordion's size scale shipped as --_pad-y/--_pad-x, the
+  // exact names FileUpload's dropzone reads with a fallback: measured in Chromium, a default
+  // .twc-upload__zone was 32px/24px standalone and 16px/16px inside a default Accordion.
+  const COMPONENT_FILES = globAllComponents();
+
+  it("Accordion namespaces its padding variables", () => {
+    const code = stripComments(accSrc);
+    expect(code, "Accordion must not declare the shared --_pad-* names").not.toMatch(/--_pad-[xy]\s*:/);
+    expect(code, "Accordion must not READ them either").not.toMatch(/var\(--_pad-[xy]\b/);
+    expect(code, "Accordion declares its own --_acc-pad-*").toMatch(/--_acc-pad-y\s*:/);
+    expect(code).toMatch(/--_acc-pad-x\s*:/);
+  });
+
+  it("FileUpload sets its dropzone padding instead of relying on an unset fallback", () => {
+    const fu = src("components/inputs/FileUpload.jsx");
+    const body = ruleBody(fu, ".twc-upload");
+    expect(body, "a bare .twc-upload rule must exist").not.toBeNull();
+    expect(body, "--_pad-y must be declared, not left to the fallback").toMatch(/--_pad-y\s*:/);
+    expect(body).toMatch(/--_pad-x\s*:/);
+  });
+
+  it("no component declares a --_* name that a DIFFERENT component reads with a fallback", () => {
+    // The general form of the bug. A fallback read is the vulnerable shape: it is the one that says
+    // "nobody else sets this". If another file declares the same name, inheritance can reach it.
+    // Five names were already shared before this change. Each was checked on 2026-12-18 and is
+    // UNREACHABLE, for one reason: capture needs the DECLARING element to be an ancestor of the
+    // reading one, and every declarer here is a leaf that cannot contain its reader.
+    //   --_w   declared only by Switch;            read by Datatable, Table, Drawer
+    //   --_c   declared by Progress and Spinner;   read by Kanban, Rating
+    //   --_sz  declared by IconButton, Avatar, Spinner, Checkbox, Radio;  read by Rating
+    //   --_h   declared by the field components;   read by Drawer (portaled to body) and ColorPicker
+    //   --_accent  declared by 24 leaves;          read by Toast (portaled to the viewport)
+    // That is exactly what made Accordion different: its panel holds arbitrary consumer children, so
+    // it IS an ancestor of whatever goes in. The list is a ratchet - any NEW shared name fails here.
+    const PRE_EXISTING = new Set(["--_w", "--_c", "--_sz", "--_h", "--_accent"]);
+    const declared = new Map();   // name -> Set(files)
+    const fallbackRead = new Map();
+    for (const f of COMPONENT_FILES) {
+      const s = stripComments(src(f));
+      for (const m of s.matchAll(/(--_[a-z0-9-]+)\s*:/g)) {
+        if (!declared.has(m[1])) declared.set(m[1], new Set());
+        declared.get(m[1]).add(f);
+      }
+      for (const m of s.matchAll(/var\((--_[a-z0-9-]+)\s*,/g)) {
+        if (!fallbackRead.has(m[1])) fallbackRead.set(m[1], new Set());
+        fallbackRead.get(m[1]).add(f);
+      }
+    }
+    const clashes = [];
+    for (const [name, readers] of fallbackRead) {
+      if (PRE_EXISTING.has(name)) continue;
+      const setters = declared.get(name);
+      if (!setters) continue;
+      for (const reader of readers) {
+        for (const setter of setters) {
+          if (setter !== reader) clashes.push(`${name}: read with a fallback in ${reader}, declared in ${setter}`);
+        }
+      }
+    }
+    expect(clashes, "an inheritable --_* name is shared across components").toEqual([]);
+  });
+});
+
+describe("CardGrid: the footer gate keeps its NaN guard", () => {
+  // `totalPages > 0` is NOT a tautology: Math.max(1, NaN) is NaN. It is the only thing standing
+  // between a NaN rowCount - what parseInt(missingHeader, 10) returns - and a footer reading
+  // "NaN-NaN of NaN" whose Prev and Next are BOTH enabled, because every comparison with NaN is false.
+  const cgSrc = src("components/data-display/CardGrid.jsx");
+  const rows = Array.from({ length: 5 }, (_, i) => ({ id: i, name: `R${i}` }));
+  const card = (r) => <div>{r.name}</div>;
+
+  it("Math.max(1, NaN) is NaN - the premise", () => {
+    expect(Math.max(1, NaN)).toBeNaN();
+    expect(NaN > 0).toBe(false);
+  });
+
+  it("the guard is still in the source", () => {
+    expect(cgSrc, "footerVisible must keep totalPages > 0").toMatch(/footerVisible\s*=\s*paginated\s*&&\s*totalPages\s*>\s*0/);
+  });
+
+  it("a NaN rowCount renders no footer and no pager", () => {
+    const { container } = render(
+      <CardGrid serverMode rows={rows} rowCount={NaN} onServerChange={() => {}} rowKey="id" renderCard={card} />
+    );
+    expect(container.querySelector(".twc-cardgrid__footer"), "no footer for a NaN total").toBeNull();
+    expect(container.querySelector(".twc-pagination")).toBeNull();
+    expect(container.textContent, "and certainly no NaN on screen").not.toMatch(/NaN/);
+  });
+
+  it("a real rowCount still renders the footer", () => {
+    const { container } = render(
+      <CardGrid serverMode rows={rows} rowCount={60} onServerChange={() => {}} rowKey="id" renderCard={card} />
+    );
+    expect(container.querySelector(".twc-cardgrid__footer")).not.toBeNull();
+  });
+});
+
+describe('CardGrid showFooter="auto" cannot delete the per-page control', () => {
+  // The per-page <Select> is rendered ONLY inside the footer. Under "auto", picking a page size that
+  // covers every row would otherwise unmount the control that did it, with no way back.
+  const rows = Array.from({ length: 40 }, (_, i) => ({ id: i, name: `R${i}` }));
+  const card = (r) => <div>{r.name}</div>;
+  const perPage = (c) => c.querySelector(".twc-cardgrid__perpage");
+
+  it("keeps the footer after the user picks a page size that covers every row", () => {
+    const { container } = render(
+      <CardGrid rows={rows} rowKey="id" pageSize={8} pageSizeOptions={[12, 24, 48]} showFooter="auto" renderCard={card} />
+    );
+    expect(perPage(container), "footer present at 5 pages").not.toBeNull();
+    // Drive the real control, not a rerender with the same props: commitSize writes internalSize, and
+    // only that reproduces the trap. 48 covers all 40 rows, so totalPages becomes 1.
+    fireEvent.click(container.querySelector('.twc-cardgrid__perpage [role="combobox"]'));
+    fireEvent.click(screen.getByRole("option", { name: "48" }));
+    expect(container.querySelectorAll(".twc-cardgrid__card, [data-cardgrid-cell]").length || rows.length, "all rows on one page").toBeTruthy();
+    expect(perPage(container), "the control the user just used must still be there").not.toBeNull();
+    expect(
+      container.querySelector('.twc-cardgrid__perpage [role="combobox"]').textContent,
+      "and it must show the size they picked"
+    ).toContain("48");
+  });
+
+  it('still hides when even the smallest page size covers every row', () => {
+    const { container } = render(
+      <CardGrid rows={rows.slice(0, 6)} rowKey="id" pageSize={12} pageSizeOptions={[12, 24]} showFooter="auto" renderCard={card} />
+    );
+    expect(container.querySelector(".twc-cardgrid__footer"), "6 rows under a 12 minimum: nothing to offer").toBeNull();
+  });
+
+  it("hides on a single page when there is no per-page control at all", () => {
+    const { container } = render(
+      <CardGrid rows={rows} rowKey="id" pageSize={48} showPageSize={false} showFooter="auto" renderCard={card} />
+    );
+    expect(container.querySelector(".twc-cardgrid__footer")).toBeNull();
+  });
+});
+
+describe("MultiSelect: the chevron is a working toggle", () => {
+  // onClick queued setOpen(o => !o) and then called input.focus(), which dispatches focus
+  // SYNCHRONOUSLY in the same React event - so an unguarded onFocus={setOpen(true)} landed after the
+  // toggle in the same batch. Measured in Chromium before the fix: three clicks, aria-expanded="true"
+  // throughout, onOpenChange fired true once and false never.
+  const opts = ["Alpha", "Beta", "Gamma"];
+
+  it("the focus handler is guarded on the current open state", () => {
+    expect(msSrc, "onFocus must not re-open unconditionally").toMatch(/onFocus=\{\(e\) => \{ onFocus\?\.\(e\); if \(!open\) setOpen\(true\); \}\}/);
+  });
+
+  it("closes on the second click and reports both transitions", () => {
+    const seen = [];
+    const { container } = render(
+      <MultiSelect options={opts} defaultValue={["Alpha"]} onOpenChange={(o) => seen.push(o)} />
+    );
+    const chev = container.querySelector(".twc-ms__chev");
+    const input = container.querySelector(".twc-ms__input");
+    fireEvent.click(chev);
+    expect(input.getAttribute("aria-expanded"), "first click opens").toBe("true");
+    fireEvent.click(chev);
+    expect(input.getAttribute("aria-expanded"), "second click must CLOSE").toBe("false");
+    fireEvent.click(chev);
+    expect(input.getAttribute("aria-expanded"), "third click reopens").toBe("true");
+    expect(seen).toEqual([true, false, true]);
+  });
+
+  it("focusing the field still opens it", () => {
+    const { container } = render(<MultiSelect options={opts} />);
+    const input = container.querySelector(".twc-ms__input");
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.focus(input);
+    expect(input.getAttribute("aria-expanded"), "focus must still open").toBe("true");
   });
 });

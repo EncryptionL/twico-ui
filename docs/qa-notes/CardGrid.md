@@ -57,17 +57,24 @@ hand-roll the fetch/paginate/sort/loading/empty loop. `CardGrid` is that missing
 - **Copy:** with `!paginated`, "Select all on this page" / "This page" is wrong - the page is everything.
   Now "Select all" / "All". - fixed 2026-12-18
 
-- **`showFooter?: boolean | "auto"`** (default `true`). The old gate was `paginated && totalPages > 0`,
-  and `totalPages` is `Math.max(1, ...)`, so the second half was a **tautology** - the strip rendered
-  under every grid however small, and `showPageSize={false}` removed only the selector. The issue asked
+- **`showFooter?: boolean | "auto"`** (default `true`). The old gate was `paginated && totalPages > 0`;
+  `totalPages > 0` is **kept**. A first pass removed it as a tautology, reasoning that `Math.max(1, ...)`
+  cannot return ≤ 0 - but `Math.max(1, NaN)` is `NaN`, so it is the component's only NaN guard, and a
+  serverMode host doing `rowCount={parseInt(header, 10)}` reaches it whenever the header is missing.
+  Without it the DEFAULT path drew `NaN-NaN of NaN` with Prev and Next both enabled. Caught by an
+  adversarial review of the shipped commit; restored, with a regression test. The issue asked
   for a default `totalPages > 1` gate; **declined**, because it is a silent and *unrecoverable* removal
   (no prop brings the count back), because "1-3 of 3" is the only confirmation that a `searchable` query
   matched anything, because `tests/cardgrid-page-clamp.test.jsx` asserts "No results" on an empty grid,
   and because Ant Design ships this exact feature as opt-in (`hideOnSinglePage`, default `false`).
   `|| !pageKnowable` in the `"auto"` arm is load-bearing: without it the footer would vanish in
   serverMode-without-rowCount (where `total` degenerates to the host's own page length, so `totalPages`
-  is permanently 1) and mid-`loading`. See [cardgrid-pagination.md](../cardgrid-pagination.md).
-  - added 2026-12-18
+  is permanently 1) and mid-`loading`. So is the final `(showPageSize && total > minRpp)` clause: the
+  per-page `<Select>` is rendered **only** inside this footer, so `"auto"` without it let a user pick a
+  page size covering every row and thereby unmount the control they had just used - the same
+  "unrecoverable" objection raised against the default gate, reappearing inside the opt-in. Also caught
+  by that review. See [cardgrid-pagination.md](../cardgrid-pagination.md).
+  - added 2026-12-18, hardened the same day
 
 - **Two caveats now in the prop doc:** CardGrid has no virtualization, so a host who passed 0 on 5,000
   rows was accidentally protected by the coerced 12 and now mounts 5,000 cards; and in `serverMode` the

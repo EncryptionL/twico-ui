@@ -4,6 +4,12 @@
 - **Status:** clean
 - **Reviewed:** 2026-12-18
 
+> The size scale first shipped as `--_pad-y` / `--_pad-x` - the names FileUpload reads with a `var()`
+> fallback. Custom properties inherit, so a default dropzone inside an accordion panel fell from
+> 32px/24px to 16px/16px. Renamed to `--_acc-pad-*`, FileUpload now declares its own default, and a
+> contract test forbids any new cross-component `--_*` name. See
+> [density-and-chrome.md](../density-and-chrome.md).
+
 ## Open issues
 
 - [x] **[#446] collapsed panels always mounted their content; no way to defer or unmount** - a collapsed panel is
@@ -28,7 +34,7 @@
   made its most natural use (a one-item disclosure inside a Card) a bordered box inside an already-outlined
   container, spending ~54px of trigger padding to say one line. `size?: "sm" | "md" | "lg"` (default `md`,
   byte-identical to today) scales trigger AND panel padding through **one custom property per axis**
-  (`--_pad-y` / `--_pad-x`), so the panel's inline padding cannot drift out of line with the trigger's -
+  (`--_acc-pad-y` / `--_acc-pad-x`), so the panel's inline padding cannot drift out of line with the trigger's -
   a structural guarantee rather than a comment. Steps follow `Table`, the library's other padding-sized
   container: 8/12 - 16/16 - 20/24. Font size deliberately does **not** scale (the trigger is wrapped in a
   heading element; `--text-xs` at `sm` would put a 12px semibold heading above its own 14px body), which is

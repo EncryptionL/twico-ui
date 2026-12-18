@@ -1595,7 +1595,7 @@ Props:
 - `onPageChange` — `(page: number) => void` — Fires with the new 0-based page when the user navigates the pagination.
 - `onPageSizeChange` — `(pageSize: number) => void` — Fires with the new page size when the per-page selector changes (makes pageSize controlled).
 - `showPageSize` — `boolean` · default `true` — Render the per-page selector in the footer next to the pagination.
-- `showFooter` — `boolean | "auto"` · default `true` — Controls the pagination footer: "auto" hides it while a single page covers every row, false always hides it, true always shows it.
+- `showFooter` — `boolean | "auto"` · default `true` — Controls the pagination footer: "auto" hides it once the footer has nothing left to offer, false always hides it, true always shows it.
 - `serverMode` — `boolean` · default `false` — Emit a query and consume rows/rowCount/loading instead of filtering, sorting, and paging locally.
 - `rowCount` — `number` — Total number of rows, used to compute the page count in serverMode.
 - `loading` — `boolean` · default `false` — Show the loading overlay and dim the grid, typically while a serverMode fetch is in flight.

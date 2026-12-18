@@ -6333,7 +6333,7 @@ export const components = [
         "type": "boolean | \"auto\"",
         "required": false,
         "default": "true",
-        "description": "Controls the pagination footer: \"auto\" hides it while a single page covers every row, false always hides it, true always shows it."
+        "description": "Controls the pagination footer: \"auto\" hides it once the footer has nothing left to offer, false always hides it, true always shows it."
       },
       {
         "prop": "serverMode",

@@ -516,7 +516,7 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
                  aria-controls={open ? listboxId : undefined} aria-activedescendant={activeId}
                  placeholder={selected.length ? "" : placeholder} value={query} disabled={disabled}
                  aria-label={msFallbackName}
-                 onFocus={(e) => { onFocus?.(e); setOpen(true); }}
+                 onFocus={(e) => { onFocus?.(e); if (!open) setOpen(true); }} /* guarded: see the chevron below */
                  onChange={(e) => { setQ(e.target.value, "input"); setOpen(true); onInputChange?.(e.target.value); }}
                  onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) handleKeyDown(e); }} {...rest}
                  aria-invalid={ariaInvalid} aria-describedby={describedBy} />
@@ -525,6 +525,13 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </button>
           ) : null}
+          {/* The chevron used to be a dead toggle. Its onClick queues setOpen(o => !o) and then calls
+              inputRef.current.focus(), which dispatches focus SYNCHRONOUSLY inside the same React
+              event - so an unguarded onFocus={setOpen(true)} landed after the toggle in the same
+              batch and re-opened every time. Measured before the fix: three consecutive chevron
+              clicks left aria-expanded="true" throughout and onOpenChange fired true once, false
+              never. The guard above reads the CURRENT render's `open`, which is still true while the
+              toggle is only queued, so the close survives. Combobox has always had this guard. */}
           <button type="button" className="twc-ms__chev" aria-label="Toggle" tabIndex={-1}
                   onClick={(e) => { e.stopPropagation(); if (!disabled) { setOpen((o) => !o); inputRef.current?.focus(); } }}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
