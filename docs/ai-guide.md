@@ -58,3 +58,24 @@ change a component is:
 
 To change the **guidelines** (install steps, conventions, examples) rather than the API, edit
 `scripts/llms-preamble.md` and re-run `npm run gen:llms`.
+
+### The preamble can contradict the file it opens
+
+`gen:llms` concatenates `scripts/llms-preamble.md` **verbatim**, so `gen:llms:check` compares the
+generated file against itself and is blind to a preamble that is simply wrong. It was: line 3
+advertised *"62 components and 23 standalone hooks"* while the generated sections of the same file
+read `## Component reference (84 components)` and `## Hooks (26)` — and had done so since at least
+`v1.50.0`. `llms.txt` is listed in `package.json`'s `files`, so all 266 kB of it publishes to npm
+and is served from the docs site; this is the same rot that put **61** on the npm package page for
+months, in the one surface `tests/component-count.test.js` did not cover.
+
+That guard now has two more assertions (found by a pre-release audit of `v1.62.0`, fixed in the same
+release): the hand-written preamble's two figures are pinned to the generated `## Component
+reference (N components)` and `## Hooks (N)` headings, and that hooks heading is pinned to the
+actual export count in `hooks/index.d.ts`. Both halves are checked, so neither can drift alone —
+**if you edit the preamble's opening sentence, run `npm run gen:llms` and expect that test to have
+an opinion.** Injection-tested 4 of 4 (each of the four numbers reverted in turn fails the suite).
+
+Note that the hook figure is the **standalone** count (26). `useToast` is deliberately not in
+`hooks/index.d.ts` — it ships from `ToastProvider.jsx` — which is why the published sentence says
+"26 standalone hooks (plus the `useToast` hook)" rather than 27.
