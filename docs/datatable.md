@@ -1735,10 +1735,21 @@ change. This list was written with the first two only, and an adversarial review
 - **`renderRowDetail` rows** do the same: three rows with two expanded measured `aria-rowcount="4"` and
   `[1, 2, NONE, 3, NONE, 4]`.
 
-The last two are a design question rather than a line of code — either structural rows take positions
+— and, found while filing the issue below, the **`<tfoot>` aggregation row** (`Datatable.jsx:6008`),
+which appeared in no prior list at all. The four `role="row"` sites in the **pivot** table are *not* in
+violation: that table (`:5635`) declares no `aria-rowcount`.
+
+The last three are a design question rather than a line of code — either structural rows take positions
 (renumbering every leaf in a grouped grid, and putting the gutter and the index back into disagreement
-by the number of group rows above) or they are marked presentational — so they are recorded in
-`docs/qa-notes/Datatable.md` rather than fixed in passing.
+by the number of group rows above), or they leave the accessibility tree, or the grid becomes a
+`treegrid` when hierarchical and drops the index in favour of `aria-level`/`posinset`/`setsize` — so
+they are **filed as #622** with the measurements, the three options costed against this codebase, and
+what four comparable grids do, rather than fixed in passing. Two notes from that research correct the
+framing above: per-row `aria-rowindex` is a `SHOULD` in ARIA 1.2/1.3 and the strictly-increasing `MUST`
+is **not** violated (it predicates only on rows that have a value) — what is probably violated is
+`aria-rowcount`'s `MUST` to equal "the number of rows in the full table"; and `role="presentation"` is
+**not** an available repair, because ARIA in HTML allows a `tr` inside a `role="grid"` table no role
+other than `row`.
 
 [mdn-ri]: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-rowindex
 
