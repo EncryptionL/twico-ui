@@ -2852,7 +2852,14 @@ export function Datatable(twcProps) {
   // pager (there is nothing better to show), but it cannot be `aria-rowcount`: the row index below is
   // now global, so on page 3 the indices would run 32-41 against a count of 11, and the spec requires
   // the index to be <= the count. `-1` is ARIA's own sentinel for "total unknown; do not count".
-  const rowTotalUnknown = serverMode && rowCount == null;
+  //   `paginated &&` is the third term, and it is not belt-and-braces: with `pageSize={0}` server mode
+  // means the host was asked for EVERY row (#620's contract, which `runDatatableQuery` honours by
+  // returning the set unsliced), so `processed.length` IS the total and the index offset is 0 - the
+  // overflow this sentinel exists to prevent cannot arise. Without the term the first version of #621
+  // regressed that case from a correct `41` to `-1`, withholding a total it had: an adversarial review
+  // caught it, and the invariant test that would have failed (`max(index) <= count` -> `41 <= -1`) had
+  // no case for it because every "no pagination" fixture passed a `rowCount`.
+  const rowTotalUnknown = serverMode && rowCount == null && paginated;
   const totalPages = paginated ? Math.max(1, Math.ceil(totalRows / sizeVal)) : 1;
   // #460: memoized. As a bare slice this was a new array identity on every render, which rippled
   // through leafRows -> keyIndex -> the effects keyed on them (see the reveal effect below).
@@ -2996,6 +3003,27 @@ export function Datatable(twcProps) {
   const leafRows = React.useMemo(
     () => (displayItems ? displayItems.filter((i) => i.kind === "leaf").map((i) => i.row) : (treeRows ? treeRows.map((t) => t.row) : paged)),
     [displayItems, treeRows, paged]
+  );
+  // #621: the count has to cover what is actually RENDERED, so it is computed down here, below
+  // `leafRows` - the first cut of this fix put it beside `rowTotalUnknown` 140 lines up, where naming
+  // `leafRows` is a temporal-dead-zone throw on every render (a `const` dep read during render, the
+  // same trap #620's `paginated` hoist hit).
+  //   Two things it has to cover. (a) #252 documents a window where the rows outrun the total: in
+  // server mode a page change briefly keeps the previous page's rows (a full `sizeVal`) while `pageVal`
+  // has already jumped, and the footer carries a `Math.min(..., totalRows)` clamp for exactly that. The
+  // row index cannot take the same clamp - clamping would repeat an index, and ARIA requires each to be
+  // GREATER than the one before - so the count rises to meet it instead, which is a no-op outside the
+  // transient (`offset + leafRows.length <= totalRows` whenever the rows match the page) and corrects
+  // itself the moment the fetch lands. (b) the empty-state row below is a real row with
+  // `aria-rowindex={2}`, so an empty grid declared `aria-rowcount="1"` next to a row calling itself
+  // number 2 - the same index > count violation, in the one case that has no rows at all.
+  //   `Number(...)` because `rowCount` is never coerced on the way in, and a host passing the string
+  // "40" made this line concatenate to "401".
+  const emptyRowShown = displayItems ? displayItems.length === 0 : paged.length === 0;
+  const ariaRowTotal = Math.max(
+    Number(totalRows) || 0,
+    (paginated ? pageVal * sizeVal : 0) + leafRows.length,
+    emptyRowShown ? 1 : 0
   );
   // #393: controlled/uncontrolled toggle — always report via onCollapsedGroupsChange; only self-update when uncontrolled.
   // #393 (review): uncontrolled toggles use the functional updater so two synchronous toggles both apply
@@ -5826,7 +5854,7 @@ export function Datatable(twcProps) {
         onMouseOver={onOverflowOver} onMouseOut={onOverflowOut} onFocus={onOverflowFocus} onBlur={hideOverflowTip}>
         <table className="twc-dt__table" style={{ width: tableMinWidth, minWidth: "100%" }}
           ref={gridRef} role="grid" aria-label={ariaLabelAttr || ariaLabel}
-          aria-rowcount={rowTotalUnknown ? -1 : (treeSeqByKey ? treeSeqByKey.size : totalRows) + 1} aria-colcount={ordered.length + (checkboxSelection ? 1 : 0) + (hasExpandCol ? 1 : 0)}
+          aria-rowcount={rowTotalUnknown ? -1 : (treeSeqByKey ? treeSeqByKey.size : ariaRowTotal) + 1} aria-colcount={ordered.length + (checkboxSelection ? 1 : 0) + (hasExpandCol ? 1 : 0)}
           aria-multiselectable={selectionMode === "cell" || undefined} aria-activedescendant={activeCellId}
           aria-busy={loading || undefined} onKeyDown={onGridKeyDown} onKeyDownCapture={cellNavigation === "widget" ? onGridKeyDownCapture : undefined} onPaste={onGridPaste} onBlur={cellNavigation === "widget" ? onGridBlur : undefined}>
           <thead ref={theadRef}>
@@ -5949,8 +5977,12 @@ export function Datatable(twcProps) {
                   })}
                 </tr>
               ))
-            ) : (displayItems ? displayItems.length === 0 : paged.length === 0) ? (
+            ) : emptyRowShown ? (
               // #121: customizable, filter-aware empty state. #122: grid roles on the empty row.
+              // #621: this row claims index 2, so `ariaRowTotal` has to count it - an empty grid used to
+              // declare `aria-rowcount="1"` (the header alone) beside a row saying it was number 2, the
+              // exact index > count violation this issue is about. It is modelled as a real row rather
+              // than presentation, so the honest repair is to count it, not to strip its index.
               <tr role="row" aria-rowindex={2}><td className="twc-dt__td" role="gridcell" colSpan={totalCols} style={{ maxWidth: "none" }}>
                 <div className="twc-dt__empty">
                   {renderEmpty ? renderEmpty() : (emptyMessage ?? ((flatClauses.length > 0 || quick.trim() !== "") ? "No rows match your filters" : "No rows"))}

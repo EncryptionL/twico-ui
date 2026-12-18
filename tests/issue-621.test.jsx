@@ -104,6 +104,14 @@ describe("#621 the ARIA constraints hold in every mode", () => {
     ["serverMode, paged", { rows: mk(31, 10), serverMode: true, rowCount: 40, pageSize: 10, page: 3 }],
     ["serverMode, last page", { rows: mk(4991, 10), serverMode: true, rowCount: 5000, pageSize: 10, page: 499 }],
     ["serverMode, no pagination", { rows: ROWS, serverMode: true, rowCount: 40, pageSize: 0 }],
+    // Every case above passes a `rowCount`, and that is exactly how the first cut of this fix shipped a
+    // regression: `rowTotalUnknown` lacked its `paginated` term, so a server grid with pagination off and
+    // no `rowCount` went from a correct 41 to the -1 sentinel. The invariant below would have caught it
+    // (41 <= -1 is false) if any fixture had omitted `rowCount`. Three now do.
+    ["serverMode, no pagination, NO rowCount", { rows: ROWS, serverMode: true, pageSize: 0 }],
+    ["serverMode, paged, NO rowCount (sentinel)", { rows: mk(31, 10), serverMode: true, pageSize: 10, page: 3 }],
+    ["serverMode, stale page (#252 window)", { rows: mk(1, 10), serverMode: true, rowCount: 45, pageSize: 10, page: 4 }],
+    ["serverMode, numeric-string rowCount", { rows: mk(1, 10), serverMode: true, rowCount: "40", pageSize: 10 }],
     ["client, paged", { rows: ROWS, pageSize: 10, page: 3 }],
     ["client, no pagination", { rows: ROWS, pageSize: 0 }],
   ];
@@ -115,7 +123,9 @@ describe("#621 the ARIA constraints hold in every mode", () => {
       expect(i.length).toBeGreaterThan(0);
       for (let n = 1; n < i.length; n++) expect(i[n]).toBeGreaterThan(i[n - 1]);
       expect(i[0]).toBeGreaterThanOrEqual(1);
-      expect(Math.max(...i)).toBeLessThanOrEqual(total);   // MDN: index <= count
+      // `aria-rowcount="-1"` is ARIA's "total unknown", and the index <= count rule does not apply to it
+      // (that is the whole point of the sentinel). Every other value must bound the indices.
+      if (total !== -1) expect(Math.max(...i)).toBeLessThanOrEqual(total);   // MDN: index <= count
     });
   }
 });
@@ -148,7 +158,10 @@ describe("#621 aria-rowcount admits when the total is unknown", () => {
     const { container } = render(
       <Datatable columns={COLS} rows={[]} rowKey={(r) => r.id} serverMode rowCount={0} pageSize={10} />
     );
-    expect(rowCount(container)).toBe("1");   // header only
+    // Not the sentinel - 0 is a total the host KNOWS. "2", not "1": the header plus the empty-state row,
+    // which carries aria-rowindex={2}. This assertion read "1" when the fix first landed, which was the
+    // defect written down as an expectation - see the empty-grid block below.
+    expect(rowCount(container)).toBe("2");
   });
 });
 
@@ -206,5 +219,135 @@ describe("#621 the branches that must NOT change", () => {
     expect(windowed[0]).toBe(5002);                         // keeps its absolute index
     for (const v of windowed) expect(all).toContain(v);     // no invented indices
     for (let n = 1; n < windowed.length; n++) expect(windowed[n]).toBeGreaterThan(windowed[n - 1]);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// An adversarial review of the first #621 commit found four ways `aria-rowcount` could still be
+// wrong - one of them introduced BY that commit. Each gets a case here, in the shape the review
+// measured it.
+// ---------------------------------------------------------------------------------------------
+
+describe("#621 follow-up: the sentinel is for a total that is genuinely unknown", () => {
+  // The regression. `rowTotalUnknown` was `serverMode && rowCount == null`, with no `paginated` term.
+  // But with pageSize={0} server mode has asked the host for EVERY row (#620's contract), so the rows
+  // in hand ARE the total and the offset is 0 - there is no overflow for the sentinel to prevent, and
+  // emitting it threw away a total the grid knew.
+  it("pagination off: the rows in hand are the total, so report it", () => {
+    const { container } = render(
+      <Datatable columns={COLS} rows={ROWS} rowKey={(r) => r.id} serverMode pageSize={0} />
+    );
+    expect(rowCount(container)).toBe("41");
+    expect(idx(container)[0]).toBe(2);
+    expect(idx(container)[39]).toBe(41);
+  });
+
+  it("pagination off: client and server agree, with or without rowCount", () => {
+    const counts = [];
+    for (const props of [
+      { serverMode: true },
+      { serverMode: true, rowCount: 40 },
+      {},
+    ]) {
+      const { container } = render(
+        <Datatable columns={COLS} rows={ROWS} rowKey={(r) => r.id} pageSize={0} {...props} />
+      );
+      counts.push(rowCount(container));
+      cleanup();
+    }
+    expect(counts).toEqual(["41", "41", "41"]);
+  });
+
+  it("but a PAGED server grid with no rowCount still gets the sentinel", () => {
+    // The other half of the guard: narrowing `rowTotalUnknown` must not disarm it where it is needed.
+    const { container } = render(
+      <Datatable columns={COLS} rows={mk(31, 10)} rowKey={(r) => r.id} serverMode pageSize={10} page={3} />
+    );
+    expect(rowCount(container)).toBe("-1");
+  });
+});
+
+describe("#621 follow-up: the count covers the rows actually rendered", () => {
+  // #252's window: in server mode the previous page's rows stay on screen for a beat after `page`
+  // changes. The footer clamps its "x-y of n" to the total for exactly this; the index cannot clamp
+  // (ARIA requires each index to be strictly greater than the last, and clamping repeats one), so the
+  // count rises to meet the index instead.
+  it("a stale page raises the count rather than overflowing it", () => {
+    const { container } = render(
+      <Datatable columns={COLS} rows={mk(1, 10)} rowKey={(r) => r.id} serverMode rowCount={45} pageSize={10} page={4} />
+    );
+    const i = idx(container);
+    expect(i[0]).toBe(42);
+    expect(i[9]).toBe(51);                                     // 10 stale rows at offset 40
+    expect(Number(rowCount(container))).toBeGreaterThanOrEqual(51);
+  });
+
+  it("and leaves the honest case alone once the fetch lands", () => {
+    const { container } = render(
+      <Datatable columns={COLS} rows={mk(41, 5)} rowKey={(r) => r.id} serverMode rowCount={45} pageSize={10} page={4} />
+    );
+    expect(idx(container)[4]).toBe(46);
+    expect(rowCount(container)).toBe("46");                    // 45 rows + the header, not 51
+  });
+});
+
+describe("#621 follow-up: an empty grid counts its empty-state row", () => {
+  // The empty state is modelled as a real row with aria-rowindex={2}, so a count of 1 (the header
+  // alone) sat next to a row calling itself number 2 - the same violation, in the one case with no
+  // rows at all. The row has no .twc-dt__row class, so idx() does not see it; select on the role.
+  const bodyIdx = (c) =>
+    Array.from(c.querySelectorAll("tbody tr[role=row]")).map((tr) => Number(tr.getAttribute("aria-rowindex")));
+
+  const EMPTY = [
+    ["client", {}],
+    ["client, pagination off", { pageSize: 0 }],
+    ["serverMode, rowCount={0}", { serverMode: true, rowCount: 0 }],
+    ["serverMode, no rowCount, pagination off", { serverMode: true, pageSize: 0 }],
+  ];
+  for (const [label, props] of EMPTY) {
+    it(`the count admits the row it renders (${label})`, () => {
+      const { container } = render(<Datatable columns={COLS} rows={[]} rowKey={(r) => r.id} {...props} />);
+      expect(container.querySelector(".twc-dt__empty")).not.toBeNull();
+      expect(bodyIdx(container)).toEqual([2]);
+      expect(rowCount(container)).toBe("2");
+    });
+  }
+
+  it("also when a filter is what emptied it", () => {
+    const { container } = render(
+      <Datatable columns={COLS} rows={ROWS} rowKey={(r) => r.id} quickFilter="no such row" />
+    );
+    expect(container.querySelector(".twc-dt__empty")).not.toBeNull();
+    expect(bodyIdx(container)).toEqual([2]);
+    expect(rowCount(container)).toBe("2");
+  });
+
+  it("and when grouping is active with nothing left to group", () => {
+    const { container } = render(
+      <Datatable columns={COLS} rows={ROWS} rowKey={(r) => r.id} rowGrouping={["name"]} quickFilter="no such row" />
+    );
+    expect(bodyIdx(container)).toEqual([2]);
+    expect(rowCount(container)).toBe("2");
+  });
+});
+
+describe("#621 follow-up: rowCount is coerced before it is added to", () => {
+  // `rowCount` is never coerced on the way in, so a host reading a total out of a JSON header and
+  // passing it through made the `+ 1` for the header row a string concatenation: "40" + 1 = "401".
+  it('rowCount="40" is a total, not a prefix', () => {
+    const { container } = render(
+      <Datatable columns={COLS} rows={mk(1, 10)} rowKey={(r) => r.id} serverMode rowCount={"40"} pageSize={10} />
+    );
+    expect(rowCount(container)).toBe("41");
+  });
+
+  it("a rowCount that is not a number at all does not poison the count", () => {
+    const { container } = render(
+      <Datatable columns={COLS} rows={mk(1, 10)} rowKey={(r) => r.id} serverMode rowCount={"not a number"} pageSize={10} />
+    );
+    // NaN would serialise as "NaN"; the rendered rows still have to bound it.
+    const total = Number(rowCount(container));
+    expect(Number.isNaN(total)).toBe(false);
+    expect(Math.max(...idx(container))).toBeLessThanOrEqual(total);
   });
 });

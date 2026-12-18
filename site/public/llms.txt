@@ -1717,7 +1717,7 @@ Props:
 - `heightMax` — `number | false` · default `-` — Ceiling for a heightResize drag. Defaults to 95% of the window; a number sets one, false removes it.
 - `onHeightResize` — `(height)=>void` · default `-` — Fires once per completed height gesture with the new px, or null when the user double-clicks to reset.
 - `serverMode` — `boolean` · default `false` — Switches to server-side data handling so sorting, filtering, and paging are delegated to your backend; off by default.
-- `rowCount` — `number` · default `-` — Tells the grid the server-side total so pagination renders correctly in serverMode; omit it and the grid reports aria-rowcount="-1" (total unknown).
+- `rowCount` — `number` · default `-` — Tells the grid the server-side total so pagination renders correctly in serverMode; omit it while paginated and it reports aria-rowcount="-1" (total unknown).
 - `onServerChange` — `(state)=>void` · default `-` — Fires (debounced) with the serverMode query — sort, filters, filterLogic ('and'|'or'), page, pageSize (0 = no limit, not LIMIT 0), quickFilter, and visibleColumns/hiddenColumns — so you fetch and project the data.
 - `onColumnVisibilityChange` — `(visible)=>void` · default `-` — Fires with the visible column fields whenever the built-in Columns menu shows or hides a column, so a server can project columns.
 - `showExport` — `boolean` · default `false` — Shows the toolbar Export button (CSV split button with a format menu); hidden by default — enable it to expose exporting.

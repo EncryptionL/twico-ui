@@ -5636,7 +5636,7 @@ export const components = [
         "type": "number",
         "required": false,
         "default": "-",
-        "description": "Tells the grid the server-side total so pagination renders correctly in serverMode; omit it and the grid reports aria-rowcount=\"-1\" (total unknown)."
+        "description": "Tells the grid the server-side total so pagination renders correctly in serverMode; omit it while paginated and it reports aria-rowcount=\"-1\" (total unknown)."
       },
       {
         "prop": "onServerChange",

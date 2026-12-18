@@ -173,7 +173,7 @@ shifted by `page × size`:
 // 40 rows rendered, numbered 76-115, under a correct "40 rows" footer
 ```
 
-Reduced to `paginated ? pageVal * sizeVal : 0` (`Datatable.jsx:5456`), which already covered the
+Reduced to `paginated ? pageVal * sizeVal : 0` (the `twc-dt__rownum` cell, `Datatable.jsx:5500`), which already covered the
 server-**paged** case on its own. This is the shape of regression a correct fix can only create by
 being correct: nothing was wrong with the untouched line until the payload beside it stopped lying.
 
@@ -181,7 +181,7 @@ being correct: nothing was wrong with the untouched line until the payload besid
 **any** page the host passes — or a snapshot restores — looks past the end, and the grid fired an
 unasked-for `onPageChange(0)` on mount, rewriting a URL-persisted page for a grid that has no pages to
 clamp to. This was pre-existing and is precisely what CardGrid grew `paginated &&` for in #613, so the
-two agree again (`Datatable.jsx:2861`). `paginated` is in that effect's deps too, and it is not
+two agree again (the `totalPages` clamp effect, `Datatable.jsx:2874`). `paginated` is in that effect's deps too, and it is not
 decorative: with **fewer rows than one page**, turning pagination on moves `totalPages` 1 → 1, so a
 `[totalPages]`-only dep array never re-runs and a genuinely out-of-range page is never clamped.
 
@@ -1633,6 +1633,15 @@ position from `aria-rowindex`, so the gutter is purely visual". **Until #621 tha
 server mode**, and the gutter is the reason it mattered: the library hid the number that was right and
 announced a wrong one in its place. See *Row position for assistive technology* below.
 
+**Show/hide at runtime.** The `rowNumbers` prop is only the *initial* state: rendering reads a
+`showRowNum` state (seeded from the prop), and when the feature is enabled the **Columns** toolbar
+panel gets a "Row number" entry with a visibility switch (gated by the panel's search via
+`rowNumMatch`). The `#` header also has its own **⋮ menu** with a "Hide column" item; both paths set
+`showRowNum`. Toggling it off just stops rendering the gutter — the leading offsets, `totalCols`, and
+edge-shadow all key off `showRowNum`, so the rest of the grid re-flows with no other change. The
+header menu reuses the shared `colMenu` state with a `"__rownum__"` sentinel field (branched before
+the normal `colByField[...]` lookup, which would otherwise be undefined for the gutter).
+
 ### Row position for assistive technology — `aria-rowindex` / `aria-rowcount` (#621)
 
 `aria-rowcount` has always been **global**: in server mode it reads `rowCount`, the server's total. The
@@ -1648,11 +1657,15 @@ case that was wrong. Measured against `dist/index.mjs`, one column plus `rowNumb
 | `serverMode pageSize={10} page={3}`, **no `rowCount`** | was `11`, now **`-1`** | `32–41` | `31–40` | fixed |
 | client `pageSize={10} page={3}` | `41` | `32–41` | `31–40` | already right |
 | either mode, `pageSize={0}` | `41` | `2–41` | `1–40` | already right |
+| `serverMode pageSize={0}`, **no `rowCount`** | `41` | `2–41` | `1–40` | regressed, then fixed |
+| `serverMode rowCount={45} pageSize={10} page={4}`, 10 **stale** rows | was `46`, now **`51`** | `42–51` | `41–50` | fixed |
+| `rowCount={"40"}` (a numeric string) | was `401`, now **`41`** | `2–11` | `1–10` | fixed |
+| any mode, **no rows** | was `1`, now **`2`** | `2` (the empty-state row) | — | fixed |
 
 A screen reader on page 301 of a 5,000-row grid used to hear *"row 2 of 5,000"* for every first row.
 
-**The index now reads `paginated ? pageVal * sizeVal : 0`** (`Datatable.jsx:5405`; the count is at
-`:5829`, gated by `rowTotalUnknown` at `:2855`), which is the same
+**The index now reads `paginated ? pageVal * sizeVal : 0`** (`Datatable.jsx:5433`; the count is the
+`ariaRowTotal` at `:3023`, gated by `rowTotalUnknown` at `:2862` and emitted at `:5857`), which is the same
 expression the row-number gutter uses since the #620 follow-up — so the two lines agree instead of
 contradicting each other, and `index === gutter + 1` holds in every mode (the header row is
 `aria-rowindex={1}`, and ARIA counts it). There is a test asserting that identity across all seven
@@ -1663,8 +1676,36 @@ contradiction the issue called out as the one thing that blocks a naive fix: in 
 `rowCount`, `serverTotal` falls back to the rows it was handed — the current page — so page 3 would have
 reported indices `32–41` against a count of `11`, and [MDN][mdn-ri] requires the index to be **≤ the
 count**. The grid now emits `aria-rowcount="-1"`, ARIA's own sentinel for an unknown total, when
-`serverMode && rowCount == null`. Note `== null`, not falsy: `rowCount={0}` is a *known* total of zero
-and still reports `1` (the header). Client mode never reports `-1` — it can always count.
+`serverMode && rowCount == null && paginated`. Note `== null`, not falsy: `rowCount={0}` is a *known*
+total of zero. Client mode never reports `-1` — it can always count.
+
+The third term, `paginated`, is **not** belt-and-braces, and the first cut of this fix shipped without
+it. With `pageSize={0}` server mode has asked the host for *every* row (#620's contract), so the rows in
+hand **are** the total and the index offset is `0` — the overflow the sentinel exists to prevent cannot
+arise, and emitting it threw away a total the grid knew: an adversarial review measured `-1` where the
+commit before it had correctly reported `41`. The invariant test that would have caught it
+(`max(index) ≤ count` → `41 ≤ -1`) had no case for it, because every "no pagination" fixture in the
+suite passed a `rowCount`. Three of them now deliberately omit it.
+
+**Two more ways the count could be wrong, from the same review.** `aria-rowcount` has to bound what is
+actually *rendered*, which `totalRows` alone does not:
+
+- **A stale page can outrun the total.** #252 documents the window: in server mode a page change keeps
+  the previous page's rows on screen for a beat while `pageVal` has already jumped, so
+  `rowCount={45} pageSize={10} page={4}` with page 0's ten rows still mounted produced indices `42–51`
+  against a count of `46`. The footer carries a `Math.min(…, totalRows)` clamp for exactly this window,
+  but the index **cannot** take the same clamp — clamping repeats an index and ARIA requires each to be
+  strictly greater than the last — so the count rises to meet the index instead. Outside the transient
+  the term is a no-op (`offset + leafRows.length ≤ totalRows` whenever the rows match the page) and it
+  corrects itself the moment the fetch lands.
+- **An empty grid renders a row and did not count it.** The empty state is modelled as a real
+  `role="row"` with `aria-rowindex={2}`, so a grid with no rows declared `aria-rowcount="1"` — the
+  header alone — beside a row calling itself number 2. Counted now (so an empty grid reports `2`),
+  rather than stripping the index, because the row genuinely is one.
+
+**And `rowCount` is coerced before it is added to.** It is never coerced on the way in, so a host that
+read its total out of a JSON header and passed the string `"40"` made the `+ 1` for the header row a
+*concatenation*: `aria-rowcount="401"`. `Number(totalRows) || 0` now fronts it.
 
 **What was deliberately left alone:**
 
@@ -1680,21 +1721,26 @@ and still reports `1` (the header). Client mode never reports `-1` — it can al
 - **`aria-rowindextext`.** Not set, and not needed: it exists to override a numeric index that would
   read wrongly, and the numeric index is now right.
 
-**Still open, and NOT part of #621:** with `rowPinning`, a pinned row renders at the top while keeping
-its natural index, so `aria-rowindex` is not monotonic in DOM order — which the spec requires. Skeleton
-rows during `loading` carry `role="row"` with no `aria-rowindex` at all. Both predate this work and
-neither is affected by it.
+**Still open, and NOT part of #621** — four things, all pre-existing and none affected by the offset
+change. This list was written with the first two only, and an adversarial review found the other two:
+
+- With `rowPinning`, a pinned row renders at the top while keeping its natural index, so
+  `aria-rowindex` is not monotonic in DOM order — which the spec requires. Measured on eight rows with
+  the 5th pinned: `[6, 2, 3, 4, 5, 7, 8, 9]`.
+- Skeleton rows during `loading` carry `role="row"` with no `aria-rowindex` at all.
+- **Group-header rows** are `role="row"` with no `aria-rowindex`, and `aria-rowcount` does not count
+  them: six rows in three groups measured `aria-rowcount="7"` with
+  `[1, NONE(group), 2, 3, NONE(group), 4, 5, NONE(group), 6, 7]` — the leaves number straight through
+  the group rows as if they were not there.
+- **`renderRowDetail` rows** do the same: three rows with two expanded measured `aria-rowcount="4"` and
+  `[1, 2, NONE, 3, NONE, 4]`.
+
+The last two are a design question rather than a line of code — either structural rows take positions
+(renumbering every leaf in a grouped grid, and putting the gutter and the index back into disagreement
+by the number of group rows above) or they are marked presentational — so they are recorded in
+`docs/qa-notes/Datatable.md` rather than fixed in passing.
 
 [mdn-ri]: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-rowindex
-
-**Show/hide at runtime.** The `rowNumbers` prop is only the *initial* state: rendering reads a
-`showRowNum` state (seeded from the prop), and when the feature is enabled the **Columns** toolbar
-panel gets a "Row number" entry with a visibility switch (gated by the panel's search via
-`rowNumMatch`). The `#` header also has its own **⋮ menu** with a "Hide column" item; both paths set
-`showRowNum`. Toggling it off just stops rendering the gutter — the leading offsets, `totalCols`, and
-edge-shadow all key off `showRowNum`, so the rest of the grid re-flows with no other change. The
-header menu reuses the shared `colMenu` state with a `"__rownum__"` sentinel field (branched before
-the normal `colByField[...]` lookup, which would otherwise be undefined for the gutter).
 
 ### Empty-state vs. collapsed groups (fix)
 
@@ -1702,7 +1748,11 @@ The "No rows match your filters" empty state must distinguish "no data" from "al
 `leafRows` is derived from the **leaf** items of `displayItems`, so collapsing every group leaves it
 empty even though the group-header rows should still render. The empty check therefore keys off the
 *displayed* item count, not `leafRows`: `displayItems ? displayItems.length === 0 : paged.length === 0`
-— grouped mode shows the collapsed headers, flat mode falls back to the current page's row count.
+— grouped mode shows the collapsed headers, flat mode falls back to the current page's row count. Since
+the #621 follow-up that expression is hoisted to `emptyRowShown` and read in two places: here, and by
+`ariaRowTotal`, which has to count the empty-state row it produces (see *Row position for assistive
+technology* above). It is one binding rather than two copies precisely so the count and the render can
+never disagree about whether the grid is empty.
 
 ### Per-clause connective: how a mixed condition became expressible (#593)
 

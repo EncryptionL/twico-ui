@@ -427,9 +427,11 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
    */
   serverMode?: boolean;
   /** Total row count on the server (required for pagination in server mode). Omitting it in
-   *  `serverMode` means the grid genuinely does not know the total, so it reports
+   *  `serverMode` **while paginated** means the grid genuinely does not know the total, so it reports
    *  `aria-rowcount="-1"` — ARIA's sentinel for an unknown total — rather than the current page's
-   *  length, which a global `aria-rowindex` would exceed (#621). `rowCount={0}` is a *known* total. */
+   *  length, which a global `aria-rowindex` would exceed (#621). With `pageSize={0}` the host was asked
+   *  for every row, so the rows in hand are the total and it is reported as such, `rowCount` or not.
+   *  `rowCount={0}` is a *known* total. A numeric string is coerced before use. */
   rowCount?: number;
   /** Server-mode callback fired (debounced) whenever the query changes. The query now
    *  includes `visibleColumns`/`hiddenColumns` so you can project only the shown columns. */
