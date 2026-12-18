@@ -88,14 +88,18 @@ read "Select all" / "All".
 
   **Migration — the one shape that breaks.** A `serverMode` adapter that interpolates the field
   literally (`LIMIT :pageSize`) and was passed `pageSize={0}` used to receive `10` and now receives `0`,
-  which SQL reads as "fetch nothing". Guard it the same way CardGrid's doc already advises:
+  which SQL reads as "fetch nothing". Both components' docs state the semantics — `CardGridQuery.pageSize`
+  as *"0 when pagination is off (`pageSize={0}`) — treat it as \"no limit\", not as \"fetch nothing\""*,
+  `DatatableQuery.pageSize` at more length since #620 — and the Datatable side adds the code form the
+  CardGrid side leaves implicit:
 
   ```js
   const limit = query.pageSize || undefined;   // 0 -> no limit, not LIMIT 0
   ```
 
-  `DatatableQuery.pageSize` is documented as *"0 when pagination is off — treat it as no limit, not as
-  fetch nothing"*, matching `CardGridQuery.pageSize` word for word. This shipped as a `fix:` rather than
+  The two type comments agree on meaning, not on wording: Datatable's is five lines and carries a
+  `LIMIT :pageSize` example plus the pre-#620 history that CardGrid's one-liner has no counterpart for.
+  This shipped as a `fix:` rather than
   a major: the only hosts affected are those pairing `serverMode` with `pageSize={0}`, a combination the
   docs steer away from in the first place (Datatable's own guidance pairs `pageSize={0}` with
   `virtualized`, a client-side pattern — asking a server for every row is the thing `serverMode` exists

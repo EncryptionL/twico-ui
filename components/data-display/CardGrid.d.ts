@@ -14,8 +14,9 @@ export interface CardGridFilter {
 }
 
 /** The query object emitted to `onServerChange` — the same shape as Datatable's server query (minus
- *  columns), with one deliberate difference: at `pageSize={0}` CardGrid emits `pageSize: 0` while
- *  Datatable emits its coerced `10`. See docs/cardgrid-pagination.md. */
+ *  columns), `pageSize` included: at `pageSize={0}` both emit `0`. They briefly disagreed on `dev`
+ *  while #613 was fixed here and #620 was still open on Datatable, but the two land in the same
+ *  release, so no published version shows that gap. See docs/cardgrid-pagination.md. */
 export interface CardGridQuery {
   page: number;
   /** 0 when pagination is off (`pageSize={0}`) — treat it as "no limit", not as "fetch nothing". */

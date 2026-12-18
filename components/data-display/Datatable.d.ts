@@ -121,7 +121,9 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
   rowSelectionDisabledReason?: (row: T, index: number) => React.ReactNode;
   /** Render a leading auto-numbered row column (1, 2, 3…). The number reflects each row's position in
    *  the current sorted/filtered order and continues across pages (page 2 starts where page 1 ended;
-   *  in server mode it uses the current page × pageSize). Sits after the checkbox column, sticky-left.
+   *  in server mode it uses the current page × pageSize). With `pageSize={0}` there are no pages, so
+   *  it numbers the whole set from 1 — in server mode too, where the host has been asked for every row
+   *  (#620). Sits after the checkbox column, sticky-left.
    *  This prop is the initial state — when enabled, users can hide/show the column from the toolbar's
    *  **Columns** panel ("Row number"). @default false */
   rowNumbers?: boolean;
@@ -325,7 +327,10 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
   pageSizeOptions?: number[];
   /** Controlled current page (0-based). When set, the table renders this page and reports changes via `onPageChange` instead of managing its own. */
   page?: number;
-  /** Fires with the next 0-based page on user pagination (and when a page-size/query change resets to page 0). Required to control `page`. */
+  /** Fires with the next 0-based page on user pagination (and when a page-size/query change resets to page 0).
+   *  Required to control `page`. Never fires to clamp a page while `pageSize={0}` — with pagination off
+   *  there is one page and nothing to clamp to, so a host passing `page={3}` alongside it keeps the value
+   *  it passed instead of having a URL-persisted page rewritten on mount (#620; CardGrid's #613 guard). */
   onPageChange?: (page: number) => void;
   /** Fires with the next rows-per-page when the user picks one; supplying it makes `pageSize` controlled. */
   onPageSizeChange?: (pageSize: number) => void;

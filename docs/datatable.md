@@ -149,9 +149,41 @@ the grid the prop asked for.
 controlled branch coerces the 0 straight back — so `sizeVal` never changes and, without the extra dep,
 neither effect re-runs: the server would go on being asked for ten rows after pagination was switched
 off. Adding the dep is what made `paginated` move from where `totalPages` is computed up beside
-`sizeVal`; a dep array is evaluated **during render**, so naming it from an effect 800 lines above its
-old declaration threw `Cannot access 'paginated' before initialization`. It derives from the `pageSize`
-prop alone, so there was never anything for it to wait on.
+`sizeVal`; a dep array is evaluated **during render**, so naming it from an effect **above** its old
+declaration threw `Cannot access 'paginated' before initialization`. Only one of the two effects was
+above it — measured in `bfb4844`, the persist effect's dep array sat at line 2466 and the declaration at
+2843, 377 lines below it, while the server-query effect's dep array was at 3557 and never had a problem.
+(The ~800 figure in the source comment at `Datatable.jsx:2045` is a different measurement: the distance
+the declaration MOVED, 2843 → 2049.) It derives from the `pageSize` prop alone, so there was never
+anything for it to wait on.
+
+**Two things the fix broke, caught by an adversarial review and fixed with it.**
+
+*The row-number gutter numbered an unsliced set.* Its offset read
+`paginated || serverMode ? pageVal * sizeVal : 0`. That extra leg differs from `paginated` in exactly
+one state — server mode with pagination **off** — and there it was *compensation for this very bug*:
+the old query carried `pageSize: sizeVal`, so a server honouring `{page: 3, pageSize: 10}` returned
+dataset rows 31–40 and the labels 31–40 matched. Once the query carries `pageSize: 0`, the host (the
+library's own `runDatatableQuery` included) returns every row from offset 0 while the labels were still
+shifted by `page × size`:
+
+```jsx
+// a grid restored from a snapshot holding { page: 3, pageSize: 25 }
+<Datatable serverMode rowNumbers pageSize={0} stateKey="grid" rowCount={40} … />
+// 40 rows rendered, numbered 76-115, under a correct "40 rows" footer
+```
+
+Reduced to `paginated ? pageVal * sizeVal : 0` (`Datatable.jsx:5456`), which already covered the
+server-**paged** case on its own. This is the shape of regression a correct fix can only create by
+being correct: nothing was wrong with the untouched line until the payload beside it stopped lying.
+
+*The page clamp had no `paginated` guard.* With pagination off `totalPages` is the constant `1`, so
+**any** page the host passes — or a snapshot restores — looks past the end, and the grid fired an
+unasked-for `onPageChange(0)` on mount, rewriting a URL-persisted page for a grid that has no pages to
+clamp to. This was pre-existing and is precisely what CardGrid grew `paginated &&` for in #613, so the
+two agree again (`Datatable.jsx:2861`). `paginated` is in that effect's deps too, and it is not
+decorative: with **fewer rows than one page**, turning pagination on moves `totalPages` 1 → 1, so a
+`[totalPages]`-only dep array never re-runs and a genuinely out-of-range page is never clamped.
 
 **Migration — the one shape that breaks.** An adapter that interpolates the field literally:
 

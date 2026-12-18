@@ -2854,7 +2854,11 @@ export function Datatable(twcProps) {
     () => (!paginated || serverMode ? processed : processed.slice(pageVal * sizeVal, pageVal * sizeVal + sizeVal)),
     [processed, paginated, serverMode, pageVal, sizeVal]
   );
-  React.useEffect(() => { if (pageVal > totalPages - 1) commitPage(0); }, [totalPages]);
+  // #620 follow-up: `paginated &&`, mirroring the guard CardGrid grew in #613. With pagination off
+  // `totalPages` is the constant 1, so ANY page the host passes (or a snapshot restores) is "past the
+  // end" and this fired an unasked-for `onPageChange(0)` on mount - rewriting a URL-persisted page for
+  // a grid that has no pages to clamp to. There is nothing to clamp when every row is on the one page.
+  React.useEffect(() => { if (paginated && pageVal > totalPages - 1) commitPage(0); }, [totalPages, paginated]);
 
   // #359: client-mode lazy row-tree — when `getSubRows` is provided (and not serverMode), flatten each
   // expanded parent's children in AFTER it as first-class rows (same columns). Runs after pagination so
@@ -3563,11 +3567,13 @@ export function Datatable(twcProps) {
     // grid kept asking the server to apply a clause the Filters panel had already dropped, which is the
     // very thing #523 set out to prevent. A joined string rather than `cols`/`colByField`, whose
     // identity churns every render and would re-notify the server constantly.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     // #620: `paginated` as well as `sizeVal`, because the two can move independently. Flipping the
     // prop 10 -> 0 leaves the coerced `sizeVal` at 10 (`internalRpp` keeps its value; the controlled
     // branch coerces 0 back to 10), so without this dep the effect would not re-run and the server
     // would keep being asked for ten rows after pagination was switched off.
+    // NOTE: this directive covers the NEXT line only, so nothing may be inserted between it and the
+    // dep array - a comment slipped in here once and silently disabled the suppression (#620 review).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serverMode, pageVal, sizeVal, paginated, sort, filters, filterLogic, quick, visibleColumns, hiddenColumns, treeExpandedKey, filterableSig]);
 
   // #191: report column show/hide toggles from the built-in Columns menu so a consumer can
@@ -5440,7 +5446,14 @@ export function Datatable(twcProps) {
         ) : null}
         {showRowNum ? (
           <td className="twc-dt__td twc-dt__rownum" role="gridcell" aria-hidden="true" data-pin="left" data-pin-edge={visLeft.length ? undefined : "left"} style={{ insetInlineStart: numLeft, width: NUM_W }}>
-            {treeSeqByKey ? (treeSeqByKey.get(k) + 1) : (typeof ri === "number" ? ((paginated || serverMode ? pageVal * sizeVal : 0) + ri + 1) : "")}
+            {/* #620 follow-up: `paginated`, not `paginated || serverMode`. The extra leg differed from
+                `paginated` in exactly one state - serverMode with pagination OFF - and there it was
+                compensation for the bug this issue fixed: the query used to carry `pageSize: sizeVal`,
+                so a server honouring `{page: 3, pageSize: 10}` returned dataset rows 31-40 and the
+                labels 31-40 matched. Now the query carries `pageSize: 0` (no limit) and the host - the
+                library's own `runDatatableQuery` included - returns every row from offset 0, so the
+                page offset numbered an unsliced set. `paginated` already covers the server-PAGED case. */}
+            {treeSeqByKey ? (treeSeqByKey.get(k) + 1) : (typeof ri === "number" ? ((paginated ? pageVal * sizeVal : 0) + ri + 1) : "")}
           </td>
         ) : null}
         {ordered.map((c, ci) => {
