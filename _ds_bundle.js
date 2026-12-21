@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":3,"namespace":"TwicoUiDesignSystem_f2f16a","components":[{"name":"Breadcrumb","sourcePath":"components/navigation/Breadcrumb.jsx"},{"name":"Button","sourcePath":"components/buttons/Button.jsx"},{"name":"IconButton","sourcePath":"components/buttons/IconButton.jsx"},{"name":"Carousel","sourcePath":"components/data-display/Carousel.jsx"},{"name":"Chart","sourcePath":"components/data-display/Chart.jsx"},{"name":"ColorPicker","sourcePath":"components/inputs/ColorPicker.jsx"},{"name":"CommandPalette","sourcePath":"components/overlay/CommandPalette.jsx"},{"name":"Avatar","sourcePath":"components/data-display/Avatar.jsx"},{"name":"AvatarMenu","sourcePath":"components/data-display/AvatarMenu.jsx"},{"name":"Badge","sourcePath":"components/data-display/Badge.jsx"},{"name":"Card","sourcePath":"components/data-display/Card.jsx"},{"name":"Tag","sourcePath":"components/data-display/Tag.jsx"},{"name":"Datatable","sourcePath":"components/data-display/Datatable.jsx"},{"name":"DateRangePicker","sourcePath":"components/inputs/DateRangePicker.jsx"},{"name":"DatePicker","sourcePath":"components/inputs/DatePicker.jsx"},{"name":"Divider","sourcePath":"components/layout/Divider.jsx"},{"name":"Drawer","sourcePath":"components/overlay/Drawer.jsx"},{"name":"EmptyState","sourcePath":"components/feedback/EmptyState.jsx"},{"name":"Alert","sourcePath":"components/feedback/Alert.jsx"},{"name":"Progress","sourcePath":"components/feedback/Progress.jsx"},{"name":"Skeleton","sourcePath":"components/feedback/Skeleton.jsx"},{"name":"Spinner","sourcePath":"components/feedback/Spinner.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"ToastViewport","sourcePath":"components/feedback/Toast.jsx"},{"name":"FileUpload","sourcePath":"components/inputs/FileUpload.jsx"},{"name":"CURRENCIES","sourcePath":"components/inputs/Currency.jsx"},{"name":"CURRENCY_OPTIONS","sourcePath":"components/inputs/Currency.jsx"},{"name":"Currency","sourcePath":"components/inputs/Currency.jsx"},{"name":"CurrencyField","sourcePath":"components/inputs/CurrencyField.jsx"},{"name":"Input","sourcePath":"components/inputs/Input.jsx"},{"name":"Textarea","sourcePath":"components/inputs/Textarea.jsx"},{"name":"Kanban","sourcePath":"components/data-display/Kanban.jsx"},{"name":"List","sourcePath":"components/data-display/List.jsx"},{"name":"Navbar","sourcePath":"components/navigation/Navbar.jsx"},{"name":"Accordion","sourcePath":"components/navigation/Accordion.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Dialog","sourcePath":"components/overlay/Dialog.jsx"},{"name":"Menu","sourcePath":"components/overlay/Menu.jsx"},{"name":"Tooltip","sourcePath":"components/overlay/Tooltip.jsx"},{"name":"Popover","sourcePath":"components/overlay/Popover.jsx"},{"name":"Rating","sourcePath":"components/inputs/Rating.jsx"},{"name":"Combobox","sourcePath":"components/inputs/Combobox.jsx"},{"name":"MultiSelect","sourcePath":"components/inputs/MultiSelect.jsx"},{"name":"Select","sourcePath":"components/inputs/Select.jsx"},{"name":"Sidebar","sourcePath":"components/navigation/Sidebar.jsx"},{"name":"Slider","sourcePath":"components/inputs/Slider.jsx"},{"name":"Stat","sourcePath":"components/data-display/Stat.jsx"},{"name":"Stepper","sourcePath":"components/navigation/Stepper.jsx"},{"name":"Pagination","sourcePath":"components/data-display/Pagination.jsx"},{"name":"Table","sourcePath":"components/data-display/Table.jsx"},{"name":"Timeline","sourcePath":"components/data-display/Timeline.jsx"},{"name":"Checkbox","sourcePath":"components/inputs/Checkbox.jsx"},{"name":"Radio","sourcePath":"components/inputs/Radio.jsx"},{"name":"Switch","sourcePath":"components/inputs/Switch.jsx"},{"name":"TreeView","sourcePath":"components/navigation/TreeView.jsx"}],"sourceHashes":{"components/TwicoProvider.jsx":"62b3dee5a483","components/buttons/Button.jsx":"cba4ca6bac13","components/buttons/IconButton.jsx":"9625cb6f6231","components/buttons/ToggleGroup.jsx":"dfd6ec02e607","components/data-display/Avatar.jsx":"19fb80348fc4","components/data-display/AvatarMenu.jsx":"88d8f92a0e72","components/data-display/Badge.jsx":"ed2b004fe902","components/data-display/Boxplot.jsx":"2238629e229e","components/data-display/BubbleChart.jsx":"7e5e9c5f55a8","components/data-display/Candlestick.jsx":"aeb17bb3a03c","components/data-display/Card.jsx":"499b67e4a7cb","components/data-display/CardGrid.jsx":"63aa933c10f0","components/data-display/Carousel.jsx":"663301f5f002","components/data-display/Chart.jsx":"ed918e115072","components/data-display/Datatable.jsx":"f7ceed1134e7","components/data-display/DiffTable.jsx":"556beb2d7089","components/data-display/DonutChart.jsx":"2acda70aae2b","components/data-display/FunnelChart.jsx":"3794f273e39b","components/data-display/Gauge.jsx":"9cf38a78f6c3","components/data-display/Heatmap.jsx":"674d25706b6b","components/data-display/Image.jsx":"79c72470804e","components/data-display/ImageViewer.jsx":"c0e5bd3a59ef","components/data-display/Kanban.jsx":"c1c54a97fa4b","components/data-display/List.jsx":"4b911e7e6211","components/data-display/Pagination.jsx":"d416e6d6435b","components/data-display/PieChart.jsx":"0ba2bb0aceef","components/data-display/PolarAreaChart.jsx":"62e59743dd72","components/data-display/RadarChart.jsx":"47e2064bebc3","components/data-display/RangeChart.jsx":"036f8a9b1ce1","components/data-display/ScatterChart.jsx":"d24f08403615","components/data-display/Sparkline.jsx":"12e9c8142f7d","components/data-display/Stat.jsx":"2fa0e2d767f0","components/data-display/Table.jsx":"a48fdd9c7419","components/data-display/Tag.jsx":"74b31562c55f","components/data-display/Timeline.jsx":"8d43346e2b60","components/data-display/Treemap.jsx":"669553f2c7d3","components/feedback/Alert.jsx":"bfeea0edbf52","components/feedback/EmptyState.jsx":"1e1093812348","components/feedback/Progress.jsx":"24b5c2cca6b0","components/feedback/Skeleton.jsx":"1e6493f826fd","components/feedback/Spinner.jsx":"ac147d577015","components/feedback/Toast.jsx":"09486e872aa9","components/feedback/ToastProvider.jsx":"60da6c16b038","components/inputs/Checkbox.jsx":"fd991f217462","components/inputs/ColorPicker.jsx":"deae0cb20d21","components/inputs/Combobox.jsx":"4ec84e34e009","components/inputs/Currency.jsx":"186e8743dfc7","components/inputs/CurrencyField.jsx":"6117a20400b6","components/inputs/DatePicker.jsx":"e4efd6090473","components/inputs/DateRangePicker.jsx":"d9d283b9e420","components/inputs/DateTimePicker.jsx":"10eb35093dbd","components/inputs/Field.jsx":"ba5ab4960818","components/inputs/FieldRow.jsx":"a44ad0193fe9","components/inputs/FileUpload.jsx":"6aee4f146c5c","components/inputs/FilterBar.jsx":"df6872b9005d","components/inputs/Form.jsx":"36b87e621b74","components/inputs/Input.jsx":"519e936f4099","components/inputs/Label.jsx":"dfdad32670fd","components/inputs/MultiSelect.jsx":"31cdca643bc7","components/inputs/Radio.jsx":"d499663673fb","components/inputs/RadioGroup.jsx":"40bb7800dc90","components/inputs/Rating.jsx":"eb841fc84469","components/inputs/Select.jsx":"96761dc606e6","components/inputs/Slider.jsx":"a6937b91154b","components/inputs/Switch.jsx":"0db034bc6737","components/inputs/Textarea.jsx":"6b6f8f5d2642","components/inputs/TimePicker.jsx":"f3c3ee758f8f","components/layout/AppShell.jsx":"6d922b91f5ba","components/layout/Box.jsx":"724003a42299","components/layout/ColorSchemeScript.jsx":"d26533a93034","components/layout/Container.jsx":"baa21c063fe4","components/layout/Divider.jsx":"eb122a52126f","components/layout/Grid.jsx":"cac42c569080","components/layout/Portal.jsx":"4760a37d634a","components/layout/Stack.jsx":"b0045c78a736","components/layout/ThemeProvider.jsx":"5939adede045","components/layout/VisuallyHidden.jsx":"57ea77870c8d","components/navigation/Accordion.jsx":"5dd0e3ec3a3a","components/navigation/Anchor.jsx":"e5c9a898a0d7","components/navigation/Breadcrumb.jsx":"81da7c00cd34","components/navigation/Navbar.jsx":"8102bd5a45d7","components/navigation/Sidebar.jsx":"381c26969813","components/navigation/Stepper.jsx":"60ba7ccbd1c8","components/navigation/Tabs.jsx":"c8931a9dc92f","components/navigation/TreeView.jsx":"ea74f166fbe5","components/overlay/CommandPalette.jsx":"9d90aa90091d","components/overlay/Dialog.jsx":"87c40d5fc8ed","components/overlay/Drawer.jsx":"9ee607766262","components/overlay/Menu.jsx":"2c9ec395a8e0","components/overlay/Popover.jsx":"fa5d8e2b7023","components/overlay/Tooltip.jsx":"0c81df406763","components/typography/Code.jsx":"a6a74f93cb2b","components/typography/Heading.jsx":"851279ac7563","components/typography/Kbd.jsx":"ff96e9dbdbe0","components/typography/Pre.jsx":"97379158f0ce","components/typography/Text.jsx":"0c8ada482c42","src/index.ts":"4e1ce43b627d"},"inlinedExternals":[],"builtBy":"scripts/gen-ds-bundle.mjs"} */
+/* @ds-bundle: {"format":3,"namespace":"TwicoUiDesignSystem_f2f16a","components":[{"name":"Breadcrumb","sourcePath":"components/navigation/Breadcrumb.jsx"},{"name":"Button","sourcePath":"components/buttons/Button.jsx"},{"name":"IconButton","sourcePath":"components/buttons/IconButton.jsx"},{"name":"Carousel","sourcePath":"components/data-display/Carousel.jsx"},{"name":"Chart","sourcePath":"components/data-display/Chart.jsx"},{"name":"ColorPicker","sourcePath":"components/inputs/ColorPicker.jsx"},{"name":"CommandPalette","sourcePath":"components/overlay/CommandPalette.jsx"},{"name":"Avatar","sourcePath":"components/data-display/Avatar.jsx"},{"name":"AvatarMenu","sourcePath":"components/data-display/AvatarMenu.jsx"},{"name":"Badge","sourcePath":"components/data-display/Badge.jsx"},{"name":"Card","sourcePath":"components/data-display/Card.jsx"},{"name":"Tag","sourcePath":"components/data-display/Tag.jsx"},{"name":"Datatable","sourcePath":"components/data-display/Datatable.jsx"},{"name":"DateRangePicker","sourcePath":"components/inputs/DateRangePicker.jsx"},{"name":"DatePicker","sourcePath":"components/inputs/DatePicker.jsx"},{"name":"Divider","sourcePath":"components/layout/Divider.jsx"},{"name":"Drawer","sourcePath":"components/overlay/Drawer.jsx"},{"name":"EmptyState","sourcePath":"components/feedback/EmptyState.jsx"},{"name":"Alert","sourcePath":"components/feedback/Alert.jsx"},{"name":"Progress","sourcePath":"components/feedback/Progress.jsx"},{"name":"Skeleton","sourcePath":"components/feedback/Skeleton.jsx"},{"name":"Spinner","sourcePath":"components/feedback/Spinner.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"ToastViewport","sourcePath":"components/feedback/Toast.jsx"},{"name":"FileUpload","sourcePath":"components/inputs/FileUpload.jsx"},{"name":"CURRENCIES","sourcePath":"components/inputs/Currency.jsx"},{"name":"CURRENCY_OPTIONS","sourcePath":"components/inputs/Currency.jsx"},{"name":"Currency","sourcePath":"components/inputs/Currency.jsx"},{"name":"CurrencyField","sourcePath":"components/inputs/CurrencyField.jsx"},{"name":"Input","sourcePath":"components/inputs/Input.jsx"},{"name":"Textarea","sourcePath":"components/inputs/Textarea.jsx"},{"name":"Kanban","sourcePath":"components/data-display/Kanban.jsx"},{"name":"List","sourcePath":"components/data-display/List.jsx"},{"name":"Navbar","sourcePath":"components/navigation/Navbar.jsx"},{"name":"Accordion","sourcePath":"components/navigation/Accordion.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Dialog","sourcePath":"components/overlay/Dialog.jsx"},{"name":"Menu","sourcePath":"components/overlay/Menu.jsx"},{"name":"Tooltip","sourcePath":"components/overlay/Tooltip.jsx"},{"name":"Popover","sourcePath":"components/overlay/Popover.jsx"},{"name":"Rating","sourcePath":"components/inputs/Rating.jsx"},{"name":"Combobox","sourcePath":"components/inputs/Combobox.jsx"},{"name":"MultiSelect","sourcePath":"components/inputs/MultiSelect.jsx"},{"name":"Select","sourcePath":"components/inputs/Select.jsx"},{"name":"Sidebar","sourcePath":"components/navigation/Sidebar.jsx"},{"name":"Slider","sourcePath":"components/inputs/Slider.jsx"},{"name":"Stat","sourcePath":"components/data-display/Stat.jsx"},{"name":"Stepper","sourcePath":"components/navigation/Stepper.jsx"},{"name":"Pagination","sourcePath":"components/data-display/Pagination.jsx"},{"name":"Table","sourcePath":"components/data-display/Table.jsx"},{"name":"Timeline","sourcePath":"components/data-display/Timeline.jsx"},{"name":"Checkbox","sourcePath":"components/inputs/Checkbox.jsx"},{"name":"Radio","sourcePath":"components/inputs/Radio.jsx"},{"name":"Switch","sourcePath":"components/inputs/Switch.jsx"},{"name":"TreeView","sourcePath":"components/navigation/TreeView.jsx"}],"sourceHashes":{"components/TwicoProvider.jsx":"62b3dee5a483","components/buttons/Button.jsx":"cba4ca6bac13","components/buttons/IconButton.jsx":"9625cb6f6231","components/buttons/ToggleGroup.jsx":"dfd6ec02e607","components/data-display/Avatar.jsx":"19fb80348fc4","components/data-display/AvatarMenu.jsx":"88d8f92a0e72","components/data-display/Badge.jsx":"ed2b004fe902","components/data-display/Boxplot.jsx":"2238629e229e","components/data-display/BubbleChart.jsx":"7e5e9c5f55a8","components/data-display/Candlestick.jsx":"aeb17bb3a03c","components/data-display/Card.jsx":"499b67e4a7cb","components/data-display/CardGrid.jsx":"63aa933c10f0","components/data-display/Carousel.jsx":"663301f5f002","components/data-display/Chart.jsx":"ed918e115072","components/data-display/Datatable.jsx":"ea8187dc3286","components/data-display/DiffTable.jsx":"556beb2d7089","components/data-display/DonutChart.jsx":"2acda70aae2b","components/data-display/FunnelChart.jsx":"3794f273e39b","components/data-display/Gauge.jsx":"9cf38a78f6c3","components/data-display/Heatmap.jsx":"674d25706b6b","components/data-display/Image.jsx":"79c72470804e","components/data-display/ImageViewer.jsx":"c0e5bd3a59ef","components/data-display/Kanban.jsx":"c1c54a97fa4b","components/data-display/List.jsx":"4b911e7e6211","components/data-display/Pagination.jsx":"d416e6d6435b","components/data-display/PieChart.jsx":"0ba2bb0aceef","components/data-display/PolarAreaChart.jsx":"62e59743dd72","components/data-display/RadarChart.jsx":"47e2064bebc3","components/data-display/RangeChart.jsx":"036f8a9b1ce1","components/data-display/ScatterChart.jsx":"d24f08403615","components/data-display/Sparkline.jsx":"12e9c8142f7d","components/data-display/Stat.jsx":"2fa0e2d767f0","components/data-display/Table.jsx":"a48fdd9c7419","components/data-display/Tag.jsx":"74b31562c55f","components/data-display/Timeline.jsx":"8d43346e2b60","components/data-display/Treemap.jsx":"669553f2c7d3","components/feedback/Alert.jsx":"bfeea0edbf52","components/feedback/EmptyState.jsx":"1e1093812348","components/feedback/Progress.jsx":"24b5c2cca6b0","components/feedback/Skeleton.jsx":"1e6493f826fd","components/feedback/Spinner.jsx":"ac147d577015","components/feedback/Toast.jsx":"09486e872aa9","components/feedback/ToastProvider.jsx":"60da6c16b038","components/inputs/Checkbox.jsx":"fd991f217462","components/inputs/ColorPicker.jsx":"deae0cb20d21","components/inputs/Combobox.jsx":"4ec84e34e009","components/inputs/Currency.jsx":"186e8743dfc7","components/inputs/CurrencyField.jsx":"6117a20400b6","components/inputs/DatePicker.jsx":"e4efd6090473","components/inputs/DateRangePicker.jsx":"d9d283b9e420","components/inputs/DateTimePicker.jsx":"10eb35093dbd","components/inputs/Field.jsx":"ba5ab4960818","components/inputs/FieldRow.jsx":"a44ad0193fe9","components/inputs/FileUpload.jsx":"6aee4f146c5c","components/inputs/FilterBar.jsx":"df6872b9005d","components/inputs/Form.jsx":"36b87e621b74","components/inputs/Input.jsx":"519e936f4099","components/inputs/Label.jsx":"dfdad32670fd","components/inputs/MultiSelect.jsx":"31cdca643bc7","components/inputs/Radio.jsx":"d499663673fb","components/inputs/RadioGroup.jsx":"40bb7800dc90","components/inputs/Rating.jsx":"eb841fc84469","components/inputs/Select.jsx":"96761dc606e6","components/inputs/Slider.jsx":"a6937b91154b","components/inputs/Switch.jsx":"0db034bc6737","components/inputs/Textarea.jsx":"6b6f8f5d2642","components/inputs/TimePicker.jsx":"f3c3ee758f8f","components/layout/AppShell.jsx":"6d922b91f5ba","components/layout/Box.jsx":"724003a42299","components/layout/ColorSchemeScript.jsx":"d26533a93034","components/layout/Container.jsx":"baa21c063fe4","components/layout/Divider.jsx":"eb122a52126f","components/layout/Grid.jsx":"cac42c569080","components/layout/Portal.jsx":"4760a37d634a","components/layout/Stack.jsx":"b0045c78a736","components/layout/ThemeProvider.jsx":"5939adede045","components/layout/VisuallyHidden.jsx":"57ea77870c8d","components/navigation/Accordion.jsx":"5dd0e3ec3a3a","components/navigation/Anchor.jsx":"e5c9a898a0d7","components/navigation/Breadcrumb.jsx":"81da7c00cd34","components/navigation/Navbar.jsx":"8102bd5a45d7","components/navigation/Sidebar.jsx":"381c26969813","components/navigation/Stepper.jsx":"60ba7ccbd1c8","components/navigation/Tabs.jsx":"c8931a9dc92f","components/navigation/TreeView.jsx":"ea74f166fbe5","components/overlay/CommandPalette.jsx":"9d90aa90091d","components/overlay/Dialog.jsx":"87c40d5fc8ed","components/overlay/Drawer.jsx":"9ee607766262","components/overlay/Menu.jsx":"2c9ec395a8e0","components/overlay/Popover.jsx":"fa5d8e2b7023","components/overlay/Tooltip.jsx":"0c81df406763","components/typography/Code.jsx":"a6a74f93cb2b","components/typography/Heading.jsx":"851279ac7563","components/typography/Kbd.jsx":"ff96e9dbdbe0","components/typography/Pre.jsx":"97379158f0ce","components/typography/Text.jsx":"0c8ada482c42","src/index.ts":"4e1ce43b627d"},"inlinedExternals":[],"builtBy":"scripts/gen-ds-bundle.mjs"} */
 "use strict";
 "use client";
 var TwicoUiDesignSystem_f2f16a = (() => {
@@ -11368,19 +11368,40 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
     }, [columns, rowPinning, userCombine, defaultColumn]);
     const _autoKey = import_react.default.useRef();
     if (!_autoKey.current) _autoKey.current = { map: /* @__PURE__ */ new WeakMap(), n: 0 };
-    const keyOf = import_react.default.useCallback(rowKey || ((r2, i) => {
-      if (r2 != null && r2.id != null) return r2.id;
-      if (r2 != null && typeof r2 === "object") {
-        const m = _autoKey.current.map;
-        let k = m.get(r2);
-        if (k === void 0) {
-          k = "\xB7r" + _autoKey.current.n++;
-          m.set(r2, k);
+    const rowPos = import_react.default.useMemo(() => {
+      if (typeof rowKey !== "function" || rowKey.length < 2) return null;
+      const m = /* @__PURE__ */ new Map();
+      const seen2 = /* @__PURE__ */ new Set();
+      let n = 0;
+      const visit = (r2) => {
+        if (r2 == null) return;
+        if (typeof r2 === "object") {
+          if (seen2.has(r2)) return;
+          seen2.add(r2);
         }
-        return k;
-      }
-      return i;
-    }), [rowKey]);
+        if (!m.has(r2)) m.set(r2, n);
+        n++;
+        if (typeof getSubRows === "function") for (const c of getSubRows(r2) || []) visit(c);
+      };
+      for (const r2 of rows) visit(r2);
+      return m;
+    }, [rowKey, rows, getSubRows]);
+    const keyOf = import_react.default.useCallback(
+      (rowPos ? (r2) => rowKey(r2, rowPos.get(r2) ?? -1) : rowKey) || ((r2, i) => {
+        if (r2 != null && r2.id != null) return r2.id;
+        if (r2 != null && typeof r2 === "object") {
+          const m = _autoKey.current.map;
+          let k = m.get(r2);
+          if (k === void 0) {
+            k = "\xB7r" + _autoKey.current.n++;
+            m.set(r2, k);
+          }
+          return k;
+        }
+        return i;
+      }),
+      [rowKey, rowPos]
+    );
     const [sort, setSort] = import_react.default.useState(null);
     const [filters, setFilters] = import_react.default.useState([]);
     const [fDrag, setFDrag] = import_react.default.useState(null);
@@ -14440,7 +14461,11 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
     const manageableCols = cols.filter((c) => c.field !== "__pinactions__");
     const visibleColCount = manageableCols.filter((c) => !effectiveHidden.has(c.field)).length;
     const rppOptions = Array.from(new Set([...pageSizeOptions || [], pageSize].filter((n) => n > 0))).sort((a, b) => a - b).map((n) => ({ value: String(n), label: String(n) }));
-    const totalCols = ordered.length + (checkboxSelection ? 1 : 0) + (showRowNum ? 1 : 0) + (hasExpandCol ? 1 : 0);
+    const colExp = hasExpandCol ? 1 : 0;
+    const colChk = checkboxSelection ? 1 : 0;
+    const colNum = showRowNum ? 1 : 0;
+    const leadCols = colExp + colChk + colNum;
+    const totalCols = ordered.length + leadCols;
     function renderGroupRow(item) {
       const subs = aggOn ? subtotalText(item.rows) : [];
       const custom = renderGroupLabel ? renderGroupLabel({ field: item.field, value: item.value, count: item.count, rows: item.rows, collapsed: item.collapsed, toggle: () => toggleGroup(item.key) }) : null;
@@ -14636,11 +14661,11 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
             onDragEnd: reorderable ? () => setRowDrag({ from: null, over: null, after: false, into: false }) : void 0,
             onClick: (e) => handleRowClick(e, k, row),
             children: [
-              hasExpandCol ? /* @__PURE__ */ jsx("td", { className: "twc-dt__td twc-dt__expand-cell", role: "gridcell", "data-pin": "left", "data-pin-edge": checkboxSelection || showRowNum || visLeft.length ? void 0 : "left", style: { insetInlineStart: 0, width: EXP_W }, children: expandable ? /* @__PURE__ */ jsx("button", { type: "button", className: "twc-dt__expand-btn", "aria-expanded": open, "aria-controls": open && detail != null ? `${gridId}-detail-${ri}` : void 0, "aria-label": open ? "Collapse row" : "Expand row", onClick: (e) => {
+              hasExpandCol ? /* @__PURE__ */ jsx("td", { className: "twc-dt__td twc-dt__expand-cell", role: "gridcell", "aria-colindex": 1, "data-pin": "left", "data-pin-edge": checkboxSelection || showRowNum || visLeft.length ? void 0 : "left", style: { insetInlineStart: 0, width: EXP_W }, children: expandable ? /* @__PURE__ */ jsx("button", { type: "button", className: "twc-dt__expand-btn", "aria-expanded": open, "aria-controls": open && detail != null ? `${gridId}-detail-${ri}` : void 0, "aria-label": open ? "Collapse row" : "Expand row", onClick: (e) => {
                 e.stopPropagation();
                 toggleRowDetail(k);
               }, children: /* @__PURE__ */ jsx("span", { className: "twc-dt__expand-chev", "data-open": open || void 0, children: /* @__PURE__ */ jsx(Svg, { d: I.chevDown }) }) }) : null }) : null,
-              checkboxSelection ? /* @__PURE__ */ jsxs("td", { className: "twc-dt__td", role: "gridcell", "data-pin": "left", "data-pin-edge": visLeft.length || showRowNum ? void 0 : "left", style: { insetInlineStart: EXP_W, width: CHK_W }, children: [
+              checkboxSelection ? /* @__PURE__ */ jsxs("td", { className: "twc-dt__td", role: "gridcell", "aria-colindex": 1 + colExp, "data-pin": "left", "data-pin-edge": visLeft.length || showRowNum ? void 0 : "left", style: { insetInlineStart: EXP_W, width: CHK_W }, children: [
                 /* @__PURE__ */ jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 4 }, children: [
                   reorderable ? rowHandle(k, midIdx, row) : null,
                   rowCheckbox(k, sel, row, ri)
@@ -14670,7 +14695,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
                     role: "gridcell",
                     "data-r": ri,
                     "data-c": ci,
-                    "aria-colindex": ci + 1 + (checkboxSelection ? 1 : 0) + (hasExpandCol ? 1 : 0),
+                    "aria-colindex": ci + 1 + leadCols,
                     tabIndex: cellNavigation === "widget" ? -1 : focus.r === ri && focus.c === ci ? 0 : -1,
                     "aria-selected": cellSelected || void 0,
                     "data-num": c.type === "number" || void 0,
@@ -15109,7 +15134,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
               role: "grid",
               "aria-label": ariaLabelAttr || ariaLabel,
               "aria-rowcount": rowTotalUnknown ? -1 : ariaBodyTotal + 1 + (footerRowShown ? 1 : 0),
-              "aria-colcount": ordered.length + (checkboxSelection ? 1 : 0) + (hasExpandCol ? 1 : 0),
+              "aria-colcount": Math.max(totalCols, emptyRowShown ? 1 : 0),
               "aria-multiselectable": selectionMode === "cell" || void 0,
               "aria-activedescendant": activeCellId,
               "aria-busy": loading || void 0,
@@ -15119,8 +15144,8 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
               onBlur: cellNavigation === "widget" ? onGridBlur : void 0,
               children: [
                 /* @__PURE__ */ jsx("thead", { ref: theadRef, children: /* @__PURE__ */ jsxs("tr", { role: "row", "aria-rowindex": 1, children: [
-                  hasExpandCol ? /* @__PURE__ */ jsx("th", { className: "twc-dt__th twc-dt__expand-cell", role: "columnheader", "data-pin": "left", "data-pin-edge": checkboxSelection || showRowNum || visLeft.length ? void 0 : "left", style: { insetInlineStart: 0, width: EXP_W, minWidth: EXP_W }, children: /* @__PURE__ */ jsx("span", { className: "twc-dt__sr", children: "Expand" }) }) : null,
-                  checkboxSelection ? /* @__PURE__ */ jsx("th", { className: "twc-dt__th", role: "columnheader", "aria-label": "Select", "data-pin": "left", "data-pin-edge": visLeft.length || showRowNum ? void 0 : "left", style: { insetInlineStart: EXP_W, width: CHK_W, minWidth: CHK_W }, children: /* @__PURE__ */ jsx("div", { className: "twc-dt__th-inner", style: { justifyContent: "center", padding: 0 }, children: /* @__PURE__ */ jsx(
+                  hasExpandCol ? /* @__PURE__ */ jsx("th", { className: "twc-dt__th twc-dt__expand-cell", role: "columnheader", "aria-colindex": 1, "data-pin": "left", "data-pin-edge": checkboxSelection || showRowNum || visLeft.length ? void 0 : "left", style: { insetInlineStart: 0, width: EXP_W, minWidth: EXP_W }, children: /* @__PURE__ */ jsx("span", { className: "twc-dt__sr", children: "Expand" }) }) : null,
+                  checkboxSelection ? /* @__PURE__ */ jsx("th", { className: "twc-dt__th", role: "columnheader", "aria-label": "Select", "aria-colindex": 1 + colExp, "data-pin": "left", "data-pin-edge": visLeft.length || showRowNum ? void 0 : "left", style: { insetInlineStart: EXP_W, width: CHK_W, minWidth: CHK_W }, children: /* @__PURE__ */ jsx("div", { className: "twc-dt__th-inner", style: { justifyContent: "center", padding: 0 }, children: /* @__PURE__ */ jsx(
                     "span",
                     {
                       className: "twc-dt__check",
@@ -15142,7 +15167,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
                       children: /* @__PURE__ */ jsx(Svg, { d: allSel ? I.check : I.minus })
                     }
                   ) }) }) : null,
-                  showRowNum ? /* @__PURE__ */ jsx("th", { className: "twc-dt__th twc-dt__rownum", role: "columnheader", "aria-label": "Row number", "data-pin": "left", "data-pin-edge": visLeft.length ? void 0 : "left", style: { insetInlineStart: numLeft, width: NUM_W, minWidth: NUM_W }, children: /* @__PURE__ */ jsxs("div", { className: "twc-dt__th-inner", children: [
+                  showRowNum ? /* @__PURE__ */ jsx("th", { className: "twc-dt__th twc-dt__rownum", role: "columnheader", "aria-label": "Row number", "aria-colindex": 1 + colExp + colChk, "data-pin": "left", "data-pin-edge": visLeft.length ? void 0 : "left", style: { insetInlineStart: numLeft, width: NUM_W, minWidth: NUM_W }, children: /* @__PURE__ */ jsxs("div", { className: "twc-dt__th-inner", children: [
                     /* @__PURE__ */ jsx("span", { className: "twc-dt__th-label", style: { flex: "none", cursor: "default" }, children: "#" }),
                     /* @__PURE__ */ jsx(
                       "button",
@@ -15168,7 +15193,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
                       }
                     )
                   ] }) }) : null,
-                  ordered.map((c) => {
+                  ordered.map((c, ci) => {
                     const st = stickyOf(c.field);
                     const sorted = sort && sort.field === c.field ? sort.dir : void 0;
                     const w = widthOf(c);
@@ -15181,6 +15206,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
                         className: "twc-dt__th",
                         role: "columnheader",
                         scope: "col",
+                        "aria-colindex": ci + 1 + leadCols,
                         "aria-sort": sorted ? sorted === "asc" ? "ascending" : "descending" : c.sortable ? "none" : void 0,
                         "data-num": c.type === "number" || void 0,
                         "data-actions-col": c.type === "actions" || void 0,
@@ -15328,7 +15354,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
                   // declare `aria-rowcount="1"` (the header alone) beside a row saying it was number 2, the
                   // exact index > count violation this issue is about. It is modelled as a real row rather
                   // than presentation, so the honest repair is to count it, not to strip its index.
-                  /* @__PURE__ */ jsx("tr", { role: "row", "aria-rowindex": 2, children: /* @__PURE__ */ jsx("td", { className: "twc-dt__td", role: "gridcell", colSpan: totalCols, style: { maxWidth: "none" }, children: /* @__PURE__ */ jsx("div", { className: "twc-dt__empty", children: renderEmpty ? renderEmpty() : emptyMessage ?? (flatClauses.length > 0 || quick.trim() !== "" ? "No rows match your filters" : "No rows") }) }) })
+                  /* @__PURE__ */ jsx("tr", { role: "row", "aria-rowindex": 2, children: /* @__PURE__ */ jsx("td", { className: "twc-dt__td", role: "gridcell", "aria-colindex": 1, colSpan: Math.max(1, totalCols), style: { maxWidth: "none" }, children: /* @__PURE__ */ jsx("div", { className: "twc-dt__empty", children: renderEmpty ? renderEmpty() : emptyMessage ?? (flatClauses.length > 0 || quick.trim() !== "" ? "No rows match your filters" : "No rows") }) }) })
                 ) : displayItems ? (() => {
                   let li = -1;
                   return displayItems.map((item) => item.kind === "group" ? renderGroupRow(item) : renderLeaf(item.row, ++li));
@@ -15342,14 +15368,14 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
                   pinnedBottomRows.map((row) => renderLeaf(row, keyIndex.get(keyOf(row)), "bottom"))
                 ] }) }),
                 footerRowShown ? /* @__PURE__ */ jsx("tfoot", { children: /* @__PURE__ */ jsxs("tr", { role: "row", "aria-rowindex": ariaBodyTotal + 2, children: [
-                  hasExpandCol ? /* @__PURE__ */ jsx("td", { role: "gridcell", "data-pin": "left", "data-pin-edge": checkboxSelection || showRowNum || visLeft.length ? void 0 : "left", style: { insetInlineStart: 0, width: EXP_W } }) : null,
-                  checkboxSelection ? /* @__PURE__ */ jsx("td", { role: "gridcell", "data-pin": "left", "data-pin-edge": visLeft.length || showRowNum ? void 0 : "left", style: { insetInlineStart: EXP_W, width: CHK_W } }) : null,
+                  hasExpandCol ? /* @__PURE__ */ jsx("td", { role: "gridcell", "aria-colindex": 1, "data-pin": "left", "data-pin-edge": checkboxSelection || showRowNum || visLeft.length ? void 0 : "left", style: { insetInlineStart: 0, width: EXP_W } }) : null,
+                  checkboxSelection ? /* @__PURE__ */ jsx("td", { role: "gridcell", "aria-colindex": 1 + colExp, "data-pin": "left", "data-pin-edge": visLeft.length || showRowNum ? void 0 : "left", style: { insetInlineStart: EXP_W, width: CHK_W } }) : null,
                   showRowNum ? /* @__PURE__ */ jsx("td", { className: "twc-dt__rownum", role: "gridcell", "aria-hidden": "true", "data-pin": "left", "data-pin-edge": visLeft.length ? void 0 : "left", style: { insetInlineStart: numLeft, width: NUM_W } }) : null,
-                  ordered.map((c) => {
+                  ordered.map((c, ci) => {
                     const st = stickyOf(c.field);
                     const v = aggregate(c);
                     const display = v == null ? null : c.aggregationFormatter ? c.aggregationFormatter(v) : c.valueFormatter ? c.valueFormatter(v, null) : typeof v === "number" ? v.toLocaleString() : v;
-                    return /* @__PURE__ */ jsx("td", { role: "gridcell", "data-num": c.type === "number" || void 0, "data-align": c.align !== dtNaturalAlign(c) ? c.align : void 0, "data-pin": st.pin, "data-pin-edge": st.edge, style: { width: widthOf(c), ...st.style }, children: v == null ? null : /* @__PURE__ */ jsxs(Fragment, { children: [
+                    return /* @__PURE__ */ jsx("td", { role: "gridcell", "aria-colindex": ci + 1 + leadCols, "data-num": c.type === "number" || void 0, "data-align": c.align !== dtNaturalAlign(c) ? c.align : void 0, "data-pin": st.pin, "data-pin-edge": st.edge, style: { width: widthOf(c), ...st.style }, children: v == null ? null : /* @__PURE__ */ jsxs(Fragment, { children: [
                       typeof aggOf(c) === "string" ? /* @__PURE__ */ jsx("span", { className: "twc-dt__agg-label", children: aggLabels[aggOf(c)] }) : null,
                       /* @__PURE__ */ jsx("span", { className: "twc-dt__agg-val", children: display })
                     ] }) }, c.field);

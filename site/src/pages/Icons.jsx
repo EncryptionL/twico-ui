@@ -111,7 +111,8 @@ export default function Icons() {
       <Stack as="section" gap={3}>
         <Heading level={2} id="usage">Usage</Heading>
         <Text>
-          Import any icon by name from <Code>twico-ui/icons</Code> and drop it in. Names use the
+          Import any Lucide icon by name from <Code>twico-ui/icons</Code>, and any brand mark from
+          <Code>twico-ui/icons/brand</Code>, then drop it in. Names use the
           <Code> Icon</Code> suffix (e.g. <Code>SettingsIcon</Code>). Icons accept Lucide&apos;s props —
           <Code>size</Code>, <Code>color</Code>, <Code>strokeWidth</Code> — and inherit the current
           text color by default, so they re-theme with dark mode for free.
@@ -119,7 +120,8 @@ export default function Icons() {
         <CodeBlock
           language="jsx"
           code={`import { Button } from "twico-ui";
-import { SettingsIcon, GithubIcon } from "twico-ui/icons";
+import { SettingsIcon } from "twico-ui/icons";       // Lucide — needs the optional peer
+import { GithubIcon } from "twico-ui/icons/brand";   // brand — no peer needed
 
 export function Toolbar() {
   return (
@@ -188,8 +190,10 @@ export function Toolbar() {
         </Stack>
         <Text>
           Lucide intentionally ships no logos, so twico-ui adds the most-requested brand marks as
-          zero-dependency inline SVG — built right into <Code>twico-ui/icons</Code>, no peer
-          dependency needed. They take the same <Code>size</Code> and <Code>color</Code> props.
+          zero-dependency inline SVG. Import them from <Code>twico-ui/icons/brand</Code> to get them
+          with <strong>no peer dependency</strong>: <Code>twico-ui/icons</Code> re-exports the whole
+          Lucide set, so that subpath resolves <Code>lucide-react</Code> whether or not you import a
+          Lucide icon through it. They take the same <Code>size</Code> and <Code>color</Code> props.
         </Text>
         {brandsShown.length === 0 ? (
           <Text tone="muted">No brand icons match “{query}”.</Text>

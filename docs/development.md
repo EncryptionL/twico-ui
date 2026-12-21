@@ -112,6 +112,15 @@ Two consequences for anyone reseeding:
 
 - **`dev`** — integration branch. Do day-to-day work here, or on `feat/*` / `fix/*` branches that
   merge into `dev`. Every push/PR runs CI (`.github/workflows/ci.yml`).
+
+> **CI runs the unit tests *before* the build.** So a test that reads `dist/` — which is gitignored
+> and absent on a clean clone — asserts nothing there, however green it looks locally. A review of
+> #628 found exactly that: its two headline guards, which walk the built module graph to prove the
+> brand icons carry no `lucide-react`, were no-ops in CI for the whole life of the commit. Tests that
+> need the build must (a) declare the skip (`it.skipIf(!built)`) so a pre-build run *reports* a skip
+> rather than a pass, and (b) be re-run by a step placed after **Build** — see
+> *Guard - built artifacts match their packaging contract* in `ci.yml`. Prefer asserting on source
+> where you can; reach for `dist/` only when the claim is genuinely about what the bundler emitted.
 - **`main`** — release branch. Merging `dev → main` triggers the npm release **and** the docs
   deploy. **Never push directly to `main`.**
 

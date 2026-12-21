@@ -168,13 +168,15 @@ For convenience, **`twico-ui/icons` re-exports the full [Lucide](https://lucide.
 visual language Twico UI is built on) **plus 31 curated brand icons** Lucide omits. Lucide icons need
 the **optional peer** `lucide-react` (`npm install lucide-react`) and are tree-shakeable; the brand
 icons (`GithubIcon`, `VercelIcon`, `FigmaIcon`, `XTwitterIcon`, …) are zero-dependency inline SVG
-built in — **no peer needed**. The core `twico-ui` package itself stays zero-dependency. All icons
+and are exported on their own from `twico-ui/icons/brand` — import them from **that** subpath to need
+**no peer at all**. `twico-ui/icons` re-exports the whole Lucide set, so it resolves `lucide-react`
+even for a brand-only import. The core `twico-ui` package itself stays zero-dependency. All icons
 are plain SVG components (no hooks), so they work in Server Components too. Names use the `*Icon`
 suffix; icons take `size` (default 24) and `color` (default `currentColor`).
 
 ```jsx
 import { HomeIcon, SearchIcon } from "twico-ui/icons"; // Lucide — needs the optional `lucide-react` peer
-import { GithubIcon } from "twico-ui/icons";           // brand — no peer needed
+import { GithubIcon } from "twico-ui/icons/brand";     // brand — no peer needed
 <Button leftIcon={<HomeIcon size={16} />}>Home</Button>
 <Button variant="outline" leftIcon={<GithubIcon size={16} />}>Star</Button>
 
@@ -1697,7 +1699,7 @@ Props:
 - `columns` — `DatatableColumn array` · **required** — Defines each column's field, header, type, and behavior, controlling sorting, filtering, formatting, and pinning across the grid.
 - `rows` — `any array` · **required** — Supplies the row objects to render, holding only the current page's data when serverMode is enabled.
 - `loading` — `boolean` · default `false` — Replaces the grid body with skeleton rows while data is being fetched; off by default.
-- `rowKey` — `(row,index)=>key` · default `(r,i)=>r.id??i` — Returns a stable unique key per row, defaulting to the row's id or its index, to keep selection and renders consistent.
+- `rowKey` — `(row,index)=>key` · default `(r,i)=>r.id??i` — Returns a stable unique key per row, defaulting to the row's id or its index; index is its position in rows, not in the current view, so keys survive sorting and paging.
 - `checkboxSelection` — `boolean` · default `false` — Adds a leading checkbox column for selecting rows, enabling batch actions; off by default.
 - `batchActions` — `DatatableBatchAction array` · default `[]` — Actions in the selection toolbar that operate on the selected rows; each action's disabled/hidden can be a predicate (keys, rows) => boolean evaluated against the current selection.
 - `selectionSummary` — `React.ReactNode | ((keys: Array<string | number>, rows: T[]) => React.ReactNode)` — Extra node in the SELECTION toolbar, beside the "N selected" count and before the batch actions — for the number the count does not carry. A batch capped by total size refuses on gigabytes, not on items, so "12 selected" is not the number the user needs and "12 selected · 2.4 GB" is. Prefer the function form: it receives the same (keys, rows) the batch actions get, so you supply one pure function and keep no selection state of your own. Complements disabledReason, which explains the refusal once a cap is exceeded — this is the running total before that point.

@@ -180,7 +180,7 @@ import { HomeIcon, SearchIcon, GithubIcon } from "twico-ui/icons";
 <Button variant="outline" leftIcon={<GithubIcon size={16} />}>Star</Button>
 ```
 
-The Lucide icons need the **optional peer** `lucide-react` (`npm install lucide-react`) and are tree-shakeable; the **31 brand icons** (`GithubIcon`, `VercelIcon`, `FigmaIcon`, `XTwitterIcon`, …) are zero-dependency inline SVG built right in — no peer needed. The core `twico-ui` package stays zero-dependency. Browse them on the [Icons docs page](https://encryptionl.github.io/twico-ui/#/docs/icons).
+The Lucide icons need the **optional peer** `lucide-react` (`npm install lucide-react`) and are tree-shakeable; the **31 brand icons** (`GithubIcon`, `VercelIcon`, `FigmaIcon`, `XTwitterIcon`, …) are zero-dependency inline SVG built right in. To use the brand icons **without** the peer, import them from **`twico-ui/icons/brand`** — `twico-ui/icons` re-exports the whole Lucide set, so that subpath resolves `lucide-react` whether or not you import a Lucide icon through it. The core `twico-ui` package stays zero-dependency. Browse them on the [Icons docs page](https://encryptionl.github.io/twico-ui/#/docs/icons).
 
 ## Components
 

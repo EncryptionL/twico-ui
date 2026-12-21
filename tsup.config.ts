@@ -27,7 +27,13 @@
 import { stripCssCommentsPlugin } from "./scripts/strip-css-comments.mjs";
 
 export default {
-  entry: { index: "src/index.ts", colors: "src/colors.ts", icons: "src/icons.ts" },
+  // #628: `brand-icons` is a SECOND entry over the same source `src/icons.ts` already
+  // re-exports. It exists because `src/icons.ts` opens with `export * from "lucide-react"`,
+  // and a static re-export must RESOLVE whether or not you import anything through it - so
+  // the 31 zero-dependency brand marks were only reachable by installing the peer the docs
+  // said they did not need. Measured: both builds threw MODULE_NOT_FOUND without it.
+  // Tree-shaking cannot help; bundlers resolve the graph first and drop unused bindings second.
+  entry: { index: "src/index.ts", colors: "src/colors.ts", icons: "src/icons.ts", "brand-icons": "src/brand-icons.tsx" },
   esbuildPlugins: [stripCssCommentsPlugin()],
   format: ["esm", "cjs"],
   onSuccess: "node scripts/add-use-client.mjs",

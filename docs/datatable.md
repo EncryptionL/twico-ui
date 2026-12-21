@@ -1384,7 +1384,7 @@ pinned-column offsets, min-width — shifts automatically) plus a `.twc-dt__deta
   `handleCellClick`/`onGridKeyDown`'s existing `closest("button, …")` guards already keep it from
   selecting/editing the row. `aria-expanded` + `aria-controls` wire the toggle to the panel; the detail `<td>`
   carries **no** `data-r`/`data-c`, so roving grid keyboard nav skips it and the leaf row-index model is
-  unchanged. `totalCols`, `aria-colcount`, and per-cell `aria-colindex` each gain `+ (hasRowDetail ? 1 : 0)`.
+  unchanged. `totalCols`, `aria-colcount`, and per-cell `aria-colindex` each gain `+ (hasRowDetail ? 1 : 0)` — since #626 all three read one hoisted set of lead-column counters, so they cannot gain it separately.
 - **First-pass limits (to revise later).** Not wired into **virtualization** (the detail row's height isn't
   measured by the windowing math → scroll drift when `virtualized`); excluded from **pivot** mode; a **pinned
   (sticky) row** shows no panel (`!pinSide`) though it still renders the empty chevron cell for alignment; and
@@ -1801,13 +1801,16 @@ functioning" still describes this grid's grouped and detail output. No screen-re
 done; that is the one thing that would settle the priority properly, and it is the reason to revisit
 this rather than treat it as closed forever.
 
-**The column axis is a separate decision, not an oversight.** The group, detail, empty-state and
-`<tfoot>` cells carry `role="gridcell"` with no `aria-colindex`, inside a table that declares
-`aria-colcount`; only leaf data cells carry one. It cannot be completed the way the row axis was,
-because the row-number gutter's `<th>` holds a focusable column-menu button, so `aria-hidden` and
-`role="none"` are both unavailable there (measured). Completing it means first deciding whether the
-gutter is a counted column with no cells, an uncounted column with an unindexed header, or a column
-whose cells stop being `aria-hidden` — so it is filed on its own rather than guessed at here.
+**The column axis is a separate decision, not an oversight.** *(Decided in #626 — see
+[The column axis](#the-column-axis-626) below; this paragraph records the state at the time of #622.)*
+The group, detail, empty-state and `<tfoot>` cells carried `role="gridcell"` with no `aria-colindex`,
+inside a table that declares `aria-colcount`; only leaf data cells carried one. It could not be
+completed the way the row axis was, because the row-number gutter's `<th>` holds a focusable
+column-menu button, so `aria-hidden` and `role="none"` are both unavailable there (measured).
+Completing it meant first deciding whether the gutter is a counted column with no cells, an
+uncounted column with an unindexed header, or a column whose cells stop being `aria-hidden` — so it
+was filed on its own rather than guessed at here. #626 took the first of those three; the
+empty-state and `<tfoot>` cells now carry an index, the group and detail cells still do not.
 
 **Two defects the same audit turned up, both pre-existing and neither anybody's issue:**
 
@@ -1870,6 +1873,211 @@ The fixture table also had two rows labelled *grouped* that were not grouped at 
 `g` column, and `rowGrouping: ["g"]` naming a field no column declares is inert, so the table tested
 the ungrouped path twice. Those now use a column set that carries `g`.
 
+## The column axis (#626)
+
+The counterpart of #622, and the decision that issue was filed to make rather than to patch.
+
+**The defect was not the missing indices, it was the count.** `aria-colcount` declared
+`ordered.length + checkbox + expand` while `totalCols` — the value every `colSpan` in the component
+uses — declared `ordered.length + checkbox + expand + rowNumbers`. So the component already treated
+the `rowNumbers` gutter as a column of the table by its own reckoning, and only the ARIA count
+disagreed. That is the stronger half: `aria-colcount` **MUST** "equal the number of columns in the full
+table", while per-cell `aria-colindex` placement is only a **SHOULD** — and it sat on exactly one of the
+five kinds of cell the grid renders (the leaf data cell).
+
+### Why option A, and why the other two could not work
+
+The gutter cannot be dismissed the way #622 dismissed the skeletons, because its header holds a
+focusable column-menu button. Measured with axe-core 4.14.1:
+
+| on the gutter's `<th>` | axe-core 4.14.1 |
+| --- | --- |
+| `aria-hidden="true"` | `aria-hidden-focus` — the menu button is tabbable |
+| `role="none"` | **critical** `aria-required-children` — the button re-parents into the header `row`, which may own only cells |
+
+So **B** (leave the gutter uncounted and unindexed) cannot close the `aria-colcount` MUST at all, and
+**C** (un-hide the gutter's cells and index them) would reverse #620/#621's deliberate decision that
+`aria-rowindex` carries each row's position — reintroducing the *"1 … row 2 of 1000"* duplication this
+grid removed. **A** stands: count the gutter, index its header, leave its cells `aria-hidden`.
+
+The cost of A is a column with a header and no exposed cells. That is the residue of a forced choice,
+not an oversight, and it is what the body sequences below look like.
+
+### Measured, after
+
+Every exposed cell, across the chrome combinations that move the offsets. `head` is always the complete
+`1..count` — the header row is the one place every column, gutter included, has an exposed cell.
+
+| configuration | `aria-colcount` | header | body row | `<tfoot>` |
+| --- | --- | --- | --- | --- |
+| plain | `2` | `1,2` | `1,2` | - |
+| `rowNumbers` | `3` | `1,2,3` | `2,3` | - |
+| `checkboxSelection` | `3` | `1,2,3` | `1,2,3` | - |
+| `checkboxSelection` + `rowNumbers` | `4` | `1,2,3,4` | `1,3,4` | - |
+| detail chevron column | `3` | `1,2,3` | `1,2,3` | - |
+| expand + checkbox + `rowNumbers` | `5` | `1,2,3,4,5` | `1,2,4,5` | - |
+| `showAggregation` | `2` | `1,2` | `1,2` | `1,2` |
+| `showAggregation` + all chrome | `5` | `1,2,3,4,5` | `1,2,4,5` | `1,2,4,5` |
+| empty | `2` | `1,2` | `1` | - |
+| empty + all chrome | `5` | `1,2,3,4,5` | `1` | - |
+
+The gaps in the body rows (`2` missing from `1,3,4`) are the gutter's hidden cells. Zero exposed cells
+lack an index and zero exceed the count.
+
+A **separate** sweep of eight configurations is axe-clean on the full ruleset (minus `color-contrast`
+and `region`, for the same reasons as on the row axis): plain, `rowNumbers`, checkbox + `rowNumbers`,
+expand + checkbox + `rowNumbers`, aggregation footer + all chrome, grouped + all chrome, empty + all
+chrome, paginated + all chrome. That is not the same set as the ten rows above — it adds the grouped
+and paginated shapes and omits four single-prop ones — so do not read the table as axe-verified.
+And note the limit of the instrument either way: axe models `aria-colindex` as `{type: "int",
+minValue: 1}` with no completeness rule and **no check against `aria-colcount`**, so an axe-clean
+sweep is evidence about validity, never about whether the indices are right. The index-exceeds-count
+regression below was axe-clean throughout. The sweep is also not reproducible from this repo: axe-core
+is not a devDependency and no test imports it, so it exists only as this prose plus the run that
+produced it.
+
+### The rule that makes both axes one decision
+
+> **A cell carries `aria-colindex` if and only if its row carries `aria-rowindex`.**
+
+Group and detail rows are outside *both* coordinate systems, which is #622's decision applied to the
+other axis rather than a second, unrelated gap — so their full-width cells take no column position.
+The empty-state row **is** indexed (`aria-rowindex={2}`), so its full-width cell does take one
+(`aria-colindex={1}`; ARIA assigns a spanning cell its first spanned column). Skeleton rows leave the
+tree wholesale via the row's own `aria-hidden`, so the question does not arise. That biconditional is
+asserted directly, with both arms required to be exercised, so a future change cannot satisfy it
+vacuously by indexing nothing.
+
+Two qualifications on it, both found by review rather than by the tests:
+
+- It used to fail for an index-derived `rowKey` — `(r, i) => \`row-${i}\``, which `Datatable.d.ts`
+  declares — because the leaf call sites invoked `keyOf(row)` with **no index**, so every row keyed
+  to `row-undefined`, missed `keyIndex`, and dropped `aria-rowindex` while its cells kept
+  `aria-colindex`. That turned out to be the visible edge of a much larger defect and is **fixed in
+  #630** — see [An index-derived rowKey](#an-index-derived-rowkey-630). Pre-existing: it predates
+  #620/#621, #622 and #626, which only made one of its consequences legible.
+- It holds **only where the grid has a column**, which is the regression below.
+
+Every `aria-colindex` site and `aria-colcount` read **one hoisted set of lead-column counters**
+(`colExp`, `colChk`, `colNum`, and their sum `leadCols`), for the reason the row axis needed
+`seqBase`: the index and the count had already drifted once, and two copies of an offset is how they
+drift again. Only three sites name `leadCols` itself — the data cells in the header, body and
+`<tfoot>`, which sit behind all of the chrome. The others name the part of it that precedes them
+(`colExp`, or `colExp + colChk` for the gutter), and the four cells that are themselves first are a
+literal `1`. So grep for `colExp` as well as `leadCols` when adding a leading column.
+
+### The regression the first pass introduced
+
+Giving the empty-state cell an unconditional `aria-colindex={1}` reintroduced, on the column axis, the
+exact violation #621 had just fixed on the row axis — and the eight-configuration axe sweep did not
+see it, because axe has no rule relating an index to its count.
+
+`totalCols` is **0** when nothing is visible, and two ordinary states reach that:
+
+| state | how |
+| --- | --- |
+| `columns={[]}` | the late-loading column catalogue the component supports (#298) |
+| every column hidden | the Columns panel's own **Hide all**, which `stateKey`/`initialState` then restores |
+
+In either, with no rows to show, the grid rendered `aria-colcount="0"` beside a cell claiming
+`aria-colindex="1"`. The empty row is not optional — it carries the "No rows" message — so the count
+is what was wrong: that one cell is real, so the honest count there is **1**:
+
+```jsx
+aria-colcount={Math.max(totalCols, emptyRowShown ? 1 : 0)}
+```
+
+`emptyRowShown` is the same term `ariaBodyTotal` already carries on the row axis, so the two axes now
+agree on how the empty state is counted. With rows to show and no columns the grid renders no cells at
+all, and there `0` is still the honest count — which is why this is a `Math.max` and not a clamp to 1.
+
+The same cell's `colSpan={totalCols}` emitted `colspan="0"`, which HTML requires to be at least 1
+(browsers clamp it). That half **predates #626** — the pre-fix build emits it too — but it is the same
+degenerate branch and is clamped in the same line.
+
+Three fixtures pin all three zero-column states, and the one dedicated test that was supposed to pin
+the gutter's offset now runs over three chrome combinations instead of one: with `rowNumbers` alone
+every candidate offset expression collapses to a literal `1`, so that configuration could not tell a
+correct offset from a wrong one.
+
+**Still open on this axis:** the **pivot** table declares no `aria-colcount`, so its cells are not in
+violation and are deliberately untouched — noted so the next audit does not re-file them.
+
+## An index-derived rowKey (#630)
+
+Found while verifying the biconditional above, and far larger than the ARIA symptom that exposed it.
+
+`Datatable.d.ts` declares `rowKey?: (row, index) => string | number`. The component called `keyOf`
+**25 times without an index and 23 times with one** — and the sites that passed one did not agree on
+which array it indexed: `rows` for selection, `leafRows` for `keyIndex`, its own row counter for the
+clipboard rectangle. A key that changes with the caller is not a key.
+
+### Measured, three rows, one click on the second checkbox
+
+| `rowKey` | checkboxes after | `onSelectionChange` | body `aria-rowindex` | React duplicate-key |
+| --- | --- | --- | --- | --- |
+| `(r) => r.id` | `. X .` | `[2]` | `2, 3, 4` | no |
+| ``(r, i) => `row-${i}` `` **before** | **`X X X`** | **`["row-undefined"]`** | **NONE, NONE, NONE** | **yes** |
+| ``(r, i) => `row-${i}` `` **after** | `. X .` | `["row-1"]` | `2, 3, 4` | no |
+
+One click selected every row, and the change event named a key matching no row. Selection was keyed
+one way (`selected.has(keyOf(r, i))`) and probed another (`allSel`/`someSel`/select-all, all
+`keyOf(r)`), so the set and its probes could never agree.
+
+### Why it survived this long
+
+The **default** `rowKey` is index-insensitive in every realistic case: `r.id` when present, otherwise
+a `WeakMap` auto-key derived from object identity. The `i` parameter is reached only for primitive
+rows. So the declared signature was never exercised — and no fixture in `tests/` passed a
+two-parameter `rowKey`, which is checked now.
+
+### The repair, and the two it was chosen over
+
+The index is supplied **once, inside `keyOf`**, and the callers' own index arguments are ignored for a
+user-supplied `rowKey`:
+
+```jsx
+const keyOf = React.useCallback(
+  (rowPos ? (r) => rowKey(r, rowPos.get(r) ?? -1) : rowKey) || (/* default, unchanged */),
+  [rowKey, rowPos],
+);
+```
+
+`rowPos` is a pre-order walk of `rows` + `getSubRows`. That index is the only one that is both well
+defined at every call site and **stable under sort, filter, grouping, pagination and expansion** — the
+property a key needs and a view position cannot give. `rows` is the memo that also synthesises diff
+rows, so diff mode is covered; sub-rows are walked whether or not they are expanded, or expanding a
+node would renumber its siblings. The walk is built **only when a supplied `rowKey` declares the
+parameter** (`length > 1`), so the default and the single-argument keys almost everyone passes cost
+nothing.
+
+- *Pass the index at all 25 sites* — rejected on measurement: the 23 that already pass one disagree
+  about which array it indexes, and several of the 25 have no index to pass (`keyOf(a)`/`keyOf(b)`
+  inside a sort comparator, where "the index" would change as the sort runs — exactly the instability
+  `rowKey` exists to prevent).
+- *Drop `index` from the signature* — rejected because it fixes nothing: a breaking change to a public
+  type that leaves the runtime split intact, so a JavaScript consumer reading `i` still gets
+  `X X X`.
+
+The default path is deliberately **byte-for-byte unchanged**, including its primitive-row fallback to
+the caller's `i`. Stabilising that too would collapse duplicate primitive rows (`[1, 1, 2]`) onto one
+key, which currently reconcile correctly — a regression traded for a corner that is already
+inconsistent. Left alone, and recorded here.
+
+### What it costs, stated plainly
+
+Both costs are paid **only** when a supplied `rowKey` declares the index, which is rare:
+
+- The walk calls `getSubRows` for **every** row, not only the expanded ones. The existing row-tree
+  walk deliberately recurses into expanded rows only; this one cannot, because positions that depend
+  on what is open would renumber on every expand — reintroducing the bug in a subtler form.
+  `getSubRows` is a synchronous accessor (`(r) => r.kids`), so this is a property read per row, not
+  a fetch.
+- An **inline** `rowKey` changes identity every render and so rebuilds the walk every render. That is
+  not a new class of problem — per #460 an unstable `keyOf` already invalidates the
+  `treeRows`/`depthByKey`/`treeSeqByKey` memos, which are themselves `O(n)` — but it is one more
+  `O(n)` pass, so hoist or `useCallback` the `rowKey` on a large grid.
+
 [mdn-ri]: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-rowindex
 
 ### Empty-state vs. collapsed groups (fix)
@@ -1908,7 +2116,7 @@ filters: [
 
 - **Precedence is the ordinary one** — AND binds tighter than OR, as in every language and every spreadsheet
   — so it needs no explanation in the UI. Evaluation is left to right; there is no nesting and no grouping
-  builder. `(A or B) and C` was written in its distributed form - until #598 added brackets, below.
+  builder. `(A or B) and C` was written in its distributed form — until #598 added brackets, below.
 - **The implementation is one splitter, shared.** `dtAndRuns` groups consecutive AND-clauses into runs and the
   engines OR the runs. Both the client `processed` path and the exported `runDatatableQuery` call it, so they
   cannot drift — there is a parity test for exactly that, because #303 had already had to add one.
@@ -2225,20 +2433,20 @@ sites (the Filters toolbar button and the column-menu **Filter** item) match the
 ### Collapsed toolbar buttons keep their name (#448)
 
 The toolbar collapses to icon-only when the **grid** is narrower than 720px. That is a `ResizeObserver`
-on the grid's own `clientWidth`, surfaced as `data-compact="true"` on the toolbar - **not** a media
-query - so a narrow grid inside a wide viewport collapses too, and a viewport-based fix would miss it.
+on the grid's own `clientWidth`, surfaced as `data-compact="true"` on the toolbar — **not** a media
+query — so a narrow grid inside a wide viewport collapses too, and a viewport-based fix would miss it.
 
 The label span is each button's only text node, so hiding it with `display: none` removed the button's
-accessible name entirely - or, where a badge renders, reduced it to a bare number like `"7"`. That is an
+accessible name entirely — or, where a badge renders, reduced it to a bare number like `"7"`. That is an
 axe/Lighthouse `button-name` failure on five buttons (Columns, Filters, Density, Aggregation, Pivot; the
 two Export buttons already carry their own `aria-label`), and it affects every Datatable in a consuming
-app. The label is now **visually hidden** instead - the same declaration list `.twc-dt__sr` uses - so it
+app. The label is now **visually hidden** instead — the same declaration list `.twc-dt__sr` uses — so it
 stays in the accessibility tree and the collapsed name is byte-identical to the full-width one.
 
 A permanent `aria-label` would have been worse: it overrides the text node, so the badge count would
 drop out of the name, and it would add hardcoded English strings to a component that otherwise has no
-i18n surface. A `Tooltip` would not have fixed it at all - that contributes `aria-describedby`, and only
-while shown - and the existing `data-tip` hover hint already covers the mouse case.
+i18n surface. A `Tooltip` would not have fixed it at all — that contributes `aria-describedby`, and only
+while shown — and the existing `data-tip` hover hint already covers the mouse case.
 
 Because jsdom reports `clientWidth` as 0, `data-compact` is **true in every unit test**, so this path is
 exercised by the whole Datatable suite with no layout mocking (see

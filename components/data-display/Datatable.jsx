@@ -1853,10 +1853,41 @@ export function Datatable(twcProps) {
   // mis-target selection, inline-edit commits and "select all" for id-less rows.
   const _autoKey = React.useRef();
   if (!_autoKey.current) _autoKey.current = { map: new WeakMap(), n: 0 };
+  // #630: `rowKey` is declared `(row, index)`, but `keyOf` is called 25 times WITHOUT an index and
+  // 23 times with one - and the sites that pass one do not agree on which array it indexes (`rows`
+  // for selection, `leafRows` for `keyIndex`, the clipboard rectangle's own `r`). A key that changes
+  // with the caller is not a key: `selected` was keyed one way and probed another, so one click on a
+  // checkbox selected EVERY row, `onSelectionChange` reported `row-undefined`, every row lost its
+  // `aria-rowindex`, and React could no longer tell the rows apart. Measured, not inferred.
+  //   So the index is supplied HERE, once, and the callers' own index arguments are ignored for a
+  // user-supplied `rowKey`. It is the row's position in a pre-order walk of `rows` + `getSubRows` -
+  // the only index that is well defined at every call site and stable under sort, filter, grouping,
+  // pagination and expand/collapse. `rows` is the memo above, so diff mode is covered too.
+  //   Built only when a `rowKey` actually declares the parameter (`length > 1`), so the walk costs
+  // nothing for the default and for the single-argument keys that are almost always passed. A
+  // default-valued second parameter reports `length === 1`, which reads as "does not use the index"
+  // - correct for `(r, i = 0) => r.id`, and the one shape this cannot detect.
+  const rowPos = React.useMemo(() => {
+    if (typeof rowKey !== "function" || rowKey.length < 2) return null;
+    const m = new Map();
+    const seen = new Set(); // same cycle guard the row-tree walk uses; a Set takes primitives too,
+    let n = 0;              // so one guard covers both and there is no second, unreachable one
+    const visit = (r) => {
+      if (r == null || seen.has(r)) return;
+      seen.add(r);
+      m.set(r, n);
+      n++;
+      // every sub-row, not just the expanded ones, or expanding a node would renumber its siblings
+      if (typeof getSubRows === "function") for (const c of (getSubRows(r) || [])) visit(c);
+    };
+    for (const r of rows) visit(r);
+    return m;
+  }, [rowKey, rows, getSubRows]);
   // #460: memoized - an unstable keyOf invalidated the treeRows/depthByKey/treeSeqByKey memos that
   // list it in their deps, so they recomputed on every render. The auto-key WeakMap lives in a ref,
   // so the only real dependency is the caller's rowKey.
-  const keyOf = React.useCallback(rowKey || ((r, i) => {
+  const keyOf = React.useCallback(
+    (rowPos ? (r) => rowKey(r, rowPos.get(r) ?? -1) : rowKey) || ((r, i) => {
     if (r != null && r.id != null) return r.id;
     if (r != null && typeof r === "object") {
       const m = _autoKey.current.map;
@@ -1865,7 +1896,7 @@ export function Datatable(twcProps) {
       return k;
     }
     return i;
-  }), [rowKey]);
+  }), [rowKey, rowPos]);
   const [sort, setSort] = React.useState(null);
   const [filters, setFilters] = React.useState([]);
   // #601: the in-flight condition drag — { from, over } as tree paths — and the live-region text
@@ -5229,7 +5260,30 @@ export function Datatable(twcProps) {
   const visibleColCount = manageableCols.filter((c) => !effectiveHidden.has(c.field)).length;
   const rppOptions = Array.from(new Set([...(pageSizeOptions || []), pageSize].filter((n) => n > 0))).sort((a, b) => a - b).map((n) => ({ value: String(n), label: String(n) }));
 
-  const totalCols = ordered.length + (checkboxSelection ? 1 : 0) + (showRowNum ? 1 : 0) + (hasExpandCol ? 1 : 0);
+  // #626: the leading chrome columns, hoisted once and read by `totalCols`, `aria-colcount` and
+  // every `aria-colindex` below. Before this, `totalCols` (which every colSpan uses) counted the
+  // rowNumbers gutter while `aria-colcount` did not - so the component already treated the gutter as
+  // a column of the table by its own reckoning, and only the ARIA count disagreed. `aria-colcount`
+  // MUST "equal the number of columns in the full table", so that was the stronger half of the
+  // violation; `aria-colindex` placement is only a SHOULD, and it sat on one of five kinds of cell.
+  //   The gutter's CELLS stay `aria-hidden` - that is #620/#621's deliberate decision, on the ground
+  // that `aria-rowindex` already carries each row's position, and un-hiding them would reintroduce
+  // the "1 ... row 2 of 1000" duplication this grid removed. Its HEADER is indexed and counted,
+  // because that header holds a focusable column-menu button: `aria-hidden` on it is
+  // `aria-hidden-focus`, and `role="none"` is a critical `aria-required-children` (the menu button
+  // re-parents into the header row, which may own only cells) - both measured, both out. So the
+  // column with a header and no exposed cells is the residue of a forced choice, not an oversight.
+  const colExp = hasExpandCol ? 1 : 0;
+  const colChk = checkboxSelection ? 1 : 0;
+  const colNum = showRowNum ? 1 : 0;
+  const leadCols = colExp + colChk + colNum;
+  const totalCols = ordered.length + leadCols;
+  // A zero-column grid is the one state where the count and the empty-state cell's index could still
+  // disagree: `columns={[]}` (the late-loading catalogue of #298) and the Columns panel's "Hide all"
+  // both drive `totalCols` to 0, and the empty row's cell still has to render the message. It is one
+  // real cell, so the honest count there is 1 - hence the `emptyRowShown` term, which is the same term
+  // `ariaBodyTotal` already carries on the row axis. Its `colSpan` is clamped for the same reason:
+  // `colSpan={0}` is invalid HTML (browsers clamp it to 1), and that part predates #626.
   function renderGroupRow(item) {
     const subs = aggOn ? subtotalText(item.rows) : [];
     // #387: renderGroupLabel replaces the default "<field>: <value> <count>" content; the chevron + toggle stay.
@@ -5514,7 +5568,7 @@ export function Datatable(twcProps) {
         onDragEnd={reorderable ? () => setRowDrag({ from: null, over: null, after: false, into: false }) : undefined}
         onClick={(e) => handleRowClick(e, k, row)}>
         {hasExpandCol ? (
-          <td className="twc-dt__td twc-dt__expand-cell" role="gridcell" data-pin="left" data-pin-edge={(checkboxSelection || showRowNum || visLeft.length) ? undefined : "left"} style={{ insetInlineStart: 0, width: EXP_W }}>
+          <td className="twc-dt__td twc-dt__expand-cell" role="gridcell" aria-colindex={1} data-pin="left" data-pin-edge={(checkboxSelection || showRowNum || visLeft.length) ? undefined : "left"} style={{ insetInlineStart: 0, width: EXP_W }}>
             {expandable ? (
               <button type="button" className="twc-dt__expand-btn" aria-expanded={open} aria-controls={open && detail != null ? `${gridId}-detail-${ri}` : undefined} aria-label={open ? "Collapse row" : "Expand row"} onClick={(e) => { e.stopPropagation(); toggleRowDetail(k); }}>
                 <span className="twc-dt__expand-chev" data-open={open || undefined}><Svg d={I.chevDown} /></span>
@@ -5523,7 +5577,7 @@ export function Datatable(twcProps) {
           </td>
         ) : null}
         {checkboxSelection ? (
-          <td className="twc-dt__td" role="gridcell" data-pin="left" data-pin-edge={(visLeft.length || showRowNum) ? undefined : "left"} style={{ insetInlineStart: EXP_W, width: CHK_W }}>
+          <td className="twc-dt__td" role="gridcell" aria-colindex={1 + colExp} data-pin="left" data-pin-edge={(visLeft.length || showRowNum) ? undefined : "left"} style={{ insetInlineStart: EXP_W, width: CHK_W }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
               {reorderable ? rowHandle(k, midIdx, row) : null}
               {rowCheckbox(k, sel, row, ri)}
@@ -5565,7 +5619,7 @@ export function Datatable(twcProps) {
           const cellClass = c.cellClassName ? c.cellClassName(val, row) : undefined;
           const cellSty = c.cellStyle ? c.cellStyle(val, row) : undefined;
           return (
-            <td key={c.field} id={cellId} className={cellClass ? `twc-dt__td ${cellClass}` : "twc-dt__td"} role="gridcell" data-r={ri} data-c={ci} aria-colindex={ci + 1 + (checkboxSelection ? 1 : 0) + (hasExpandCol ? 1 : 0)}
+            <td key={c.field} id={cellId} className={cellClass ? `twc-dt__td ${cellClass}` : "twc-dt__td"} role="gridcell" data-r={ri} data-c={ci} aria-colindex={ci + 1 + leadCols}
               tabIndex={cellNavigation === "widget" ? -1 : (focus.r === ri && focus.c === ci ? 0 : -1)}
               aria-selected={cellSelected || undefined}
               data-num={c.type === "number" || undefined} data-actions={isActions || undefined} data-align={c.align !== dtNaturalAlign(c) ? c.align : undefined}
@@ -5897,7 +5951,7 @@ export function Datatable(twcProps) {
         onMouseOver={onOverflowOver} onMouseOut={onOverflowOut} onFocus={onOverflowFocus} onBlur={hideOverflowTip}>
         <table className="twc-dt__table" style={{ width: tableMinWidth, minWidth: "100%" }}
           ref={gridRef} role="grid" aria-label={ariaLabelAttr || ariaLabel}
-          aria-rowcount={rowTotalUnknown ? -1 : ariaBodyTotal + 1 + (footerRowShown ? 1 : 0)} aria-colcount={ordered.length + (checkboxSelection ? 1 : 0) + (hasExpandCol ? 1 : 0)}
+          aria-rowcount={rowTotalUnknown ? -1 : ariaBodyTotal + 1 + (footerRowShown ? 1 : 0)} aria-colcount={Math.max(totalCols, emptyRowShown ? 1 : 0)}
           aria-multiselectable={selectionMode === "cell" || undefined} aria-activedescendant={activeCellId}
           aria-busy={loading || undefined} onKeyDown={onGridKeyDown} onKeyDownCapture={cellNavigation === "widget" ? onGridKeyDownCapture : undefined} onPaste={onGridPaste} onBlur={cellNavigation === "widget" ? onGridBlur : undefined}>
           <thead ref={theadRef}>
@@ -5907,10 +5961,10 @@ export function Datatable(twcProps) {
                    name from content, and an empty <th> is axe's empty-table-header however it is
                    labelled - the rule asks for text, not for a name. The select-all header next to it
                    was never flagged because its checkbox is content. */
-                <th className="twc-dt__th twc-dt__expand-cell" role="columnheader" data-pin="left" data-pin-edge={(checkboxSelection || showRowNum || visLeft.length) ? undefined : "left"} style={{ insetInlineStart: 0, width: EXP_W, minWidth: EXP_W }}><span className="twc-dt__sr">Expand</span></th>
+                <th className="twc-dt__th twc-dt__expand-cell" role="columnheader" aria-colindex={1} data-pin="left" data-pin-edge={(checkboxSelection || showRowNum || visLeft.length) ? undefined : "left"} style={{ insetInlineStart: 0, width: EXP_W, minWidth: EXP_W }}><span className="twc-dt__sr">Expand</span></th>
               ) : null}
               {checkboxSelection ? (
-                <th className="twc-dt__th" role="columnheader" aria-label="Select" data-pin="left" data-pin-edge={(visLeft.length || showRowNum) ? undefined : "left"} style={{ insetInlineStart: EXP_W, width: CHK_W, minWidth: CHK_W }}>
+                <th className="twc-dt__th" role="columnheader" aria-label="Select" aria-colindex={1 + colExp} data-pin="left" data-pin-edge={(visLeft.length || showRowNum) ? undefined : "left"} style={{ insetInlineStart: EXP_W, width: CHK_W, minWidth: CHK_W }}>
                   <div className="twc-dt__th-inner" style={{ justifyContent: "center", padding: 0 }}>
                     {/* #540: nothing selectable on this page -> nothing for select-all to do. */}
                     <span className="twc-dt__check" data-checked={allSel || undefined} data-indeterminate={(!allSel && someSel) || undefined}
@@ -5924,7 +5978,7 @@ export function Datatable(twcProps) {
                 </th>
               ) : null}
               {showRowNum ? (
-                <th className="twc-dt__th twc-dt__rownum" role="columnheader" aria-label="Row number" data-pin="left" data-pin-edge={visLeft.length ? undefined : "left"} style={{ insetInlineStart: numLeft, width: NUM_W, minWidth: NUM_W }}>
+                <th className="twc-dt__th twc-dt__rownum" role="columnheader" aria-label="Row number" aria-colindex={1 + colExp + colChk} data-pin="left" data-pin-edge={visLeft.length ? undefined : "left"} style={{ insetInlineStart: numLeft, width: NUM_W, minWidth: NUM_W }}>
                   <div className="twc-dt__th-inner">
                     <span className="twc-dt__th-label" style={{ flex: "none", cursor: "default" }}>#</span>
                     <button type="button" className="twc-dt__menu-btn" aria-label="Row number column menu"
@@ -5935,7 +5989,7 @@ export function Datatable(twcProps) {
                   </div>
                 </th>
               ) : null}
-              {ordered.map((c) => {
+              {ordered.map((c, ci) => {
                 const st = stickyOf(c.field);
                 const sorted = sort && sort.field === c.field ? sort.dir : undefined;
                 const w = widthOf(c);
@@ -5943,7 +5997,7 @@ export function Datatable(twcProps) {
                 const resizable = !disableColumnResize && c.resizable !== false;
                 const hasMenu = !c.disableColumnMenu && (c.sortable || c.filterable || c.pinnable || c.hideable);
                 return (
-                  <th key={c.field} className="twc-dt__th" role="columnheader" scope="col"
+                  <th key={c.field} className="twc-dt__th" role="columnheader" scope="col" aria-colindex={ci + 1 + leadCols}
                     aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : (c.sortable ? "none" : undefined)}
                     data-num={c.type === "number" || undefined} data-actions-col={c.type === "actions" || undefined} data-align={(c.headerAlign ?? c.align) !== dtNaturalAlign(c) ? (c.headerAlign ?? c.align) : undefined}
                     data-sorted={sorted} data-pin={st.pin} data-pin-edge={st.edge}
@@ -6036,7 +6090,7 @@ export function Datatable(twcProps) {
               // declare `aria-rowcount="1"` (the header alone) beside a row saying it was number 2, the
               // exact index > count violation this issue is about. It is modelled as a real row rather
               // than presentation, so the honest repair is to count it, not to strip its index.
-              <tr role="row" aria-rowindex={2}><td className="twc-dt__td" role="gridcell" colSpan={totalCols} style={{ maxWidth: "none" }}>
+              <tr role="row" aria-rowindex={2}><td className="twc-dt__td" role="gridcell" aria-colindex={1} colSpan={Math.max(1, totalCols)} style={{ maxWidth: "none" }}>
                 <div className="twc-dt__empty">
                   {renderEmpty ? renderEmpty() : (emptyMessage ?? ((flatClauses.length > 0 || quick.trim() !== "") ? "No rows match your filters" : "No rows"))}
                 </div>
@@ -6064,15 +6118,15 @@ export function Datatable(twcProps) {
           {footerRowShown ? (
             <tfoot>
               <tr role="row" aria-rowindex={ariaBodyTotal + 2}>
-                {hasExpandCol ? <td role="gridcell" data-pin="left" data-pin-edge={(checkboxSelection || showRowNum || visLeft.length) ? undefined : "left"} style={{ insetInlineStart: 0, width: EXP_W }} /> : null}
-                {checkboxSelection ? <td role="gridcell" data-pin="left" data-pin-edge={(visLeft.length || showRowNum) ? undefined : "left"} style={{ insetInlineStart: EXP_W, width: CHK_W }} /> : null}
+                {hasExpandCol ? <td role="gridcell" aria-colindex={1} data-pin="left" data-pin-edge={(checkboxSelection || showRowNum || visLeft.length) ? undefined : "left"} style={{ insetInlineStart: 0, width: EXP_W }} /> : null}
+                {checkboxSelection ? <td role="gridcell" aria-colindex={1 + colExp} data-pin="left" data-pin-edge={(visLeft.length || showRowNum) ? undefined : "left"} style={{ insetInlineStart: EXP_W, width: CHK_W }} /> : null}
                 {showRowNum ? <td className="twc-dt__rownum" role="gridcell" aria-hidden="true" data-pin="left" data-pin-edge={visLeft.length ? undefined : "left"} style={{ insetInlineStart: numLeft, width: NUM_W }} /> : null}
-                {ordered.map((c) => {
+                {ordered.map((c, ci) => {
                   const st = stickyOf(c.field);
                   const v = aggregate(c);
                   const display = v == null ? null : (c.aggregationFormatter ? c.aggregationFormatter(v) : c.valueFormatter ? c.valueFormatter(v, null) : (typeof v === "number" ? v.toLocaleString() : v));
                   return (
-                    <td key={c.field} role="gridcell" data-num={c.type === "number" || undefined} data-align={c.align !== dtNaturalAlign(c) ? c.align : undefined} data-pin={st.pin} data-pin-edge={st.edge} style={{ width: widthOf(c), ...st.style }}>
+                    <td key={c.field} role="gridcell" aria-colindex={ci + 1 + leadCols} data-num={c.type === "number" || undefined} data-align={c.align !== dtNaturalAlign(c) ? c.align : undefined} data-pin={st.pin} data-pin-edge={st.edge} style={{ width: widthOf(c), ...st.style }}>
                       {v == null ? null : (<>
                         {typeof aggOf(c) === "string" ? <span className="twc-dt__agg-label">{aggLabels[aggOf(c)]}</span> : null}
                         <span className="twc-dt__agg-val">{display}</span>

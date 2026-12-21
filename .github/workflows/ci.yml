@@ -46,6 +46,14 @@ jobs:
       - name: Build
         run: npm run build
 
+      # The "Unit tests" step above runs before the build, so any test that reads dist/ finds
+      # nothing and reports a skip rather than a pass. tests/issue-628.test.js walks the built
+      # module graph to prove the brand icons carry no lucide-react - including through the hashed
+      # chunk tsup emits for the two entries that share a source, which an assertion on the entry
+      # file alone would miss - so it has to run once more now that dist/ exists.
+      - name: Guard - built artifacts match their packaging contract
+        run: npx vitest run tests/issue-628.test.js
+
       - name: Verify JS + TS resolution (ESM + CJS exports, types)
         run: npm run check:exports
 
