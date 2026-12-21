@@ -1,13 +1,15 @@
 # The select family — `options` vs `value`, and observing the query
 
 Covers `Select`, `Combobox` and `MultiSelect`, and the three 2026-12-17/18 issues that all turned out
-to be the same misunderstanding wearing different clothes: **`options` is a pool, not the display.**
+to be the same misunderstanding wearing different clothes — **`options` is a pool, not the display** —
+plus the 2026-12-21 follow-up that closed the one route #610's fix did not reach.
 
 | Issue | One line |
 | --- | --- |
 | [#609] | A selected value with no matching option rendered **nothing** — and the placeholder showed. |
 | [#610] | The `+N more` pill carried its labels in a native `title` only: no keyboard, no screen reader, no touch. |
 | [#611] | `onInputChange` is typing-only; the component's own four query clears were silent. |
+| [#624] | #610's fix reached keyboard and AT but not **touch** — the pill was still a `<span>` with no handler. |
 
 ---
 
@@ -231,6 +233,61 @@ over-cap chips have no remove affordance at all. This recommendation assumes the
 `maxTagCount` is designed for. The enumeration is deliberately **not** capped, because capping recreates
 the exact hole #610 reports.
 
+## 2b. Touch, the route #610 left open (#624)
+
+The table #610 left behind:
+
+| Route | before #610 | after #610 | after #624 |
+| --- | --- | --- | --- |
+| Mouse hover | native `title` | native `title` | native `title` |
+| Keyboard | ✗ | `aria-describedby` | `aria-describedby` |
+| Screen reader | ✗ | `aria-describedby` | `aria-describedby` |
+| **Touch** | ✗ | ✗ | **tap to expand** |
+
+A finger has no hover, so the `title` never fires; the pill was a `<span>` with no `role` and no handler,
+so tapping it did nothing. The labels were in the DOM and unreachable — the field read as *"3 selected,
++4 more"* with no gesture that expanded the four. It matters more than one row of a table suggests,
+because `maxTagCount` is most attractive on narrow viewports, which is exactly where the pointer *is* a
+finger: the prop's best case was the one where its overflow could not be read at all.
+
+**The pill is a `<button type="button" tabIndex={-1}>` now**, and tapping it expands the hidden chips in
+place, relabelling itself "Show less". Note what that does and does not change about §2 above:
+
+- **Fact 1 survives.** `tabIndex={-1}` is the same treatment `.twc-ms__chip-x`, `.twc-ms__clear` and
+  `.twc-ms__chev` already get. The input is still the control's only tab stop, which is what closed #99,
+  and a test counts the stops rather than trusting the attribute.
+- **Fact 2 is handled, not avoided.** `e.stopPropagation()` on the pill's `onClick` keeps the tap from
+  reaching `.twc-ms__control`'s handler, so expanding does not also open the listbox — asserted.
+  **It also needed `onMouseDown` preventDefault, which the first cut lacked.** The same stop that
+  suppressed the open also cancelled that handler's `inputRef.current?.focus()`, and nothing put focus
+  back, so a mouse click parked DOM focus on a `tabIndex={-1}` button. The field's only `onKeyDown` is
+  bound to `.twc-ms__input`, which is the pill's **sibling** — not an ancestor — so from there Escape
+  stopped closing the listbox, the arrows stopped moving the active option, typing stopped reaching the
+  filter, and Tab resumed from the pill into this field's own input, whose `onFocus` reopens the listbox
+  the user was trying to leave. Preventing the default on mousedown means focus never moves at all; it
+  is the guard `.twc-opt`, `Input`'s adornments and `Textarea`'s already use.
+- **The expanded state needs a reset, which the first cut also lacked.** The pill unmounting does not
+  unmount the control, so `moreOpen` survived the selection dropping back under the cap — via Clear all,
+  Backspace on the empty input, a chip's ✕, or a controlled host resetting `value` to `[]`. The *next*
+  overflowing selection then mounted the pill already reading "Show less" with `aria-expanded="true"`,
+  rendering every chip and silently ignoring `maxTagCount` on a selection the user had never expanded.
+  An effect keyed on `hiddenOpts.length` collapses it, matching the #463 `active` clamp above; keying it
+  on the length rather than on `selected` means raising and lowering `maxTagCount` heals too.
+- **The pill is still not the name carrier.** `hiddenOpts` stays derived from `maxTagCount` alone and
+  *not* from the expansion, so `tagsId` never leaves `aria-describedby` and §2's answer is untouched for
+  the users who never see the button. That is pinned: the injection that gates `tagsId` on `!moreOpen`
+  fails a test.
+
+**Rejected, again:** a `Popover` (the reporter's first choice, and still the right answer for the
+degenerate N above) would put a second portal inside a control that already portals its listbox, for a
+payload of four words — and a `Tooltip` is ruled out by the same `aria-describedby`-cloning fact as in
+§2, which a tap cannot work around. Expansion is deliberately **sticky**: once someone has asked to see
+the whole selection, folding it back under the pill on the next keystroke is the same problem again. It
+stays available while `disabled`, because reading a read-only selection is not a mutation.
+
+The pill also grew from ~18px to **24px** tall, matching `.twc-ms__chip`. That is the WCAG 2.5.8 minimum
+on the block axis, and the short pill had always sat visibly low beside the chips it summarises.
+
 ---
 
 ## 3. Observing the query (#611)
@@ -423,3 +480,4 @@ the **current render's** `open`, which is still `true` while the toggle is merel
 [#609]: https://github.com/EncryptionL/twico-ui/issues/609
 [#610]: https://github.com/EncryptionL/twico-ui/issues/610
 [#611]: https://github.com/EncryptionL/twico-ui/issues/611
+[#624]: https://github.com/EncryptionL/twico-ui/issues/624

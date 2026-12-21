@@ -39,6 +39,20 @@ const ACCORDION_CSS = `
    borderless disclosure still needs a hover affordance. Known hole: inside Card variant="soft" the
    hover token and the card's own background are the same colour, so ghost has no visible hover there. */
 .twc-accordion[data-variant="ghost"] { border: none; border-radius: 0; background: transparent; overflow: visible; }
+/* #625: inset={false} zeroes the INLINE padding of the trigger and the panel while keeping the BLOCK
+   padding, which is the hit area - size="sm" already sits at the WCAG 2.5.8 minimum and must not
+   shrink. A ghost disclosure by definition lives inside a container that already pads its own
+   content, so the size scale's inline inset is double-padding by construction: inside a
+   Card padding="sm" the label and the panel sat 12px to the inline-start of the title above them and
+   the footer below, an indent nothing else on the card shared. The host workaround was a negative
+   marginInline restating the PARENT's padding token in a second file, which silently misaligns the
+   other way the moment that card becomes padding="md".
+   A prop rather than the ghost default, because ghost shipped in 1.62.0 and flipping it would move
+   every disclosure that has already adopted it.
+   This selector ties with [data-size] on specificity (0,2,0), so it has to stay BELOW the size rules:
+   on a tie the cascade falls back to source order. 0px and not 0, because the value is substituted as
+   a token and a bare 0 is invalid inside a calc(). */
+.twc-accordion[data-inset="false"] { --_acc-pad-x: 0px; }
 .twc-accordion__item { border-bottom: var(--border-thin) solid var(--color-divider); }
 .twc-accordion__item:last-child { border-bottom: none; }
 .twc-accordion__trigger {
@@ -79,6 +93,7 @@ export function Accordion({
   headingLevel = 3,
   size = "md",
   variant = "outline",
+  inset = true,
   mountOnOpen = false,
   unmountOnClose = false,
   className = "",
@@ -150,8 +165,10 @@ export function Accordion({
     triggers[next].focus();
   }
 
+  // #625: data-inset is emitted only when inset is OFF. The default IS the inline padding, so a
+  // positive attribute would land on every accordion ever rendered for the sake of the exception.
   return (
-    <div ref={rootRef} className={`twc-accordion ${className}`} data-size={size} data-variant={variant} onKeyDown={handleKeyDown} {...rest}>
+    <div ref={rootRef} className={`twc-accordion ${className}`} data-size={size} data-variant={variant} data-inset={inset ? undefined : "false"} onKeyDown={handleKeyDown} {...rest}>
       {__twcStyles}
       {items.map((it, i) => {
         const isOpen = open.has(it.value);

@@ -216,7 +216,7 @@ const variations = [
   },
   {
     title: "Collapsed chips",
-    description: 'maxTagCount keeps the field one line tall: the first N selections stay as chips and the rest collapse into a "+K more" pill. The hidden labels are not lost to assistive tech — the whole selection is also published as the field\'s accessible description, so a screen reader reads "5 selected: Apple, Banana, Cherry, Mango, Orange" rather than stopping at the pill.',
+    description: 'maxTagCount keeps the field one line tall: the first N selections stay as chips and the rest collapse into a "+K more" pill. Every route in reaches the hidden labels — tap or click the pill to expand the whole list in place (it becomes "Show less"), hover it for the same list as a tooltip, and the full selection is published as the field\'s accessible description, so a screen reader reads "5 selected: Apple, Banana, Cherry, Mango, Orange" rather than stopping at the pill. The pill is not a tab stop: the text input stays the control\'s only one.',
     code: `<MultiSelect
   label="Fruits"
   maxTagCount={2}
@@ -281,7 +281,7 @@ const variations = [
   placement="bottom"    // bottom | top
   portal                // false renders the dropdown inline
   minWidth={320}        // min popover width in px when portaled
-  maxTagCount={4}       // collapse chips past 4 into a "+K more" pill
+  maxTagCount={4}       // collapse chips past 4 into a "+K more" pill (tap to expand)
   onQueryChange={(q, reason) => {}} // "input" | "select" | "clear" | "close"
   onOpenChange={(open) => {}}
   onFocus={(e) => {}}   // runs before the field's open-on-focus

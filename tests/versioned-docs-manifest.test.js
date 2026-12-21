@@ -75,6 +75,20 @@ describe("versioned docs manifest (CLAUDE.md §7)", () => {
     }
   });
 
+  it("Latest's own minor is not also a snapshot", () => {
+    // The half-done roll the guard above cannot see. `delta === 0` is a legitimate steady state - it
+    // holds both before the roll and right after a release lands - so a manifest whose Latest was
+    // never bumped passes, by design. But that tolerance also let the OTHER half through: add the
+    // snapshot entry, forget to bump `version`, and Latest is v1.62 while v1.62 is simultaneously a
+    // frozen snapshot. The switcher then lists the same release twice, and the deploy builds it as a
+    // snapshot AND serves it live. Measured: that shape passed every other assertion in this file.
+    expect(
+      snapshots.map((s) => minorOf(s.label)),
+      `Latest is ${latest.version}, so v${minorOf(latest.version)} must not also be a snapshot - ` +
+        "bump the Latest entry's `version`, or drop the duplicate snapshot"
+    ).not.toContain(minorOf(latest.version));
+  });
+
   it("DOC_SNAPSHOTS matches the snapshot entries exactly", () => {
     // Either file alone is easy to update; CLAUDE.md §7 calls out keeping them matched.
     expect(docSnapshots.map(([minor]) => minor)).toEqual(snapshots.map((s) => minorOf(s.label)));

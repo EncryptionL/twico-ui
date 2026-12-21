@@ -1137,7 +1137,7 @@ Props:
 - `onOpenChange` — `(open: boolean) => void` — Fires with true when the overlay opens and false when it closes, so a host staging the typed query can withdraw it.
 - `filter` — `boolean | ((option: MultiSelectOption, query: string) => boolean)` — `false` shows `options` as-is (server-ranked passthrough); a function replaces the default label/description matcher. Omit for the built-in local filter.
 - `max` — `number` — Cap the number of selectable values; once reached, unselected options become disabled.
-- `maxTagCount` — `number` — Collapse chips after N into a "+K more" pill; the hidden labels are also exposed to screen readers as the field's description.
+- `maxTagCount` — `number` — Collapse chips after N into a "+K more" pill — tap or click it to expand the full list in place, and the hidden labels are also in the field's description.
 - `name` — `string` — Form field name submitted with the value.
 - `readOnly` — `boolean` · default `false` — Makes the field non-editable while still focusable/selectable.
 - `autoComplete` — `string` — Browser autocomplete hint (e.g. "email", "off").
@@ -2774,6 +2774,7 @@ Props:
 - `items` — `AccordionItem[]` · **required** — The array of disclosure panels to render, each an { value, label, content, icon? } object keyed by its unique value.
 - `size` — `"sm" | "md" | "lg"` · default `"md"` — Scales the trigger and panel padding together — sm suits a disclosure nested inside a card, lg a standalone FAQ.
 - `variant` — `"outline" | "ghost"` · default `"outline"` — "ghost" drops the border, the rounded corners and the surface background, so the accordion sits flush inside a card or sidebar.
+- `inset` — `boolean` · default `true` — Set false to drop the inline padding (the hit area stays) so a nested disclosure aligns with its container instead of indenting past it.
 - `multiple` — `boolean` · default `false` — When true, lets several panels stay open simultaneously instead of collapsing others as each new panel expands.
 - `defaultOpen` — `string[]` · default `[]` — The list of item values that should start expanded on first render, useful for surfacing key sections by default.
 - `open` — `string[]` — Controlled open panel values; pair with onOpenChange. When set, internal state is bypassed and defaultOpen is ignored.

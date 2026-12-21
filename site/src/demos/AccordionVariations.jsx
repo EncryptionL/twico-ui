@@ -25,6 +25,7 @@ function AccordionAllProps() {
         multiple
         size="md"
         variant="outline"
+        inset
         open={open}
         onOpenChange={setOpen}
         items={[
@@ -145,14 +146,44 @@ const variations = [
     ),
   },
   {
+    title: "Flush inside a padded container",
+    description: 'A ghost accordion lives inside something that already pads its own content, so the trigger\'s inline padding is double padding: the label indents past the card title above it. inset={false} drops the inline padding only — the block padding, which is the hit area, stays — so the label, the chevron and the panel body all line up with the rest of the card. Compare the two below.',
+    code: `<Card title="Shipping" padding="sm">
+  {/* default: the label sits one padding step in from the title */}
+  <Accordion variant="ghost" size="sm" items={faq} />
+</Card>
+
+<Card title="Shipping" padding="sm">
+  {/* inset={false}: the label lines up with the title */}
+  <Accordion variant="ghost" size="sm" inset={false} items={faq} />
+</Card>`,
+    render: () => (
+      <div style={{ display: "flex", flexDirection: "column", gap: 16, width: 480, maxWidth: "100%" }}>
+        <div>
+          <Text size="xs" tone="muted" style={{ display: "block", marginBottom: 6 }}>Default — indented past the title</Text>
+          <Card title="Shipping" padding="sm">
+            <Accordion variant="ghost" size="sm" items={faq} />
+          </Card>
+        </div>
+        <div>
+          <Text size="xs" tone="muted" style={{ display: "block", marginBottom: 6 }}>inset={"{false}"} — flush with the title</Text>
+          <Card title="Shipping" padding="sm">
+            <Accordion variant="ghost" size="sm" inset={false} items={faq} />
+          </Card>
+        </div>
+      </div>
+    ),
+  },
+  {
     title: "All props",
-    description: "Every Accordion-specific prop in one place — items (with value/label/content/icon), multiple, size, variant, and the controlled open + onOpenChange pair (use defaultOpen instead for uncontrolled open-on-mount).",
+    description: "Every Accordion-specific prop in one place — items (with value/label/content/icon), multiple, size, variant, inset, and the controlled open + onOpenChange pair (use defaultOpen instead for uncontrolled open-on-mount).",
     code: `const [open, setOpen] = React.useState(["help"]);
 
 <Accordion
   multiple                       // allow several panels open at once
   size="md"                      // sm | md | lg - trigger + panel padding
   variant="outline"              // outline | ghost - ghost drops the frame
+  inset                          // false drops the INLINE padding (hit area stays)
   open={open}                    // controlled open values...
   onOpenChange={setOpen}         // ...paired with onOpenChange
   // defaultOpen={["help"]}      // or defaultOpen for uncontrolled open-on-mount

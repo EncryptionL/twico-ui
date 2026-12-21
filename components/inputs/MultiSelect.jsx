@@ -99,7 +99,12 @@ const MULTI_CSS = `
 .twc-opt[data-disabled="true"] { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
 .twc-pop__loading { display: flex; align-items: center; justify-content: center; gap: var(--space-2); padding: 14px 12px; font-size: var(--text-sm); color: var(--color-text-muted); }
 .twc-pop__spinner { width: 15px; height: 15px; border-radius: var(--radius-full); border: 2px solid var(--color-border); border-top-color: var(--color-primary); animation: twico-spin 0.7s linear infinite; }
-.twc-ms__more { flex: none; align-self: center; font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text-muted); background: var(--color-surface-sunken); border-radius: var(--radius-sm); padding: 2px 7px; }
+/* #624: the pill is a real button now, so it carries button resets (font, border, cursor) and a focus
+   ring. Height matches .twc-ms__chip at 24px: it is the WCAG 2.5.8 minimum on the block axis, and the
+   old 18px pill sat visibly short beside the chips it summarises. */
+.twc-ms__more { flex: none; align-self: center; display: inline-flex; align-items: center; height: 24px; font-family: inherit; font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text-muted); background: var(--color-surface-sunken); border: none; border-radius: var(--radius-sm); padding: 0 7px; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.twc-ms__more:hover { color: var(--color-text); background: color-mix(in srgb, var(--color-text) 12%, var(--color-surface-sunken)); }
+.twc-ms__more:focus-visible { outline: none; box-shadow: var(--ring); }
 /* #610: the labels hidden behind the +N pill, for assistive tech. Out of flow, so it is not a flex item
    of the control and consumes none of its gap - it cannot move a pixel. Written as a local rule rather
    than by importing VisuallyHidden, because CLAUDE.md section 5 enumerates the cross-component imports
@@ -379,7 +384,35 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
   // No naming rule applies to text content, which sidesteps role=generic being un-nameable entirely.
   // The summary counts the WHOLE selection and lists every label, because "+3 more: D, E, F" read on
   // its own never says three more than what.
+  // #624: #610 closed the keyboard and screen-reader routes to those labels but not TOUCH, which is
+  // the one route with no substitute: a finger has no hover, so the native title never fires, and the
+  // pill was a <span> with no role and no handler, so tapping it did nothing. maxTagCount is most
+  // attractive on narrow viewports, which is exactly where the pointer IS a finger - the prop's best
+  // case was the one where its overflow could not be read at all.
+  //   The pill becomes a <button> that expands the hidden chips in place. tabIndex={-1} like chip-x,
+  // clear and the chevron, because the input is deliberately this control's only tab stop (#99) and
+  // .twc-ms__control's onClick focuses it on any click inside; stopPropagation keeps a tap on the pill
+  // from also opening the listbox. A Popover or a Tooltip was the other option and both are worse here:
+  // Tooltip associates its text by cloning its child with aria-describedby, so a non-focusable child
+  // never carries it (the #582/#610 lesson), and a Popover would put a second portal inside a control
+  // that already portals its listbox, for a payload that is four words of text.
+  //   Expansion is sticky: once someone has asked to see the whole selection, pulling it back under the
+  // pill on the next keystroke would be the same problem again. It is read-only, so it stays available
+  // while `disabled` - a read-only control should still let you read what is in it.
+  //   hiddenOpts stays derived from maxTagCount alone, NOT from moreOpen, so expanding does not pull
+  // tagsId out of aria-describedby and undo #610 for the AT users who never see the button.
+  const [moreOpen, setMoreOpen] = React.useState(false);
   const hiddenOpts = maxTagCount != null ? selectedOpts.slice(maxTagCount) : [];
+  // #624 (review): collapse when there is nothing left to hide. `moreOpen` had no reset at all, and
+  // the pill unmounting does NOT unmount the component, so the flag survived the selection dropping
+  // back to <= maxTagCount - via Clear all, Backspace on the empty input, a chip's remove button, or a
+  // controlled host resetting `value` to [] (a FilterBar reset). The NEXT overflowing selection then
+  // mounted the pill already reading "Show less" with `aria-expanded="true"`, rendering every chip and
+  // silently ignoring `maxTagCount` on a selection the user had never expanded. Keyed on
+  // `hiddenOpts.length` rather than on `selected`, so raising and lowering `maxTagCount` heals too.
+  //   An effect, not a render-time reset, to match the #463 `active` clamp above; the extra render
+  // lands at the moment the pill disappears, where there is nothing on screen to flicker.
+  React.useEffect(() => { if (!hiddenOpts.length) setMoreOpen(false); }, [hiddenOpts.length]);
   const tagsId = `${fieldId}-tags`;
   // #610 (review): aria-invalid and aria-describedby are composed and then placed AFTER {...rest},
   // exactly as Input.jsx does. Today they sit BEFORE the spread, so a consumer who passes their own
@@ -495,7 +528,7 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
       <div className="twc-ms">
         <div className="twc-ms__control" ref={controlRef} data-size={size} data-tone={tone} data-open={open || undefined} data-invalid={Boolean(error) || undefined} data-disabled={disabled || undefined}
              onClick={() => { if (!disabled) { inputRef.current?.focus(); setOpen(true); } }}>
-          {(maxTagCount != null ? selectedOpts.slice(0, maxTagCount) : selectedOpts).map((o) => (
+          {(maxTagCount != null && !moreOpen ? selectedOpts.slice(0, maxTagCount) : selectedOpts).map((o) => (
             <span className="twc-ms__chip" key={o.value}>
               {o.label}
               {/* #342: no per-chip remove ✕ on a disabled control (read-only) */}
@@ -508,7 +541,23 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
           ))}
           {hiddenOpts.length ? (
             <>
-              <span className="twc-ms__more" title={hiddenOpts.map((o) => o.label).join(", ")}>+{hiddenOpts.length} more</span>
+              {/* #624 (review): `onMouseDown` preventDefault, the same guard `.twc-opt` above and
+                  Input/Textarea's adornments use. The click handler has to `stopPropagation` or
+                  `.twc-ms__control` would open the option list on a gesture that only asked to read
+                  the hidden labels - but that same stop also cancelled the control's
+                  `inputRef.current?.focus()`, and nothing put focus back. A mouse click therefore
+                  parked DOM focus on this `tabIndex={-1}` button: the field's only `onKeyDown` is
+                  bound to `.twc-ms__input`, which is this button's SIBLING, so Escape stopped closing
+                  the listbox, the arrow keys stopped moving the active option, typing stopped reaching
+                  the filter, and Tab resumed from here into the field's own input - whose `onFocus`
+                  reopens the listbox the user was trying to leave. Preventing the default on mousedown
+                  means focus never moves in the first place, so the input keeps it. */}
+              <button type="button" tabIndex={-1} className="twc-ms__more" aria-expanded={moreOpen}
+                      title={moreOpen ? undefined : hiddenOpts.map((o) => o.label).join(", ")}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={(e) => { e.stopPropagation(); setMoreOpen((v) => !v); }}>
+                {moreOpen ? "Show less" : `+${hiddenOpts.length} more`}
+              </button>
               <span id={tagsId} className="twc-ms__sr">{`${selectedOpts.length} selected: ${selectedOpts.map((o) => o.label).join(", ")}`}</span>
             </>
           ) : null}

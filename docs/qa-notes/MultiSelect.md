@@ -2,7 +2,7 @@
 
 - **Group:** inputs
 - **Status:** clean
-- **Reviewed:** 2026-12-18
+- **Reviewed:** 2026-12-21
 
 > **The chevron was a dead toggle** (found while adding `onOpenChange`, which could therefore never
 > report `false` for it). Its `onClick` queued `setOpen(o => !o)` and then called
@@ -12,6 +12,44 @@
 > See [selects.md](../selects.md). - fixed 2026-12-18
 
 ## Open issues
+
+- [x] **[#624 follow-up, review] the pill stranded focus, and the expanded state** - two defects in the
+  #624 fix itself, both found reviewing the landed diff. (a) The `e.stopPropagation()` the pill needs to
+  keep a tap from opening the listbox *also* cancelled `.twc-ms__control`'s `inputRef.current?.focus()`,
+  and nothing put focus back, so a mouse click parked DOM focus on a `tabIndex={-1}` button whose
+  **sibling** carries the field's only `onKeyDown`: Escape stopped closing the listbox, the arrows
+  stopped moving the active option, typing stopped reaching the filter, and Tab resumed from the pill
+  into this field's own input, whose `onFocus` reopens the listbox the user was leaving. Fixed with
+  `onMouseDown` preventDefault - the guard `.twc-opt`, `Input` and `Textarea` already use - so focus
+  never moves. (b) `moreOpen` had no reset; the pill unmounting does not unmount the control, so the
+  flag survived the selection dropping under the cap (Clear all, Backspace, a chip's remove, or a
+  controlled `value` reset) and the *next* overflowing selection mounted already reading "Show less",
+  rendering every chip and ignoring `maxTagCount`. Fixed with an effect keyed on `hiddenOpts.length`,
+  matching the #463 `active` clamp. 4 tests in `tests/issue-624.test.jsx`; both reverts fail.
+  See [selects.md](../selects.md) 2b. - fixed 2026-12-21
+
+- [x] **[#624] the `+N more` pill was still unreadable on TOUCH after #610** - #610 closed the keyboard and
+  screen-reader routes (a visually-hidden summary of the whole selection, joined into the input's
+  `aria-describedby`) and left the third one open. The pill was a `<span>` with no `tabIndex`, no `role`
+  and no `onClick`, so its only affordance was the native `title` - and a finger has no hover. The labels
+  were in the DOM and unreachable: the field read as "3 selected, +4 more" with no gesture that expanded
+  the four. It matters more than the count of routes suggests, because `maxTagCount` is most attractive on
+  narrow viewports, which is exactly where the pointer IS a finger - the prop's best case was the one
+  where its overflow could not be read at all.
+  Fixed by making the pill a `<button type="button" tabIndex={-1}>` that expands the hidden chips in
+  place and relabels itself "Show less". `tabIndex={-1}` like chip-x, Clear and the chevron, because the
+  input is deliberately this control's only tab stop (#99) and `.twc-ms__control`'s `onClick` focuses it
+  on any click inside; `e.stopPropagation()` keeps a tap on the pill from also opening the listbox.
+  Height went 18px → 24px to match `.twc-ms__chip` - the WCAG 2.5.8 minimum on the block axis, and the
+  short pill had always sat visibly low beside the chips it summarises.
+  **Rejected:** a `Popover` (the filer's first choice) would put a second portal inside a control that
+  already portals its listbox, for a payload of four words; a `Tooltip` cannot work here at all, because
+  it associates its text by cloning its child with `aria-describedby` and a non-focusable child never
+  carries it - the #582/#610 lesson. Expansion is deliberately sticky, and deliberately still available
+  while `disabled`: reading a read-only selection is not a mutation. `hiddenOpts` stays derived from
+  `maxTagCount` alone and NOT from the expansion, so expanding cannot pull `tagsId` out of
+  `aria-describedby` and undo #610 for the users who never see the button - pinned by a test.
+  `components/inputs/MultiSelect.jsx`, `tests/issue-624.test.jsx` - fixed 2026-12-21
 
 - [x] **[#389] Escape closing an open MultiSelect inside a Dialog also closed the Dialog** — MultiSelect now preventDefaults Escape when open. `MultiSelect.jsx` — ✓ fixed 2026-09-22
 

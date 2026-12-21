@@ -434,11 +434,19 @@ describe("#610 the hidden labels reach assistive tech", () => {
 
   it("adds no tab stop — the input stays the control's only one", () => {
     const { container } = five();
-    expect(container.querySelector(".twc-ms__more").getAttribute("tabindex")).toBeNull();
-    expect(container.querySelector(".twc-ms__more").getAttribute("role")).toBeNull();
+    // Revised by #624, deliberately. This used to assert the pill had NO tabindex and NO role at all,
+    // which over-stated #610's invariant: what #99 protects is the tab ORDER, not the absence of the
+    // attributes. #624 makes the pill a <button tabIndex={-1}> so a touch user has something to
+    // activate - the same treatment chip-x and the chevron already get - and the stop count below
+    // measures the invariant directly instead of inferring it from two attributes.
+    expect(container.querySelector(".twc-ms__more")).toHaveAttribute("tabindex", "-1");
     for (const sel of [".twc-ms__chip-x", ".twc-ms__chev"]) {
       expect(container.querySelector(sel)).toHaveAttribute("tabindex", "-1");
     }
+    const stops = Array.from(container.querySelectorAll("button, input, [tabindex]"))
+      .filter((n) => n.getAttribute("tabindex") !== "-1" && n.type !== "hidden");
+    expect(stops.length).toBe(1);
+    expect(stops[0]).toBe(container.querySelector(".twc-ms__input"));
   });
 
   it("leaves the visible pill text exactly as it was", () => {

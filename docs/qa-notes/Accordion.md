@@ -2,7 +2,7 @@
 
 - **Group:** navigation
 - **Status:** clean
-- **Reviewed:** 2026-12-18
+- **Reviewed:** 2026-12-21
 
 > The size scale first shipped as `--_pad-y` / `--_pad-x` - the names FileUpload reads with a `var()`
 > fallback. Custom properties inherit, so a default dropzone inside an accordion panel fell from
@@ -11,6 +11,26 @@
 > [density-and-chrome.md](../density-and-chrome.md).
 
 ## Open issues
+
+- [x] **[#625] `variant="ghost"` kept the trigger's INLINE padding, so a nested disclosure indented past
+  everything around it** - `ghost` dropped the border, radius, background and corner clipping but not the
+  inline inset the `size` scale sets, and a ghost disclosure lives by definition inside a container that
+  already pads its own content. Inside a `<Card padding="sm">` the label and the panel body sat 12px to the
+  inline-start of the title above them and the footer below - an indent nothing else on the card shared, in
+  the one layout the variant was added for. The host workaround was
+  `style={{ marginInline: "calc(var(--space-3) * -1)" }}`, which restates the PARENT's padding token in a
+  second file and silently misaligns the other way when that card becomes `padding="md"`.
+  Fixed with `inset` (default `true`): `inset={false}` emits `data-inset="false"`, whose rule sets
+  `--_acc-pad-x: 0px` - the one variable the trigger and the panel body both read - leaving the block
+  padding, which is the hit area, untouched (`sm` is already at the WCAG 2.5.8 minimum). **Two traps the
+  implementation had to clear:** the selector is `(0,2,0)`, tying with `[data-size]`, so it must stay BELOW
+  the size rules or the cascade falls back to source order and `sm`/`lg` keep their padding - pinned by a
+  source-order test; and the value is `0px`, not `0`, because it is substituted as a token and a bare `0`
+  is invalid inside a `calc()`. Not made the `ghost` default, per the filer's own reasoning: `ghost`
+  shipped in 1.62.0 and flipping it would move every disclosure that has adopted it. Note the hover tint
+  then spans the container's **content** width, not its bleed edge - the full-bleed band the negative
+  margin gave is still a negative margin's job, which is said in the prop doc.
+  `components/navigation/Accordion.jsx`, `tests/issue-625.test.jsx` - fixed 2026-12-21
 
 - [x] **[#446] collapsed panels always mounted their content; no way to defer or unmount** - a collapsed panel is
   hidden purely in CSS (`grid-template-rows: 0fr` + delayed `visibility`), so its whole subtree still mounted, ran

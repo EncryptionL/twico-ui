@@ -30,6 +30,16 @@ export interface AccordionProps extends React.HTMLAttributes<HTMLDivElement> {
    *  `<Card variant="soft">` the hover tint and the card's own background resolve to the same token, so
    *  `ghost` has no visible hover state there. @default "outline" */
   variant?: "outline" | "ghost";
+  /** Keep the trigger's and panel's **inline** padding (#625). Set `false` and the inline inset drops
+   *  to 0 while the **block** padding — the hit area — is untouched, so the label, the chevron and the
+   *  panel body all align with the inline edges of whatever contains the accordion. That is what a
+   *  `ghost` disclosure nested in an already-padded container wants: inside a `<Card padding="sm">` the
+   *  default indents the disclosure 12px past the title above it and the footer below it, and the usual
+   *  workaround (a negative `marginInline`) makes the host restate the card's own padding token.
+   *  Note that the trigger's hover tint then spans the container's **content** width, not its bleed
+   *  edge — combine with a negative `marginInline` if you want a full-bleed hover band. Not the default
+   *  for `ghost`, which shipped in 1.62.0: flipping it would move existing layouts. @default true */
+  inset?: boolean;
   /** #446: render each panel's `content` only once the item has first been opened, then keep it
    *  mounted so BOTH the open and close animations still have something to animate (the panel
    *  interpolates `grid-template-rows: 0fr -> 1fr` from its real content, so an emptied panel would
