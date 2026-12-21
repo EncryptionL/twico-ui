@@ -1936,17 +1936,28 @@ regression below was axe-clean throughout. The sweep is also not reproducible fr
 is not a devDependency and no test imports it, so it exists only as this prose plus the run that
 produced it.
 
-### The rule that makes both axes one decision
+### The rule — as first written, and as corrected by #633
 
-> **A cell carries `aria-colindex` if and only if its row carries `aria-rowindex`.**
+This section originally claimed:
 
-Group and detail rows are outside *both* coordinate systems, which is #622's decision applied to the
-other axis rather than a second, unrelated gap — so their full-width cells take no column position.
-The empty-state row **is** indexed (`aria-rowindex={2}`), so its full-width cell does take one
-(`aria-colindex={1}`; ARIA assigns a spanning cell its first spanned column). Skeleton rows leave the
-tree wholesale via the row's own `aria-hidden`, so the question does not arise. That biconditional is
-asserted directly, with both arms required to be exercised, so a future change cannot satisfy it
-vacuously by indexing nothing.
+> ~~A cell carries `aria-colindex` **if and only if** its row carries `aria-rowindex`.~~
+
+**The reverse arm was wrong, and #633 withdrew it.** It read as a decision — "group and detail rows are
+outside *both* coordinate systems, which is #622's decision applied to the other axis" — but the honest
+account is that this sweep missed two cells and the prose rationalised the omission. A `role="gridcell"`
+with no declared position, inside a grid that publishes `aria-colcount`, is incomplete *whatever its row
+does*; the two axes are independent, and the reasons for leaving the row axis alone (no exact global index
+exists for a page-built structural row) say nothing at all about the column axis. What survives is the
+forward arm, strengthened:
+
+> **Every cell exposed to assistive technology carries `aria-colindex`.** Row indexing is a separate
+> question, answered separately — see "The group and detail rows, on both axes (#633)" below.
+
+The empty-state row's full-width cell takes `aria-colindex={1}` (ARIA assigns a spanning cell its first
+spanned column), and since #633 so do the group row's and the detail panel's. Skeleton rows leave the tree
+wholesale via the row's own `aria-hidden`, so the question does not arise for them, and the row-number
+gutter's cells are `aria-hidden` for the reason #622 gives. The rule is asserted directly over a fixture
+carrying rows of **both** kinds — indexed and unindexed — so it cannot be satisfied vacuously.
 
 Two qualifications on it, both found by review rather than by the tests:
 
@@ -2003,9 +2014,119 @@ correct offset from a wrong one.
 **Still open on this axis:** the **pivot** table declares no `aria-colcount`, so its cells are not in
 violation and are deliberately untouched — noted so the next audit does not re-file them.
 
+## The group and detail rows, on both axes (#633)
+
+#626 above swept `role="gridcell"` for missing indices and **missed two** — the group row's cell and the
+detail panel's cell. The reporter found both by auditing the shipped 1.64.0 bundle and filed the row axis
+with them. The two axes got different answers, because they are not the same problem.
+
+### One premise in the issue is wrong, and it matters
+
+> `aria-rowcount` already counts them in its total (which is what makes the omission visible).
+
+It does not. `totalRows` is `serverMode ? serverTotal : processed.length` — the **data** rows — so a
+grouped grid rendering 7 `role="row"` elements declares `aria-rowcount="5"`. Measured:
+
+| shape | `role="row"` rendered | `aria-rowcount` | unindexed |
+| --- | --- | --- | --- |
+| flat | 5 | 5 | none |
+| grouped by one field | 7 | 5 | 2 × `GROUP` |
+| two detail panels open | 7 | 5 | 2 × `DETAIL` |
+| row tree, one parent open | 6 | 6 | none — sub-rows are real rows |
+
+This cuts **against** the issue's suggestion rather than for it: indexing the structural rows means
+growing the count too, which is the part that cannot be done exactly (below).
+
+### The column axis: fixed, with no trade
+
+Both rows hold one `role="gridcell"` spanning the grid — the identical shape to the empty-state cell that
+#626 gave `aria-colindex={1}`. A gridcell carrying no declared position inside a grid that publishes
+`aria-colcount` is simply incomplete, and completing it costs nothing. Both cells now carry
+`aria-colindex={1}`.
+
+It brought #626's own trap with it. `colSpan={totalCols}` is `colSpan={0}` in a zero-column grid, which is
+invalid HTML, and a cell claiming index 1 inside a grid declaring **0** columns is exactly the
+`index > count` violation #626 exists to prevent — re-entered through a different row kind. So the clamp
+and the count move together, and `emptyRowShown` generalises:
+
+```js
+const fullWidthCellShown = emptyRowShown || hasRowDetail || activeGroupBy.length > 0;
+//                     ...used by aria-colcount={Math.max(totalCols, fullWidthCellShown ? 1 : 0)}
+```
+
+Deliberately over-approximate on the last two terms: a grid that *can* render a full-width cell counts as
+having one column before it does. Whether `renderRowDetail` returns `null` for a given row is the host's
+call and is not knowable at that line, and the honest count beside a full-width cell is 1 either way —
+which is the call #626 already made for the empty row. `activeGroupBy`, not `rowGrouping`, because the
+column menu's "Group by this column" reaches grouping without the prop.
+
+### The row axis: left unindexed, and now *documented* as such
+
+Three options; two were measured out and the third is the one that shipped.
+
+**1. Remove them from the tree, as the skeleton row does — ruled out, measured.** `aria-hidden` over the
+group's toggle is `aria-hidden-focus`, and a detail panel holds arbitrary host content. `role="presentation"`
+and `role="none"` are worse: axe-core 4.14.1 reports **critical `aria-required-children`** on all three
+variants, because the toggle (or the host's content) re-parents into the rowgroup.
+
+| hand-written shape | axe 4.14.1 |
+| --- | --- |
+| shipped: `role="row"`, no index | clean |
+| indexed: `aria-rowindex` + `aria-colindex`, count grown | clean |
+| `role="presentation"` on `<tr>` **and** `<td>` | **critical `aria-required-children`** |
+| `role="presentation"` on `<tr>` only | **critical** ×2 (`aria-required-children` + `aria-required-parent`) |
+| `role="none"` on both | **critical `aria-required-children`** |
+| `role="rowheader"` cell, row unindexed *(the issue's alternative)* | clean — but the row still has no index |
+
+**2. Index them, as the footer got in #622 — available, but not *exactly*.** The axe row above shows
+nothing structural forbids it. The arithmetic does. Groups are built from the current **page** —
+`displayItems` is `build(paged, 0, "")` — so the number of group rows on earlier pages is unknown, and in
+`serverMode` those rows were never fetched. The only offset available is `page × pageSize`, and that
+repeats indices across pages. Four rows in two groups at `pageSize={2}`:
+
+| | page 1 | page 2 |
+| --- | --- | --- |
+| **shipped** (leaves only, global) | `a`=2, `b`=3 | `c`=4, `d`=5 |
+| **per-page DOM slot** | `GROUP`=2, `a`=3, `b`=**4** | `GROUP`=**4**, `c`=5, `d`=6 |
+
+Index 4 is leaf `b` on page 1 and a group row on page 2. The leaf index is a global, exact data position
+*because* #621 and #622 made it one; keeping it is worth more than completing a row kind that reports no
+data. **The detail row has it worse still** — it sits between two leaves holding consecutive integers, so
+there is no number left to give it. Indexing it renumbers every row below, meaning a leaf's
+`aria-rowindex` changes when an *unrelated* row above it is expanded.
+
+Indexing only when the grid is unpaginated was considered and rejected: the same grid would then switch
+ARIA models when the user picks "rows per page: All", so an audit tool would see two contracts on one grid
+depending on a control.
+
+**3. So: say so, where a host will find it.** That is the reporter's own stated counterpart, and the real
+defect was that the decision existed *only* as a source comment. Both `rowGrouping` and `renderRowDetail`
+now carry the contract in their JSDoc — what the cell declares, what the row deliberately does not, and
+why — so a report from an audit tool can be read against it. `tests/issue-633.test.jsx` pins both halves,
+including that the shipped per-page index sets of two pages do **not** intersect while the hypothetical
+per-page scheme's do.
+
+### What the row-number gutter does and does not cost here
+
+It looked like a blocker and is not: the gutter's `<td>` is `aria-hidden="true"` *by design* (#622 — an
+exposed gutter would duplicate the position `aria-rowindex` already announces), so no assistive technology
+ever hears both numbers. `aria-rowindex` and the visible gutter address disjoint audiences, and the #622
+lockstep between them is about internal drift, not about a reader comparing them.
+
+### A note on what axe can and cannot settle here
+
+**axe has no rule relating `aria-rowindex`/`aria-colindex` to `aria-rowcount`/`aria-colcount` at all.** Two
+controls confirm it: a grid with a duplicate `aria-rowindex` on two rows, and one with `aria-rowindex="10"`
+inside `aria-rowcount="5"`, both pass clean on `wcag2a/2aa/21a/21aa/best-practice`. An axe-clean sweep is
+evidence about *validity*, never about whether the numbers are right — the same lesson #622 and #626 each
+learned, recorded here a third time because it is the thing that makes this axis easy to get wrong
+confidently. The invariants (strictly increasing in DOM order, `≥ 1`, `≤ count`, spans inside the count)
+are asserted by hand over 10 row shapes and 5 column shapes instead.
+
 ## An index-derived rowKey (#630)
 
-Found while verifying the biconditional above, and far larger than the ARIA symptom that exposed it.
+Found while verifying the cell/row rule above (then still stated as a biconditional), and far larger
+than the ARIA symptom that exposed it.
 
 `Datatable.d.ts` declares `rowKey?: (row, index) => string | number`. The component called `keyOf`
 **25 times without an index and 23 times with one** — and the sites that passed one did not agree on

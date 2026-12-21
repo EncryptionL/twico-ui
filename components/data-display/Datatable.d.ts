@@ -619,7 +619,25 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
   showAggregation?: boolean;
   /** Accessible label for the grid (role="grid"). A standard `aria-label` prop takes precedence. @default "Data table" */
   ariaLabel?: string;
-  /** Row-grouping fields (collapsible groups with subtotals). Changing the prop re-applies it; users can also group via a column's ⋮ menu. @default [] */
+  /** Row-grouping fields (collapsible groups with subtotals). Changing the prop re-applies it; users can
+   *  also group via a column's ⋮ menu. @default []
+   *
+   *  **Accessibility contract for the group row, stated so an audit tool's report can be read against it
+   *  (#633).** A group row is a `role="row"` holding one `role="gridcell"` that spans the grid; the cell
+   *  carries `aria-colindex={1}`, and the row carries **no `aria-rowindex`** — *deliberately*, and it is
+   *  not counted in `aria-rowcount` either. Both halves of that are decisions, not oversights:
+   *  - It cannot be hidden. `aria-hidden` over the group's expand/collapse toggle is axe's
+   *    `aria-hidden-focus`, and `role="presentation"`/`role="none"` on the row re-parents that toggle into
+   *    the rowgroup, which is a *critical* `aria-required-children` violation. Both measured with axe-core.
+   *  - It cannot be indexed *exactly*. Groups are built from the current **page** (`displayItems` is derived
+   *    from `paged`), so the number of group rows on earlier pages is unknown — in `serverMode` those rows
+   *    were never fetched at all. A per-page index would therefore repeat a number across pages: four rows
+   *    in two groups at `pageSize={2}` puts index 4 on the second leaf of page 1 *and* on the group row of
+   *    page 2. The leaf index is a global, exact data position today and #621/#622 are what made it one.
+   *  So a reader positions a group row by DOM order while the leaves around it carry explicit indices. That
+   *  mixture is a real cost, taken knowingly: `aria-rowindex` on the leaves is exact and global, and the
+   *  alternative to keeping it is making every leaf's index page-local. If you need one numbering scheme
+   *  throughout, the pivot view declares no counts at all and so indexes nothing. See docs/datatable.md. */
   rowGrouping?: string[];
   /** Show the "Grouped by …" bar above the header (with the per-field chips + Clear all). Set `false` for a
    *  screen whose layout **is** the grouping — the bar's remove/clear controls would otherwise let the user
@@ -740,7 +758,20 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
   /** #350 (first pass): expandable/collapsible rows. Return the detail panel to render below `row` when it is
    *  expanded, or `null`/`undefined` to make that row non-expandable (no chevron). Supplying this function
    *  enables a leading chevron column and a full-width detail `<tr>` under each expanded row. Not yet
-   *  supported with `virtualized` (the detail row's height isn't measured by the windowing math). */
+   *  supported with `virtualized` (the detail row's height isn't measured by the windowing math).
+   *
+   *  **Accessibility contract for the detail row (#633).** It is a `role="row"` holding one
+   *  `role="gridcell"` that spans the grid; the cell carries `aria-colindex={1}`, and the row carries **no
+   *  `aria-rowindex`** — deliberately — and is not counted in `aria-rowcount`. The panel holds arbitrary
+   *  host content, so `aria-hidden` on it is `aria-hidden-focus` the moment you put a control inside, and
+   *  `role="presentation"` on the row re-parents that content into the rowgroup: a *critical*
+   *  `aria-required-children` violation (measured with axe-core). Indexing it is the part that looks free
+   *  and is not — a detail row sits *between* two leaves whose indices are consecutive integers, so there
+   *  is no number for it to take. Giving it one renumbers every row below it, which means a leaf's
+   *  `aria-rowindex` would change when an unrelated row above it is expanded, and the index would stop
+   *  being the global data position that #621/#622 made it. The panel is reachable either way: it follows
+   *  its row in DOM order, its cell is indexed, and the toggle that opened it carries `aria-expanded`.
+   *  See docs/datatable.md. */
   renderRowDetail?: (row: T) => React.ReactNode;
   /** Controlled set of expanded row keys (values from `rowKey`). Omit for uncontrolled (internal) expansion. */
   expandedRowIds?: Array<string | number>;

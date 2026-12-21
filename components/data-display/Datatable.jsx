@@ -3051,6 +3051,16 @@ export function Datatable(twcProps) {
   //   `Number(...)` because `rowCount` is never coerced on the way in, and a host passing the string
   // "40" made this line concatenate to "401".
   const emptyRowShown = displayItems ? displayItems.length === 0 : paged.length === 0;
+  // #633: every row kind whose ONE cell spans the whole grid and therefore claims aria-colindex={1}.
+  // #626 carried the empty-state row alone; the group row and the detail panel are the same shape and
+  // were missed, so adding their index without widening this term would reintroduce #626's own
+  // index > count violation in a zero-column grid. Deliberately over-approximate on the last two - a
+  // grid that CAN render one is counted as having a column even before it does - because the honest
+  // count beside a full-width cell is 1 either way, which is the call #626 already made for the empty
+  // row, and because whether `renderRowDetail` returns null for a given row is the host's to decide and
+  // is not knowable here. `activeGroupBy`, not `rowGrouping`: the column menu's "Group by this column"
+  // reaches grouping without the prop.
+  const fullWidthCellShown = emptyRowShown || hasRowDetail || activeGroupBy.length > 0;
   const ariaRowTotal = Math.max(
     Number(totalRows) || 0,
     (paginated ? pageVal * sizeVal : 0) + leafRows.length,
@@ -5290,7 +5300,14 @@ export function Datatable(twcProps) {
     const custom = renderGroupLabel ? renderGroupLabel({ field: item.field, value: item.value, count: item.count, rows: item.rows, collapsed: item.collapsed, toggle: () => toggleGroup(item.key) }) : null;
     return (
       <tr key={`g${item.key}`} className="twc-dt__group-row" role="row">
-        <td className="twc-dt__group-cell" role="gridcell" colSpan={totalCols} style={{ maxWidth: "none" }}>
+        {/* #633: the group row's one cell is the same shape as the empty-state cell #626 indexed - a
+            role="gridcell" spanning the whole width - and it was missed. Without aria-colindex a
+            gridcell inside a grid that publishes aria-colcount has no declared position at all, which
+            is the column-axis half of #633. `Math.max(1, …)`: colSpan={0} is invalid HTML (browsers
+            clamp it to 1) and a cell at index 1 inside a grid declaring 0 columns is the index > count
+            violation #626 exists to prevent, so the clamp here and the aria-colcount term below are one
+            fix in two places. */}
+        <td className="twc-dt__group-cell" role="gridcell" aria-colindex={1} colSpan={Math.max(1, totalCols)} style={{ maxWidth: "none" }}>
           <button type="button" className="twc-dt__group-toggle" style={{ marginLeft: item.depth * 18 }}
             aria-expanded={!item.collapsed} onClick={() => toggleGroup(item.key)}>
             <span className="twc-dt__group-chev" data-open={!item.collapsed || undefined}><Svg d={I.chevDown} /></span>
@@ -5675,7 +5692,14 @@ export function Datatable(twcProps) {
           /* #589: same data-vrow as the row above, so the measure pass counts the panel's height into
              that row's band and `offsets` stops under-measuring an expanded row. */
           data-vrow={virtualizing && midIdx != null ? String(k) : undefined}>
-          <td id={`${gridId}-detail-${ri}`} className="twc-dt__detail-cell" role="gridcell" colSpan={totalCols} style={{ maxWidth: "none" }}>{detail}</td>
+          {/* #633: aria-colindex, for the same reason as the group cell above. The colSpan clamp here is
+              UNREACHABLE today and kept only so the two full-width cells read identically: `renderRowDetail`
+              sets `hasRowDetail`, which sets `hasExpandCol`, which puts the chevron column in `leadCols`, so
+              a grid that renders a detail row always has at least one column and `totalCols` is never 0.
+              Pinned by tests/issue-633.test.jsx ("a detail row always has at least one column..."), which is
+              what should fail first if the chevron column ever becomes conditional - at which point this
+              clamp stops being decoration and starts being the guard the group cell's already is. */}
+          <td id={`${gridId}-detail-${ri}`} className="twc-dt__detail-cell" role="gridcell" aria-colindex={1} colSpan={Math.max(1, totalCols)} style={{ maxWidth: "none" }}>{detail}</td>
         </tr>
       ) : null}
       </React.Fragment>
@@ -5951,7 +5975,7 @@ export function Datatable(twcProps) {
         onMouseOver={onOverflowOver} onMouseOut={onOverflowOut} onFocus={onOverflowFocus} onBlur={hideOverflowTip}>
         <table className="twc-dt__table" style={{ width: tableMinWidth, minWidth: "100%" }}
           ref={gridRef} role="grid" aria-label={ariaLabelAttr || ariaLabel}
-          aria-rowcount={rowTotalUnknown ? -1 : ariaBodyTotal + 1 + (footerRowShown ? 1 : 0)} aria-colcount={Math.max(totalCols, emptyRowShown ? 1 : 0)}
+          aria-rowcount={rowTotalUnknown ? -1 : ariaBodyTotal + 1 + (footerRowShown ? 1 : 0)} aria-colcount={Math.max(totalCols, fullWidthCellShown ? 1 : 0)}
           aria-multiselectable={selectionMode === "cell" || undefined} aria-activedescendant={activeCellId}
           aria-busy={loading || undefined} onKeyDown={onGridKeyDown} onKeyDownCapture={cellNavigation === "widget" ? onGridKeyDownCapture : undefined} onPaste={onGridPaste} onBlur={cellNavigation === "widget" ? onGridBlur : undefined}>
           <thead ref={theadRef}>

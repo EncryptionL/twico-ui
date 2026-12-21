@@ -138,27 +138,34 @@ describe("#626 every exposed cell carries a column index, within the declared co
     }
   });
 
-  it("a cell carries aria-colindex if and only if its row carries aria-rowindex", () => {
-    // The rule that makes #622 and #626 one decision rather than two. Group and detail rows are
-    // outside BOTH coordinate systems on purpose, so their cells take no column position either -
-    // stated here so the next audit does not re-file them as a gap.
+  // SUPERSEDED BY #633. This was "a cell carries aria-colindex if and only if its row carries
+  // aria-rowindex", and the reverse arm was wrong: it asserted that the group and detail rows sit
+  // outside BOTH coordinate systems, which read as a decision but was really this sweep missing two
+  // cells. The two axes are independent. A group row and a detail panel each hold ONE role="gridcell"
+  // spanning the grid, and a gridcell with no declared position inside a grid that publishes
+  // aria-colcount is incomplete whatever its row does - so they are indexed now, while the ROW axis
+  // stays a documented decision for reasons that are specific to it (no exact global index exists;
+  // see tests/issue-633.test.jsx and docs/datatable.md). What is left is the stronger half, plus the
+  // row-axis fact stated separately instead of being welded to it.
+  it("every exposed cell carries aria-colindex, whether or not its row is indexed (#626/#633)", () => {
     const { container } = render(
       <Datatable columns={COLS} rows={mk(4)} rowKey={(r) => r.id} pageSize={0} rowGrouping={["g"]}
         renderRowDetail={DETAIL} expandedRowIds={[1]} checkboxSelection rowNumbers />
     );
-    let indexed = 0, unindexed = 0;
+    let indexedRows = 0, unindexedRows = 0;
     for (const tr of container.querySelectorAll("tr")) {
       if (tr.closest("[aria-hidden=true]")) continue; // skeletons and spacers leave the tree wholesale
-      const rowIndexed = tr.hasAttribute("aria-rowindex");
       const cells = exposedCells(tr);
       if (!cells.length) continue;
       const withCol = cells.filter((n) => n.hasAttribute("aria-colindex")).length;
-      expect(withCol, `row ${rowIndexed ? "is" : "is not"} indexed, so ${rowIndexed ? "all" : "none"} of its cells must be`)
-        .toBe(rowIndexed ? cells.length : 0);
-      rowIndexed ? indexed++ : unindexed++;
+      expect(withCol, `an exposed cell has no aria-colindex (row ${tr.className || tr.tagName})`)
+        .toBe(cells.length);
+      tr.hasAttribute("aria-rowindex") ? indexedRows++ : unindexedRows++;
     }
-    // Both arms have to be exercised or the biconditional is half-tested.
-    expect(indexed).toBeGreaterThan(0);
-    expect(unindexed).toBeGreaterThan(0);
+    // Both arms have to be exercised, or "whether or not" is half-tested: this fixture has to produce
+    // rows of each kind for the claim above to mean anything.
+    expect(indexedRows, "no indexed rows in the fixture").toBeGreaterThan(0);
+    expect(unindexedRows, "no UNindexed rows in the fixture - the interesting half is missing")
+      .toBeGreaterThan(0);
   });
 });
