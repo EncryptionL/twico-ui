@@ -77,7 +77,12 @@ export interface DatatableProps<T = any> extends Omit<React.HTMLAttributes<HTMLD
   diff?: DatatableDiff<T>;
   /** Show shimmering skeleton rows instead of data. @default false */
   loading?: boolean;
-  /** Returns a stable key per row. @default (r,i) => r.id ?? i */
+  /** Returns a stable key per row. `index` is the row's position in a pre-order walk of `rows`
+   *  (and `getSubRows`, when given), supplied by the grid itself — **not** its position in the
+   *  current page, sort or grouping, so a key built from it survives all of them (#630). Rows the
+   *  walk never reaches get `-1`. A second parameter with a default value (`(r, i = 0) => …`)
+   *  reports `length === 1` and is read as not using the index, so give it no default.
+   *  @default (r,i) => r.id ?? i */
   rowKey?: (row: T, index: number) => string | number;
   /** Render a leading checkbox-selection column. @default false */
   checkboxSelection?: boolean;

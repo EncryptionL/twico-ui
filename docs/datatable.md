@@ -1950,12 +1950,12 @@ vacuously by indexing nothing.
 
 Two qualifications on it, both found by review rather than by the tests:
 
-- It holds **of the rows the grid supports**. An index-derived `rowKey` — `(r, i) => \`row-${i}\``,
-  which `Datatable.d.ts` does declare — breaks it, because the four leaf call sites invoke
-  `keyOf(row)` with **no index**, so every row keys to `row-undefined`, misses `keyIndex`, and drops
-  `aria-rowindex` while its cells keep `aria-colindex`. React also warns about the duplicate keys in
-  that mode, so it is a shape the grid does not really support — but the signature promises it, and
-  the mismatch predates both #622 and #626. Filed separately rather than patched here.
+- It used to fail for an index-derived `rowKey` — `(r, i) => \`row-${i}\``, which `Datatable.d.ts`
+  declares — because the leaf call sites invoked `keyOf(row)` with **no index**, so every row keyed
+  to `row-undefined`, missed `keyIndex`, and dropped `aria-rowindex` while its cells kept
+  `aria-colindex`. That turned out to be the visible edge of a much larger defect and is **fixed in
+  #630** — see [An index-derived rowKey](#an-index-derived-rowkey-630). Pre-existing: it predates
+  #620/#621, #622 and #626, which only made one of its consequences legible.
 - It holds **only where the grid has a column**, which is the regression below.
 
 Every `aria-colindex` site and `aria-colcount` read **one hoisted set of lead-column counters**
@@ -2002,6 +2002,81 @@ correct offset from a wrong one.
 
 **Still open on this axis:** the **pivot** table declares no `aria-colcount`, so its cells are not in
 violation and are deliberately untouched — noted so the next audit does not re-file them.
+
+## An index-derived rowKey (#630)
+
+Found while verifying the biconditional above, and far larger than the ARIA symptom that exposed it.
+
+`Datatable.d.ts` declares `rowKey?: (row, index) => string | number`. The component called `keyOf`
+**25 times without an index and 23 times with one** — and the sites that passed one did not agree on
+which array it indexed: `rows` for selection, `leafRows` for `keyIndex`, its own row counter for the
+clipboard rectangle. A key that changes with the caller is not a key.
+
+### Measured, three rows, one click on the second checkbox
+
+| `rowKey` | checkboxes after | `onSelectionChange` | body `aria-rowindex` | React duplicate-key |
+| --- | --- | --- | --- | --- |
+| `(r) => r.id` | `. X .` | `[2]` | `2, 3, 4` | no |
+| ``(r, i) => `row-${i}` `` **before** | **`X X X`** | **`["row-undefined"]`** | **NONE, NONE, NONE** | **yes** |
+| ``(r, i) => `row-${i}` `` **after** | `. X .` | `["row-1"]` | `2, 3, 4` | no |
+
+One click selected every row, and the change event named a key matching no row. Selection was keyed
+one way (`selected.has(keyOf(r, i))`) and probed another (`allSel`/`someSel`/select-all, all
+`keyOf(r)`), so the set and its probes could never agree.
+
+### Why it survived this long
+
+The **default** `rowKey` is index-insensitive in every realistic case: `r.id` when present, otherwise
+a `WeakMap` auto-key derived from object identity. The `i` parameter is reached only for primitive
+rows. So the declared signature was never exercised — and no fixture in `tests/` passed a
+two-parameter `rowKey`, which is checked now.
+
+### The repair, and the two it was chosen over
+
+The index is supplied **once, inside `keyOf`**, and the callers' own index arguments are ignored for a
+user-supplied `rowKey`:
+
+```jsx
+const keyOf = React.useCallback(
+  (rowPos ? (r) => rowKey(r, rowPos.get(r) ?? -1) : rowKey) || (/* default, unchanged */),
+  [rowKey, rowPos],
+);
+```
+
+`rowPos` is a pre-order walk of `rows` + `getSubRows`. That index is the only one that is both well
+defined at every call site and **stable under sort, filter, grouping, pagination and expansion** — the
+property a key needs and a view position cannot give. `rows` is the memo that also synthesises diff
+rows, so diff mode is covered; sub-rows are walked whether or not they are expanded, or expanding a
+node would renumber its siblings. The walk is built **only when a supplied `rowKey` declares the
+parameter** (`length > 1`), so the default and the single-argument keys almost everyone passes cost
+nothing.
+
+- *Pass the index at all 25 sites* — rejected on measurement: the 23 that already pass one disagree
+  about which array it indexes, and several of the 25 have no index to pass (`keyOf(a)`/`keyOf(b)`
+  inside a sort comparator, where "the index" would change as the sort runs — exactly the instability
+  `rowKey` exists to prevent).
+- *Drop `index` from the signature* — rejected because it fixes nothing: a breaking change to a public
+  type that leaves the runtime split intact, so a JavaScript consumer reading `i` still gets
+  `X X X`.
+
+The default path is deliberately **byte-for-byte unchanged**, including its primitive-row fallback to
+the caller's `i`. Stabilising that too would collapse duplicate primitive rows (`[1, 1, 2]`) onto one
+key, which currently reconcile correctly — a regression traded for a corner that is already
+inconsistent. Left alone, and recorded here.
+
+### What it costs, stated plainly
+
+Both costs are paid **only** when a supplied `rowKey` declares the index, which is rare:
+
+- The walk calls `getSubRows` for **every** row, not only the expanded ones. The existing row-tree
+  walk deliberately recurses into expanded rows only; this one cannot, because positions that depend
+  on what is open would renumber on every expand — reintroducing the bug in a subtler form.
+  `getSubRows` is a synchronous accessor (`(r) => r.kids`), so this is a property read per row, not
+  a fetch.
+- An **inline** `rowKey` changes identity every render and so rebuilds the walk every render. That is
+  not a new class of problem — per #460 an unstable `keyOf` already invalidates the
+  `treeRows`/`depthByKey`/`treeSeqByKey` memos, which are themselves `O(n)` — but it is one more
+  `O(n)` pass, so hoist or `useCallback` the `rowKey` on a large grid.
 
 [mdn-ri]: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-rowindex
 

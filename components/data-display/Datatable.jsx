@@ -1853,10 +1853,41 @@ export function Datatable(twcProps) {
   // mis-target selection, inline-edit commits and "select all" for id-less rows.
   const _autoKey = React.useRef();
   if (!_autoKey.current) _autoKey.current = { map: new WeakMap(), n: 0 };
+  // #630: `rowKey` is declared `(row, index)`, but `keyOf` is called 25 times WITHOUT an index and
+  // 23 times with one - and the sites that pass one do not agree on which array it indexes (`rows`
+  // for selection, `leafRows` for `keyIndex`, the clipboard rectangle's own `r`). A key that changes
+  // with the caller is not a key: `selected` was keyed one way and probed another, so one click on a
+  // checkbox selected EVERY row, `onSelectionChange` reported `row-undefined`, every row lost its
+  // `aria-rowindex`, and React could no longer tell the rows apart. Measured, not inferred.
+  //   So the index is supplied HERE, once, and the callers' own index arguments are ignored for a
+  // user-supplied `rowKey`. It is the row's position in a pre-order walk of `rows` + `getSubRows` -
+  // the only index that is well defined at every call site and stable under sort, filter, grouping,
+  // pagination and expand/collapse. `rows` is the memo above, so diff mode is covered too.
+  //   Built only when a `rowKey` actually declares the parameter (`length > 1`), so the walk costs
+  // nothing for the default and for the single-argument keys that are almost always passed. A
+  // default-valued second parameter reports `length === 1`, which reads as "does not use the index"
+  // - correct for `(r, i = 0) => r.id`, and the one shape this cannot detect.
+  const rowPos = React.useMemo(() => {
+    if (typeof rowKey !== "function" || rowKey.length < 2) return null;
+    const m = new Map();
+    const seen = new Set(); // same cycle guard the row-tree walk uses; a Set takes primitives too,
+    let n = 0;              // so one guard covers both and there is no second, unreachable one
+    const visit = (r) => {
+      if (r == null || seen.has(r)) return;
+      seen.add(r);
+      m.set(r, n);
+      n++;
+      // every sub-row, not just the expanded ones, or expanding a node would renumber its siblings
+      if (typeof getSubRows === "function") for (const c of (getSubRows(r) || [])) visit(c);
+    };
+    for (const r of rows) visit(r);
+    return m;
+  }, [rowKey, rows, getSubRows]);
   // #460: memoized - an unstable keyOf invalidated the treeRows/depthByKey/treeSeqByKey memos that
   // list it in their deps, so they recomputed on every render. The auto-key WeakMap lives in a ref,
   // so the only real dependency is the caller's rowKey.
-  const keyOf = React.useCallback(rowKey || ((r, i) => {
+  const keyOf = React.useCallback(
+    (rowPos ? (r) => rowKey(r, rowPos.get(r) ?? -1) : rowKey) || ((r, i) => {
     if (r != null && r.id != null) return r.id;
     if (r != null && typeof r === "object") {
       const m = _autoKey.current.map;
@@ -1865,7 +1896,7 @@ export function Datatable(twcProps) {
       return k;
     }
     return i;
-  }), [rowKey]);
+  }), [rowKey, rowPos]);
   const [sort, setSort] = React.useState(null);
   const [filters, setFilters] = React.useState([]);
   // #601: the in-flight condition drag — { from, over } as tree paths — and the live-region text

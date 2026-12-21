@@ -5503,7 +5503,7 @@ export const components = [
         "type": "(row,index)=>key",
         "required": false,
         "default": "(r,i)=>r.id??i",
-        "description": "Returns a stable unique key per row, defaulting to the row's id or its index, to keep selection and renders consistent."
+        "description": "Returns a stable unique key per row, defaulting to the row's id or its index; index is its position in rows, not in the current view, so keys survive sorting and paging."
       },
       {
         "prop": "checkboxSelection",

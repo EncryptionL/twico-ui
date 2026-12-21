@@ -6,6 +6,24 @@
 
 ## Open issues
 
+- [x] **[#630] `rowKey` declares `(row, index)` but half the call sites omit the index** - `keyOf` was
+  called **25 times without an index and 23 times with one**, and the 23 disagreed about which array
+  it indexed (`rows` for selection, `leafRows` for `keyIndex`, its own counter for the clipboard
+  rectangle). So an index-derived `rowKey` returned a different key for the same row depending on the
+  caller. Measured, three rows, one click on the second checkbox: **every** row selected,
+  `onSelectionChange` reporting `["row-undefined"]`, every row missing `aria-rowindex`, and a React
+  duplicate-key warning. Not an ARIA bug - selection was simply broken for a documented signature.
+  Fixed by supplying the index once inside `keyOf`, from a pre-order walk of `rows` + `getSubRows`,
+  ignoring whatever index the caller had: the only index that is well defined everywhere and stable
+  under sort/filter/grouping/pagination/expansion. Built only when a supplied `rowKey` has
+  `length > 1`, so the default pays nothing, and the default path is byte-for-byte unchanged
+  (stabilising its primitive-row fallback would collapse duplicate primitive rows that currently
+  reconcile correctly). Rejected: passing the index at all 25 sites (several have none to pass, and
+  in a sort comparator it is ill-defined), and dropping it from the signature (breaking, and fixes
+  nothing at runtime for JS consumers). 8 tests in `tests/issue-630.test.jsx`.
+  **Why it survived:** the default `rowKey` is index-insensitive for object rows, and no fixture in
+  `tests/` passed a two-parameter `rowKey`. See [datatable.md](../datatable.md). - fixed 2026-12-21
+
 - [x] **[#626] the column axis: `aria-colindex` on one of five kinds of cell, `aria-colcount` omitting
   the gutter** — the counterpart of #622, filed as a decision and resolved as its option A. The real
   defect was the count, not the indices: `aria-colcount` read
