@@ -17,7 +17,8 @@ accessibility, RTL support, a density scale, and design tokens.
 > and shipped on the npm package page for months before anyone noticed. Zero runtime dependencies (peers: `react`/`react-dom` ≥18; plus an
 **optional** `lucide-react` peer used *only* by the `twico-ui/icons` re-export — the core pulls nothing).
 `twico-ui/icons` re-exports the full Lucide set **and** adds 31 zero-dependency vendored brand icons
-(`GithubIcon`, `VercelIcon`, …) that need no peer. `src/brand-icons.tsx` is **generated** — edit the
+(`GithubIcon`, `VercelIcon`, …) that need no peer — but reach them through **`twico-ui/icons/brand`**,
+not `twico-ui/icons`, which re-exports the whole Lucide set and so resolves the peer either way (#628). `src/brand-icons.tsx` is **generated** — edit the
 `LIST` in `scripts/fetch-brand-icons.mjs`, then `node scripts/fetch-brand-icons.mjs && node
 scripts/gen-brand-icons.mjs`; never hand-edit it. See `docs/icons.md`.
 This one repo holds three things:

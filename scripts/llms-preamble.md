@@ -168,13 +168,15 @@ For convenience, **`twico-ui/icons` re-exports the full [Lucide](https://lucide.
 visual language Twico UI is built on) **plus 31 curated brand icons** Lucide omits. Lucide icons need
 the **optional peer** `lucide-react` (`npm install lucide-react`) and are tree-shakeable; the brand
 icons (`GithubIcon`, `VercelIcon`, `FigmaIcon`, `XTwitterIcon`, …) are zero-dependency inline SVG
-built in — **no peer needed**. The core `twico-ui` package itself stays zero-dependency. All icons
+and are exported on their own from `twico-ui/icons/brand` — import them from **that** subpath to need
+**no peer at all**. `twico-ui/icons` re-exports the whole Lucide set, so it resolves `lucide-react`
+even for a brand-only import. The core `twico-ui` package itself stays zero-dependency. All icons
 are plain SVG components (no hooks), so they work in Server Components too. Names use the `*Icon`
 suffix; icons take `size` (default 24) and `color` (default `currentColor`).
 
 ```jsx
 import { HomeIcon, SearchIcon } from "twico-ui/icons"; // Lucide — needs the optional `lucide-react` peer
-import { GithubIcon } from "twico-ui/icons";           // brand — no peer needed
+import { GithubIcon } from "twico-ui/icons/brand";     // brand — no peer needed
 <Button leftIcon={<HomeIcon size={16} />}>Home</Button>
 <Button variant="outline" leftIcon={<GithubIcon size={16} />}>Star</Button>
 

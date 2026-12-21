@@ -3,9 +3,14 @@
 // Lucide (https://lucide.dev) intentionally ships NO brand/logo icons, so this file
 // adds a curated set of popular brand marks (social + developer tooling) as zero-
 // dependency, inline-SVG React components — re-exported from "twico-ui/icons"
-// alongside the full Lucide set.
+// alongside the full Lucide set, AND from "twico-ui/icons/brand" on their own.
 //
-//   import { GithubIcon, VercelIcon } from "twico-ui/icons";
+// Import them from "twico-ui/icons/brand" to get them without the optional
+// lucide-react peer: "twico-ui/icons" begins with a re-export of the whole
+// Lucide set, and a static re-export resolves whether or not you import
+// through it, so that subpath needs the peer either way (#628).
+//
+//   import { GithubIcon, VercelIcon } from "twico-ui/icons/brand";
 //   <GithubIcon size={20} />
 //
 // API mirrors Lucide: `size` (number | string, default 24), `color` (default

@@ -39,7 +39,7 @@ mark that way still needs the peer (#628). They mirror Lucide's component API: `
 a `title` for accessibility, and any other SVG prop; they `forwardRef` to the `<svg>`.
 
 ```jsx
-import { GithubIcon, brandIcons, brandIconNames } from "twico-ui/icons";
+import { GithubIcon, brandIcons, brandIconNames } from "twico-ui/icons/brand"; // no peer needed
 
 <GithubIcon size={20} />;                 // one icon
 brandIcons; // → [{ name: "GithubIcon", label: "GitHub", slug: "github", Icon }, …]  (build a picker)
@@ -81,10 +81,11 @@ So:
 
 | Piece | What |
 | --- | --- |
-| `src/icons.ts` | `export * from "lucide-react";` **+** `export * from "./brand-icons";` |
-| `tsup.config.ts` | a third `entry` (`icons`), with `lucide-react` in `external` so Lucide is **re-exported, not bundled**; the brand icons (our own source) **are** bundled, so `dist/icons.mjs` is ~32 KB. |
+| `src/icons.ts` | `export * from "lucide-react";` **+** `export * from "./brand-icons";` — that first line is why `twico-ui/icons` resolves the peer even for a brand-only import (#628). |
+| `src/brand-icons.tsx` | the brand half on its own, with no Lucide re-export — the source of the `./icons/brand` entry. **Generated**; edit `scripts/fetch-brand-icons.mjs`. |
+| `tsup.config.ts` | a third `entry` (`icons`) **and a fourth** (`brand-icons`), with `lucide-react` in `external` so Lucide is **re-exported, not bundled**; the brand icons (our own source) **are** bundled. Since #628 the two entries share a source, so the ESM build code-splits: `dist/icons.mjs` is a ~0.6 KB shim over a ~30 KB `chunk-*.mjs`, while `dist/icons.cjs` (no splitting) stays ~32 KB. |
 | `scripts/add-use-client.mjs` | targets only `dist/index.*` — icons get **no** `"use client"`. Both Lucide and brand icons are plain SVG components with no hooks, so they render in React Server Components. |
-| `package.json` `exports` | a `"./icons"` entry with per-condition `types` for ESM **and** CJS (mirrors `./colors`). |
+| `package.json` `exports` | a `"./icons"` entry **and** a `"./icons/brand"` entry, each with per-condition `types` for ESM **and** CJS (mirrors `./colors`). |
 | `check:exports` | `node16`/`bundler` resolve 🟢; the `node10` line is ignored (subpath `exports` are a Node 12.7+ feature — same as `./colors`). |
 
 ## Why re-export Lucide, but vendor the brands
@@ -104,8 +105,9 @@ dependency at all, via `twico-ui/icons/brand`.
 > **#628:** that last sentence was true of the implementation and false of the packaging for several
 > releases. Both halves shipped behind one subpath whose first line is `export * from "lucide-react"`,
 > so the zero-dependency path was documented but unreachable: measured, both `dist/icons.mjs` and
-> `dist/icons.cjs` threw `MODULE_NOT_FOUND` without the peer, while the same import with the peer
-> stubbed resolved all 31 marks — the only thing between a consumer and `GithubIcon` was the
+> `dist/icons.cjs` failed to resolve without the peer — the remedy is the `twico-ui/icons/brand`
+> subpath above — while the same import with the peer stubbed resolved all 31 marks (ESM threw
+> `ERR_MODULE_NOT_FOUND`, CJS `MODULE_NOT_FOUND`) — the only thing between a consumer and `GithubIcon` was the
 > dependency the docs said they did not need. `peerDependenciesMeta.lucide-react.optional` is `true`,
 > so `npm install` was clean and the failure appeared only at the first import, which is why it went
 > unnoticed. Fixed additively with a second entry (`src/brand-icons.tsx` → `dist/brand-icons.*`) and a
