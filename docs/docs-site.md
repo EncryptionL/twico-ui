@@ -173,6 +173,17 @@ version, fails if it is more than one release ahead, and when it is one ahead it
 currently-released minor to have become a snapshot — so a half-done roll cannot pass either. (The first
 version of that guard asserted plain equality, which would have forced the broken late-roll ordering.)
 
+One half-done roll did still slip through, found by injection-testing the v1.63 roll: `delta === 0` is a
+legitimate steady state — it holds both *before* the roll and right *after* a release lands — so a
+manifest whose `Latest` was never bumped passes by design. That same tolerance let the mirror case
+through: add the snapshot entry, forget to bump `version`, and `Latest` reads `v1.62` while `v1.62` is
+simultaneously a frozen snapshot. The switcher lists one release twice and the deploy builds it as a
+snapshot *and* serves it live. A **"Latest's own minor is not also a snapshot"** assertion now closes it;
+measured, that shape passed every other assertion in the file. What remains deliberately un-caught is the
+roll simply not being done before the merge — the guard turns red only once semantic-release bumps
+`package.json`, which is *after* the docs have deployed, so the guard detects a late roll rather than
+preventing one. Rolling in the release PR is still a hand step, and §7 is the only thing enforcing it.
+
 ## Regenerating the component reference
 
 `site/src/data/components.js` and `site/src/demos/*Demo.jsx` are generated from each component's
