@@ -1,0 +1,123 @@
+import React from "react";
+import { describe, it, expect, afterEach } from "vitest";
+import { render, cleanup } from "@testing-library/react";
+import { Datatable } from "../src/index.ts";
+
+// #626 - the column axis, the counterpart of #622's row axis.
+//
+// `aria-colcount` declared one total while `totalCols` - the value every `colSpan` in the component
+// uses - declared another: `totalCols` counted the `rowNumbers` gutter, `aria-colcount` did not. So
+// the component already treated the gutter as a column of the table by its own reckoning, and only
+// the ARIA count disagreed. That is the stronger half of the violation: `aria-colcount` MUST "equal
+// the number of columns in the full table", while per-cell `aria-colindex` placement is only a
+// SHOULD - and it sat on exactly one of the five kinds of cell the grid renders.
+//
+// Resolved as option A from the issue: count the gutter, index its header, leave its CELLS
+// `aria-hidden`. The other two options were rejected on measurement, not taste. `aria-hidden` on the
+// gutter's header is `aria-hidden-focus` (it holds a focusable column-menu button) and `role="none"`
+// on it is a critical `aria-required-children` (the button re-parents into the header row, which may
+// own only cells) - so B cannot close the gap. C (un-hiding the gutter's cells) would reverse
+// #620/#621's deliberate decision that `aria-rowindex` carries the row position, reintroducing the
+// "1 ... row 2 of 1000" duplication this grid removed.
+//
+// The cost of A is a column with a header and no exposed cells. That is the residue of a forced
+// choice, and the `[1, 3, 4]` body sequences below are what it looks like.
+
+const COLS = [{ field: "name", headerName: "Name" }, { field: "g", headerName: "Group" }];
+const AGG = [{ field: "name", headerName: "Name" }, { field: "qty", headerName: "Qty", type: "number", aggregation: "sum" }];
+const mk = (n) => Array.from({ length: n }, (_, i) => ({ id: i + 1, name: `R${i + 1}`, g: `G${(i % 2) + 1}`, qty: i + 1 }));
+const DETAIL = (r) => <div>{r.name}</div>;
+
+const grid = (c) => c.querySelector("table[role=grid]");
+const colCount = (c) => Number(grid(c).getAttribute("aria-colcount"));
+// Only cells actually EXPOSED to assistive tech: one inside an aria-hidden subtree is not.
+const exposedCells = (row) =>
+  Array.from(row.querySelectorAll("[role=columnheader],[role=gridcell]")).filter(
+    (n) => n.closest("[aria-hidden=true]") == null
+  );
+const cols = (row) => (row ? exposedCells(row).map((n) => (n.hasAttribute("aria-colindex") ? Number(n.getAttribute("aria-colindex")) : "none")) : []);
+
+afterEach(() => { cleanup(); try { window.localStorage.clear(); } catch { /* jsdom w/o storage */ } });
+
+describe("#626 every exposed cell carries a column index, within the declared count", () => {
+  // head is always the complete 1..count: the header row is the one place every column, gutter
+  // included, has an exposed cell. body/foot skip the gutter's index because its cells stay hidden.
+  const CASES = [
+    ["plain", { rows: mk(2), pageSize: 0 }, 2, [1, 2], [1, 2], []],
+    ["rowNumbers", { rows: mk(2), pageSize: 0, rowNumbers: true }, 3, [1, 2, 3], [2, 3], []],
+    ["checkbox", { rows: mk(2), pageSize: 0, checkboxSelection: true }, 3, [1, 2, 3], [1, 2, 3], []],
+    ["checkbox + rowNumbers", { rows: mk(2), pageSize: 0, checkboxSelection: true, rowNumbers: true }, 4, [1, 2, 3, 4], [1, 3, 4], []],
+    ["detail chevron column", { rows: mk(2), pageSize: 0, renderRowDetail: DETAIL }, 3, [1, 2, 3], [1, 2, 3], []],
+    ["expand + checkbox + rowNumbers", { rows: mk(2), pageSize: 0, renderRowDetail: DETAIL, checkboxSelection: true, rowNumbers: true }, 5, [1, 2, 3, 4, 5], [1, 2, 4, 5], []],
+    ["aggregation footer", { rows: mk(2), pageSize: 0, columns: AGG, showAggregation: true }, 2, [1, 2], [1, 2], [1, 2]],
+    ["aggregation footer + all chrome", { rows: mk(2), pageSize: 0, columns: AGG, showAggregation: true, renderRowDetail: DETAIL, checkboxSelection: true, rowNumbers: true }, 5, [1, 2, 3, 4, 5], [1, 2, 4, 5], [1, 2, 4, 5]],
+    ["empty", { rows: [], pageSize: 0 }, 2, [1, 2], [1], []],
+    ["empty + all chrome", { rows: [], pageSize: 0, renderRowDetail: DETAIL, checkboxSelection: true, rowNumbers: true }, 5, [1, 2, 3, 4, 5], [1], []],
+  ];
+
+  CASES.forEach(([label, props, count, head, body, foot]) => {
+    it(`${label}: indices are complete and within aria-colcount`, () => {
+      const { container } = render(<Datatable columns={COLS} rowKey={(r) => r.id} {...props} />);
+      expect(colCount(container)).toBe(count);
+      expect(cols(container.querySelector("thead tr"))).toEqual(head);
+      expect(cols(container.querySelector("tbody tr[role=row]"))).toEqual(body);
+      expect(cols(container.querySelector("tfoot tr[role=row]"))).toEqual(foot);
+      // No exposed cell anywhere may lack an index or exceed the count. This is the generic half -
+      // the per-fixture arrays above are what stop it from being satisfiable by any output.
+      for (const row of container.querySelectorAll("tr[aria-rowindex]")) {
+        for (const v of cols(row)) {
+          expect(v, `${label}: an exposed cell has no aria-colindex`).not.toBe("none");
+          expect(v).toBeLessThanOrEqual(count);
+          expect(v).toBeGreaterThanOrEqual(1);
+        }
+      }
+    });
+  });
+
+  it("aria-colcount agrees with the colSpan every full-width cell uses", () => {
+    // The actual defect: `totalCols` and `aria-colcount` were two different numbers. A full-width
+    // cell's colSpan IS totalCols, so this pins them to each other rather than to a literal.
+    const { container } = render(
+      <Datatable columns={COLS} rows={[]} rowKey={(r) => r.id} pageSize={0} rowNumbers checkboxSelection renderRowDetail={DETAIL} />
+    );
+    const spanning = container.querySelector("tbody tr[role=row] td[colspan]");
+    expect(Number(spanning.getAttribute("colspan"))).toBe(colCount(container));
+  });
+
+  it("counts and indexes the gutter's header while its cells stay out of the tree", () => {
+    // Option A in one assertion. The gutter is a column (counted, header indexed) whose cells are
+    // deliberately aria-hidden, because aria-rowindex already carries the row position.
+    const { container } = render(<Datatable columns={COLS} rows={mk(2)} rowKey={(r) => r.id} pageSize={0} rowNumbers />);
+    const th = container.querySelector("thead .twc-dt__rownum");
+    expect(th.getAttribute("aria-colindex")).toBe("1");
+    expect(th.getAttribute("aria-hidden")).toBe(null);
+    const td = container.querySelector("tbody .twc-dt__rownum");
+    expect(td.getAttribute("aria-hidden")).toBe("true");
+    // and the data columns shifted up to make room for it
+    expect(cols(container.querySelector("tbody tr[role=row]"))).toEqual([2, 3]);
+  });
+
+  it("a cell carries aria-colindex if and only if its row carries aria-rowindex", () => {
+    // The rule that makes #622 and #626 one decision rather than two. Group and detail rows are
+    // outside BOTH coordinate systems on purpose, so their cells take no column position either -
+    // stated here so the next audit does not re-file them as a gap.
+    const { container } = render(
+      <Datatable columns={COLS} rows={mk(4)} rowKey={(r) => r.id} pageSize={0} rowGrouping={["g"]}
+        renderRowDetail={DETAIL} expandedRowIds={[1]} checkboxSelection rowNumbers />
+    );
+    let indexed = 0, unindexed = 0;
+    for (const tr of container.querySelectorAll("tr")) {
+      if (tr.closest("[aria-hidden=true]")) continue; // skeletons and spacers leave the tree wholesale
+      const rowIndexed = tr.hasAttribute("aria-rowindex");
+      const cells = exposedCells(tr);
+      if (!cells.length) continue;
+      const withCol = cells.filter((n) => n.hasAttribute("aria-colindex")).length;
+      expect(withCol, `row ${rowIndexed ? "is" : "is not"} indexed, so ${rowIndexed ? "all" : "none"} of its cells must be`)
+        .toBe(rowIndexed ? cells.length : 0);
+      rowIndexed ? indexed++ : unindexed++;
+    }
+    // Both arms have to be exercised or the biconditional is half-tested.
+    expect(indexed).toBeGreaterThan(0);
+    expect(unindexed).toBeGreaterThan(0);
+  });
+});

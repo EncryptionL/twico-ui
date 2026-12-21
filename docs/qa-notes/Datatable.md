@@ -6,6 +6,25 @@
 
 ## Open issues
 
+- [x] **[#626] the column axis: `aria-colindex` on one of five kinds of cell, `aria-colcount` omitting
+  the gutter** — the counterpart of #622, filed as a decision and resolved as its option A. The real
+  defect was the count, not the indices: `aria-colcount` read
+  `ordered.length + checkbox + expand` while `totalCols` — which every `colSpan` uses — read that
+  *plus* `rowNumbers`, so the component already treated the gutter as a column and only the ARIA count
+  disagreed. `aria-colcount` MUST equal the number of columns in the full table; per-cell
+  `aria-colindex` is only a SHOULD. Options B and C were refuted by measurement, not taste:
+  `aria-hidden` on the gutter's `<th>` is `aria-hidden-focus` (it holds a focusable column-menu button)
+  and `role="none"` on it is a critical `aria-required-children`, so B cannot close the MUST; C would
+  reverse #620/#621's decision that `aria-rowindex` carries the row position and bring back the
+  "1 ... row 2 of 1000" duplication. So: count the gutter, index its header, leave its cells
+  `aria-hidden` — the cost being a column with a header and no exposed cells. Eleven `aria-colindex`
+  sites plus `aria-colcount` now read one hoisted `leadCols`, for the same reason the row axis needed
+  `seqBase`. The invariant pinned is **a cell carries `aria-colindex` iff its row carries
+  `aria-rowindex`**, which makes group/detail cells a consequence of #622 rather than a second gap.
+  13 tests in `tests/issue-626.test.jsx`, 11 of 11 injections caught, 8 configurations axe-clean on the
+  real build. Pivot declares no `aria-colcount` and is deliberately untouched.
+  See [datatable.md](../datatable.md). - fixed 2026-12-21
+
 - [x] **[#622 follow-up, review] the row-tree branch broke both the count and the index order** - two
   more index-vs-count violations, found reviewing the landed #622 commit against the diff alone, both in
   the branch the 17-configuration measurement table under-covered (every fixture passed `getSubRows`
@@ -318,7 +337,7 @@
   `expandedRowIds` controls it and `onExpandedRowsChange` always fires the next key array. The toggle is a real
   `<button>` (+ `stopPropagation`) so the existing click/keydown `closest("button,…")` guards keep it from
   selecting/editing; the detail `<td>` has no `data-r`/`data-c` so grid nav skips it; `totalCols`/`aria-colcount`/
-  `aria-colindex` each get `+hasRowDetail`. **First-pass limits:** not measured by virtualization, excluded from
+  `aria-colindex` each get `+hasRowDetail` (one hoisted `leadCols` since #626). **First-pass limits:** not measured by virtualization, excluded from
   pivot, no panel on pinned (sticky) rows, not persisted via `stateKey`. 6 tests in
   `tests/datatable-row-detail.test.jsx`; site variation "Expandable / collapsible rows". — added 2026-08-14
 
