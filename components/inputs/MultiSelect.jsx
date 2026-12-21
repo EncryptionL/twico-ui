@@ -99,12 +99,16 @@ const MULTI_CSS = `
 .twc-opt[data-disabled="true"] { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
 .twc-pop__loading { display: flex; align-items: center; justify-content: center; gap: var(--space-2); padding: 14px 12px; font-size: var(--text-sm); color: var(--color-text-muted); }
 .twc-pop__spinner { width: 15px; height: 15px; border-radius: var(--radius-full); border: 2px solid var(--color-border); border-top-color: var(--color-primary); animation: twico-spin 0.7s linear infinite; }
-/* #624: the pill is a real button now, so it carries button resets (font, border, cursor) and a focus
-   ring. Height matches .twc-ms__chip at 24px: it is the WCAG 2.5.8 minimum on the block axis, and the
-   old 18px pill sat visibly short beside the chips it summarises. */
+/* #624: the pill is a real button now, so it carries the button resets (font, border, cursor). It does
+   NOT carry a focus ring - see #632 below. Height matches .twc-ms__chip at 24px: it is the WCAG 2.5.8
+   minimum on the block axis, and the old 18px pill sat visibly short beside the chips it summarises. */
 .twc-ms__more { flex: none; align-self: center; display: inline-flex; align-items: center; height: 24px; font-family: inherit; font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text-muted); background: var(--color-surface-sunken); border: none; border-radius: var(--radius-sm); padding: 0 7px; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
 .twc-ms__more:hover { color: var(--color-text); background: color-mix(in srgb, var(--color-text) 12%, var(--color-surface-sunken)); }
-.twc-ms__more:focus-visible { outline: none; box-shadow: var(--ring); }
+/* #632: no :focus-visible rule here. The pill is tabIndex={-1} AND prevents the default on mousedown,
+   so nothing can focus the element such a rule would style - it shipped in 1.63.0 styling a state the
+   same commit made unreachable. The expansion is driven from the input's own keydown (F2), so the ring
+   belongs to the input, which already has one. Deleted rather than made reachable: reachable means a
+   second tab stop in the field, which is the one thing #99 says a fix here must not add. */
 /* #610: the labels hidden behind the +N pill, for assistive tech. Out of flow, so it is not a flex item
    of the control and consumes none of its gap - it cannot move a pixel. Written as a local rule rather
    than by importing VisuallyHidden, because CLAUDE.md section 5 enumerates the cross-component imports
@@ -341,6 +345,26 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
     else if (e.key === "Enter") { e.preventDefault(); if (open && visible[active]) toggle(visible[active].value); }
     else if (e.key === "Escape") { if (open) e.preventDefault(); setOpen(false); setQ("", "close"); } // #389: consume Escape only when open
     else if (e.key === "Backspace" && !query && selected.length) { commit(selected.slice(0, -1)); }
+    // #632: the one gesture #624 did not reach. Making the pill a <button> gave it to touch, but a
+    // SIGHTED KEYBOARD user still had none: the pill is tabIndex={-1} (#99's doctrine - the input is
+    // this control's only tab stop, and the issue explicitly warns a fix must not add N more), its
+    // onMouseDown preventDefault means even a pointer cannot focus it, and no branch here touched
+    // `moreOpen`. A <button> carrying an onClick that no key can fire is a WCAG 2.1.1 failure on its
+    // own terms, whatever else can be read elsewhere - and the AT route (#610's summary) and the hover
+    // route (`title`) are both invisible to someone who can see the screen and has no pointer.
+    //   F2, by elimination, and every other candidate was ruled out by a collision rather than taste:
+    // printable characters belong to the filter; Home/End/Delete/Backspace edit the input's own text;
+    // Arrows/Enter/Escape are the listbox; Alt+Arrow is APG's open/close-the-popup; Shift+Arrow extends
+    // the text selection; and PageUp/PageDown mean "step coarsely" everywhere else in this library
+    // (Slider, Menu, DatePicker, Datatable's grips) - Menu's listbox already pages with them, so a
+    // virtualized option list is exactly where MultiSelect would want them next. F2 has no native
+    // behaviour in an <input>, is in no part of the combobox pattern, and is already this library's key
+    // for "operate the control embedded here" (Datatable's `cellNavigation="widget"`).
+    //   Gated on `hiddenOpts.length` so the key is inert on a field with no overflow rather than
+    // toggling a flag nothing renders. Not reachable while `disabled`: a disabled <input> takes no
+    // focus, so no keydown arrives - the pill stays pointer-readable there, and the prop doc says so
+    // instead of repeating #610's "every route" overclaim.
+    else if (e.key === "F2" && hiddenOpts.length) { e.preventDefault(); setMoreOpen((v) => !v); }
   }
 
   // #609: the chips derive from `value`, not from `options`. `options` is the option POOL and a label

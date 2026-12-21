@@ -288,6 +288,59 @@ stays available while `disabled`, because reading a read-only selection is not a
 The pill also grew from ~18px to **24px** tall, matching `.twc-ms__chip`. That is the WCAG 2.5.8 minimum
 on the block axis, and the short pill had always sat visibly low beside the chips it summarises.
 
+## 2c. The fourth modality, and a focus ring nothing could trigger (#632)
+
+#624 closed touch and left one route open, which the reporter found by auditing the shipped 1.64.0 bundle
+rather than the release note. Rotate the table in §2 one modality further:
+
+| route | before #632 | why |
+| --- | --- | --- |
+| Mouse | yes | `title` on hover, and a click expands |
+| Touch | yes (1.63.0) | the pill is a `<button>` with an `onClick` |
+| Screen reader | yes (#610) | the visually-hidden summary, via `aria-describedby` |
+| **Sighted keyboard** | **no** | none of the three above is a keyboard gesture |
+
+The reporter also noticed the tell: `.twc-ms__more:focus-visible { … box-shadow: var(--ring) }` shipped in
+the same release that made the element unfocusable — `tabIndex={-1}` *and* `onMouseDown` preventDefault.
+A focus ring nothing can trigger is either dead code or the trace of an intention the rest of the patch
+ruled out, and the bundle carried both answers at once.
+
+**It is a 2.1.1 failure on its own terms.** Once the pill became a `<button>` with an `onClick`, it became
+a control; that the labels are *recoverable* by opening the listbox and reading the ticks does not make
+the control operable. "Open a different widget and count" is not the one-keystroke affordance a pointer
+user got in 1.63.0.
+
+**What was NOT done, and why.** Making the pill focusable is the obvious fix and it is the one thing §2
+rules out: `#99` closed by making the input this control's only tab stop and, as recorded there, *"the
+issue explicitly warns any fix here must not add N more stops"* — a test counts them. Tab-ing out of every
+`maxTagCount` field would also cost a second keypress, which is a regression in the common path to serve a
+rare one. A roving tabindex over the chips — the reporter's own option 3, and the complete answer, since it
+would make chip removal keyboard-reachable too — is a separate and much larger change; they said so when
+filing it.
+
+**So the key goes on the input, where this control's only `onKeyDown` already lives.** `F2` toggles
+`moreOpen`, gated on `hiddenOpts.length` so it is inert with nothing hidden. Every other candidate was
+eliminated by a collision, not by taste:
+
+| candidate | collides with |
+| --- | --- |
+| any printable | the filter query — the input is a text field |
+| `Home` / `End` / `Delete` | native caret editing inside that text field |
+| `Arrow*` / `Enter` / `Escape` | the listbox, and `Backspace` removes the last chip |
+| `Alt`+`Arrow` | APG's optional open/close-the-popup gesture for a combobox |
+| `Shift`+`Arrow` | native text-selection extension in a single-line input |
+| `PageUp` / `PageDown` | "step coarsely" across this library (Slider, Menu, DatePicker, Datatable's grips) — and `Menu`'s listbox already pages with them, so a `virtualized` option list is where MultiSelect would want them next |
+
+`F2` has no native behaviour in an `<input>`, appears nowhere in the combobox pattern, and is already this
+library's key for *"operate the control embedded here"* (`Datatable`'s `cellNavigation="widget"`). The
+dead `:focus-visible` rule is **deleted** rather than made reachable, since reachable means the tab stop
+`#99` forbids.
+
+**One limit, stated rather than papered over.** `F2` does not work while `disabled`: a disabled `<input>`
+takes no focus, so no keydown arrives, and nothing else in the control is focusable to receive one. The
+pill stays pointer- and hover-readable there. The prop doc says this, in place of #610's "every route in
+reaches the hidden labels", which was the overclaim that let this gap sit for two releases.
+
 ---
 
 ## 3. Observing the query (#611)

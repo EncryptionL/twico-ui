@@ -28,9 +28,12 @@ const [tags, setTags] = React.useState(["react", "tailwind"]);
 
 Props: `options` (strings / {value,label,description} / {group,options}; an option may set `disabled`),
 `value`/`defaultValue` (string[]), `onChange(values)`, `max` (cap selections — over-cap options disable),
-`maxTagCount` (collapse chips to a "+N more" pill — tap or click it to expand the full list in place, hover
-for the `title`, and the whole selection is in the field's `aria-describedby`), `name` (hidden form fields), `loading`, `emptyText`,
-plus field props. Backspace on empty input removes the last chip; chip remove buttons are out of the tab order.
+`maxTagCount` (collapse chips to a "+N more" pill — tap or click it to expand the full list in place, press
+`F2` on the focused field to do the same from the keyboard, hover for the `title`, and the whole selection is
+in the field's `aria-describedby`), `name` (hidden form fields), `loading`, `emptyText`,
+plus field props. Backspace on empty input removes the last chip; `F2` toggles the `+N more` pill (the pill is
+not a tab stop, so the key is on the input; inert when nothing is hidden, and unavailable while `disabled`,
+where a disabled input takes no focus); chip remove buttons are out of the tab order.
 For very long lists set `virtualized` (optional `overscan`, default 8) to render only the visible option slice.
 Richer options: an option may add `icon` (leading node) and/or `hint` (trailing muted node). For full control pass
 `renderOption(option, { selected, active }) => node` — twico keeps the row chrome including the selection checkbox,
