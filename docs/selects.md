@@ -258,6 +258,21 @@ place, relabelling itself "Show less". Note what that does and does not change a
   and a test counts the stops rather than trusting the attribute.
 - **Fact 2 is handled, not avoided.** `e.stopPropagation()` on the pill's `onClick` keeps the tap from
   reaching `.twc-ms__control`'s handler, so expanding does not also open the listbox — asserted.
+  **It also needed `onMouseDown` preventDefault, which the first cut lacked.** The same stop that
+  suppressed the open also cancelled that handler's `inputRef.current?.focus()`, and nothing put focus
+  back, so a mouse click parked DOM focus on a `tabIndex={-1}` button. The field's only `onKeyDown` is
+  bound to `.twc-ms__input`, which is the pill's **sibling** — not an ancestor — so from there Escape
+  stopped closing the listbox, the arrows stopped moving the active option, typing stopped reaching the
+  filter, and Tab resumed from the pill into this field's own input, whose `onFocus` reopens the listbox
+  the user was trying to leave. Preventing the default on mousedown means focus never moves at all; it
+  is the guard `.twc-opt`, `Input`'s adornments and `Textarea`'s already use.
+- **The expanded state needs a reset, which the first cut also lacked.** The pill unmounting does not
+  unmount the control, so `moreOpen` survived the selection dropping back under the cap — via Clear all,
+  Backspace on the empty input, a chip's ✕, or a controlled host resetting `value` to `[]`. The *next*
+  overflowing selection then mounted the pill already reading "Show less" with `aria-expanded="true"`,
+  rendering every chip and silently ignoring `maxTagCount` on a selection the user had never expanded.
+  An effect keyed on `hiddenOpts.length` collapses it, matching the #463 `active` clamp above; keying it
+  on the length rather than on `selected` means raising and lowering `maxTagCount` heals too.
 - **The pill is still not the name carrier.** `hiddenOpts` stays derived from `maxTagCount` alone and
   *not* from the expansion, so `tagsId` never leaves `aria-describedby` and §2's answer is untouched for
   the users who never see the button. That is pinned: the injection that gates `tagsId` on `!moreOpen`

@@ -2,7 +2,7 @@
 
 - **Group:** inputs
 - **Status:** clean
-- **Reviewed:** 2026-12-18
+- **Reviewed:** 2026-12-21
 
 > **The chevron was a dead toggle** (found while adding `onOpenChange`, which could therefore never
 > report `false` for it). Its `onClick` queued `setOpen(o => !o)` and then called
@@ -12,6 +12,21 @@
 > See [selects.md](../selects.md). - fixed 2026-12-18
 
 ## Open issues
+
+- [x] **[#624 follow-up, review] the pill stranded focus, and the expanded state** - two defects in the
+  #624 fix itself, both found reviewing the landed diff. (a) The `e.stopPropagation()` the pill needs to
+  keep a tap from opening the listbox *also* cancelled `.twc-ms__control`'s `inputRef.current?.focus()`,
+  and nothing put focus back, so a mouse click parked DOM focus on a `tabIndex={-1}` button whose
+  **sibling** carries the field's only `onKeyDown`: Escape stopped closing the listbox, the arrows
+  stopped moving the active option, typing stopped reaching the filter, and Tab resumed from the pill
+  into this field's own input, whose `onFocus` reopens the listbox the user was leaving. Fixed with
+  `onMouseDown` preventDefault - the guard `.twc-opt`, `Input` and `Textarea` already use - so focus
+  never moves. (b) `moreOpen` had no reset; the pill unmounting does not unmount the control, so the
+  flag survived the selection dropping under the cap (Clear all, Backspace, a chip's remove, or a
+  controlled `value` reset) and the *next* overflowing selection mounted already reading "Show less",
+  rendering every chip and ignoring `maxTagCount`. Fixed with an effect keyed on `hiddenOpts.length`,
+  matching the #463 `active` clamp. 4 tests in `tests/issue-624.test.jsx`; both reverts fail.
+  See [selects.md](../selects.md) 2b. - fixed 2026-12-21
 
 - [x] **[#624] the `+N more` pill was still unreadable on TOUCH after #610** - #610 closed the keyboard and
   screen-reader routes (a visually-hidden summary of the whole selection, joined into the input's

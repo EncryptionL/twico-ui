@@ -403,6 +403,16 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
   // tagsId out of aria-describedby and undo #610 for the AT users who never see the button.
   const [moreOpen, setMoreOpen] = React.useState(false);
   const hiddenOpts = maxTagCount != null ? selectedOpts.slice(maxTagCount) : [];
+  // #624 (review): collapse when there is nothing left to hide. `moreOpen` had no reset at all, and
+  // the pill unmounting does NOT unmount the component, so the flag survived the selection dropping
+  // back to <= maxTagCount - via Clear all, Backspace on the empty input, a chip's remove button, or a
+  // controlled host resetting `value` to [] (a FilterBar reset). The NEXT overflowing selection then
+  // mounted the pill already reading "Show less" with `aria-expanded="true"`, rendering every chip and
+  // silently ignoring `maxTagCount` on a selection the user had never expanded. Keyed on
+  // `hiddenOpts.length` rather than on `selected`, so raising and lowering `maxTagCount` heals too.
+  //   An effect, not a render-time reset, to match the #463 `active` clamp above; the extra render
+  // lands at the moment the pill disappears, where there is nothing on screen to flicker.
+  React.useEffect(() => { if (!hiddenOpts.length) setMoreOpen(false); }, [hiddenOpts.length]);
   const tagsId = `${fieldId}-tags`;
   // #610 (review): aria-invalid and aria-describedby are composed and then placed AFTER {...rest},
   // exactly as Input.jsx does. Today they sit BEFORE the spread, so a consumer who passes their own
@@ -531,8 +541,20 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
           ))}
           {hiddenOpts.length ? (
             <>
+              {/* #624 (review): `onMouseDown` preventDefault, the same guard `.twc-opt` above and
+                  Input/Textarea's adornments use. The click handler has to `stopPropagation` or
+                  `.twc-ms__control` would open the option list on a gesture that only asked to read
+                  the hidden labels - but that same stop also cancelled the control's
+                  `inputRef.current?.focus()`, and nothing put focus back. A mouse click therefore
+                  parked DOM focus on this `tabIndex={-1}` button: the field's only `onKeyDown` is
+                  bound to `.twc-ms__input`, which is this button's SIBLING, so Escape stopped closing
+                  the listbox, the arrow keys stopped moving the active option, typing stopped reaching
+                  the filter, and Tab resumed from here into the field's own input - whose `onFocus`
+                  reopens the listbox the user was trying to leave. Preventing the default on mousedown
+                  means focus never moves in the first place, so the input keeps it. */}
               <button type="button" tabIndex={-1} className="twc-ms__more" aria-expanded={moreOpen}
                       title={moreOpen ? undefined : hiddenOpts.map((o) => o.label).join(", ")}
+                      onMouseDown={(e) => e.preventDefault()}
                       onClick={(e) => { e.stopPropagation(); setMoreOpen((v) => !v); }}>
                 {moreOpen ? "Show less" : `+${hiddenOpts.length} more`}
               </button>
