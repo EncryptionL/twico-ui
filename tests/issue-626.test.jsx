@@ -27,6 +27,7 @@ const COLS = [{ field: "name", headerName: "Name" }, { field: "g", headerName: "
 const AGG = [{ field: "name", headerName: "Name" }, { field: "qty", headerName: "Qty", type: "number", aggregation: "sum" }];
 const mk = (n) => Array.from({ length: n }, (_, i) => ({ id: i + 1, name: `R${i + 1}`, g: `G${(i % 2) + 1}`, qty: i + 1 }));
 const DETAIL = (r) => <div>{r.name}</div>;
+const HIDE_ALL = { columnVisibility: { name: false, g: false } };
 
 const grid = (c) => c.querySelector("table[role=grid]");
 const colCount = (c) => Number(grid(c).getAttribute("aria-colcount"));
@@ -53,6 +54,13 @@ describe("#626 every exposed cell carries a column index, within the declared co
     ["aggregation footer + all chrome", { rows: mk(2), pageSize: 0, columns: AGG, showAggregation: true, renderRowDetail: DETAIL, checkboxSelection: true, rowNumbers: true }, 5, [1, 2, 3, 4, 5], [1, 2, 4, 5], [1, 2, 4, 5]],
     ["empty", { rows: [], pageSize: 0 }, 2, [1, 2], [1], []],
     ["empty + all chrome", { rows: [], pageSize: 0, renderRowDetail: DETAIL, checkboxSelection: true, rowNumbers: true }, 5, [1, 2, 3, 4, 5], [1], []],
+    // Zero visible columns. `columns={[]}` is the late-loading catalogue (#298); HIDE_ALL is what
+    // the Columns panel's "Hide all" leaves behind, restored through `initialState`. `totalCols`
+    // is 0 in both, but the empty row still renders one real cell - so the count is 1, not 0.
+    ["no columns at all", { columns: [], rows: [], pageSize: 0 }, 1, [], [1], []],
+    ["every column hidden, no rows match", { rows: mk(2), pageSize: 0, quickFilter: "zzzz", initialState: HIDE_ALL }, 1, [], [1], []],
+    // ... but with rows to show there is no cell at all, so 0 is the honest count there.
+    ["every column hidden, rows present", { rows: mk(2), pageSize: 0, initialState: HIDE_ALL }, 0, [], [], []],
   ];
 
   CASES.forEach(([label, props, count, head, body, foot]) => {
@@ -61,6 +69,9 @@ describe("#626 every exposed cell carries a column index, within the declared co
       expect(colCount(container)).toBe(count);
       expect(cols(container.querySelector("thead tr"))).toEqual(head);
       expect(cols(container.querySelector("tbody tr[role=row]"))).toEqual(body);
+      // A missing <tfoot> and a <tfoot> whose cells carry no index both read as [], so pin which
+      // one this fixture is: otherwise 8 of the 11 rows assert nothing about footer indexing.
+      expect(!!container.querySelector("tfoot tr[role=row]"), `${label}: <tfoot> presence`).toBe(foot.length > 0);
       expect(cols(container.querySelector("tfoot tr[role=row]"))).toEqual(foot);
       // No exposed cell anywhere may lack an index or exceed the count. This is the generic half -
       // the per-fixture arrays above are what stop it from being satisfiable by any output.
@@ -84,17 +95,47 @@ describe("#626 every exposed cell carries a column index, within the declared co
     expect(Number(spanning.getAttribute("colspan"))).toBe(colCount(container));
   });
 
-  it("counts and indexes the gutter's header while its cells stay out of the tree", () => {
-    // Option A in one assertion. The gutter is a column (counted, header indexed) whose cells are
-    // deliberately aria-hidden, because aria-rowindex already carries the row position.
-    const { container } = render(<Datatable columns={COLS} rows={mk(2)} rowKey={(r) => r.id} pageSize={0} rowNumbers />);
-    const th = container.querySelector("thead .twc-dt__rownum");
-    expect(th.getAttribute("aria-colindex")).toBe("1");
-    expect(th.getAttribute("aria-hidden")).toBe(null);
-    const td = container.querySelector("tbody .twc-dt__rownum");
-    expect(td.getAttribute("aria-hidden")).toBe("true");
-    // and the data columns shifted up to make room for it
-    expect(cols(container.querySelector("tbody tr[role=row]"))).toEqual([2, 3]);
+  // Option A in one assertion. The gutter is a column (counted, header indexed) whose cells are
+  // deliberately aria-hidden, because aria-rowindex already carries the row position. Run over more
+  // than one chrome combination on purpose: with `rowNumbers` alone the gutter's offset expression
+  // collapses to a literal 1, so that configuration alone cannot tell a correct offset from a wrong
+  // one - only the cases that put a column in front of it can.
+  [
+    ["rowNumbers alone", { rowNumbers: true }, "1", [2, 3]],
+    ["behind the checkbox", { rowNumbers: true, checkboxSelection: true }, "2", [1, 3, 4]],
+    ["behind expand + checkbox", { rowNumbers: true, checkboxSelection: true, renderRowDetail: DETAIL }, "3", [1, 2, 4, 5]],
+  ].forEach(([label, props, gutterIndex, body]) => {
+    it(`counts and indexes the gutter's header while its cells stay out of the tree (${label})`, () => {
+      const { container } = render(<Datatable columns={COLS} rows={mk(2)} rowKey={(r) => r.id} pageSize={0} {...props} />);
+      const th = container.querySelector("thead .twc-dt__rownum");
+      expect(th.getAttribute("aria-colindex")).toBe(gutterIndex);
+      expect(th.getAttribute("aria-hidden")).toBe(null);
+      const td = container.querySelector("tbody .twc-dt__rownum");
+      expect(td.getAttribute("aria-hidden")).toBe("true");
+      // and the data columns shifted up to make room for it
+      expect(cols(container.querySelector("tbody tr[role=row]"))).toEqual(body);
+    });
+  });
+
+  it("a zero-column grid still declares a count its only cell can fit in", () => {
+    // The regression the first pass at #626 introduced: the empty-state cell gained an unconditional
+    // aria-colindex={1}, but aria-colcount was totalCols - which is 0 when nothing is visible. That
+    // is the same index > count violation on the column axis that #621 fixed on the row axis. The
+    // cell is real and rendered, so the count is 1; its colSpan is clamped to match, because
+    // colSpan={0} is invalid HTML (that half predates #626, but it is the same degenerate branch).
+    for (const [label, props] of [
+      ["no columns at all", { columns: [], rows: [] }],
+      ["every column hidden", { rows: mk(2), quickFilter: "zzzz", initialState: HIDE_ALL }],
+    ]) {
+      cleanup();
+      const { container } = render(<Datatable columns={COLS} rowKey={(r) => r.id} pageSize={0} {...props} />);
+      const cell = container.querySelector("tbody tr[role=row] td[colspan]");
+      const span = Number(cell.getAttribute("colspan"));
+      expect(span, `${label}: colSpan must be a legal HTML value`).toBeGreaterThanOrEqual(1);
+      expect(span, `${label}: colSpan must agree with the declared count`).toBe(colCount(container));
+      expect(Number(cell.getAttribute("aria-colindex")), `${label}: index must fit the count`)
+        .toBeLessThanOrEqual(colCount(container));
+    }
   });
 
   it("a cell carries aria-colindex if and only if its row carries aria-rowindex", () => {

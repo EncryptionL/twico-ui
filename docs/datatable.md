@@ -1384,7 +1384,7 @@ pinned-column offsets, min-width — shifts automatically) plus a `.twc-dt__deta
   `handleCellClick`/`onGridKeyDown`'s existing `closest("button, …")` guards already keep it from
   selecting/editing the row. `aria-expanded` + `aria-controls` wire the toggle to the panel; the detail `<td>`
   carries **no** `data-r`/`data-c`, so roving grid keyboard nav skips it and the leaf row-index model is
-  unchanged. `totalCols`, `aria-colcount`, and per-cell `aria-colindex` each gain `+ (hasRowDetail ? 1 : 0)` — since #626 all three read one hoisted `leadCols`, so they cannot gain it separately.
+  unchanged. `totalCols`, `aria-colcount`, and per-cell `aria-colindex` each gain `+ (hasRowDetail ? 1 : 0)` — since #626 all three read one hoisted set of lead-column counters, so they cannot gain it separately.
 - **First-pass limits (to revise later).** Not wired into **virtualization** (the detail row's height isn't
   measured by the windowing math → scroll drift when `virtualized`); excluded from **pivot** mode; a **pinned
   (sticky) row** shows no panel (`!pinSide`) though it still renders the empty chevron cell for alignment; and
@@ -1801,13 +1801,16 @@ functioning" still describes this grid's grouped and detail output. No screen-re
 done; that is the one thing that would settle the priority properly, and it is the reason to revisit
 this rather than treat it as closed forever.
 
-**The column axis is a separate decision, not an oversight.** The group, detail, empty-state and
-`<tfoot>` cells carry `role="gridcell"` with no `aria-colindex`, inside a table that declares
-`aria-colcount`; only leaf data cells carry one. It cannot be completed the way the row axis was,
-because the row-number gutter's `<th>` holds a focusable column-menu button, so `aria-hidden` and
-`role="none"` are both unavailable there (measured). Completing it means first deciding whether the
-gutter is a counted column with no cells, an uncounted column with an unindexed header, or a column
-whose cells stop being `aria-hidden` — so it is filed on its own rather than guessed at here.
+**The column axis is a separate decision, not an oversight.** *(Decided in #626 — see
+[The column axis](#the-column-axis-626) below; this paragraph records the state at the time of #622.)*
+The group, detail, empty-state and `<tfoot>` cells carried `role="gridcell"` with no `aria-colindex`,
+inside a table that declares `aria-colcount`; only leaf data cells carried one. It could not be
+completed the way the row axis was, because the row-number gutter's `<th>` holds a focusable
+column-menu button, so `aria-hidden` and `role="none"` are both unavailable there (measured).
+Completing it meant first deciding whether the gutter is a counted column with no cells, an
+uncounted column with an unindexed header, or a column whose cells stop being `aria-hidden` — so it
+was filed on its own rather than guessed at here. #626 took the first of those three; the
+empty-state and `<tfoot>` cells now carry an index, the group and detail cells still do not.
 
 **Two defects the same audit turned up, both pre-existing and neither anybody's issue:**
 
@@ -1919,8 +1922,19 @@ Every exposed cell, across the chrome combinations that move the offsets. `head`
 | empty + all chrome | `5` | `1,2,3,4,5` | `1` | - |
 
 The gaps in the body rows (`2` missing from `1,3,4`) are the gutter's hidden cells. Zero exposed cells
-lack an index, zero exceed the count, and all eight configurations are axe-clean on the full ruleset
-(minus `color-contrast` and `region`, for the same reasons as on the row axis).
+lack an index and zero exceed the count.
+
+A **separate** sweep of eight configurations is axe-clean on the full ruleset (minus `color-contrast`
+and `region`, for the same reasons as on the row axis): plain, `rowNumbers`, checkbox + `rowNumbers`,
+expand + checkbox + `rowNumbers`, aggregation footer + all chrome, grouped + all chrome, empty + all
+chrome, paginated + all chrome. That is not the same set as the ten rows above — it adds the grouped
+and paginated shapes and omits four single-prop ones — so do not read the table as axe-verified.
+And note the limit of the instrument either way: axe models `aria-colindex` as `{type: "int",
+minValue: 1}` with no completeness rule and **no check against `aria-colcount`**, so an axe-clean
+sweep is evidence about validity, never about whether the indices are right. The index-exceeds-count
+regression below was axe-clean throughout. The sweep is also not reproducible from this repo: axe-core
+is not a devDependency and no test imports it, so it exists only as this prose plus the run that
+produced it.
 
 ### The rule that makes both axes one decision
 
@@ -1934,9 +1948,57 @@ tree wholesale via the row's own `aria-hidden`, so the question does not arise. 
 asserted directly, with both arms required to be exercised, so a future change cannot satisfy it
 vacuously by indexing nothing.
 
-All eleven `aria-colindex` sites and `aria-colcount` read one hoisted `leadCols`, for the reason the row
-axis needed `seqBase`: the index and the count had already drifted once, and two copies of an offset is
-how they drift again.
+Two qualifications on it, both found by review rather than by the tests:
+
+- It holds **of the rows the grid supports**. An index-derived `rowKey` — `(r, i) => \`row-${i}\``,
+  which `Datatable.d.ts` does declare — breaks it, because the four leaf call sites invoke
+  `keyOf(row)` with **no index**, so every row keys to `row-undefined`, misses `keyIndex`, and drops
+  `aria-rowindex` while its cells keep `aria-colindex`. React also warns about the duplicate keys in
+  that mode, so it is a shape the grid does not really support — but the signature promises it, and
+  the mismatch predates both #622 and #626. Filed separately rather than patched here.
+- It holds **only where the grid has a column**, which is the regression below.
+
+Every `aria-colindex` site and `aria-colcount` read **one hoisted set of lead-column counters**
+(`colExp`, `colChk`, `colNum`, and their sum `leadCols`), for the reason the row axis needed
+`seqBase`: the index and the count had already drifted once, and two copies of an offset is how they
+drift again. Only three sites name `leadCols` itself — the data cells in the header, body and
+`<tfoot>`, which sit behind all of the chrome. The others name the part of it that precedes them
+(`colExp`, or `colExp + colChk` for the gutter), and the four cells that are themselves first are a
+literal `1`. So grep for `colExp` as well as `leadCols` when adding a leading column.
+
+### The regression the first pass introduced
+
+Giving the empty-state cell an unconditional `aria-colindex={1}` reintroduced, on the column axis, the
+exact violation #621 had just fixed on the row axis — and the eight-configuration axe sweep did not
+see it, because axe has no rule relating an index to its count.
+
+`totalCols` is **0** when nothing is visible, and two ordinary states reach that:
+
+| state | how |
+| --- | --- |
+| `columns={[]}` | the late-loading column catalogue the component supports (#298) |
+| every column hidden | the Columns panel's own **Hide all**, which `stateKey`/`initialState` then restores |
+
+In either, with no rows to show, the grid rendered `aria-colcount="0"` beside a cell claiming
+`aria-colindex="1"`. The empty row is not optional — it carries the "No rows" message — so the count
+is what was wrong: that one cell is real, so the honest count there is **1**:
+
+```jsx
+aria-colcount={Math.max(totalCols, emptyRowShown ? 1 : 0)}
+```
+
+`emptyRowShown` is the same term `ariaBodyTotal` already carries on the row axis, so the two axes now
+agree on how the empty state is counted. With rows to show and no columns the grid renders no cells at
+all, and there `0` is still the honest count — which is why this is a `Math.max` and not a clamp to 1.
+
+The same cell's `colSpan={totalCols}` emitted `colspan="0"`, which HTML requires to be at least 1
+(browsers clamp it). That half **predates #626** — the pre-fix build emits it too — but it is the same
+degenerate branch and is clamped in the same line.
+
+Three fixtures pin all three zero-column states, and the one dedicated test that was supposed to pin
+the gutter's offset now runs over three chrome combinations instead of one: with `rowNumbers` alone
+every candidate offset expression collapses to a literal `1`, so that configuration could not tell a
+correct offset from a wrong one.
 
 **Still open on this axis:** the **pivot** table declares no `aria-colcount`, so its cells are not in
 violation and are deliberately untouched — noted so the next audit does not re-file them.

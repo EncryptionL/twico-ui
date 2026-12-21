@@ -5247,6 +5247,12 @@ export function Datatable(twcProps) {
   const colNum = showRowNum ? 1 : 0;
   const leadCols = colExp + colChk + colNum;
   const totalCols = ordered.length + leadCols;
+  // A zero-column grid is the one state where the count and the empty-state cell's index could still
+  // disagree: `columns={[]}` (the late-loading catalogue of #298) and the Columns panel's "Hide all"
+  // both drive `totalCols` to 0, and the empty row's cell still has to render the message. It is one
+  // real cell, so the honest count there is 1 - hence the `emptyRowShown` term, which is the same term
+  // `ariaBodyTotal` already carries on the row axis. Its `colSpan` is clamped for the same reason:
+  // `colSpan={0}` is invalid HTML (browsers clamp it to 1), and that part predates #626.
   function renderGroupRow(item) {
     const subs = aggOn ? subtotalText(item.rows) : [];
     // #387: renderGroupLabel replaces the default "<field>: <value> <count>" content; the chevron + toggle stay.
@@ -5914,7 +5920,7 @@ export function Datatable(twcProps) {
         onMouseOver={onOverflowOver} onMouseOut={onOverflowOut} onFocus={onOverflowFocus} onBlur={hideOverflowTip}>
         <table className="twc-dt__table" style={{ width: tableMinWidth, minWidth: "100%" }}
           ref={gridRef} role="grid" aria-label={ariaLabelAttr || ariaLabel}
-          aria-rowcount={rowTotalUnknown ? -1 : ariaBodyTotal + 1 + (footerRowShown ? 1 : 0)} aria-colcount={totalCols}
+          aria-rowcount={rowTotalUnknown ? -1 : ariaBodyTotal + 1 + (footerRowShown ? 1 : 0)} aria-colcount={Math.max(totalCols, emptyRowShown ? 1 : 0)}
           aria-multiselectable={selectionMode === "cell" || undefined} aria-activedescendant={activeCellId}
           aria-busy={loading || undefined} onKeyDown={onGridKeyDown} onKeyDownCapture={cellNavigation === "widget" ? onGridKeyDownCapture : undefined} onPaste={onGridPaste} onBlur={cellNavigation === "widget" ? onGridBlur : undefined}>
           <thead ref={theadRef}>
@@ -6053,7 +6059,7 @@ export function Datatable(twcProps) {
               // declare `aria-rowcount="1"` (the header alone) beside a row saying it was number 2, the
               // exact index > count violation this issue is about. It is modelled as a real row rather
               // than presentation, so the honest repair is to count it, not to strip its index.
-              <tr role="row" aria-rowindex={2}><td className="twc-dt__td" role="gridcell" aria-colindex={1} colSpan={totalCols} style={{ maxWidth: "none" }}>
+              <tr role="row" aria-rowindex={2}><td className="twc-dt__td" role="gridcell" aria-colindex={1} colSpan={Math.max(1, totalCols)} style={{ maxWidth: "none" }}>
                 <div className="twc-dt__empty">
                   {renderEmpty ? renderEmpty() : (emptyMessage ?? ((flatClauses.length > 0 || quick.trim() !== "") ? "No rows match your filters" : "No rows"))}
                 </div>

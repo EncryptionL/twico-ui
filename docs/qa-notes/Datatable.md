@@ -18,11 +18,24 @@
   reverse #620/#621's decision that `aria-rowindex` carries the row position and bring back the
   "1 ... row 2 of 1000" duplication. So: count the gutter, index its header, leave its cells
   `aria-hidden` — the cost being a column with a header and no exposed cells. Eleven `aria-colindex`
-  sites plus `aria-colcount` now read one hoisted `leadCols`, for the same reason the row axis needed
+  sites plus `aria-colcount` now read one hoisted set of lead-column counters (`colExp`/`colChk`/`colNum`
+  and their sum `leadCols`; only the three data cells name `leadCols` itself), for the same reason the row axis needed
   `seqBase`. The invariant pinned is **a cell carries `aria-colindex` iff its row carries
   `aria-rowindex`**, which makes group/detail cells a consequence of #622 rather than a second gap.
-  13 tests in `tests/issue-626.test.jsx`, 11 of 11 injections caught, 8 configurations axe-clean on the
+  19 tests in `tests/issue-626.test.jsx`, 15 of 15 injections caught, 8 configurations axe-clean on the
   real build. Pivot declares no `aria-colcount` and is deliberately untouched.
+  **The first pass regressed what it was fixing:** an unconditional `aria-colindex={1}` on the
+  empty-state cell, beside `aria-colcount={totalCols}`, which is `0` with no visible columns -
+  reachable through `columns={[]}` (#298) and through the Columns panel's own "Hide all". Caught by
+  review, not by the tests, and **not** by axe, which has no rule relating `aria-colindex` to
+  `aria-colcount`. The count is the half that was wrong (one real cell renders, so the count is 1):
+  `Math.max(totalCols, emptyRowShown ? 1 : 0)`, the same term the row axis already carries. Its
+  `colSpan` is clamped in the same line because `colspan="0"` is invalid HTML - that half predates
+  #626. Also found: the dedicated gutter test used the one chrome combination (`rowNumbers` alone) in
+  which the gutter's offset expression collapses to a literal `1`, so it could not see a wrong offset;
+  it now runs over three. **Qualification on the biconditional:** an index-derived `rowKey`, which the
+  `.d.ts` declares, drops `aria-rowindex` while cells keep `aria-colindex`, because the four leaf call
+  sites pass `keyOf(row)` with no index. Pre-existing, filed separately.
   See [datatable.md](../datatable.md). - fixed 2026-12-21
 
 - [x] **[#622 follow-up, review] the row-tree branch broke both the count and the index order** - two
@@ -337,7 +350,7 @@
   `expandedRowIds` controls it and `onExpandedRowsChange` always fires the next key array. The toggle is a real
   `<button>` (+ `stopPropagation`) so the existing click/keydown `closest("button,…")` guards keep it from
   selecting/editing; the detail `<td>` has no `data-r`/`data-c` so grid nav skips it; `totalCols`/`aria-colcount`/
-  `aria-colindex` each get `+hasRowDetail` (one hoisted `leadCols` since #626). **First-pass limits:** not measured by virtualization, excluded from
+  `aria-colindex` each get `+hasRowDetail` (one hoisted set of lead-column counters since #626). **First-pass limits:** not measured by virtualization, excluded from
   pivot, no panel on pinned (sticky) rows, not persisted via `stateKey`. 6 tests in
   `tests/datatable-row-detail.test.jsx`; site variation "Expandable / collapsible rows". — added 2026-08-14
 
