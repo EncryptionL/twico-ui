@@ -98,7 +98,12 @@ export interface MultiSelectProps extends Omit<React.InputHTMLAttributes<HTMLInp
   name?: string;
   /** Cap the number of selectable values; once reached, unselected options become disabled. */
   max?: number;
-  /** Collapse chips after N into a "+K more" pill. */
+  /** Collapse chips after N into a "+K more" pill. Every route in reaches the hidden labels: the pill is
+   *  a button that expands the full chip list in place on tap or click (#624) and reverts to "Show less",
+   *  it keeps the native `title` for hover, and a visually-hidden summary of the whole selection is joined
+   *  into the field's `aria-describedby` for keyboard and screen-reader users (#610). The pill is not a
+   *  tab stop — the text input is this control's only one — and it stays operable while `disabled`, since
+   *  reading a read-only selection is not a mutation. Expansion is sticky until tapped again. */
   maxTagCount?: number;
   /** Virtualize the option list — render only the visible slice (plus `overscan`) for long lists. @default false */
   virtualized?: boolean;

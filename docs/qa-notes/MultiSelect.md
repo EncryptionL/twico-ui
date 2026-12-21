@@ -13,6 +13,29 @@
 
 ## Open issues
 
+- [x] **[#624] the `+N more` pill was still unreadable on TOUCH after #610** - #610 closed the keyboard and
+  screen-reader routes (a visually-hidden summary of the whole selection, joined into the input's
+  `aria-describedby`) and left the third one open. The pill was a `<span>` with no `tabIndex`, no `role`
+  and no `onClick`, so its only affordance was the native `title` - and a finger has no hover. The labels
+  were in the DOM and unreachable: the field read as "3 selected, +4 more" with no gesture that expanded
+  the four. It matters more than the count of routes suggests, because `maxTagCount` is most attractive on
+  narrow viewports, which is exactly where the pointer IS a finger - the prop's best case was the one
+  where its overflow could not be read at all.
+  Fixed by making the pill a `<button type="button" tabIndex={-1}>` that expands the hidden chips in
+  place and relabels itself "Show less". `tabIndex={-1}` like chip-x, Clear and the chevron, because the
+  input is deliberately this control's only tab stop (#99) and `.twc-ms__control`'s `onClick` focuses it
+  on any click inside; `e.stopPropagation()` keeps a tap on the pill from also opening the listbox.
+  Height went 18px → 24px to match `.twc-ms__chip` - the WCAG 2.5.8 minimum on the block axis, and the
+  short pill had always sat visibly low beside the chips it summarises.
+  **Rejected:** a `Popover` (the filer's first choice) would put a second portal inside a control that
+  already portals its listbox, for a payload of four words; a `Tooltip` cannot work here at all, because
+  it associates its text by cloning its child with `aria-describedby` and a non-focusable child never
+  carries it - the #582/#610 lesson. Expansion is deliberately sticky, and deliberately still available
+  while `disabled`: reading a read-only selection is not a mutation. `hiddenOpts` stays derived from
+  `maxTagCount` alone and NOT from the expansion, so expanding cannot pull `tagsId` out of
+  `aria-describedby` and undo #610 for the users who never see the button - pinned by a test.
+  `components/inputs/MultiSelect.jsx`, `tests/issue-624.test.jsx` - fixed 2026-12-21
+
 - [x] **[#389] Escape closing an open MultiSelect inside a Dialog also closed the Dialog** — MultiSelect now preventDefaults Escape when open. `MultiSelect.jsx` — ✓ fixed 2026-09-22
 
 None identified.
