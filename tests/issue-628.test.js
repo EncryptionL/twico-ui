@@ -48,7 +48,11 @@ const distGraph = (entry) => {
     const src = readDist(rel);
     if (src == null) return;
     seen.set(rel, src);
-    for (const m of src.matchAll(/(?:from|import)\s*['"](\.[^'"]+)['"]/g)) {
+    // `require` is in the alternation for the CJS half. tsup does not split CJS today - measured: no
+    // relative require() in either .cjs output, so the walk is complete without it - but if splitting
+    // were ever enabled, a walk that only followed ESM specifiers would stop at the entry and pass on
+    // an empty graph, which is the failure this whole file exists to prevent.
+    for (const m of src.matchAll(/(?:from|import|require\s*\()\s*['"](\.[^'"]+)['"]/g)) {
       walk(m[1].replace(/^.*\//, ""));
     }
   };
