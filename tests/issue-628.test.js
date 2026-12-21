@@ -172,11 +172,16 @@ describe("#628 the brand icons are reachable without the lucide-react peer", () 
     // as "without** the peer" in Markdown and "<strong>no peer dependency</strong>" in JSX, so a
     // regex over the raw bytes silently matches neither - which is how README.md reported "no
     // no-peer claim at all" the first time this ran.
-    // Line-leading `//` has to go too, or a comment that wraps mid-phrase ("without the optional //
+    // Comment markers have to go too, or a claim that wraps mid-phrase ("without the optional //
     // lucide-react peer") reads as no claim at all - which is how the generated header slipped past.
-    const strip = (t) =>
-      t.replace(/<[^>]+>/g, "").replace(/[*_`]/g, "").replace(/^[ \t]*(?:\/\/|#|\*)[ \t]?/gm, "").replace(/\s+/g, " ");
-    const NO_PEER = /no[- ]peer|needs? no peer|without the (?:\w[\w-]* ){0,3}peer|peer dependency needed/gi;
+    //   Normalising by KEEPING the characters that can appear inside a claim, rather than stripping
+    // tags with /<[^>]+>/, on purpose: that shape is CodeQL's js/incomplete-multi-character-
+    // sanitization (it fired here, high severity - harmless in a test that only regex-matches repo
+    // docs, but a sanitiser-shaped regex has no business being written even once). An allowlist
+    // cannot be re-assembled past, and it handles Markdown emphasis and JSX tags in one pass.
+    // `/` and `-` are kept so `twico-ui/icons/brand` survives intact.
+    const strip = (t) => t.replace(/[^A-Za-z0-9/-]+/g, " ");
+    const NO_PEER = /no[- ]peer|needs? no peer|without the (?:[\w/-]+ ){0,3}peer|peer dependency needed/gi;
     for (const doc of [
       "README.md",
       "docs/icons.md",
