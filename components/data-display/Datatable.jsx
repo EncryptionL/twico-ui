@@ -3029,10 +3029,20 @@ export function Datatable(twcProps) {
   // both read. Two copies of the same ternary is exactly how the footer could end up numbered BELOW
   // the row above it: 10 parents each with one child, pageSize={2} page={4}, expandedRowIds={[1,2,3]}
   // and one aggregated column gives leaf indices 13 and 14 while `ariaRowTotal` is 10, so a naive
-  // `ariaRowTotal + 2` emits 12. Both branches are bounds on the largest leaf index that renders:
-  // `treeSeqByKey` is 0-based and dense, so its largest leaf index is size + 1, and in the flat branch
-  // `ariaRowTotal` is already >= offset + leafRows.length by construction above.
-  const ariaBodyTotal = treeSeqByKey ? treeSeqByKey.size : ariaRowTotal;
+  // `ariaRowTotal + 2` emits 12.
+  //   #622 follow-up: the tree branch is a `Math.max` over the SAME three terms as `ariaRowTotal`, not the bare
+  // `treeSeqByKey.size` this started as. The bare size reintroduced #621's own counterexample in the
+  // one mode #621 never tested: `treeRows` is non-null for ANY `getSubRows` function, so an empty
+  // result set - `rows={[]}`, data not yet arrived outside `loading`, or a quick-filter that matches
+  // nothing, which any user can type into the grid's own search box - left `size === 0` and emitted
+  // `aria-rowcount="1"` beside the empty-state row calling itself `aria-rowindex={2}`. That is the
+  // index > count violation this whole thread is about, and the comment 12 lines up describes it
+  // exactly. The `emptyRowShown` term is the one the flat branch already carried; the
+  // `offset + leafRows.length` term bounds the grouped-tree path, where the index below stands the
+  // global sequence down in favour of the DOM-order counter and `size` alone does not bound it.
+  const ariaBodyTotal = treeSeqByKey
+    ? Math.max(treeSeqByKey.size, (paginated ? pageVal * sizeVal : 0) + leafRows.length, emptyRowShown ? 1 : 0)
+    : ariaRowTotal;
   // #393: controlled/uncontrolled toggle — always report via onCollapsedGroupsChange; only self-update when uncontrolled.
   // #393 (review): uncontrolled toggles use the functional updater so two synchronous toggles both apply
   // (a render-snapshot copy would coalesce to only the last). Controlled mode reports the next set + defers to the host.
@@ -5344,6 +5354,27 @@ export function Datatable(twcProps) {
   }
   function renderLeaf(row, ri, pinSide, midIdx) {
     const k = keyOf(row, ri); const sel = selected.has(k);
+    // #622 follow-up: ONE expression for the row's ordinal position, read by both `aria-rowindex`
+    // below and the `rowNumbers` gutter further down. The #620 follow-up already had to drag those two
+    // into agreement once; they drifted apart again the moment grouping entered the picture, because
+    // each carried its own copy of the ternary.
+    //   `!activeGroupBy.length` is the repair. `treeSeqByKey` is a GLOBAL sequence in DATA order over
+    // `processed`, while the grouped branch renders in GROUP order, so reading it under grouping
+    // emitted a permutation: 6 rows over 3 groups gave `aria-rowindex` 1,2,5,3,6,4,7 in DOM order and a
+    // visible gutter reading 1,4,2,5,3,6. ARIA requires each index to be GREATER than the one before,
+    // so a screen reader hearing "row 5 of 7" before "row 3 of 7" is a violation, not a cosmetic
+    // ordering choice. Under grouping the per-page DOM counter (`++li` at the call site, which indexes
+    // `leafRows` - itself built from `displayItems` in DOM order) is the only monotonic sequence
+    // available, because grouping partitions the RENDERED PAGE and a global sequence over `processed`
+    // cannot know the group order of rows on other pages. So the tree branch stands down for it.
+    //   Nothing enforced this combination out of existence: `Datatable.d.ts` calls the row tree
+    // unsupported with `rowGrouping`, but there is no warn and no guard, `groupable` defaults to true
+    // for every non-number column, and the built-in column menu's "Group by this column" reaches it
+    // with one click on any grid that merely passes `getSubRows`.
+    //   `== null` rather than a bare `+ 2`: a key absent from the map used to emit `aria-rowindex="NaN"`.
+    const seqBase = treeSeqByKey && !activeGroupBy.length
+      ? treeSeqByKey.get(k)
+      : (typeof ri === "number" ? (paginated ? pageVal * sizeVal : 0) + ri : undefined);
     // #350: compute the row's detail once — drives both the chevron-enable check and the panel body. Pinned
     // (sticky) rows never render a detail panel (a panel beneath a sticky row stacks oddly).
     const detail = hasRowDetail && !pinSide ? renderRowDetail(row) : null;
@@ -5440,10 +5471,9 @@ export function Datatable(twcProps) {
           `rowNumbers` gutter, is deliberately `aria-hidden` ON THE GROUND that this attribute carries
           the position. `pageVal * sizeVal` is exactly the offset the server was asked for, which is why
           the gutter has always used it; since the #620 follow-up the gutter reads the same expression,
-          so these two lines now agree instead of contradicting each other. `+ 2` because the header row
-          is `aria-rowindex={1}` and ARIA counts it. The `treeSeqByKey` branch is untouched: it is a
-          separate GLOBAL sequence over every processed row, and it is client-mode only. */}
-      <tr className={userRowClass ? `twc-dt__row ${userRowClass}` : "twc-dt__row"} role="row" aria-rowindex={treeSeqByKey ? treeSeqByKey.get(k) + 2 : (paginated ? pageVal * sizeVal : 0) + ri + 2}
+          and since the #622 follow-up it reads the same VARIABLE (`seqBase`), so the two cannot drift
+          apart a third time. `+ 2` because the header row is `aria-rowindex={1}` and ARIA counts it. */}
+      <tr className={userRowClass ? `twc-dt__row ${userRowClass}` : "twc-dt__row"} role="row" aria-rowindex={seqBase == null ? undefined : seqBase + 2}
         aria-selected={(checkboxSelection ? sel : rowActive) || undefined}
         data-op={row.__diffop || undefined}
         data-selected={sel || undefined} data-active={rowActive || undefined}
@@ -5510,7 +5540,7 @@ export function Datatable(twcProps) {
                 labels 31-40 matched. Now the query carries `pageSize: 0` (no limit) and the host - the
                 library's own `runDatatableQuery` included - returns every row from offset 0, so the
                 page offset numbered an unsliced set. `paginated` already covers the server-PAGED case. */}
-            {treeSeqByKey ? (treeSeqByKey.get(k) + 1) : (typeof ri === "number" ? ((paginated ? pageVal * sizeVal : 0) + ri + 1) : "")}
+            {seqBase == null ? "" : seqBase + 1}
           </td>
         ) : null}
         {ordered.map((c, ci) => {

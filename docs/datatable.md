@@ -1660,7 +1660,8 @@ case that was wrong. Measured against `dist/index.mjs`, one column plus `rowNumb
 | `serverMode pageSize={0}`, **no `rowCount`** | `41` | `2–41` | `1–40` | regressed, then fixed |
 | `serverMode rowCount={45} pageSize={10} page={4}`, 10 **stale** rows | was `46`, now **`51`** | `42–51` | `41–50` | fixed |
 | `rowCount={"40"}` (a numeric string) | was `401`, now **`41`** | `2–11` | `1–10` | fixed |
-| any mode, **no rows** | was `1`, now **`2`** | `2` (the empty-state row) | — | fixed |
+| flat mode, **no rows** | was `1`, now **`2`** | `2` (the empty-state row) | — | fixed |
+| **row tree**, no rows | was `1`, **still `1`** until the follow-up, now **`2`** | `2` (the empty-state row) | — | #622 follow-up |
 | `showAggregation`, 4 rows, `pageSize={0}` | was `5`, now **`6`** | `2–5`, `<tfoot>` **`6`** | `1–4` | #622 |
 | `showAggregation`, `pageSize={10} page={2}` | was `41`, now **`42`** | `22–31`, `<tfoot>` **`42`** | `21–30` | #622 |
 | `showAggregation` + row tree, `pageSize={2} page={4}`, 3 expanded | was `14`, now **`15`** | `13–14`, `<tfoot>` **`15`** (not `12`) | — | #622 |
@@ -1825,6 +1826,49 @@ whose cells stop being `aria-hidden` — so it is filed on its own rather than g
 After the fixes, all 17 configurations are monotonic, within the declared count, and axe-clean on the
 full ruleset (minus `color-contrast`, which needs layout, and `region`, an artifact of rendering a
 fragment with no landmarks). Before them, 8 of the 17 reported a violation.
+
+### What the follow-up review found, after #622 had shipped
+
+The 17 configurations above all pass `getSubRows` either never or once. Reviewing the landed commit
+against the diff alone turned up two more index-vs-count violations, both reachable without a prop
+change, and both in the row-tree branch the measurement table under-covered. They are recorded here
+rather than quietly fixed because the second one had been shipping since #359.
+
+**1. `aria-rowcount="1"` next to `aria-rowindex="2"`, in row-tree mode.** `treeRows` is non-null for
+*any* `getSubRows` function, so `ariaBodyTotal` took the tree branch even with nothing to show — and
+that branch was a bare `treeSeqByKey.size`, dropping the `emptyRowShown` term the flat branch carries.
+An empty result set therefore declared one row and rendered a row calling itself row 2: #621's own
+counterexample, in the one mode #621 never tested. A user reaches it by typing into the grid's own
+quick filter until nothing matches. The branch is now a `Math.max` over the same three terms as
+`ariaRowTotal`.
+
+**2. `aria-rowindex` as a permutation, under `rowGrouping` + `getSubRows`.** `treeSeqByKey` is a
+*global* sequence in **data** order over `processed`; the grouped branch renders in **group** order.
+Reading one from the other emitted `1, 2, 5, 3, 6, 4, 7` in DOM order for six rows over three groups,
+with the visible `rowNumbers` gutter reading `1, 4, 2, 5, 3, 6`. ARIA requires each index to be
+*greater* than the one before, so "row 5 of 7" ahead of "row 3 of 7" is a violation, not an ordering
+preference. `Datatable.d.ts` already called the row tree unsupported with `rowGrouping`, but nothing
+enforced it: `groupable` defaults to true for every non-number column, so the built-in column menu's
+**Group by this column** reaches the state with one click on any grid that merely passes `getSubRows`.
+Under grouping the tree sequence now stands down for the per-page DOM counter, which is the only
+monotonic sequence available — grouping partitions the *rendered page*, so a global sequence over
+`processed` cannot know the group order of rows on other pages.
+
+Both the index and the gutter now read one variable, `seqBase`. They had drifted apart twice (the #620
+follow-up, then grouping), and the gutter is `aria-hidden` **on the ground that** `aria-rowindex`
+carries the position — so a gutter disagreeing with the index is two defects, not one.
+
+**3. The invariant table pinned nothing.** Its `indices()` helper kept only rows that *have* an
+`aria-rowindex`, which discards exactly the rows #622 is about: reverting all three component hunks
+left 14 of 14 green. Each fixture now also pins the full row census from `seq()` — `"hidden"` for a
+skeleton, `"none"` for a group or detail row, a number for everything else — and the table grew from
+14 fixtures to 25, including the five `getSubRows` shapes it had none of. Verified by injection: the
+census alone, run in isolation, now fails on both the skeleton `aria-hidden` revert and the `<tfoot>`
+index revert.
+
+The fixture table also had two rows labelled *grouped* that were not grouped at all: `AGG_COLS` has no
+`g` column, and `rowGrouping: ["g"]` naming a field no column declares is inert, so the table tested
+the ungrouped path twice. Those now use a column set that carries `g`.
 
 [mdn-ri]: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-rowindex
 

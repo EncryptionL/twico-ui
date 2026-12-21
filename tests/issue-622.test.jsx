@@ -34,6 +34,17 @@ import { Datatable } from "../components/data-display/Datatable.jsx";
 const COLS = [{ field: "name", headerName: "Name" }, { field: "g", headerName: "Group" }];
 const AGG_COLS = [{ field: "name", headerName: "Name" }, { field: "qty", headerName: "Qty", type: "number", aggregation: "sum" }];
 const mk = (n, groups = 3) => Array.from({ length: n }, (_, i) => ({ id: i + 1, name: `Row ${i + 1}`, g: `G${(i % groups) + 1}`, qty: i + 1 }));
+// #622 follow-up: AGG_COLS has no `g` column, so every fixture labelled "grouped" that used it was
+// not grouped at all - `rowGrouping: ["g"]` naming a field no column declares is inert, and the table
+// quietly tested the ungrouped path twice. This set carries `g`, so the group rows actually render.
+const AGG_G_COLS = [{ field: "name", headerName: "Name" }, { field: "g", headerName: "Group" }, { field: "qty", headerName: "Qty", type: "number", aggregation: "sum" }];
+// A client row tree: one child per parent, so `treeSeqByKey` (global, over every processed row) and
+// the per-page leaf index diverge - which is the whole reason the tree branch exists.
+const tree = (n, kids = 1) => Array.from({ length: n }, (_, i) => ({
+  id: i + 1, name: `Row ${i + 1}`, g: `G${(i % 3) + 1}`, qty: i + 1,
+  kids: Array.from({ length: kids }, (_, j) => ({ id: (i + 1) * 1000 + j, name: `Kid ${i + 1}.${j + 1}`, g: `G${(i % 3) + 1}`, qty: 1 })),
+}));
+const SUB = (r) => r.kids || [];
 
 const grid = (c) => c.querySelector("table[role=grid]");
 const rowCount = (c) => Number(grid(c).getAttribute("aria-rowcount"));
@@ -51,23 +62,34 @@ describe("#622 every indexed row is monotonic and within the declared count", ()
   // the whole point of the table: it is checked for all of them, so a future change cannot fix one
   // configuration by breaking another.
   const CASES = [
-    ["plain, no pagination", { rows: mk(6), pageSize: 0 }],
-    ["grouped, no pagination", { rows: mk(6), pageSize: 0, rowGrouping: ["g"] }],
-    ["grouped, nested", { rows: mk(6), pageSize: 0, rowGrouping: ["g", "g"] }],
-    ["detail panels open", { rows: mk(3), pageSize: 0, renderRowDetail: (r) => <div>{r.name}</div>, expandedRowIds: [1, 2] }],
-    ["grouped + detail panels", { rows: mk(6), pageSize: 0, rowGrouping: ["g"], renderRowDetail: (r) => <div>{r.name}</div>, expandedRowIds: [1, 2] }],
-    ["loading skeletons", { rows: [], loading: true, pageSize: 0 }],
-    ["loading skeletons, paginated", { rows: mk(40), loading: true, pageSize: 5 }],
-    ["empty grid", { rows: [], pageSize: 0 }],
-    ["aggregation footer", { rows: mk(4), pageSize: 0, columns: AGG_COLS, showAggregation: true }],
-    ["aggregation footer, grouped", { rows: mk(6), pageSize: 0, rowGrouping: ["g"], columns: AGG_COLS, showAggregation: true }],
-    ["aggregation footer, paginated", { rows: mk(40), pageSize: 10, page: 2, columns: AGG_COLS, showAggregation: true }],
-    ["aggregation footer, server", { rows: mk(6), serverMode: true, rowCount: 60, pageSize: 6, page: 3, columns: AGG_COLS, showAggregation: true }],
-    ["aggregation footer, server, no rowCount", { rows: mk(6), serverMode: true, pageSize: 6, page: 3, columns: AGG_COLS, showAggregation: true }],
-    ["aggregation footer, last page empty", { rows: [], pageSize: 10, page: 9, columns: AGG_COLS, showAggregation: true }],
+    ["plain, no pagination", { rows: mk(6), pageSize: 0 }, 7, [1, 2, 3, 4, 5, 6, 7]],
+    ["grouped, no pagination", { rows: mk(6), pageSize: 0, rowGrouping: ["g"] }, 7, [1, "none", 2, 3, "none", 4, 5, "none", 6, 7]],
+    ["grouped, nested", { rows: mk(6), pageSize: 0, rowGrouping: ["g", "g"] }, 7, [1, "none", "none", 2, 3, "none", "none", 4, 5, "none", "none", 6, 7]],
+    ["detail panels open", { rows: mk(3), pageSize: 0, renderRowDetail: (r) => <div>{r.name}</div>, expandedRowIds: [1, 2] }, 4, [1, 2, "none", 3, "none", 4]],
+    ["grouped + detail panels", { rows: mk(6), pageSize: 0, rowGrouping: ["g"], renderRowDetail: (r) => <div>{r.name}</div>, expandedRowIds: [1, 2] }, 7, [1, "none", 2, "none", 3, "none", 4, "none", 5, "none", 6, 7]],
+    ["loading skeletons", { rows: [], loading: true, pageSize: 0 }, 2, [1, ...Array(8).fill("hidden")]],
+    ["loading skeletons, paginated", { rows: mk(40), loading: true, pageSize: 5 }, 41, [1, ...Array(5).fill("hidden")]],
+    ["empty grid", { rows: [], pageSize: 0 }, 2, [1, 2]],
+    ["aggregation footer", { rows: mk(4), pageSize: 0, columns: AGG_COLS, showAggregation: true }, 6, [1, 2, 3, 4, 5, 6]],
+    ["aggregation footer, grouped", { rows: mk(6), pageSize: 0, rowGrouping: ["g"], columns: AGG_G_COLS, showAggregation: true }, 8, [1, "none", 2, 3, "none", 4, 5, "none", 6, 7, 8]],
+    ["aggregation footer, paginated", { rows: mk(40), pageSize: 10, page: 2, columns: AGG_COLS, showAggregation: true }, 42, [1, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 42]],
+    ["aggregation footer, server", { rows: mk(6), serverMode: true, rowCount: 60, pageSize: 6, page: 3, columns: AGG_COLS, showAggregation: true }, 62, [1, 20, 21, 22, 23, 24, 25, 62]],
+    ["aggregation footer, server, no rowCount", { rows: mk(6), serverMode: true, pageSize: 6, page: 3, columns: AGG_COLS, showAggregation: true }, -1, [1, 20, 21, 22, 23, 24, 25, 26]],
+    ["aggregation footer, last page empty", { rows: [], pageSize: 10, page: 9, columns: AGG_COLS, showAggregation: true }, 91, [1, 2]],
+    ["row tree, empty result", { rows: [], pageSize: 0, getSubRows: SUB }, 2, [1, 2]],
+    ["row tree, empty result, paginated", { rows: [], pageSize: 10, getSubRows: SUB }, 2, [1, 2]],
+    ["row tree, empty result, grouped", { rows: [], pageSize: 0, rowGrouping: ["g"], getSubRows: SUB }, 2, [1, 2]],
+    ["row tree, collapsed", { rows: tree(4), pageSize: 0, getSubRows: SUB }, 5, [1, 2, 3, 4, 5]],
+    ["row tree, expanded", { rows: tree(4), pageSize: 0, getSubRows: SUB, expandedRowIds: [1, 2] }, 7, [1, 2, 3, 4, 5, 6, 7]],
+    ["row tree, paginated + expanded", { rows: tree(10), pageSize: 2, page: 4, getSubRows: SUB, expandedRowIds: [1, 2, 3] }, 14, [1, 13, 14]],
+    ["row tree + aggregation, paginated", { rows: tree(10), pageSize: 2, page: 4, getSubRows: SUB, expandedRowIds: [1, 2, 3], columns: AGG_COLS, showAggregation: true }, 15, [1, 13, 14, 15]],
+    ["row tree + grouped", { rows: tree(6), pageSize: 0, rowGrouping: ["g"], getSubRows: SUB }, 7, [1, "none", 2, 3, "none", 4, 5, "none", 6, 7]],
+    ["row tree + grouped, expanded", { rows: tree(6), pageSize: 0, rowGrouping: ["g"], getSubRows: SUB, expandedRowIds: [1, 2, 3] }, 10, [1, "none", 2, 3, "none", 4, 5, "none", 6, 7]],
+    ["row tree + grouped + aggregation", { rows: tree(6), pageSize: 0, rowGrouping: ["g"], getSubRows: SUB, columns: AGG_G_COLS, showAggregation: true }, 8, [1, "none", 2, 3, "none", 4, 5, "none", 6, 7, 8]],
+    ["row tree + grouped + aggregation, expanded", { rows: tree(6), pageSize: 0, rowGrouping: ["g"], getSubRows: SUB, expandedRowIds: [1, 2, 3], columns: AGG_G_COLS, showAggregation: true }, 11, [1, "none", 2, 3, "none", 4, 5, "none", 6, 7, 11]],
   ];
 
-  CASES.forEach(([label, props]) => {
+  CASES.forEach(([label, props, expectedCount, expectedSeq]) => {
     it(`${label}: indices increase and stay within aria-rowcount`, () => {
       const { container } = render(<Datatable columns={COLS} rowKey={(r) => r.id} {...props} />);
       const i = indices(container);
@@ -76,6 +98,14 @@ describe("#622 every indexed row is monotonic and within the declared count", ()
       expect(i[0]).toBe(1); // the header row
       i.forEach((v, n) => { if (n) expect(v).toBeGreaterThan(i[n - 1]); });
       if (total !== -1) expect(Math.max(...i)).toBeLessThanOrEqual(total);
+      // #622 follow-up: the two assertions that make this table load-bearing. Everything above is an
+      // INVARIANT - it is satisfied by almost any output, because `indices()` keeps only the rows that
+      // HAVE an aria-rowindex, i.e. it discards exactly the rows this issue is about. Reverting all
+      // three component hunks left 14/14 of these green. `seq()` keeps every `tr[role=row]` and marks
+      // the un-indexed ones, so the full census below pins the DECISION: skeleton rows are "hidden",
+      // group and detail rows are "none" on purpose, and every other row carries a number.
+      expect(seq(container)).toEqual(expectedSeq);
+      expect(total).toBe(expectedCount);
     });
   });
 });
@@ -139,6 +169,12 @@ describe("#622 the aggregation footer is a real, numbered row", () => {
     const { container } = render(<Datatable columns={AGG_COLS} rows={[]} rowKey={(r) => r.id} pageSize={10} page={9} showAggregation />);
     expect(container.querySelector("tfoot tr[role=row]")).toBe(null);
     expect(footIdx(container)).toBe(null);
+    // #622 follow-up: the "uncounted" half of the name was never asserted - both lines above are about
+    // the row's ABSENCE. A count that re-derived the footer term inline (`hasAggregation && aggOn &&
+    // !loading`) instead of reading `footerRowShown` would declare 92 here, and nothing failed: the
+    // sibling below sees 5, the two footer tests see 6 and 42, and the CASES row only checked
+    // `max(i) = 2 <= 92`. That inline duplication is exactly what hoisting `footerRowShown` prevents.
+    expect(rowCount(container)).toBe(91);
   });
 
   it("is uncounted while the grid is loading", () => {
@@ -232,5 +268,54 @@ describe("#622 (audit) the expand-chevron column header is not empty", () => {
     expect(th.textContent.trim()).toBe("Expand");
     expect(th.hasAttribute("aria-label")).toBe(false);
     expect(th.querySelector(".twc-dt__sr")).not.toBe(null);
+  });
+});
+
+describe("#622 follow-up the row-tree branch of the count and the index", () => {
+  // Found reviewing the #622 commit, not by the issue. `treeRows` is non-null for ANY `getSubRows`
+  // function, so `ariaBodyTotal` took the tree branch even with nothing to show - and that branch was
+  // a bare `treeSeqByKey.size`, dropping the `emptyRowShown` term the flat branch carries. The result
+  // was #621's own counterexample in the one mode #621 never tested.
+  it("counts the empty-state row when a row tree has no rows", () => {
+    const { container } = render(<Datatable columns={COLS} rows={[]} rowKey={(r) => r.id} pageSize={0} getSubRows={SUB} />);
+    expect(rowCount(container)).toBe(2);
+    expect(indices(container)).toEqual([1, 2]);
+    // the point: the empty-state row calls itself row 2, so a count of 1 was index > count
+    expect(Math.max(...indices(container))).toBeLessThanOrEqual(rowCount(container));
+  });
+
+  it("counts it when the tree grid's own search matches nothing", () => {
+    // The route a user reaches without any prop change: type into the grid's quick filter.
+    const { container } = render(
+      <Datatable columns={COLS} rows={tree(6)} rowKey={(r) => r.id} pageSize={0} getSubRows={SUB} searchable quickFilter="zzzz" />
+    );
+    expect(indices(container)).toEqual([1, 2]);
+    expect(rowCount(container)).toBe(2);
+  });
+
+  // `treeSeqByKey` is a GLOBAL sequence in DATA order over `processed`; the grouped branch renders in
+  // GROUP order. Reading one from the other emitted a permutation, which ARIA forbids outright - each
+  // index must be GREATER than the one before, so "row 5 of 7" ahead of "row 3 of 7" is a violation.
+  it("indexes a grouped row tree in DOM order, not data order", () => {
+    const { container } = render(
+      <Datatable columns={COLS} rows={tree(6)} rowKey={(r) => r.id} pageSize={0} rowGrouping={["g"]} getSubRows={SUB} />
+    );
+    const i = indices(container);
+    expect(i).toEqual([1, 2, 3, 4, 5, 6, 7]); // was [1, 2, 5, 3, 6, 4, 7]
+    i.forEach((v, n) => { if (n) expect(v).toBeGreaterThan(i[n - 1]); });
+    expect(Math.max(...i)).toBeLessThanOrEqual(rowCount(container));
+  });
+
+  it("keeps the visible rowNumbers gutter in step with it", () => {
+    // Both read one variable now. They have drifted apart twice (#620 follow-up, then grouping), and
+    // the gutter is aria-hidden ON THE GROUND that aria-rowindex carries the position - so a gutter
+    // reading 1,4,2,5,3,6 beside indices reading 1,2,3,4,5,6 is two bugs, not one.
+    const { container } = render(
+      <Datatable columns={COLS} rows={tree(6)} rowKey={(r) => r.id} pageSize={0} rowGrouping={["g"]} getSubRows={SUB} rowNumbers />
+    );
+    // `.twc-dt__rownum` is on the header's "#" cell too, so scope to the body.
+    const gutter = Array.from(container.querySelectorAll("tbody .twc-dt__rownum")).map((n) => n.textContent);
+    expect(gutter).toEqual(["1", "2", "3", "4", "5", "6"]); // was 1,4,2,5,3,6
+    expect(indices(container).slice(1)).toEqual(gutter.map((g) => Number(g) + 1));
   });
 });

@@ -2,7 +2,7 @@
 
 - **Group:** navigation
 - **Status:** clean
-- **Reviewed:** 2026-12-18
+- **Reviewed:** 2026-12-21
 
 > The size scale first shipped as `--_pad-y` / `--_pad-x` - the names FileUpload reads with a `var()`
 > fallback. Custom properties inherit, so a default dropzone inside an accordion panel fell from
