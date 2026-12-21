@@ -37,8 +37,15 @@ export interface AccordionProps extends React.HTMLAttributes<HTMLDivElement> {
    *  default indents the disclosure 12px past the title above it and the footer below it, and the usual
    *  workaround (a negative `marginInline`) makes the host restate the card's own padding token.
    *  Note that the trigger's hover tint then spans the container's **content** width, not its bleed
-   *  edge — combine with a negative `marginInline` if you want a full-bleed hover band. Not the default
-   *  for `ghost`, which shipped in 1.62.0: flipping it would move existing layouts. @default true */
+   *  edge. That is the trade, and the negative `marginInline` is **not** a companion to it — the two are
+   *  alternatives (#634). The margin lined the label up *because* the inline padding was still there to
+   *  push the text back in; `inset={false}` sets `--_acc-pad-x` to 0, and that variable is the only
+   *  inline-padding source either consumer has, so applying both moves the **label** out as well as the
+   *  box and it lands past the container's content edge — further out than the indent #625 was filed
+   *  about, just in the other direction. Pick one: `inset={false}` for a flush label with a
+   *  content-width tint, or the default padding plus a negative `marginInline` for a flush label with a
+   *  full-bleed tint. Not the default for `ghost`, which shipped in 1.62.0: flipping it would move
+   *  existing layouts. @default true */
   inset?: boolean;
   /** #446: render each panel's `content` only once the item has first been opened, then keep it
    *  mounted so BOTH the open and close animations still have something to animate (the panel

@@ -311,7 +311,32 @@ minting `flush` or `insetInline`, both of which the reporter also offered.
 and flipping the default would move every disclosure that adopted it in that release. The prop is the
 safer shape. One honest caveat, stated in the prop doc: `inset={false}` aligns the text with the
 container's **content** box, so the hover tint spans the content width rather than the bleed edge — the
-full-bleed band is still a negative margin's job, and the two compose.
+full-bleed band is still a negative margin's job.
+
+**#634 — the two do not compose, and the prop doc used to say they did.** The first cut of that caveat
+ended "combine with a negative `marginInline` if you want a full-bleed hover band", which, applied,
+reintroduces the misalignment the prop exists to remove. The proof is three paragraphs up, in the
+description of the workaround itself: the margin pulled the root out by 12px and *the trigger's own 12px
+of inline padding put the text back*. The margin moved the box; the padding moved the text back. Zero the
+padding and only the first half is left, so the label travels out with the box and lands 12px *past* the
+container's content edge — the #625 indent again, mirrored. The four states, against the shipped rules:
+
+|                     | default padding        | `inset={false}`                     |
+| ------------------- | ---------------------- | ----------------------------------- |
+| **no margin**       | label 12px in (#625)   | **label flush, tint content-width** |
+| **negative margin** | label flush, tint bleed | label 12px out, tint bleed         |
+
+The top-right cell is what the prop is for; the bottom-right is what the doc recommended. The fix is the
+doc, not the CSS: both of the flush cells are legitimate, they differ only in the tint, and a host can
+have either. Pinned by `tests/issue-634.test.jsx`, which reads the prop doc and the `.prompt.md` and fails
+on any text that tells a reader to combine the two.
+
+The larger answer the filer offered — a `bleed` prop that applies the negative margin internally, or
+scoping the tint to the trigger's margin box — was **not** taken, and they said they would be happy
+without it. It is not the same shape as #625: the component knows its *own* padding, which is what let
+`inset` replace a host-restated token, but it does not know its *container's*, and the bleed distance is
+the container's padding. A `bleed` prop would therefore take the same number back from the host that
+`inset={false}` just removed, which is the trade #625 rejected.
 
 > jsdom does not substitute custom properties, so `getComputedStyle().paddingLeft` reads `0px` for
 > `padding: var(--_acc-pad-y) var(--_acc-pad-x)` whatever the variable holds — it cannot tell the two
