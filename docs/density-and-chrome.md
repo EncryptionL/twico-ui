@@ -1,7 +1,8 @@
 # Density and chrome — the `sm` step, `ghost`, and the percentage-height trap
 
 Covers [#612] (Card had no `sm` padding), [#614] (Accordion had no density control and no way to drop
-its chrome), and the `Card.fullHeight` trap found while fixing [#606].
+its chrome), [#625] (and `ghost` still indented past the container it was nested in), and the
+`Card.fullHeight` trap found while fixing [#606].
 
 ---
 
@@ -255,6 +256,70 @@ guidance either way.
 
 ---
 
+## 4. `Accordion` gained `inset` (#625)
+
+`ghost` dropped the border, the radius, the background and the corner clipping. It did **not** drop the
+trigger's *inline* padding, which is what `size` sets — and a ghost disclosure is by definition nested
+inside a container that already pads its own content, so that inset is double-padding by construction.
+Inside a `<Card padding="sm">` (12px) the reporter's label and panel both sat 12px to the inline-start of
+the title above them and the footer below them:
+
+```
+┌─ Card padding="sm" ─────────────┐
+│ Some title                      │   ← x = 12
+│             Labels          ⌄   │   ← x = 24   ✗
+│             [ a field ]         │   ← x = 24   ✗
+│ 3 slots            [status]     │   ← x = 12
+└─────────────────────────────────┘
+```
+
+An indent nothing else on the card shared, in the one layout the variant exists to serve. The workaround
+was a negative inline margin that pulls the accordion out to the container's bleed edge, where the
+trigger's own padding puts the text back flush — which works, and has the nice side effect of a
+full-width hover band, but makes the **host restate the parent's padding token in a second file**. Change
+the card to `padding="md"` and the accordion silently misaligns the other way, with nothing to catch it.
+
+```css
+.twc-accordion                   { --_acc-pad-y: var(--space-4); --_acc-pad-x: var(--space-4); }
+.twc-accordion[data-size="sm"]   { --_acc-pad-y: var(--space-2); --_acc-pad-x: var(--space-3); }
+.twc-accordion[data-size="lg"]   { --_acc-pad-y: var(--space-5); --_acc-pad-x: var(--space-6); }
+.twc-accordion[data-variant="ghost"] { border: none; border-radius: 0; background: transparent; overflow: visible; }
+.twc-accordion[data-inset="false"]   { --_acc-pad-x: 0px; }   /* <- #625, and it must stay last */
+```
+
+Three things that look like details and are not:
+
+1. **The block padding stays.** It is the hit area, and `sm`'s ~34px trigger is already at the WCAG 2.5.8
+   (AA) minimum — zeroing both axes would take it below. So the prop is about one axis, which is also
+   why `--_acc-pad-x` is the only variable it touches and why the rule asserts nothing about `-y`.
+2. **Source order is load-bearing.** `.twc-accordion[data-inset="false"]` and
+   `.twc-accordion[data-size="sm"]` are both specificity `(0,2,0)`. On a tie the cascade falls back to
+   document order, so moving the inset rule above the size rules silently restores the padding for `sm`
+   and `lg` while leaving `md` (which inherits from the base rule) correct — a bug that would reproduce
+   on two of three sizes. Pinned by a test that reads the indices out of the emitted stylesheet.
+3. **`0px`, not `0`.** The value is substituted as a token. A bare `0` is a valid length in `padding`
+   but invalid inside a `calc()`, so it would break the first consumer who wrapped the variable.
+
+**The name is not new to the repo.** `Sidebar` has carried `footerInset` since #402 for the identical
+job — "remove the built-in padding around `footer` content so an edge-to-edge account row doesn't need
+consumer negative margins" — and emits the same `data-inset="false"`, pinned by the same kind of
+stylesheet test (`tests/sidebar-footer-scroll.test.jsx`). `Divider` also ships `inset`. So `inset`
+borrows a word the library already uses for "the padding between this and its container", rather than
+minting `flush` or `insetInline`, both of which the reporter also offered.
+
+**Not the `ghost` default**, which the reporter raised themselves and answered: `ghost` shipped in 1.62.0,
+and flipping the default would move every disclosure that adopted it in that release. The prop is the
+safer shape. One honest caveat, stated in the prop doc: `inset={false}` aligns the text with the
+container's **content** box, so the hover tint spans the content width rather than the bleed edge — the
+full-bleed band is still a negative margin's job, and the two compose.
+
+> jsdom does not substitute custom properties, so `getComputedStyle().paddingLeft` reads `0px` for
+> `padding: var(--_acc-pad-y) var(--_acc-pad-x)` whatever the variable holds — it cannot tell the two
+> states apart. The tests assert the mechanism out of the emitted stylesheet instead, which is the
+> pattern `tests/issues-609-614.test.jsx` established for token-driven rules.
+
+---
+
 ## Verified in a browser, on the built docs site
 
 The unit tests assert the CSS text; these are the numbers Chromium actually resolved, read off the
@@ -352,3 +417,4 @@ so it genuinely is an ancestor of whatever goes inside.
 [#606]: https://github.com/EncryptionL/twico-ui/issues/606
 [#612]: https://github.com/EncryptionL/twico-ui/issues/612
 [#614]: https://github.com/EncryptionL/twico-ui/issues/614
+[#625]: https://github.com/EncryptionL/twico-ui/issues/625
