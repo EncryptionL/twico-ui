@@ -25,8 +25,16 @@ of the most-requested brand icons (currently **31**: `GithubIcon`, `GitlabIcon`,
 `FigmaIcon`, `XTwitterIcon`, `DiscordIcon`, `GoogleIcon`, `NpmIcon`, `NextjsIcon`, `NodejsIcon`,
 `ReactjsIcon`, `TailwindIcon`, `TypeScriptIcon`, `DockerIcon`, social marks, …).
 
-These are **zero-dependency inline SVG** built into twico-ui itself — they need **no peer
-dependency** (unlike the Lucide icons). They mirror Lucide's component API: `size` (default `24`),
+These are **zero-dependency inline SVG** built into twico-ui itself. To get them with **no peer
+dependency**, import from **`twico-ui/icons/brand`**:
+
+```jsx
+import { GithubIcon, VercelIcon } from "twico-ui/icons/brand";
+```
+
+`twico-ui/icons` exports them too, but that subpath opens with `export * from "lucide-react"`, and a
+static re-export has to *resolve* whether or not you import anything through it — so reaching a brand
+mark that way still needs the peer (#628). They mirror Lucide's component API: `size` (default `24`),
 `color` (default `currentColor`, applied as the **fill** since brand marks are solid, not stroked),
 a `title` for accessibility, and any other SVG prop; they `forwardRef` to the `<svg>`.
 
@@ -91,7 +99,20 @@ everyone. The optional-peer re-export gets the convenience without either cost.
 `lucide-react`-style package of brand logos to re-export (Lucide dropped them, and Simple Icons ships
 raw SVG data, not React components). The set is small and slow-moving, so a curated, generated,
 zero-dependency vendored set is the better trade — and it means brand icons work with **no** peer
-dependency at all. The `*Icon` API is identical, so consumers can't tell which half an icon comes
+dependency at all, via `twico-ui/icons/brand`.
+
+> **#628:** that last sentence was true of the implementation and false of the packaging for several
+> releases. Both halves shipped behind one subpath whose first line is `export * from "lucide-react"`,
+> so the zero-dependency path was documented but unreachable: measured, both `dist/icons.mjs` and
+> `dist/icons.cjs` threw `MODULE_NOT_FOUND` without the peer, while the same import with the peer
+> stubbed resolved all 31 marks — the only thing between a consumer and `GithubIcon` was the
+> dependency the docs said they did not need. `peerDependenciesMeta.lucide-react.optional` is `true`,
+> so `npm install` was clean and the failure appeared only at the first import, which is why it went
+> unnoticed. Fixed additively with a second entry (`src/brand-icons.tsx` → `dist/brand-icons.*`) and a
+> `./icons/brand` subpath carrying per-condition `types`; `twico-ui/icons` is untouched and still
+> serves both halves. `tests/issue-628.test.js` walks the built module graph — the ESM output is
+> code-split into a hashed shared chunk, so asserting on the entry file alone would not have caught a
+> chunk that dragged the peer back in. The `*Icon` API is identical, so consumers can't tell which half an icon comes
 from.
 
 ## Documentation surfaces
