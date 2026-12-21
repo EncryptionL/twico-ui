@@ -2,6 +2,19 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+# [1.63.0](https://github.com/EncryptionL/twico-ui/compare/v1.62.0...v1.63.0) (2026-12-21)
+
+### Bug Fixes
+
+* **a11y:** the grid indexed only some of the rows it rendered - decided, and repaired ([061283f](https://github.com/EncryptionL/twico-ui/commit/061283f0ca9f8b5069c98bd296d7daf81af67fb1)), closes [#622](https://github.com/EncryptionL/twico-ui/issues/622)
+* **a11y:** the grid's row-tree branch broke both the count and the index order ([bcc3c5d](https://github.com/EncryptionL/twico-ui/commit/bcc3c5d14bade527fca83d4dfb5d5804d39b3591))
+* **multiselect:** the +N more pill is reachable by touch, not only by hover and AT ([b4afeda](https://github.com/EncryptionL/twico-ui/commit/b4afeda585ec2a43299c80b2ef23c83073ace0d4)), closes [#624](https://github.com/EncryptionL/twico-ui/issues/624)
+* **multiselect:** the +N more pill stranded focus and stayed expanded ([55aa002](https://github.com/EncryptionL/twico-ui/commit/55aa002880835007386f92fcb6d3572eee9542b2))
+
+### Features
+
+* **accordion:** inset={false} for a ghost disclosure nested in a padded container ([6519054](https://github.com/EncryptionL/twico-ui/commit/6519054bc04a46b204377a88ae759c657858f04a)), closes [#625](https://github.com/EncryptionL/twico-ui/issues/625)
+
 # [1.62.0](https://github.com/EncryptionL/twico-ui/compare/v1.61.0...v1.62.0) (2026-12-18)
 
 ### Bug Fixes
