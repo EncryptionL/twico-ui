@@ -2,6 +2,19 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+# [1.64.0](https://github.com/EncryptionL/twico-ui/compare/v1.63.0...v1.64.0) (2026-12-21)
+
+### Bug Fixes
+
+* **a11y:** the grid declared a column count its own empty-state cell exceeded ([96f12a3](https://github.com/EncryptionL/twico-ui/commit/96f12a3f2a27af29d2b9239138e7ab607bd777d2)), closes [#626](https://github.com/EncryptionL/twico-ui/issues/626)
+* **a11y:** the grid's column count disagreed with its own colSpan ([ff4c93e](https://github.com/EncryptionL/twico-ui/commit/ff4c93e7dc75e4b1a166f2dd4b7d37fd0d3d1dc7)), closes [#626](https://github.com/EncryptionL/twico-ui/issues/626)
+* **datatable:** an index-derived rowKey selected every row at once ([70a7549](https://github.com/EncryptionL/twico-ui/commit/70a7549963b1f45af6094df3fe11b91f7c145a65)), closes [#630](https://github.com/EncryptionL/twico-ui/issues/630)
+* **icons:** the brand icons could not be imported without the optional peer ([584903c](https://github.com/EncryptionL/twico-ui/commit/584903cd465b8cad95d996541585b43fa3c6df62)), closes [#628](https://github.com/EncryptionL/twico-ui/issues/628)
+
+### Features
+
+* **icons:** reach the brand icons without the peer from every documented surface ([ff9eb1f](https://github.com/EncryptionL/twico-ui/commit/ff9eb1fac9ce85c4df43a813684d3d814f27a8d6)), closes [#628](https://github.com/EncryptionL/twico-ui/issues/628)
+
 # [1.63.0](https://github.com/EncryptionL/twico-ui/compare/v1.62.0...v1.63.0) (2026-12-21)
 
 ### Bug Fixes
