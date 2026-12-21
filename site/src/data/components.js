@@ -9945,7 +9945,7 @@ export const components = [
         "type": "number",
         "required": false,
         "default": "—",
-        "description": "Collapse chips after N into a \"+K more\" pill — tap or click it to expand the full list in place, and the hidden labels are also in the field's description."
+        "description": "Collapse chips after N into a \"+K more\" pill — click, tap or press F2 to expand the list in place, and the hidden labels are also in the field's description."
       },
       {
         "prop": "onFocus",
