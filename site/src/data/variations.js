@@ -33,8 +33,13 @@ export const VARIATIONS = [
   },
   {
     "component": "Accordion",
-    "title": "All props",
+    "title": "Flush inside a padded container",
     "i": 6
+  },
+  {
+    "component": "Accordion",
+    "title": "All props",
+    "i": 7
   },
   {
     "component": "Alert",

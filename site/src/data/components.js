@@ -166,6 +166,13 @@ export const components = [
         "description": "\"ghost\" drops the border, the rounded corners and the surface background, so the accordion sits flush inside a card or sidebar."
       },
       {
+        "prop": "inset",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Set false to drop the inline padding (the hit area stays) so a nested disclosure aligns with its container instead of indenting past it."
+      },
+      {
         "prop": "multiple",
         "type": "boolean",
         "required": false,
@@ -9938,7 +9945,7 @@ export const components = [
         "type": "number",
         "required": false,
         "default": "—",
-        "description": "Collapse chips after N into a \"+K more\" pill; the hidden labels are also exposed to screen readers as the field's description."
+        "description": "Collapse chips after N into a \"+K more\" pill — tap or click it to expand the full list in place, and the hidden labels are also in the field's description."
       },
       {
         "prop": "onFocus",

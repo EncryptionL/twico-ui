@@ -1661,6 +1661,10 @@ case that was wrong. Measured against `dist/index.mjs`, one column plus `rowNumb
 | `serverMode rowCount={45} pageSize={10} page={4}`, 10 **stale** rows | was `46`, now **`51`** | `42–51` | `41–50` | fixed |
 | `rowCount={"40"}` (a numeric string) | was `401`, now **`41`** | `2–11` | `1–10` | fixed |
 | any mode, **no rows** | was `1`, now **`2`** | `2` (the empty-state row) | — | fixed |
+| `showAggregation`, 4 rows, `pageSize={0}` | was `5`, now **`6`** | `2–5`, `<tfoot>` **`6`** | `1–4` | #622 |
+| `showAggregation`, `pageSize={10} page={2}` | was `41`, now **`42`** | `22–31`, `<tfoot>` **`42`** | `21–30` | #622 |
+| `showAggregation` + row tree, `pageSize={2} page={4}`, 3 expanded | was `14`, now **`15`** | `13–14`, `<tfoot>` **`15`** (not `12`) | — | #622 |
+| `loading` | unchanged | header only — the 8 skeleton rows are `aria-hidden` now | — | #622 |
 
 A screen reader on page 301 of a 5,000-row grid used to hear *"row 2 of 5,000"* for every first row.
 
@@ -1721,35 +1725,106 @@ read its total out of a JSON header and passed the string `"40"` made the `+ 1` 
 - **`aria-rowindextext`.** Not set, and not needed: it exists to override a numeric index that would
   read wrongly, and the numeric index is now right.
 
-**Still open, and NOT part of #621** — four things, all pre-existing and none affected by the offset
-change. This list was written with the first two only, and an adversarial review found the other two:
+**Not part of #621** — four kinds of row that carried `role="row"` with no `aria-rowindex`, all
+pre-existing and none affected by the offset change. This list was written with the first two only; an
+adversarial review found the other two, and filing the issue found a fifth:
 
 - With `rowPinning`, a pinned row renders at the top while keeping its natural index, so
   `aria-rowindex` is not monotonic in DOM order — which the spec requires. Measured on eight rows with
-  the 5th pinned: `[6, 2, 3, 4, 5, 7, 8, 9]`.
-- Skeleton rows during `loading` carry `role="row"` with no `aria-rowindex` at all.
-- **Group-header rows** are `role="row"` with no `aria-rowindex`, and `aria-rowcount` does not count
-  them: six rows in three groups measured `aria-rowcount="7"` with
+  the 5th pinned: `[6, 2, 3, 4, 5, 7, 8, 9]`. **Still open** — a different question (see below).
+- Skeleton rows during `loading`. **Fixed under #622.**
+- **Group-header rows**: six rows in three groups measured `aria-rowcount="7"` with
   `[1, NONE(group), 2, 3, NONE(group), 4, 5, NONE(group), 6, 7]` — the leaves number straight through
-  the group rows as if they were not there.
+  the group rows as if they were not there. **Decided under #622: no change** (see below).
 - **`renderRowDetail` rows** do the same: three rows with two expanded measured `aria-rowcount="4"` and
-  `[1, 2, NONE, 3, NONE, 4]`.
+  `[1, 2, NONE, 3, NONE, 4]`. **Decided under #622: no change.**
+- The **`<tfoot>` aggregation row**, which appeared in no prior list at all. **Fixed under #622.**
 
-— and, found while filing the issue below, the **`<tfoot>` aggregation row** (`Datatable.jsx:6008`),
-which appeared in no prior list at all. The four `role="row"` sites in the **pivot** table are *not* in
-violation: that table (`:5635`) declares no `aria-rowcount`.
+The four `role="row"` sites in the **pivot** table are *not* in violation: that table declares no
+`aria-rowcount`.
 
-The last three are a design question rather than a line of code — either structural rows take positions
-(renumbering every leaf in a grouped grid, and putting the gutter and the index back into disagreement
-by the number of group rows above), or they leave the accessibility tree, or the grid becomes a
-`treegrid` when hierarchical and drops the index in favour of `aria-level`/`posinset`/`setsize` — so
-they are **filed as #622** with the measurements, the three options costed against this codebase, and
-what four comparable grids do, rather than fixed in passing. Two notes from that research correct the
-framing above: per-row `aria-rowindex` is a `SHOULD` in ARIA 1.2/1.3 and the strictly-increasing `MUST`
-is **not** violated (it predicates only on rows that have a value) — what is probably violated is
-`aria-rowcount`'s `MUST` to equal "the number of rows in the full table"; and `role="presentation"` is
-**not** an available repair, because ARIA in HTML allows a `tr` inside a `role="grid"` table no role
-other than `row`.
+### What #622 decided, and why (`aria-rowindex` on structural rows)
+
+#622 was filed as a decision, not a patch: three options costed against this codebase, against what four
+comparable grids do. The decision was settled by **measurement** — axe-core 4.14.1 under jsdom, first
+over hand-written markup so nothing about this component could confound it, then over
+`renderToStaticMarkup(dist/index.mjs)` across 17 configurations.
+
+**`role="none"` on the structural rows is refuted.** It was the issue's own suggested starting point,
+on MUI's precedent. It is a **critical `aria-required-children`**: a presentational `<tr>`/`<td>`
+re-parents its children into the `rowgroup`, which may own only rows — and the group row holds a
+focusable toggle, while a `renderRowDetail` panel holds whatever the host put there. Measured:
+
+| shape | axe-core 4.14.1 |
+| --- | --- |
+| group row `role="none"` + cell `role="none"`, button inside | `aria-required-children` **critical** |
+| detail row `role="none"` + cell `role="none"`, link + input inside | `aria-required-children` **critical** |
+| `<tbody role="presentation">` as well (strip the rowgroup) | **critical** — the violation moves to the grid |
+| a **reconstruction of MUI's div-grid shape**, panel `role="presentation"` | **critical** — the same way |
+| group row `aria-hidden="true"` (focusable toggle inside) | `aria-hidden-focus`, needs review |
+| skeleton row `aria-hidden="true"` (no focusable content) | **clean** |
+| structural row `role="row"` + `aria-rowindex` (option A) | **clean** |
+| `role="treegrid"` + `aria-level`/`posinset`/`setsize` (option C) | **clean** |
+| *(control)* today's output | **clean** |
+
+So the precedent does not hold up — not because it fails to transfer to a `<table>`, but because
+**MUI's own shape fails the same check** once the panel holds anything interactive. And `aria-hidden`
+fails for the mirror-image reason.
+
+**Fixed: loading skeletons.** `aria-hidden="true"`, like the virtualization spacers. A placeholder is
+not a row with a missing position; it is not a row. The grid already says `aria-busy`, and the shimmer
+cells hold only `<span>`s — which is what makes hiding them safe and the group row unsafe. A test
+asserts the cells hold nothing focusable, so that premise cannot rot unnoticed.
+
+**Fixed: the `<tfoot>` aggregation row** is indexed and counted. It renders at most once, always last,
+in every mode, so the slot after the last leaf is free and nothing renumbers. Its index is
+`ariaBodyTotal + 2`, reading the same hoisted `treeSeqByKey ? treeSeqByKey.size : ariaRowTotal` that
+`aria-rowcount` reads — two copies of that ternary is how the footer could land **below** the row above
+it: 10 parents of one child each at `pageSize={2} page={4}` with `expandedRowIds={[1,2,3]}` measures
+leaf indices 13 and 14 while `ariaRowTotal` is 10, so a naive `ariaRowTotal + 2` emits **12**.
+`footerRowShown` is hoisted for the same reason — the row's existence is read in two places.
+
+**No change: group headers and `renderRowDetail` panels.** With `role="none"` and `aria-hidden` both
+refuted, the only remaining repair is to count them — and their number varies with the page (grouping is
+rebuilt per page from `paged`; in `serverMode` the group rows on other pages cannot be known at all) and
+with a disclosure gesture. The declared total would drift 1001 → 1004 → 1006 as a user pages or expands.
+Giving them indices renumbers the leaves, which also falsifies `aria-rowindex === gutter + 1`, the
+identity the `aria-hidden` gutter rests on. Per-row placement is a `SHOULD`; a stable, globally-true
+"row 32 of 1001" on every data row is worth more than a position on a banner, and MUI X and AG Grid buy
+their indexed banners by numbering *displayed* rows, which is strictly less information than this grid
+gives. A test pins that opening a detail panel does not renumber the rows around it.
+
+**What that leaves un-discharged, stated plainly:** the APG's warning that "setting it on some but not
+all rows in a table … could cause screen reader table reading functions to skip rows or simply stop
+functioning" still describes this grid's grouped and detail output. No screen-reader testing has been
+done; that is the one thing that would settle the priority properly, and it is the reason to revisit
+this rather than treat it as closed forever.
+
+**The column axis is a separate decision, not an oversight.** The group, detail, empty-state and
+`<tfoot>` cells carry `role="gridcell"` with no `aria-colindex`, inside a table that declares
+`aria-colcount`; only leaf data cells carry one. It cannot be completed the way the row axis was,
+because the row-number gutter's `<th>` holds a focusable column-menu button, so `aria-hidden` and
+`role="none"` are both unavailable there (measured). Completing it means first deciding whether the
+gutter is a counted column with no cells, an uncounted column with an unindexed header, or a column
+whose cells stop being `aria-hidden` — so it is filed on its own rather than guessed at here.
+
+**Two defects the same audit turned up, both pre-existing and neither anybody's issue:**
+
+- A **critical `button-name`** on every paginated grid. The pager's "Rows per page" caption is a
+  `<span>`, not a `<label>`; `Select`'s trigger is a `<button role="combobox">`, and `combobox` is not a
+  name-from-content role, so the "10" inside it was not a name either; and Select's placeholder fallback
+  (#459) resolves to `undefined` here because the pager passes no `placeholder`. Fixed with
+  `aria-labelledby` at the caption, which now carries a `gridId`-derived id — so the visible text *is*
+  the accessible name (WCAG 2.5.3) and the string lives in one place. Reproducible on a bare `<Select>`
+  with neither `label` nor `placeholder`, so the gap is Select's contract and the pager was one instance.
+- A minor **`empty-table-header`** on the expand-chevron column. Its `<th>` had `aria-label="Expand"`
+  and no content, and that rule asks for text, not for a name. The name moved into a visually-hidden
+  `<span className="twc-dt__sr">`; `columnheader` takes its name from content, so the accessible name is
+  unchanged. The select-all header beside it was never flagged — its checkbox is content.
+
+After the fixes, all 17 configurations are monotonic, within the declared count, and axe-clean on the
+full ruleset (minus `color-contrast`, which needs layout, and `region`, an artifact of rendering a
+fragment with no landmarks). Before them, 8 of the 17 reported a violation.
 
 [mdn-ri]: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-rowindex
 
