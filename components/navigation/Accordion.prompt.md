@@ -22,8 +22,12 @@ for exactly that nested case. Note `sm`'s ~34px trigger meets WCAG 2.5.8 (AA) bu
 `inset={false}` drops the trigger's and panel's *inline* padding to 0 and keeps the *block* padding (the
 hit area), so a nested disclosure lines up with the inline edges of its container instead of indenting
 past them — pair it with `ghost` inside a padded `Card`. Without it the host has to restate the card's
-own padding token as a negative `marginInline`. The hover tint then spans the container's content width;
-add a negative `marginInline` on top if you want a full-bleed hover band.
+own padding token as a negative `marginInline`. The hover tint then spans the container's content width,
+and that is the trade: the negative `marginInline` is the *other* answer to the same misalignment, not a
+companion to this one (#634). It worked *because* the inline padding was still there to push the text
+back in, so on top of `inset={false}` — which zeroes the only inline-padding source either consumer has —
+it carries the label out past the container's content edge too. Flush label with a content-width tint, or
+default padding plus a negative margin for a flush label with a full-bleed tint; not both.
 
 Items: `{ value, label, content, icon?, disabled?, headingLevel? }`. `multiple` allows several open at
 once. Each trigger is wrapped in a heading (`headingLevel`, default `h3`) for document outline, and the

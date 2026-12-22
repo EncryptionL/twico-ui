@@ -32,6 +32,20 @@
   margin gave is still a negative margin's job, which is said in the prop doc.
   `components/navigation/Accordion.jsx`, `tests/issue-625.test.jsx` - fixed 2026-12-21
 
+- [x] **[#634] `inset`'s own JSDoc told the reader to combine it with a negative `marginInline`** - which
+  undoes the alignment the prop exists for. The margin worked, before the prop, *because* the inline
+  padding was still there: pull the root out 12px and the trigger's own 12px of inline padding puts the
+  text back flush. `inset={false}` sets `--_acc-pad-x: 0px`, and that variable is the ONLY inline-padding
+  source on either consumer (`.twc-accordion__trigger`'s `padding: var(--_acc-pad-y) var(--_acc-pad-x)`
+  and `.twc-accordion__content`'s `padding: 0 var(--_acc-pad-x) var(--_acc-pad-y)`), so with it at zero
+  the margin moves the LABEL as well as the box and lands it 12px *past* the container's content edge -
+  the #625 indent again, mirrored. They are alternatives, not companions. Doc-only fix across four
+  surfaces (the prop JSDoc, `Accordion.prompt.md`, `docs/density-and-chrome.md` and this note); no CSS
+  changed, because both flush states are legitimate and differ only in the tint. The filer's larger
+  option (a `bleed` prop) was declined with their agreement: unlike `inset`, the bleed distance is the
+  CONTAINER's padding, which the component does not know, so it would hand the host back the restated
+  token #625 removed. `components/navigation/Accordion.d.ts`, `tests/issue-634.test.jsx` - fixed 2026-12-21
+
 - [x] **[#446] collapsed panels always mounted their content; no way to defer or unmount** - a collapsed panel is
   hidden purely in CSS (`grid-template-rows: 0fr` + delayed `visibility`), so its whole subtree still mounted, ran
   its hooks and effects, and re-rendered with the parent. The reporter measured ~218 DOM elements / 36 React

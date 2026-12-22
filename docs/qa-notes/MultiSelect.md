@@ -28,6 +28,32 @@
   matching the #463 `active` clamp. 4 tests in `tests/issue-624.test.jsx`; both reverts fail.
   See [selects.md](../selects.md) 2b. - fixed 2026-12-21
 
+- [x] **[#632] the pill reached touch and AT but not the KEYBOARD, and shipped a focus ring nothing could
+  trigger** - the fourth modality, found by the reporter auditing the shipped 1.64.0 bundle. After #624 a
+  sighted keyboard-only user still had no gesture: the pill is `tabIndex={-1}` (#99), its `onMouseDown`
+  preventDefault stops even a pointer focusing it, and no branch of `handleKeyDown` touched `moreOpen`.
+  The hover route (`title`) and the AT route (#610's summary) are both invisible to someone who can see
+  the screen and has no pointer, and a `<button>` carrying an `onClick` no key can fire is a WCAG 2.1.1
+  failure on its own terms - that the labels are *recoverable* by opening the listbox and reading the
+  ticks does not make the control operable. The reporter also spotted the tell:
+  `.twc-ms__more:focus-visible { box-shadow: var(--ring) }` shipped in the same release that made the
+  element unfocusable, so the bundle carried both answers at once.
+  **`F2` on the focused field toggles the expansion**, gated on `hiddenOpts.length` so it is inert with
+  nothing hidden; the dead rule is deleted rather than made reachable, because reachable means the second
+  tab stop #99 forbids. Every other key was eliminated by a collision, not by taste - printables are the
+  filter, `Home`/`End`/`Delete` edit its text, the arrows and `Enter`/`Escape` are the listbox,
+  `Alt`+`Arrow` is APG's open-the-popup, `Shift`+`Arrow` extends the text selection, and
+  `PageUp`/`PageDown` mean "step coarsely" library-wide (and `Menu`'s listbox already pages with them, so
+  a `virtualized` option list wants them next). The reporter's option 3 (a roving tabindex over the chips)
+  is the complete answer and deliberately not taken here: it is a much larger change that also makes chip
+  removal keyboard-reachable, which they filed as separate. One limit is **stated** rather than papered
+  over: `F2` cannot work while `disabled`, because a disabled `<input>` takes no focus and nothing else in
+  the control is focusable - the pill stays pointer-readable there. That replaces #610's "every route in
+  reaches the hidden labels" in the prop doc, which was the overclaim that hid this gap for two releases.
+  9 tests in `tests/issue-632.test.jsx`; 10/10 reverts fail, including the two that only *look* covered
+  (an `aria-describedby` assertion that checked the attribute rather than whether the id still resolves).
+  See [selects.md](../selects.md) 2c. - fixed 2026-12-21
+
 - [x] **[#624] the `+N more` pill was still unreadable on TOUCH after #610** - #610 closed the keyboard and
   screen-reader routes (a visually-hidden summary of the whole selection, joined into the input's
   `aria-describedby`) and left the third one open. The pill was a `<span>` with no `tabIndex`, no `role`

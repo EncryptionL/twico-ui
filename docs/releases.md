@@ -102,13 +102,45 @@ just the ones after a `Closes`/`Fixes` keyword — and it renders each as a link
 entry. A commit body that explains itself by citing prior issues therefore produces a long
 `closes [#536] [#530] [#537] …` tail with duplicates, and a range written as a bare
 hyphenated pair is parsed as one malformed reference: `#530-#533` became
-`https://github.com/530-/issues/533`. Both happened in 1.52.0 — the entry is accurate and the real
-links resolve, but it is noisy.
+`https://github.com/530-/issues/533`. Both happened in 1.52.0, and 1.51.1 carries a second malformed
+link of the same shape.
 
-It is cosmetic, and `CHANGELOG.md` must not be hand-edited to fix it (it is regenerated, and
-correcting it would mean a push to `main`). Avoid it at the source instead: in a commit **body**,
-name past work as "issue 530" rather than with a bare hash, and keep the hash form for the real
-`Closes` footers — one per issue, since a comma-separated `Closes #a, #b` only closes the first.
+**It is not cosmetic, and calling it cosmetic is how it got through twice more.** The tail is a
+*claim*. 1.57.0 shipped `closes [#582] [#582] [#585]` because a body cited 582 as background, so
+that release now permanently asserts it closed an issue 1.56.0 had already shipped. The reasoning
+that allowed it — "they are all real issues, so the links resolve" — answers the wrong question:
+the harm is the assertion, not the href.
+
+The harvest is also **not predictable enough to audit by eye**. In that same 1.57.0 range `#582`
+appears four times across the bodies and was harvested twice, while `#398`, written as
+`since #398:`, was not harvested at all. In the 1.65.0 range `#626` appeared three times in one body
+and was harvested twice, and `#624-review` — a hyphenated word, not a range — became a single
+reference pointing at `/issues/624-review`.
+
+None of it can be repaired afterwards: `CHANGELOG.md` is generated and must not be hand-edited, and
+rewriting it would mean a push to `main`, which §4.4 forbids. The entry is permanent in the file
+*and* on the GitHub Release.
+
+**The damage stops at the notes**, which is worth stating exactly so the rule is not over-sold.
+`@semantic-release/github` picks the issues it comments on with `issue-parser`'s close *keywords*
+(`lib/success.js` → `parser(message).actions.close`), so a bare hash in a body does **not** post a
+"released in v…" comment on an issue the release never closed. Only the changelog entry and the
+release body carry the false claim.
+
+Avoid it at the source: in a commit **body**, name past work as "issue 530", "the 530 work" or
+"v1.56.0" rather than with a bare hash, and keep the hash form for the real `Closes` footers — one
+per issue, since a comma-separated `Closes #a, #b` only closes the first.
+
+**Then check it by generating the notes, not by reading the message.** `grep -o '#[0-9]*'` tells you
+a hash is present; it does not tell you what the entry will claim, and the two differ. The release
+plugins are installed locally, so the real answer is one script away: build the commit list from
+`git log origin/main..dev` (hash + full message) and hand it to
+`@semantic-release/release-notes-generator`'s `generateNotes`, with a stub `lastRelease`/
+`nextRelease` and `options.repositoryUrl`. It prints the exact entry that would ship.
+`@semantic-release/commit-analyzer`'s `analyzeCommits` on the same context prints the bump, so one
+run also confirms whether the release is the minor that triggers the versioned-docs roll
+(CLAUDE.md §7). The 1.65.0 range was caught this way before the release PR was opened, and the
+reworded commits were re-checked the same way before the merge.
 
 ## Configuration
 

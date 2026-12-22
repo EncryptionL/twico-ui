@@ -98,12 +98,18 @@ export interface MultiSelectProps extends Omit<React.InputHTMLAttributes<HTMLInp
   name?: string;
   /** Cap the number of selectable values; once reached, unselected options become disabled. */
   max?: number;
-  /** Collapse chips after N into a "+K more" pill. Every route in reaches the hidden labels: the pill is
-   *  a button that expands the full chip list in place on tap or click (#624) and reverts to "Show less",
-   *  it keeps the native `title` for hover, and a visually-hidden summary of the whole selection is joined
-   *  into the field's `aria-describedby` for keyboard and screen-reader users (#610). The pill is not a
-   *  tab stop — the text input is this control's only one — and it stays operable while `disabled`, since
-   *  reading a read-only selection is not a mutation. Expansion is sticky until tapped again. */
+  /** Collapse chips after N into a "+K more" pill. Four routes reach the hidden labels, one per input
+   *  modality: the pill is a button that expands the full chip list in place on tap or click (#624) and
+   *  relabels itself "Show less"; it keeps the native `title` for hover; a visually-hidden summary of the
+   *  whole selection is joined into the field's `aria-describedby` for screen readers (#610); and **`F2`
+   *  on the focused field toggles the expansion** for a sighted keyboard user, who sees neither of the
+   *  other two (#632). The pill is deliberately not a tab stop — the text input is this control's only
+   *  one, and #99 requires that a fix here add no more — so `F2` is handled on the input, which is also
+   *  why it is one of the few keys left: printables go to the filter, Home/End/Delete edit its text, the
+   *  arrows and Enter/Escape are the listbox, and PageUp/PageDown mean "step coarsely" library-wide.
+   *  Expansion is sticky until toggled again. The pill stays *readable* while `disabled`, since reading a
+   *  read-only selection is not a mutation — but `F2` is not, because a disabled input takes no focus and
+   *  so receives no keydown; pointer and hover still reach it there. */
   maxTagCount?: number;
   /** Virtualize the option list — render only the visible slice (plus `overscan`) for long lists. @default false */
   virtualized?: boolean;
@@ -115,7 +121,8 @@ export interface MultiSelectProps extends Omit<React.InputHTMLAttributes<HTMLInp
   renderOption?: (option: MultiSelectOption, state: { selected: boolean; active: boolean }) => React.ReactNode;
   /** Composed with the field's open-on-focus behavior — your handler runs first. */
   onFocus?: React.FocusEventHandler<HTMLInputElement>;
-  /** Composed with the field's keyboard navigation (Arrows/Enter/Escape/Backspace) — your handler runs first; call `event.preventDefault()` to suppress it. */
+  /** Composed with the field's keyboard navigation (Arrows/Enter/Escape/Backspace, and `F2` to expand the
+   *  `maxTagCount` pill) — your handler runs first; call `event.preventDefault()` to suppress it. */
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
 }
 

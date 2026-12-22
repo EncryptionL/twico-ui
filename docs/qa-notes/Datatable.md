@@ -24,6 +24,34 @@
   **Why it survived:** the default `rowKey` is index-insensitive for object rows, and no fixture in
   `tests/` passed a two-parameter `rowKey`. See [datatable.md](../datatable.md). - fixed 2026-12-21
 
+- [x] **[#633] the group and detail rows were in neither coordinate system; now they are in one, on
+  purpose** - the reporter audited the shipped 1.64.0 bundle and found both halves. **Column axis:
+  fixed.** Each holds one `role="gridcell"` spanning the grid - the same shape as the empty-state cell
+  #626 indexed - and #626's sweep missed both; worse, this file and `datatable.md` had written the
+  omission up as a *decision* ("outside BOTH coordinate systems"), which is how a gap acquires a
+  rationale. Both cells carry `aria-colindex={1}` now, and the old biconditional is replaced by its
+  surviving, stronger half: *every exposed cell carries `aria-colindex`*. The fix brought #626's own trap
+  with it - `colSpan={0}` is invalid HTML and a cell at index 1 inside a grid declaring 0 columns is the
+  `index > count` violation #626 exists to prevent - so the clamp and a widened `aria-colcount` term
+  (`fullWidthCellShown`) land together. That state is **live**, not theoretical: the Columns panel's
+  "Hide all" with grouping active keeps the group-by column defined (so group rows still render) while
+  `ordered` is empty. Three injections passed against a `columns={[]}` fixture before that was found -
+  `columns={[]}` renders no group rows at all, so it proved nothing.
+  **Row axis: unchanged, and now documented on both props**, which is the counterpart the reporter asked
+  for. Measured, not assumed: `role="presentation"`/`role="none"` on the row is a CRITICAL
+  `aria-required-children` (axe-core 4.14.1, all three variants) because the group's toggle and the
+  panel's host content re-parent into the rowgroup; indexing is axe-clean but cannot be *exact*, because
+  groups are built from the current page (`build(paged, …)`) so the structural count of earlier pages is
+  unknown and in `serverMode` was never fetched - a per-page index repeats a number across pages, and a
+  detail row sits between two leaves holding consecutive integers with nothing left to take. Also
+  re-confirmed: **axe has no index-vs-count rule whatsoever** - a duplicate index and an index of 10
+  inside a 5-row grid both pass clean - so every invariant here is asserted by hand.
+  One honest note: the detail cell's `colSpan` clamp is **unreachable** today (`renderRowDetail` forces
+  the chevron column, so `totalCols >= 1`), kept for symmetry with the group cell and with that premise
+  pinned by a test, so it is not mistaken for a live guard. 29 tests in `tests/issue-633.test.jsx`; 12/13
+  reverts fail and the thirteenth is that documented dead clamp.
+  See [datatable.md](../datatable.md). - fixed 2026-12-21
+
 - [x] **[#626] the column axis: `aria-colindex` on one of five kinds of cell, `aria-colcount` omitting
   the gutter** — the counterpart of #622, filed as a decision and resolved as its option A. The real
   defect was the count, not the indices: `aria-colcount` read
@@ -51,7 +79,8 @@
   `colSpan` is clamped in the same line because `colspan="0"` is invalid HTML - that half predates
   #626. Also found: the dedicated gutter test used the one chrome combination (`rowNumbers` alone) in
   which the gutter's offset expression collapses to a literal `1`, so it could not see a wrong offset;
-  it now runs over three. **Qualification on the biconditional:** an index-derived `rowKey`, which the
+  it now runs over three. **Qualification on the cell/row rule** (which #633 later withdrew the reverse
+  arm of - see below): an index-derived `rowKey`, which the
   `.d.ts` declares, drops `aria-rowindex` while cells keep `aria-colindex`, because the four leaf call
   sites pass `keyOf(row)` with no index. Pre-existing, filed separately.
   See [datatable.md](../datatable.md). - fixed 2026-12-21
