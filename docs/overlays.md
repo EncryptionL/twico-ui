@@ -208,6 +208,26 @@ exclusivity — two checked radios in one group — so the name stays and the di
 so the 0.55 dimming has to sit on the **pad** rather than on the label inside it; passing
 `disabled focusableWhenDisabled` there would dim both and take the pad to 0.30.
 
+### And a text-entry control — `MultiSelect` (#636)
+
+The fifth carrier, and the first that is a text field rather than a toggle or a button. The reason is not a
+tooltip this time: it is `maxTagCount`'s `F2`, the only keyboard route to the `+N more` pill's hidden
+labels, which a natively disabled input cannot receive because it takes no focus. Two things follow from
+being a text field, and a sixth carrier should expect both:
+
+- **It also renders `readonly`.** `aria-disabled` is a promise made to assistive tech, and the input is a
+  live text field again — paste, drop, IME composition and the browser's own autofill all reach one
+  without passing through a keydown handler. The `onChange` guard is still load-bearing for the same
+  reason it is on `Checkbox`, just a different one: `readOnly` is written before `{...rest}` so a caller
+  can switch it off, and the guard is what still holds then.
+- **It needed a focus ring of its own.** Every focus indicator in that component belongs to
+  `.twc-ms__control[data-open="true"]` — the input zeroes its own outline and box-shadow deliberately —
+  and a soft-disabled field never opens, so the JS alone would have handed a keyboard user a tab stop
+  with no visible focus. A toggle or a button has its own ring and never hits this.
+
+Full write-up, with the Chromium measurements and what axe-core did and did not settle, in
+[selects.md](./selects.md) §2d.
+
 ## Handler composition: `{...rest}` must not delete an internal handler (#452)
 
 Five components attached their own handler to the element they also spread `{...rest}` onto, with the spread

@@ -786,7 +786,11 @@ describe("MultiSelect: the chevron is a working toggle", () => {
   const opts = ["Alpha", "Beta", "Gamma"];
 
   it("the focus handler is guarded on the current open state", () => {
-    expect(msSrc, "onFocus must not re-open unconditionally").toMatch(/onFocus=\{\(e\) => \{ onFocus\?\.\(e\); if \(!open\) setOpen\(true\); \}\}/);
+    // The `(?: && …)?` arm was added at #636, which conjoined `&& !softDisabled` so a soft-disabled
+    // field does not open on focus either. What this guard is for is unchanged and still required: the
+    // handler must read the CURRENT render's `open`. Deleting `!open` fails this; adding a further
+    // conjunct does not. The behavioural halves live in the two tests below.
+    expect(msSrc, "onFocus must not re-open unconditionally").toMatch(/onFocus=\{\(e\) => \{ onFocus\?\.\(e\); if \(!open(?: && [^)]+)?\) setOpen\(true\); \}\}/);
   });
 
   it("closes on the second click and reports both transitions", () => {

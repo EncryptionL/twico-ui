@@ -2,7 +2,7 @@
 
 - **Group:** inputs
 - **Status:** clean
-- **Reviewed:** 2026-12-21
+- **Reviewed:** 2026-12-22
 
 > **The chevron was a dead toggle** (found while adding `onOpenChange`, which could therefore never
 > report `false` for it). Its `onClick` queued `setOpen(o => !o)` and then called
@@ -12,6 +12,35 @@
 > See [selects.md](../selects.md). - fixed 2026-12-18
 
 ## Open issues
+
+- [x] **[#636] `F2` was dead on the one state the `+N more` pill is most for** - #632's `F2` is the only
+  route a sighted keyboard user has to the hidden chip labels, and a natively `disabled` input takes no
+  focus, so it is also the only one of the pill's four routes that `disabled` closes (hover, tap and
+  #610's `aria-describedby` summary all survive it). `focusableWhenDisabled` - the library's existing
+  prop, from Button/IconButton (#398) and Checkbox/Radio/Switch (#585), here on its first text-entry
+  carrier - renders `aria-disabled` + `readonly` instead, restoring `F2` and nothing else. What keeps it
+  safe is that `disabled` itself stays true, so `commit()`'s own gate (#342) still refuses every value
+  change; the keydown/focus/change guards are about the field's behaviour, not its value.
+  **The part the issue did not anticipate:** every focus indicator in this component belongs to
+  `.twc-ms__control[data-open="true"]` and `.twc-ms__input` zeroes its own outline and box-shadow on
+  purpose, so a soft-disabled field - which never opens - would have been a tab stop with *no visible
+  focus at all*, a 2.4.7 failure created by the prop meant to fix a 2.1.1 one. Measured in Chromium
+  against the component's real stylesheet: focused soft-disabled paints
+  `rgb(99, 102, 241) 0 0 0 3px`, byte-identical to the control's open-state ring, and without the new
+  `:focus-within` rule neither `box-shadow` nor `border-color` changes on focus. The rule sets
+  `box-shadow` **only** — the open-state rule also tints the border, but it ties with
+  `[data-invalid="true"]` on specificity and loses on source order, while this one carries an extra
+  pseudo-class and would win that tie, repainting an invalid disabled field's border accent on focus.
+  Measured both ways: an invalid soft-disabled field keeps `rgb(225, 29, 72)` through focus and gains
+  the ring on top. (Sample *after* the
+  control's transition settles - sampling immediately reads ~3.9% in, `rgba(99, 102, 241, 0.04) 0 0 0
+  0.115725px`, which looks like a broken ring and is only a transition.)
+  axe-core 4.14.1 cleared the attribute but did not choose the shape: five candidates - native
+  `disabled`, `aria-disabled`, `aria-disabled`+`readonly`, `readonly` alone,
+  `aria-disabled`+`aria-readonly` - all pass `aria-allowed-attr`, `aria-required-attr` and
+  `aria-valid-attr-value` on the combobox, with the rules confirmed to run rather than be inapplicable,
+  and nothing in the report separates them. See [selects.md](../selects.md) section 2d.
+  - fixed 2026-12-22
 
 - [x] **[#624 follow-up, review] the pill stranded focus, and the expanded state** - two defects in the
   #624 fix itself, both found reviewing the landed diff. (a) The `e.stopPropagation()` the pill needs to
