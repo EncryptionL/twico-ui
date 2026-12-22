@@ -343,7 +343,157 @@ reaches the hidden labels", which was the overclaim that let this gap sit for tw
 
 ---
 
+## 2d. The limit §2c stated, and the state it lands on (#636)
+
+§2c closed with a limit it chose to state rather than fix: `F2` does not work while `disabled`, because a
+disabled `<input>` takes no focus. The same reporter came back with *which* state that lands on, and the
+answer is the one the pill is most for.
+
+| route | works while `disabled`? | why |
+| --- | --- | --- |
+| hover → `title` | yes | the pill carries no `disabled` of its own |
+| tap / click the pill | yes | same |
+| screen reader → `aria-describedby` | yes | #610's summary is on the input, still in the a11y tree |
+| **`F2`** | **no** | a disabled input takes no focus, so no keydown |
+
+So three of the four routes survive `disabled` and the fourth does not — and the fourth is the only one a
+sighted keyboard-only user has. The `maxTagCount` doc already said the pill *"stays readable while
+`disabled`, since reading a read-only selection is not a mutation"*, which is the right principle; the gap
+is its only counterexample, and not a marginal one. "Show the selection, don't let it be changed" is the
+usual reason to disable a multi-select at all, so "disabled" and "has chips worth expanding" overlap
+heavily rather than incidentally — the filer's case was a batch-upload surface that disables each row's
+pickers for the duration of the upload, capping the chips describing what is being uploaded at exactly the
+moment someone might want to check them.
+
+**The fix is a prop this library already has.** `focusableWhenDisabled` renders `aria-disabled` instead of
+the native attribute, which keeps the control focusable; it is on `Button`/`IconButton` (#398) and
+`Checkbox`/`Radio`/`Switch` (#585), both times for this same reason — a disabled control whose explanation
+is unreachable by keyboard. (The issue credited it to `Tooltip`; `Tooltip` is the thing #398's buttons were
+made focusable *for*, and carries no such prop itself.) MultiSelect is the first **text-entry** control in
+the library to take it, which is the only part that needed new thinking.
+
+Opt-in, not automatic, for the reason every other carrier is opt-in: re-entering the tab order is a real
+change to what `disabled` means, and a host that disabled a field to take it out of the way should not
+find it back.
+
+### What keeps it safe is `disabled`, not the gates
+
+`disabled` stays `true` throughout — `focusableWhenDisabled` only changes how it is *rendered*. `commit()`
+is gated on it (#342), so no path reachable from a soft-disabled field can change the value even if a gate
+is missed. The gates on top of that are about the field's own behaviour, not its value:
+
+| gate | why it exists |
+| --- | --- |
+| `if (softDisabled && e.key !== "F2") return` in `handleKeyDown` | every other branch opens the listbox, edits the value, or edits the filter text. F2 only moves chips the user already has between "behind the pill" and "on screen". One guard rather than a second F2 branch, so the two cannot drift apart |
+| `if (!open && !softDisabled)` in `onFocus` | an enabled field opens its listbox on focus. A read-only one must not |
+| `readOnly` on the input | `aria-disabled` is a promise made to assistive tech. The input is a live text field again, and paste, drop, IME composition and the browser's own autofill all reach one without passing through `handleKeyDown` — autofill with no key event at all |
+| `if (softDisabled) return` in `onChange` | `readOnly` is placed *before* `{...rest}` so a caller can still override it; this is what holds "the filter text cannot change" when they do |
+
+Both attributes sit before the spread deliberately, the same placement `Checkbox` uses so `CardGrid`'s
+refused card (#582) can pass `aria-disabled` directly. A consumer who overrides them gets a field they can
+type into — and a value that still cannot change, because of the paragraph above.
+
+### The part the issue did not anticipate: there was no focus ring to return to
+
+**Every** focus indicator in this component belongs to `.twc-ms__control[data-open="true"]`, and
+`.twc-ms__input` zeroes its own `outline` and `box-shadow` on purpose — the ring belongs to the control,
+not to the box inside it. A soft-disabled field never opens. So the JS alone would have handed a sighted
+keyboard user a tab stop with **no visible focus at all**: a 2.4.7 failure created by the prop meant to
+help them, in a component that had no such failure before.
+
+Measured in Chromium against this component's real stylesheet, sampling after the control's `box-shadow`
+transition settles (sampling immediately reads ~3.9% of the way in — `rgba(99, 102, 241, 0.04) 0 0 0
+0.115725px` — which looks like a broken ring and is just a transition):
+
+| state | control `box-shadow` | control `border-color` |
+| --- | --- | --- |
+| soft-disabled, blurred | `none` | `rgb(226, 232, 240)` |
+| soft-disabled, focused, **without** the new rule | `none` | `rgb(226, 232, 240)` — *nothing changes* |
+| soft-disabled, focused, **with** it | `rgb(99, 102, 241) 0 0 0 3px` | `rgb(226, 232, 240)` |
+| for reference: the ring the control paints when **open** | `rgb(99, 102, 241) 0 0 0 3px` | — |
+| invalid + soft-disabled, blurred | `none` | `rgb(225, 29, 72)` |
+| invalid + soft-disabled, focused | `rgb(99, 102, 241) 0 0 0 3px` | `rgb(225, 29, 72)` — kept |
+
+Rows 3 and 4 are byte-identical in the column that matters, which is the point: the soft-disabled ring is
+the library's own designed ring, not a new one.
+
+**The rule sets `box-shadow` only, and the last two rows are why.** The open-state rule also tints the
+border, but it ties with `[data-invalid="true"]` on specificity and loses to it on source order — so an
+invalid field keeps its danger border while open. This rule carries one pseudo-class more and would
+therefore *win* that tie, repainting an invalid disabled field's border accent the instant it took focus.
+Dropping the border declaration costs nothing measurable (rows 3 and 4 above are the ring either way) and
+leaves the invalid border exactly where the open state leaves it.
+
+`:focus-within` on the disabled control, rather than `:has(…:focus)`, because nothing else inside a
+disabled control can trigger it falsely — chip-`✕` and clear are not rendered while disabled, the chevron
+and the pill are both `tabIndex={-1}`, and the pill cancels its own `mousedown`.
+
+### What axe did and did not settle
+
+Five hand-written candidates for the input — native `disabled`, `aria-disabled`, `aria-disabled` +
+`readonly`, `readonly` alone, `aria-disabled` + `aria-readonly` — were run through axe-core 4.14.1. All
+five **pass** `aria-allowed-attr`, `aria-required-attr` and `aria-valid-attr-value` on the combobox, and
+the rules were confirmed to *run* on that input rather than being inapplicable. Axe reports nothing that
+separates the five.
+
+So axe cleared `aria-disabled` on `role="combobox"` and did **not** choose the shape. The choice of
+`aria-disabled` + `readonly` is argued (the table above), not measured — recorded that way on purpose,
+because a confident write-up explaining why axe endorsed it would be a reason invented after the fact.
+
+### Still one tab stop
+
+#99's constraint is unchanged and re-tested: the input remains this control's only tab stop. The obvious
+cheap route to a keyboard-reachable pill — making the pill focusable while disabled, the filer's own
+option 3 — is still the one thing §2 rules out, and `focusableWhenDisabled` reaches the same place without
+touching the tab sequence inside the field.
+
+### A tab stop that leads nowhere, and the one case that warns
+
+`hiddenOpts` is derived from `maxTagCount` alone. So `focusableWhenDisabled` **without** `maxTagCount`
+buys a tab stop whose one surviving key can never do anything: there is no pill for `F2` to open, on any
+render, for any value. That is a static misconfiguration, and it warns:
+
+```
+twico-ui MultiSelect: `focusableWhenDisabled` keeps a disabled field in the tab order so `F2` can open
+the `+N more` pill, but without `maxTagCount` there is no pill to open — F2 is inert and the tab stop
+leads nowhere. Set `maxTagCount`, or drop the prop.
+```
+
+The neighbouring case deliberately does **not** warn. A field with `maxTagCount={2}` and two chips has no
+pill *right now*, but is one selection away from needing one — warning on the current value would fire on
+correct code. The guard is keyed on the static prop, not on today's `hiddenOpts.length`, and it is not
+gated on `disabled` either: the missing prop is the error, and it does not stop being one when the field
+is enabled.
+
+With `maxTagCount` set and nothing currently hidden, `F2` is a **safe no-op** rather than an empty pill —
+the branch is gated on `hiddenOpts.length`, so it does not even `preventDefault`, which leaves the key
+free for whatever wraps the field on a render where this one has no use for it.
+
+### Found while auditing this: disabling a field left an open listbox open
+
+Pre-existing, and not something #636 introduced — every route that *opens* the listbox is gated on
+`disabled`, but nothing closed one that was already open when a host flips the prop mid-interaction. A
+form that disables its fields on submit is the ordinary way to reach it. `commit()` has been gated on
+`disabled` since #342, so the value was never at risk; it showed up as a floating, inert popup over a
+dimmed field.
+
+Fixed in the idiom the file already had for this shape (`moreOpen` self-heals the same way when the
+overflow disappears):
+
+```js
+React.useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
+```
+
+`moreOpen` is pointedly left alone. The pill stays readable while disabled — that is the whole of #636 —
+so only the **operable** surface closes, and an expansion the user opened before the field dimmed is
+still on screen. The test for this asserts the chip count, `aria-expanded` and the pill's label rather
+than the pill's existence: the element renders whenever `hiddenOpts` is non-empty, so an existence check
+passes with `setMoreOpen(false)` wrongly added to the effect, and the first draft of that test did.
+
+---
+
 ## 3. Observing the query (#611)
+
 
 `onInputChange` fired from exactly one place — the input's own `onChange`. But MultiSelect cleared
 `query` itself in **four** others, and none notified:

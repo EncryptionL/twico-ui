@@ -74,9 +74,28 @@ export interface CardGridProps<Row = any> extends Omit<React.HTMLAttributes<HTML
   ) => React.ReactNode;
   /** Stable key per row: a field name or an accessor. @default "id" */
   rowKey?: string | ((row: Row) => React.Key);
-  /** Min card width for the responsive auto-fill grid (Grid `minChildWidth`). @default "18rem" */
-  minChildWidth?: string | number;
-  /** Fixed column count (responsive object allowed); overrides `minChildWidth` when set. */
+  /**
+   * Min card width for the responsive auto-fill grid (Grid `minChildWidth`). Pass `null` to drop the
+   * default and hand precedence back to `columns` — see the note on that prop. @default "18rem"
+   */
+  minChildWidth?: string | number | null;
+  /**
+   * Max card width (Grid `maxChildWidth`). Caps each track and switches the grid to `auto-fit`, so a
+   * page holding fewer cards than the row has room for collapses the empty tracks instead of
+   * reserving them — and leaves free space for `justifyContent` to place.
+   */
+  maxChildWidth?: string | number;
+  /**
+   * Distributes the grid's columns within leftover inline space (Grid `justifyContent`) — e.g.
+   * `"center"` to centre a short last row. Needs `maxChildWidth`: the default `1fr` tracks absorb
+   * every spare pixel, so there is nothing left to distribute.
+   */
+  justifyContent?: React.CSSProperties["justifyContent"];
+  /** Fixed column count (responsive object allowed). Note the precedence runs the other way: Grid gives
+   *  `minChildWidth` priority, and CardGrid always supplies one (the `"18rem"` default above), so
+   *  `columns` on its own is inert here — measured, `columns={3}` still lays out as
+   *  `repeat(auto-fill, minmax(min(18rem, 100%), 1fr))`. Pass `minChildWidth={null}` alongside it to
+   *  reach a fixed count. (This line claimed the opposite until #637 measured it.) */
   columns?: number | Record<string, number>;
   /** Grid gap on the token scale. @default 4 */
   gap?: number | string;

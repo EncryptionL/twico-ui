@@ -6,7 +6,8 @@ doc is the engineering detail. `npm audit --omit=dev` must stay at **0**.
 
 ## Consumer-facing surface (must stay clean)
 
-- **Zero runtime dependencies.** The shipped tarball is `dist/` + `styles/` only; `react`/`react-dom`
+- **Zero runtime dependencies.** The shipped tarball carries code in `dist/` + `styles/` only (the
+  other `files` entries — `llms.txt`, `README.md`, `CHANGELOG.md`, `LICENSE` — are text); `react`/`react-dom`
   are peers. Never add a runtime dependency without strong justification — it widens every consumer's
   install surface. CI's `npm pack --dry-run` shows exactly what ships.
 - **URL sanitization.** Components that render consumer-supplied links (`Breadcrumb`, `Navbar`,

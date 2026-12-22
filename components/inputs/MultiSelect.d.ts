@@ -62,6 +62,18 @@ export interface MultiSelectProps extends Omit<React.InputHTMLAttributes<HTMLInp
   /** Show a clear-all (×) affix when at least one value is selected. @default false */
   clearable?: boolean;
   disabled?: boolean;
+  /** Keep a `disabled` field in the tab order: it renders `aria-disabled` + `readonly` instead of the
+   *  native `disabled`, so it still takes focus (and still shows the focus ring) while every path that
+   *  could change the value or open the listbox stays shut. The reason to want it is `maxTagCount`: a
+   *  natively disabled input takes no focus, so it receives no keydown, so `F2` — the only route a
+   *  sighted keyboard user has to the `+N more` pill's hidden labels — is dead exactly where the pill is
+   *  most useful, since "show the selection, don't let it be changed" is the usual reason to disable a
+   *  multi-select. With this on, `F2` works there and nothing else does.
+   *
+   *  Pair it with `maxTagCount` — without one there is no pill for `F2` to open, so the prop only buys a
+   *  tab stop that leads nowhere, and it warns in development. (With `maxTagCount` set but nothing
+   *  currently hidden, `F2` is a harmless no-op and does not consume the key.) @default false */
+  focusableWhenDisabled?: boolean;
   /** Open the menu upward instead of down (e.g. near a viewport bottom). @default "bottom" */
   placement?: "bottom" | "top";
   /** Render the dropdown in a portal (position:fixed on document.body) so it is never clipped by a
@@ -108,8 +120,10 @@ export interface MultiSelectProps extends Omit<React.InputHTMLAttributes<HTMLInp
    *  why it is one of the few keys left: printables go to the filter, Home/End/Delete edit its text, the
    *  arrows and Enter/Escape are the listbox, and PageUp/PageDown mean "step coarsely" library-wide.
    *  Expansion is sticky until toggled again. The pill stays *readable* while `disabled`, since reading a
-   *  read-only selection is not a mutation — but `F2` is not, because a disabled input takes no focus and
-   *  so receives no keydown; pointer and hover still reach it there. */
+   *  read-only selection is not a mutation — but three of the four routes reach it there and `F2` does
+   *  not, because a natively disabled input takes no focus and so receives no keydown. That is the one
+   *  reader the principle was for, so `focusableWhenDisabled` opts the field back into the tab order and
+   *  restores `F2` without restoring anything else (#636). */
   maxTagCount?: number;
   /** Virtualize the option list — render only the visible slice (plus `overscan`) for long lists. @default false */
   virtualized?: boolean;

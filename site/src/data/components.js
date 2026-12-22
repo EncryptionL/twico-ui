@@ -6273,11 +6273,25 @@ export const components = [
         "description": "Minimum card width for the responsive auto-fill grid (forwarded to Grid's minChildWidth)."
       },
       {
+        "prop": "maxChildWidth",
+        "type": "string | number",
+        "required": false,
+        "default": "—",
+        "description": "Max card width, forwarded to Grid — collapses the tracks a short page does not fill instead of reserving them."
+      },
+      {
+        "prop": "justifyContent",
+        "type": "string",
+        "required": false,
+        "default": "—",
+        "description": "Places the grid's columns in leftover space, e.g. \"center\"; needs maxChildWidth, since 1fr tracks leave none."
+      },
+      {
         "prop": "columns",
         "type": "number | Record<string, number>",
         "required": false,
         "default": "—",
-        "description": "Fixed column count (a responsive object is allowed); overrides minChildWidth when set."
+        "description": "Fixed column count (a responsive object is allowed); inert unless paired with minChildWidth={null}, which Grid ranks higher."
       },
       {
         "prop": "gap",
@@ -8610,6 +8624,13 @@ export const components = [
         "description": "Enables a responsive auto-fill grid where columns wrap once children fall below this minimum width (number is treated as px)."
       },
       {
+        "prop": "maxChildWidth",
+        "type": "number | string",
+        "required": false,
+        "default": "—",
+        "description": "Caps each track and switches to auto-fit, so empty tracks collapse and justifyContent can place the leftover space."
+      },
+      {
         "prop": "columns",
         "type": "number",
         "required": false,
@@ -9946,6 +9967,13 @@ export const components = [
         "required": false,
         "default": "—",
         "description": "Collapse chips after N into a \"+K more\" pill — click, tap or press F2 to expand the list in place, and the hidden labels are also in the field's description."
+      },
+      {
+        "prop": "focusableWhenDisabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Keeps a disabled field focusable via aria-disabled + readonly, so F2 still reaches the \"+N more\" pill; pair with maxTagCount."
       },
       {
         "prop": "onFocus",

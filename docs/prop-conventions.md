@@ -87,8 +87,14 @@ standardized 2026-06-18; this doc is the source of truth.)
 - **`focusableWhenDisabled`** is the shared name for "disabled, but still reachable by keyboard": it
   renders `aria-disabled` in place of the native attribute so a `Tooltip` explaining *why* can be read
   from the keyboard, while the activation stays blocked. `Button`/`IconButton` since #398,
-  Checkbox/Radio/Switch since #585. See `docs/overlays.md` for the full contract and its two divergences
-  from native `disabled`.
+  Checkbox/Radio/Switch since #585, `MultiSelect` since #636. See `docs/overlays.md` for the full
+  contract and its two divergences from native `disabled`.
+  - **MultiSelect is the first text-entry carrier**, and that costs two things the toggles did not need.
+    It also renders `readonly`, because `aria-disabled` is a promise to assistive tech while the input
+    is a live text field again — paste, drop, IME and autofill all reach one without a keydown. And it
+    needs a focus ring of its own: that component borrows its focus indicator from `[data-open="true"]`
+    and a soft-disabled field never opens, so the JS alone would have been a tab stop with no visible
+    focus. Any further text-entry carrier should expect the same two. See `docs/selects.md` §2d.
 
 ### A row of fields — `reserveFooter` (#494)
 

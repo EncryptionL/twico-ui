@@ -33,7 +33,11 @@ Props: `options` (strings / {value,label,description} / {group,options}; an opti
 in the field's `aria-describedby`), `name` (hidden form fields), `loading`, `emptyText`,
 plus field props. Backspace on empty input removes the last chip; `F2` toggles the `+N more` pill (the pill is
 not a tab stop, so the key is on the input; inert when nothing is hidden, and unavailable while `disabled`,
-where a disabled input takes no focus); chip remove buttons are out of the tab order.
+where a disabled input takes no focus — add `focusableWhenDisabled` to get it back, which swaps the native
+`disabled` for `aria-disabled` + `readonly` so the field still focuses but still cannot be changed - pair it
+with `maxTagCount`, since without a pill to open the prop warns and only adds a dead tab stop); chip
+remove buttons are out of the tab order. Disabling a field also closes an open listbox, but leaves an
+expanded `+N more` pill expanded: the selection stays readable, only the operable surface shuts.
 For very long lists set `virtualized` (optional `overscan`, default 8) to render only the visible option slice.
 Richer options: an option may add `icon` (leading node) and/or `hint` (trailing muted node). For full control pass
 `renderOption(option, { selected, active }) => node` — twico keeps the row chrome including the selection checkbox,

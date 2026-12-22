@@ -44,6 +44,34 @@ const MULTI_CSS = `
 .twc-ms__control[data-open="true"] { border-color: var(--_accent); box-shadow: var(--_ring); }
 .twc-ms__control[data-invalid="true"] { border-color: var(--color-danger); }
 .twc-ms__control[data-disabled="true"] { background: var(--color-surface-sunken); opacity: 0.7; cursor: not-allowed; }
+/* #636: the one state in which this field holds focus and is NOT open. Every focus indicator in this
+   component belongs to [data-open="true"] above - the input kills its own outline and box-shadow two
+   rules down, deliberately, because the ring belongs to the control rather than to the box inside it -
+   and a soft-disabled field never opens. Without this rule focusableWhenDisabled would hand a
+   sighted keyboard user a tab stop with NO visible focus, which is a 2.4.7 failure created by the
+   prop meant to help them.
+     Keyed on the INPUT holding focus, not on focus anywhere inside the control. The first version of
+   this rule was [data-disabled="true"]:focus-within, justified in this comment by the claim that
+   nothing else inside a disabled control can hold focus to trigger it falsely - chip-x and clear are
+   not rendered while disabled, and the chevron and the pill are both tabIndex={-1}. That was wrong,
+   and wrong in a file that records why 560 lines below: tabIndex={-1} removes an element from the TAB
+   sequence only, and a click still focuses it. The pill escapes because of its onMouseDown
+   preventDefault (see the #624 note down there), which the chevron did not have. Measured: clicking
+   the chevron of a PLAIN disabled field - no focusableWhenDisabled anywhere - parked focus on it and
+   painted the full rgb(99, 102, 241) 0 0 0 3px ring on a field that refuses focus, where before this
+   rule it painted none. The chevron now carries the same mousedown guard, so the premise is true as
+   well as unrelied-upon; the selector no longer depends on it either way.
+     aria-disabled on .twc-ms__input IS the soft-disabled marker, so this needs no new attribute.
+   Measured across the four states that matter - {plain, soft} x {focus the input, click the chevron} -
+   this paints the ring in exactly one of them; the :focus-within version painted it in three.
+   Numbers in docs/qa-notes/MultiSelect.md.
+     box-shadow ONLY, deliberately. The open-state rule above also tints the border, but it ties with
+   [data-invalid="true"] on specificity and loses to it on source order, so an invalid field keeps its
+   danger border while open. This rule carries one more pseudo-class and would therefore WIN that tie,
+   repainting an invalid disabled field's border accent the moment it took focus. The ring is the whole
+   focus indicator anyway - measured identical with and without the border declaration - so dropping it
+   keeps the invalid border exactly where the open state leaves it. */
+.twc-ms__control:has(.twc-ms__input[aria-disabled="true"]:focus) { box-shadow: var(--_ring); }
 .twc-ms__chip {
   display: inline-flex; align-items: center; gap: 5px; padding: 2px 4px 2px 9px; height: 24px;
   background: var(--_accent-subtle); color: var(--_accent-subtle-fg);
@@ -144,7 +172,7 @@ function ensureVisible(list, el) {
 export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
   label, hint, error, required = false, size = "md", tone = "primary",
   placeholder = "Select…", options, value, defaultValue = [],
-  onChange, clearable = false, disabled = false, placement = "bottom", portal = true, minWidth = 0,
+  onChange, clearable = false, disabled = false, focusableWhenDisabled = false, placement = "bottom", portal = true, minWidth = 0,
   loading = false, emptyText = "No results found", name, max, maxTagCount,
   filter, onInputChange, onQueryChange, onOpenChange,
   virtualized: virtualizedProp = false, overscan = 8, renderOption,
@@ -153,7 +181,38 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
   const __twcStyles = useScopedStyles("twc-ms-styles", MULTI_CSS);
   // #326: custom-rendered rows are variable-height, which the fixed-row-height virtualization can't measure.
   if (virtualizedProp && renderOption) warnOnce("multiselect-renderoption-virtualized", "twico-ui MultiSelect: `renderOption` disables `virtualized` — custom rows aren't a fixed height.");
+  // #636: the prop buys a tab stop so F2 can reach the `+N more` pill, and `hiddenOpts` is derived from
+  // `maxTagCount` alone - so with no `maxTagCount` there is never a pill, F2 is inert on every render,
+  // and the field is a permanently dead tab stop. Keyed on the STATIC config, not on whether the chips
+  // currently overflow: a field with maxTagCount={2} and two chips is one selection away from needing
+  // this, so warning on today's value would fire on correct code. Not gated on `disabled` either - the
+  // misconfiguration is the missing prop, which does not change when the field toggles.
+  if (focusableWhenDisabled && maxTagCount == null)
+    warnOnce("multiselect-focusable-without-maxtagcount", "twico-ui MultiSelect: `focusableWhenDisabled` keeps a disabled field in the tab order so `F2` can open the `+N more` pill, but without `maxTagCount` there is no pill to open — F2 is inert and the tab stop leads nowhere. Set `maxTagCount`, or drop the prop.");
   const virtualized = virtualizedProp && !renderOption;
+
+  // #636: `focusableWhenDisabled` renders aria-disabled instead of the native attribute, so the field
+  // keeps its tab stop. Same name and semantics as Button/IconButton (#398) and Checkbox/Radio/Switch
+  // (#585); MultiSelect is the first TEXT-entry control in the library to carry it, which is where the
+  // prop stops being only about reaching a wrapping Tooltip's explanation.
+  //   The case is #632's F2. That commit gave a sighted keyboard user the only route they have to the
+  // `+N more` pill's contents, and a native `disabled` input takes no focus - so it is also the one
+  // route `disabled` closes, on the state the pill is most useful in, since "show the selection, don't
+  // let it be changed" is the usual reason to disable a multi-select at all. The pointer and hover
+  // routes (the pill carries no `disabled` of its own) and the AT route (#610's summary, still in the
+  // accessibility tree) already worked while disabled; this closes the fourth.
+  //   Opt-in rather than automatic on `maxTagCount`, because re-entering the tab order is a real
+  // behaviour change to `disabled` and every other soft-disabled control here asks first.
+  //   `disabled` stays TRUE throughout, and that is what keeps this safe rather than the gates below:
+  // `commit()` is gated on it (#342), so no path reachable from a soft-disabled field can change the
+  // value even if a gate is missed.
+  //   Shape checked with axe-core 4.14.1 against five hand-written candidates - native `disabled`,
+  // `aria-disabled`, `aria-disabled`+`readonly`, `readonly` alone, `aria-disabled`+`aria-readonly`.
+  // All five PASS aria-allowed-attr, aria-required-attr and aria-valid-attr-value on the combobox
+  // (confirmed the rules run on this input rather than being inapplicable), and axe reports nothing
+  // that separates them. So axe cleared `aria-disabled` on role=combobox; it did not pick between the
+  // five. The choice of which is argued at the input element below, not measured.
+  const softDisabled = disabled && focusableWhenDisabled;
 
   const groups = React.useMemo(() => normalizeGroups(options), [options]);
   const flat = React.useMemo(() => groups.flatMap((g) => g.options), [groups]);
@@ -340,6 +399,11 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
     inputRef.current?.focus();
   }
   function handleKeyDown(e) {
+    // #636: a soft-disabled field is readable, not operable. Every branch below except F2 either opens
+    // the listbox, edits the value, or edits the filter text - so F2 is the only one that survives
+    // here, because all it does is move chips the user already has between "behind the pill" and "on
+    // screen". Written as one guard rather than as a second F2 branch, so the two cannot drift apart.
+    if (softDisabled && e.key !== "F2") return;
     if (e.key === "ArrowDown") { e.preventDefault(); if (!open) setOpen(true); else setActive((a) => nextEnabled(a, 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => nextEnabled(a, -1)); }
     else if (e.key === "Enter") { e.preventDefault(); if (open && visible[active]) toggle(visible[active].value); }
@@ -361,9 +425,11 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
     // behaviour in an <input>, is in no part of the combobox pattern, and is already this library's key
     // for "operate the control embedded here" (Datatable's `cellNavigation="widget"`).
     //   Gated on `hiddenOpts.length` so the key is inert on a field with no overflow rather than
-    // toggling a flag nothing renders. Not reachable while `disabled`: a disabled <input> takes no
-    // focus, so no keydown arrives - the pill stays pointer-readable there, and the prop doc says so
-    // instead of repeating #610's "every route" overclaim.
+    // toggling a flag nothing renders. It was unreachable while `disabled` - a disabled <input> takes no
+    // focus, so no keydown arrives - and the prop doc said so rather than repeating #610's "every route"
+    // overclaim. #636 made that opt-in-reachable: `focusableWhenDisabled` renders aria-disabled instead
+    // of the native attribute, so the field keeps its tab stop and this branch is the ONE that survives
+    // the softDisabled guard at the top of this function. Plain `disabled` is unchanged.
     else if (e.key === "F2" && hiddenOpts.length) { e.preventDefault(); setMoreOpen((v) => !v); }
   }
 
@@ -437,6 +503,14 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
   //   An effect, not a render-time reset, to match the #463 `active` clamp above; the extra render
   // lands at the moment the pill disappears, where there is nothing on screen to flicker.
   React.useEffect(() => { if (!hiddenOpts.length) setMoreOpen(false); }, [hiddenOpts.length]);
+  // Pre-existing, found auditing #636 and fixed in the idiom the line above already establishes: every
+  // route that OPENS the listbox is gated on `disabled`, but nothing closed one that was already open
+  // when a host flips the prop mid-interaction (a form that disables its fields on submit is the normal
+  // way to get here). commit() being gated on `disabled` (#342) meant the value was never at risk, so
+  // this showed up as a floating, inert popup over a dimmed field rather than as data loss.
+  //   `moreOpen` deliberately does NOT close here - the `+N more` pill is readable while disabled, which
+  // is the whole of #636. Only the operable surface closes.
+  React.useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
   const tagsId = `${fieldId}-tags`;
   // #610 (review): aria-invalid and aria-describedby are composed and then placed AFTER {...rest},
   // exactly as Input.jsx does. Today they sit BEFORE the spread, so a consumer who passes their own
@@ -587,10 +661,26 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
           ) : null}
           <input ref={setInputRef} id={fieldId} className="twc-ms__input" role="combobox" aria-expanded={open} aria-autocomplete="list"
                  aria-controls={open ? listboxId : undefined} aria-activedescendant={activeId}
-                 placeholder={selected.length ? "" : placeholder} value={query} disabled={disabled}
+                 placeholder={selected.length ? "" : placeholder} value={query} disabled={disabled && !softDisabled}
+                 /* #636: the native attribute comes off and aria-disabled takes over, so the field keeps
+                    its tab stop and its keydown. Both of these sit BEFORE the spread, so a caller passing
+                    either directly still wins - as Checkbox does for CardGrid's refused card (#582).
+                      `readOnly` is here because aria-disabled is only a promise made to assistive tech:
+                    this is a live text field again, and typing is not the only way text reaches one.
+                    Paste, drop, IME composition and the browser's own autofill never pass through
+                    handleKeyDown, and autofill can land with no key event at all; `readonly` refuses all
+                    of them in the platform. That does not make the onChange gate below redundant - these
+                    land before {...rest}, so a consumer can switch `readOnly` back off, and the gate is
+                    what still holds "a disabled field's filter text cannot change" when they do.
+                      Both attributes carry a state, so a screen reader may well announce both - and both
+                    are true of this field. What that actually sounds like in NVDA or VoiceOver was NOT
+                    measured: axe-core has no rule that separates these shapes (it passes all five that
+                    were tried), and nothing here drives a real screen reader. Recorded as unverified
+                    rather than written up as a trade-off that was weighed. */
+                 aria-disabled={softDisabled || undefined} readOnly={softDisabled || undefined}
                  aria-label={msFallbackName}
-                 onFocus={(e) => { onFocus?.(e); if (!open) setOpen(true); }} /* guarded: see the chevron below */
-                 onChange={(e) => { setQ(e.target.value, "input"); setOpen(true); onInputChange?.(e.target.value); }}
+                 onFocus={(e) => { onFocus?.(e); if (!open && !softDisabled) setOpen(true); }} /* guarded: see the chevron below */
+                 onChange={(e) => { if (softDisabled) return; setQ(e.target.value, "input"); setOpen(true); onInputChange?.(e.target.value); }}
                  onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) handleKeyDown(e); }} {...rest}
                  aria-invalid={ariaInvalid} aria-describedby={describedBy} />
           {clearable && selected.length > 0 && !disabled ? (
@@ -605,7 +695,15 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
               clicks left aria-expanded="true" throughout and onOpenChange fired true once, false
               never. The guard above reads the CURRENT render's `open`, which is still true while the
               toggle is only queued, so the close survives. Combobox has always had this guard. */}
+          {/* #636: the mousedown guard the pill has had since #624, on the sibling that was missed. On an
+              ENABLED field the onClick below ends with inputRef.current?.focus(), so focus never stays
+              here; while `disabled` that call is gated off and nothing puts focus back, so a click parked
+              DOM focus on this tabIndex={-1} button - the exact defect #624 measured on the pill
+              ("A mouse click therefore parked DOM focus on this tabIndex={-1} button"), one element over.
+              Harmless until #636 gave this control a focus-dependent style; scoped to `disabled` so the
+              enabled path keeps behaving exactly as it did. */}
           <button type="button" className="twc-ms__chev" aria-label="Toggle" tabIndex={-1}
+                  onMouseDown={(e) => { if (disabled) e.preventDefault(); }}
                   onClick={(e) => { e.stopPropagation(); if (!disabled) { setOpen((o) => !o); inputRef.current?.focus(); } }}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </button>

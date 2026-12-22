@@ -1243,28 +1243,33 @@ export const VARIATIONS = [
   },
   {
     "component": "Grid",
-    "title": "Fixed columns",
+    "title": "Bounded tracks, so a short row can be placed",
     "i": 1
   },
   {
     "component": "Grid",
-    "title": "Gap sizes",
+    "title": "Fixed columns",
     "i": 2
   },
   {
     "component": "Grid",
-    "title": "Aligned items",
+    "title": "Gap sizes",
     "i": 3
   },
   {
     "component": "Grid",
-    "title": "Semantic tag",
+    "title": "Aligned items",
     "i": 4
   },
   {
     "component": "Grid",
-    "title": "All props",
+    "title": "Semantic tag",
     "i": 5
+  },
+  {
+    "component": "Grid",
+    "title": "All props",
+    "i": 6
   },
   {
     "component": "Heading",
@@ -1548,28 +1553,33 @@ export const VARIATIONS = [
   },
   {
     "component": "MultiSelect",
-    "title": "Tones",
+    "title": "Disabled, but still readable from the keyboard",
     "i": 4
   },
   {
     "component": "MultiSelect",
-    "title": "Custom option rendering",
+    "title": "Tones",
     "i": 5
   },
   {
     "component": "MultiSelect",
-    "title": "Collapsed chips",
+    "title": "Custom option rendering",
     "i": 6
   },
   {
     "component": "MultiSelect",
-    "title": "A value with no matching option",
+    "title": "Collapsed chips",
     "i": 7
   },
   {
     "component": "MultiSelect",
-    "title": "All props",
+    "title": "A value with no matching option",
     "i": 8
+  },
+  {
+    "component": "MultiSelect",
+    "title": "All props",
+    "i": 9
   },
   {
     "component": "Navbar",

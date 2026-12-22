@@ -30,9 +30,11 @@
   #626 indexed - and #626's sweep missed both; worse, this file and `datatable.md` had written the
   omission up as a *decision* ("outside BOTH coordinate systems"), which is how a gap acquires a
   rationale. Both cells carry `aria-colindex={1}` now, and the old biconditional is replaced by its
-  surviving, stronger half: *every exposed cell carries `aria-colindex`*. The fix brought #626's own trap
-  with it - `colSpan={0}` is invalid HTML and a cell at index 1 inside a grid declaring 0 columns is the
-  `index > count` violation #626 exists to prevent - so the clamp and a widened `aria-colcount` term
+  surviving, stronger half, scoped to a grid that declares `aria-colcount`: *every exposed cell of such
+  a grid carries `aria-colindex`* - the pivot declares no count, so the rule never reaches it.
+  The fix brought #626's own trap with it - `colSpan={0}` is invalid HTML and a cell at index 1 inside
+  a grid declaring 0 columns is the `index > count` violation #626 exists to prevent - so the clamp
+  and a widened `aria-colcount` term
   (`fullWidthCellShown`) land together. That state is **live**, not theoretical: the Columns panel's
   "Hide all" with grouping active keeps the group-by column defined (so group rows still render) while
   `ordered` is empty. Three injections passed against a `columns={[]}` fixture before that was found -
@@ -50,7 +52,18 @@
   the chevron column, so `totalCols >= 1`), kept for symmetry with the group cell and with that premise
   pinned by a test, so it is not mistaken for a live guard. 29 tests in `tests/issue-633.test.jsx`; 12/13
   reverts fail and the thirteenth is that documented dead clamp.
-  See [datatable.md](../datatable.md). - fixed 2026-12-21
+  **Three defects a post-release audit of this very commit found, all in the parts that were meant to
+  stop exactly this:** (1) the column-axis sweep carried
+  `expect(grid(container).getAttribute("colspan")).toBeNull()`, which is **inert** - `grid()` resolves to
+  the `<table role="grid">` and a `<table>` can never carry `colspan`, so it passed under every possible
+  change; replaced by an assertion that each full-width cell spans exactly `aria-colcount`, which catches
+  a broken clamp (injected: span 0 against a count of 1) and a broken count term. (2) The source comment
+  beside the dead clamp cited the pinning test by a quoted title that **does not exist** in the file it
+  named; it now quotes a real failure message. (3) The replacement rule was written bare - "every exposed
+  cell carries `aria-colindex`" - which is **false for the pivot**, whose `role="gridcell"` cells carry no
+  index; it declares no `aria-colcount`, so the rule never reaches it, and the slogan is scoped on every
+  surface rather than left as a second unqualified claim where a biconditional had just been withdrawn.
+  See [datatable.md](../datatable.md). - fixed 2026-12-21, audited and corrected 2026-12-22
 
 - [x] **[#626] the column axis: `aria-colindex` on one of five kinds of cell, `aria-colcount` omitting
   the gutter** — the counterpart of #622, filed as a decision and resolved as its option A. The real
@@ -66,8 +79,11 @@
   `aria-hidden` — the cost being a column with a header and no exposed cells. Eleven `aria-colindex`
   sites plus `aria-colcount` now read one hoisted set of lead-column counters (`colExp`/`colChk`/`colNum`
   and their sum `leadCols`; only the three data cells name `leadCols` itself), for the same reason the row axis needed
-  `seqBase`. The invariant pinned is **a cell carries `aria-colindex` iff its row carries
-  `aria-rowindex`**, which makes group/detail cells a consequence of #622 rather than a second gap.
+  `seqBase`. The invariant pinned was ~~**a cell carries `aria-colindex` iff its row carries
+  `aria-rowindex`**, which makes group/detail cells a consequence of #622 rather than a second gap~~ —
+  **#633 withdrew the reverse arm** (see the #633 entry *above*). The group
+  and detail cells *were* a second gap; only the forward arm survives, and it is scoped to grids that
+  declare `aria-colcount`.
   19 tests in `tests/issue-626.test.jsx`, 15 of 15 injections caught, 8 configurations axe-clean on the
   real build. Pivot declares no `aria-colcount` and is deliberately untouched.
   **The first pass regressed what it was fixing:** an unconditional `aria-colindex={1}` on the
@@ -79,8 +95,8 @@
   `colSpan` is clamped in the same line because `colspan="0"` is invalid HTML - that half predates
   #626. Also found: the dedicated gutter test used the one chrome combination (`rowNumbers` alone) in
   which the gutter's offset expression collapses to a literal `1`, so it could not see a wrong offset;
-  it now runs over three. **Qualification on the cell/row rule** (which #633 later withdrew the reverse
-  arm of - see below): an index-derived `rowKey`, which the
+  it now runs over three. **Qualification on the cell/row rule** (whose reverse arm #633 later
+  withdrew - see the #633 entry above, not below): an index-derived `rowKey`, which the
   `.d.ts` declares, drops `aria-rowindex` while cells keep `aria-colindex`, because the four leaf call
   sites pass `keyOf(row)` with no index. Pre-existing, filed separately.
   See [datatable.md](../datatable.md). - fixed 2026-12-21

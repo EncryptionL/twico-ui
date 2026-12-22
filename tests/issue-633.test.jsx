@@ -144,7 +144,18 @@ describe("#633 the group and detail rows' place on both axes", () => {
         expect(container.querySelectorAll(".twc-dt__expand-cell, .twc-dt__expand-btn").length,
           "a detail row rendered with no chevron column").toBeGreaterThan(0);
       }
-      expect(grid(container).getAttribute("colspan")).toBeNull();
+      // This was `expect(grid(container).getAttribute("colspan")).toBeNull()`, which is INERT: `grid()`
+      // resolves to the `<table role="grid">`, and a <table> can never carry `colspan`, so it passed under
+      // every possible change to the fix. What it was reaching for is that the full-width cells span the
+      // grid exactly. A GROUP or DETAIL row holds one cell whose colSpan is `Math.max(1, totalCols)`, and
+      // `aria-colcount` is `Math.max(totalCols, 1)` whenever such a cell shows, so the two are the same
+      // number - which makes this one assertion catch a broken clamp AND a broken count term.
+      for (const r of rowsOf(container)) {
+        if (r.kind !== "GROUP" && r.kind !== "DETAIL") continue;
+        expect(r.cells.length, `${r.kind}: a full-width row must hold exactly one exposed cell`).toBe(1);
+        expect(r.cells[0].span,
+          `${r.kind}: a full-width cell must span the whole declared width (aria-colcount=${count})`).toBe(count);
+      }
       // colSpan={0} is invalid HTML; the clamp must keep every span at 1 or more.
       for (const r of rowsOf(container)) for (const cell of r.cells) expect(cell.span).toBeGreaterThanOrEqual(1);
     });

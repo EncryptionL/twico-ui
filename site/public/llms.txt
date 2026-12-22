@@ -453,6 +453,7 @@ CSS grid primitive — a responsive auto-fill grid (minChildWidth) or a fixed co
 
 Props:
 - `minChildWidth` — `number | string` — Enables a responsive auto-fill grid where columns wrap once children fall below this minimum width (number is treated as px).
+- `maxChildWidth` — `number | string` — Caps each track and switches to auto-fit, so empty tracks collapse and justifyContent can place the leftover space.
 - `columns` — `number` — Sets a fixed number of equal columns, used when minChildWidth is unset for predictable non-responsive layouts.
 - `gap` — `number | string` · default `4` — Controls spacing between grid cells as a spacing-step number or any CSS length, defaulting to step 4.
 - `align` — `string` — Maps to the CSS align-items value, controlling how children are aligned along the block (vertical) axis.
@@ -1140,6 +1141,7 @@ Props:
 - `filter` — `boolean | ((option: MultiSelectOption, query: string) => boolean)` — `false` shows `options` as-is (server-ranked passthrough); a function replaces the default label/description matcher. Omit for the built-in local filter.
 - `max` — `number` — Cap the number of selectable values; once reached, unselected options become disabled.
 - `maxTagCount` — `number` — Collapse chips after N into a "+K more" pill — click, tap or press F2 to expand the list in place, and the hidden labels are also in the field's description.
+- `focusableWhenDisabled` — `boolean` · default `false` — Keeps a disabled field focusable via aria-disabled + readonly, so F2 still reaches the "+N more" pill; pair with maxTagCount.
 - `name` — `string` — Form field name submitted with the value.
 - `readOnly` — `boolean` · default `false` — Makes the field non-editable while still focusable/selectable.
 - `autoComplete` — `string` — Browser autocomplete hint (e.g. "email", "off").
@@ -1588,7 +1590,9 @@ Props:
 - `renderCard` — `(row: Row, index: number) => React.ReactNode` · **required** — Render prop returning one card element per row; this is the only required prop.
 - `rowKey` — `string | ((row: Row) => React.Key)` · default `"id"` — Stable React key per row: a field name or an accessor function, defaulting to id.
 - `minChildWidth` — `string | number` · default `"18rem"` — Minimum card width for the responsive auto-fill grid (forwarded to Grid's minChildWidth).
-- `columns` — `number | Record<string, number>` — Fixed column count (a responsive object is allowed); overrides minChildWidth when set.
+- `maxChildWidth` — `string | number` — Max card width, forwarded to Grid — collapses the tracks a short page does not fill instead of reserving them.
+- `justifyContent` — `string` — Places the grid's columns in leftover space, e.g. "center"; needs maxChildWidth, since 1fr tracks leave none.
+- `columns` — `number | Record<string, number>` — Fixed column count (a responsive object is allowed); inert unless paired with minChildWidth={null}, which Grid ranks higher.
 - `gap` — `number | string` · default `4` — Gap between cards on the spacing token scale, forwarded to the underlying Grid.
 - `pageSize` — `number` · default `12` — Cards shown per page; 0 disables pagination — every row renders and no footer is drawn, and serverMode then emits pageSize: 0, meaning "no limit".
 - `pageSizeOptions` — `number[]` · default `[12, 24, 48, 96]` — Choices offered by the footer's per-page selector.

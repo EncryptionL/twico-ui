@@ -32,8 +32,10 @@ This one repo holds three things:
 3. **The documentation website** — `site/` (Vite + React, `HashRouter`) deployed to GitHub
    Pages at `/twico-ui/`. It **dogfoods** the library (Vite alias `twico-ui` → `../src/index.ts`).
 
-> The published npm tarball contains **only** `dist/` + `styles/` + `README.md` + `LICENSE`
-> (see `files` in `package.json`). Everything else is repo-only.
+> The published npm tarball contains **only** the six `files` entries in `package.json` — `dist/`,
+> `styles/`, `llms.txt`, `README.md`, `CHANGELOG.md` and `LICENSE`. Everything else is repo-only.
+> This line named four of the six for months (it omitted `llms.txt` and the 112 kB `CHANGELOG.md`),
+> so treat `npm pack --dry-run` as the authority rather than any prose restating it — including this.
 
 ---
 
@@ -113,6 +115,9 @@ Releases are **fully automated** by semantic-release (`.releaserc.json`, branch 
 ### 4.4 Branch flow
 Work on **`dev`** (or `feat/*` / `fix/*` → `dev`). **`main` is release-only** — merging
 `dev → main` triggers the npm release **and** the docs deploy. Do not push directly to `main`.
+Merge the release PR with a **merge commit** (`gh pr merge <n> --merge`), **never `--squash`**: a
+squash takes its subject from the PR title, which is not a Conventional Commit type, so
+semantic-release computes `null` and publishes nothing at all. Measured — see `docs/releases.md`.
 
 ### 4.5 Security standards
 - Treat any consumer-supplied `href`/URL as untrusted: sanitize schemes (`javascript:`/`data:`/
