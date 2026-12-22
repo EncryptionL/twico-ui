@@ -137,6 +137,34 @@ const variations = [
     ),
   },
   {
+    title: "Disabled, but still readable from the keyboard",
+    description:
+      "A disabled input takes no focus, so F2 — the only keyboard route to the \"+N more\" pill — is dead " +
+      "exactly where the pill is most useful. focusableWhenDisabled renders aria-disabled + readonly " +
+      "instead, so the field keeps its tab stop and its focus ring: Tab to it and press F2. Nothing else " +
+      "comes back — the listbox will not open and the value cannot change.",
+    code: `<MultiSelect
+  label="Fruits"
+  disabled
+  focusableWhenDisabled
+  maxTagCount={2}
+  options={["Apple", "Banana", "Cherry", "Mango", "Orange", "Pear"]}
+  defaultValue={["Apple", "Mango", "Cherry", "Pear"]}
+/>`,
+    render: () => (
+      <div style={{ width: 340, maxWidth: "100%" }}>
+        <MultiSelect
+          label="Fruits"
+          disabled
+          focusableWhenDisabled
+          maxTagCount={2}
+          options={fruitOptions}
+          defaultValue={["Apple", "Mango", "Cherry", "Pear"]}
+        />
+      </div>
+    ),
+  },
+  {
     title: "Tones",
     description:
       "The tone prop colors the selected chips and focus accent — primary, success, warning, danger, and info.",
@@ -278,6 +306,7 @@ const variations = [
   onChange={setValue}
   clearable
   disabled={false}
+  focusableWhenDisabled={false} // true keeps a disabled field focusable, so F2 still reaches the pill
   placement="bottom"    // bottom | top
   portal                // false renders the dropdown inline
   minWidth={320}        // min popover width in px when portaled

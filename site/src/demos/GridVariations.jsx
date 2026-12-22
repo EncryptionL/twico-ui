@@ -24,6 +24,23 @@ const variations = [
     ),
   },
   {
+    title: "Bounded tracks, so a short row can be placed",
+    description:
+      "Add maxChildWidth and the empty tracks collapse (auto-fit) instead of being reserved — which also " +
+      "leaves real free space, so justifyContent starts working. Without a max the 1fr tracks absorb it " +
+      "all and the prop does nothing. Compare the single card here with the one above.",
+    code: `<Grid minChildWidth={160} maxChildWidth={220} justifyContent="center" gap={3}>
+  <Card>Alone</Card>
+</Grid>`,
+    render: () => (
+      <div style={{ width: "100%" }}>
+        <Grid minChildWidth={160} maxChildWidth={220} justifyContent="center" gap={3}>
+          <Card>Alone</Card>
+        </Grid>
+      </div>
+    ),
+  },
+  {
     title: "Fixed columns",
     description: "A set number of equal-width columns.",
     code: `<Grid columns={3} gap={3}>
