@@ -14,7 +14,7 @@ secured, and documented. (End-user API docs with live examples live on the **doc
 | [architecture.md](./architecture.md) | Repo structure, the three parts (package / design system / docs site), build pipeline, component model. |
 | [ssr-styles.md](./ssr-styles.md) | The `useScopedStyles` helper — how components render scoped CSS into the SSR output (no FOUC) on React 19, with a React 18 fallback. |
 | [development.md](./development.md) | Local setup, commands, adding or changing a component, conventions. Includes the CI ordering trap: the unit tests run **before** the build, so a test that reads `dist/` asserts nothing there however green it looks locally — a review of #628 found its two headline guards had been no-ops in CI for the whole life of the commit. |
-| [releases.md](./releases.md) | Automated semantic-versioning, Conventional Commits, `dev → main` flow, version sync, npm publishing, and generating a release's notes locally before the merge. |
+| [releases.md](./releases.md) | Automated semantic-versioning, Conventional Commits, `dev → main` flow, version sync, npm publishing, generating a release's notes locally before the merge, and why that merge must never be a squash. |
 | [security.md](./security.md) | Security standards: URL sanitization, the no-CDN rule, dependency auditing, CodeQL (what the alerts actually are, and triaging them), Dependabot. |
 | [docs-site.md](./docs-site.md) | How the documentation website works, regenerating it, deploying to GitHub Pages, the render-check. |
 | [hooks.md](./hooks.md) | The exported React hooks API — where it lives, the full set, conventions, how to add one. |

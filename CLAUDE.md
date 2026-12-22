@@ -115,6 +115,9 @@ Releases are **fully automated** by semantic-release (`.releaserc.json`, branch 
 ### 4.4 Branch flow
 Work on **`dev`** (or `feat/*` / `fix/*` → `dev`). **`main` is release-only** — merging
 `dev → main` triggers the npm release **and** the docs deploy. Do not push directly to `main`.
+Merge the release PR with a **merge commit** (`gh pr merge <n> --merge`), **never `--squash`**: a
+squash takes its subject from the PR title, which is not a Conventional Commit type, so
+semantic-release computes `null` and publishes nothing at all. Measured — see `docs/releases.md`.
 
 ### 4.5 Security standards
 - Treat any consumer-supplied `href`/URL as untrusted: sanitize schemes (`javascript:`/`data:`/

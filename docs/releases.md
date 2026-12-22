@@ -19,6 +19,38 @@ follow [Semantic Versioning](https://semver.org/). **No one bumps the version by
 
 A push to `main` with no release-worthy commits does nothing.
 
+### Merge the release PR with a MERGE COMMIT — never squash
+
+The repo allows all three merge methods and nothing forces the choice, so this is a real way to
+publish nothing at all. **Squash-merging a release PR makes semantic-release a no-op.**
+
+`conventional-commits-parser` reads the type from a commit's **header only**. A squash collapses the
+branch into one commit whose subject is the PR title (`squash_merge_commit_title` is
+`COMMIT_OR_PR_TITLE`, and with more than one commit GitHub takes the PR title) and whose body is the
+branch's messages concatenated (`squash_merge_commit_message: COMMIT_MESSAGES`). Release PR titles
+here are `release: 1.65.0 — …`, which is not a Conventional Commit type, so a `feat(…)`/`fix(…)` line
+survives only inside the body and contributes nothing.
+
+Measured on the 1.65.0 range, feeding both shapes to the installed plugins:
+
+| merge method | `analyzeCommits` | notes |
+| --- | --- | --- |
+| merge commit (6 commits land individually) | `minor` | 3 bullets, closing exactly the 3 issues |
+| squash (1 commit, PR title as subject) | `null` | 0 bullets — just the version heading |
+
+A `null` release type means no version, no npm publish, no tag and no GitHub Release, while `main`
+silently moves ahead of the last tag. So:
+
+```bash
+gh pr merge <n> --merge      # correct
+gh pr merge <n> --squash     # publishes NOTHING
+```
+
+The merge commit's own message (`Merge pull request #n from EncryptionL/dev` + the PR title) is
+discarded by the angular writer, which drops any commit whose header has no recognized type — so it
+contributes no changelog entry and the PR number is never harvested as a reference. Verified by
+re-running both plugins with that merge commit prepended to the range: identical output.
+
 ### If the merge produced no release run
 
 `release.yml` also has a **`workflow_dispatch`** trigger, and dispatching it on `main` does exactly
