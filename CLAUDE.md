@@ -32,8 +32,10 @@ This one repo holds three things:
 3. **The documentation website** — `site/` (Vite + React, `HashRouter`) deployed to GitHub
    Pages at `/twico-ui/`. It **dogfoods** the library (Vite alias `twico-ui` → `../src/index.ts`).
 
-> The published npm tarball contains **only** `dist/` + `styles/` + `README.md` + `LICENSE`
-> (see `files` in `package.json`). Everything else is repo-only.
+> The published npm tarball contains **only** the six `files` entries in `package.json` — `dist/`,
+> `styles/`, `llms.txt`, `README.md`, `CHANGELOG.md` and `LICENSE`. Everything else is repo-only.
+> This line named four of the six for months (it omitted `llms.txt` and the 112 kB `CHANGELOG.md`),
+> so treat `npm pack --dry-run` as the authority rather than any prose restating it — including this.
 
 ---
 

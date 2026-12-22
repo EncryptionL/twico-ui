@@ -14,7 +14,7 @@ exactly what a consumer gets, and is pinned to a `twico-ui` version.
 
 | Concern | Why examples are excluded |
 | --- | --- |
-| npm tarball | `package.json` `files` is an allowlist (`dist` + `styles` + `llms.txt` + `README` + `LICENSE`). `examples/` never ships. |
+| npm tarball | `package.json` `files` is an allowlist (`dist` + `styles` + `llms.txt` + `README` + `CHANGELOG` + `LICENSE`). `examples/` never ships. |
 | Library build | `tsup` builds from `src/index.ts`; it never reaches `examples/`. |
 | Root typecheck | `tsconfig.json` `include` is `["src", "components/**/*.d.ts"]`. |
 | CDN guard | `ci.yml` greps only `components src styles tokens base.css`. |

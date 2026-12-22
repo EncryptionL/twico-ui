@@ -1950,8 +1950,16 @@ does*; the two axes are independent, and the reasons for leaving the row axis al
 exists for a page-built structural row) say nothing at all about the column axis. What survives is the
 forward arm, strengthened:
 
-> **Every cell exposed to assistive technology carries `aria-colindex`.** Row indexing is a separate
-> question, answered separately — see "The group and detail rows, on both axes (#633)" below.
+> **Every cell exposed to assistive technology, in a grid that declares `aria-colcount`, carries
+> `aria-colindex`.** Row indexing is a separate question, answered separately — see "The group and
+> detail rows, on both axes (#633)" below.
+
+The qualifier is the rule's scope, not a let-out, and it is in the statement because leaving it out would
+make this the *second* overclaim in the same paragraph. `renderPivot`'s `<table role="grid">` declares
+neither `aria-colcount` nor `aria-rowcount`, and its `role="gridcell"` cells carry no `aria-colindex`
+(#626 left the pivot untouched deliberately). With no declared column count there is no coordinate system
+for a cell to be incomplete *against* — which is the same premise the forward arm rests on, so the pivot
+follows from the rule rather than escaping it.
 
 The empty-state row's full-width cell takes `aria-colindex={1}` (ARIA assigns a spanning cell its first
 spanned column), and since #633 so do the group row's and the detail panel's. Skeleton rows leave the tree
