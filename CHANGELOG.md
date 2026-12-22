@@ -2,6 +2,18 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+# [1.66.0](https://github.com/EncryptionL/twico-ui/compare/v1.65.0...v1.66.0) (2026-12-22)
+
+### Bug Fixes
+
+* **grid:** minChildWidth accepts null, and the maxChildWidth warnings fire correctly ([b31cac2](https://github.com/EncryptionL/twico-ui/commit/b31cac24b2dc9fdcb24e736d3244bdbcca39a09a))
+* **multiselect:** the soft-disabled focus ring painted on a plain disabled field ([7aa8362](https://github.com/EncryptionL/twico-ui/commit/7aa83628a89959efe053d5161c90ed023105239d))
+
+### Features
+
+* **grid:** maxChildWidth bounds the tracks, so justifyContent can place them ([02898b2](https://github.com/EncryptionL/twico-ui/commit/02898b2e660d1d0ec1702a448a7bd3a795cdfa49)), closes [#637](https://github.com/EncryptionL/twico-ui/issues/637)
+* **multiselect:** focusableWhenDisabled keeps F2 reachable on a disabled field ([c27e940](https://github.com/EncryptionL/twico-ui/commit/c27e940c490d0381b7fb9182fe9f2dac63ea207d)), closes [#636](https://github.com/EncryptionL/twico-ui/issues/636)
+
 # [1.65.0](https://github.com/EncryptionL/twico-ui/compare/v1.64.0...v1.65.0) (2026-12-22)
 
 ### Bug Fixes
