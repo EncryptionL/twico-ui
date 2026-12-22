@@ -115,11 +115,28 @@ part of #637.
 
 ## 5. Prior art
 
-`minChildWidth` is Chakra's `SimpleGrid` prop name and semantics; Chakra emits `auto-fit` + `1fr`, which
-is row 3 of the table — the stretched-card version of the same problem. MUI has no counterpart: its `Grid`
-is a fixed 12-column system, and a responsive card grid there is hand-written CSS. Neither offers a
-bounded max, so there is no precedent to follow on the prop name; `maxChildWidth` is named as the partner
-of the prop that already existed.
+`minChildWidth` is Chakra's `SimpleGrid` prop name and semantics. Per Chakra's docs and source, it emits
+`repeat(auto-fit, minmax(<value>, 1fr))`, and its fixed `columns` emits `repeat(n, minmax(0, 1fr))` — the
+same two templates Twico uses, which is where the name comes from. `auto-fit` + `1fr` is **row 3 of the §1
+table**: the stretched-card version of the same problem this issue reports.
+
+Twico differs in one measured way. Chakra's `minmax()` floor is bare; Twico's is `min(<value>, 100%)`. In a
+300 px container with a 352 px floor (Chromium, measured alongside the §1 table):
+
+| Template | Track | Child width | Overflows the 300 px box |
+| --- | --- | --- | --- |
+| `minmax(352px, 1fr)` (Chakra's shape) | `352px` | 352 | **yes, by 52 px** |
+| `minmax(min(352px, 100%), 1fr)` (Twico's) | `300px` | 300 | no |
+
+So the `min()` wrapper is not cosmetic, and `maxChildWidth` had to keep it — which is why the emitted
+template nests `minmax(min(...), max)` rather than reading as a plain two-value range.
+
+MUI has no counterpart to compare against: its `Grid` is a fixed 12-column system, so a responsive card
+grid there is hand-written CSS. Neither library offers a bounded max, so there was no precedent to follow
+for the new prop; `maxChildWidth` is named as the partner of the prop that already existed.
+
+> Provenance: the Chakra emissions are from its published docs and source, not measured here — only the
+> two CSS templates in the table above were run in a browser. The MUI statement is a reading of its API.
 
 ## See also
 

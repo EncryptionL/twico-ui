@@ -30,31 +30,71 @@ const ROWS = [{ id: 1 }];
 const renderCard = (r) => <div>{r.id}</div>;
 
 // `warnOnce` dedupes by key for the life of the module registry, and vitest gives one registry per test
-// FILE - so each key below can fire at most once in here. The warning block therefore comes FIRST, and
-// nothing above it may render the condition it is waiting for.
-describe("Grid maxChildWidth - the two silent no-ops warn (#637)", () => {
+// FILE - so a key can fire at most once per file. The first version of this block relied on ORDER to
+// cope with that and got it backwards: the two warning-expecting tests ran first and burned both keys,
+// which left "says nothing for a valid pairing" unable to fail whatever the predicate did. Widening the
+// predicate to warn on every `maxChildWidth` would have kept all 17 tests green. Found by an audit, not
+// by the injection pass, because deleting a warnOnce call still fails the tests that expect one.
+//   Fixed by giving each case its own registry instead of ordering around a shared one. `freshGrid()`
+// re-imports the component, which re-imports `components/_warn.js`, which resets its `seen` Set - so
+// every assertion below holds on its own and the block can be reordered or extended freely.
+async function freshGrid() {
+  vi.resetModules();
+  return (await import("../components/layout/Grid.jsx")).Grid;
+}
+
+describe("Grid maxChildWidth - every silent no-op warns (#637)", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("warns when maxChildWidth is passed without minChildWidth, and leaves the template alone", () => {
+  it("says nothing for a valid pairing - and the same spy does see a warning, so the silence is real", async () => {
+    const G = await freshGrid();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const { container } = render(<Grid maxChildWidth="26rem"><div /></Grid>);
+    render(<G minChildWidth="22rem" maxChildWidth="26rem"><div /></G>);
+    expect(warn, "a correct pairing must not warn").not.toHaveBeenCalled();
+    // Positive control, in the same test and on the same spy: without it, this test would also pass if
+    // warnOnce were broken outright, or if the key had been consumed somewhere above.
+    render(<G maxChildWidth="26rem"><div /></G>);
+    expect(warn, "...but the spy and the key are both live").toHaveBeenCalledTimes(1);
+  });
+
+  it("warns when maxChildWidth is passed with no minChildWidth, and leaves the template alone", async () => {
+    const G = await freshGrid();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { container } = render(<G maxChildWidth="26rem"><div /></G>);
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn.mock.calls[0][0]).toContain("`maxChildWidth` needs `minChildWidth`");
+    expect(warn.mock.calls[0][0]).toContain("needs a truthy `minChildWidth`");
     // There is no auto-repeat template to bound, so it falls through to the fixed-column branch.
     expect(tpl(container)).toBe("repeat(1, minmax(0px, 1fr))");
   });
 
-  it("warns when a numeric maxChildWidth is below a numeric minChildWidth", () => {
+  it("warns on a FALSY minChildWidth too, because that discards the max exactly as a missing one does", async () => {
+    // The case the first predicate missed: it tested `== null`, while the template tests truthiness.
+    const G = await freshGrid();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    render(<Grid minChildWidth={352} maxChildWidth={160}><div /></Grid>);
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn.mock.calls[0][0]).toContain("is below `minChildWidth`");
+    const { container } = render(<G minChildWidth={0} maxChildWidth={320}><div /></G>);
+    expect(warn, "0 is falsy, so the min/max branch is skipped and the max is gone").toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain("needs a truthy `minChildWidth`");
+    expect(tpl(container)).toBe("repeat(1, minmax(0px, 1fr))");
   });
 
-  it("says nothing for a valid pairing", () => {
+  it("warns on a falsy maxChildWidth, and does NOT claim the tracks stay at the minimum", async () => {
+    // A 0 max takes the "1fr" arm and stays on auto-fill, so the below-min message would be wrong here.
+    // The predicates are chained so exactly one fires and this case never reaches that branch.
+    const G = await freshGrid();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    render(<Grid minChildWidth="22rem" maxChildWidth="26rem"><div /></Grid>);
-    expect(warn).not.toHaveBeenCalled();
+    const { container } = render(<G minChildWidth="22rem" maxChildWidth={0}><div /></G>);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain("not a bound");
+    expect(warn.mock.calls[0][0], "the below-min wording must not fire here").not.toContain("stay at the minimum");
+    expect(tpl(container)).toBe("repeat(auto-fill, minmax(min(22rem, 100%), 1fr))");
+  });
+
+  it("warns when a numeric maxChildWidth is below a numeric minChildWidth", async () => {
+    const G = await freshGrid();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(<G minChildWidth={352} maxChildWidth={160}><div /></G>);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain("is below `minChildWidth`");
   });
 });
 

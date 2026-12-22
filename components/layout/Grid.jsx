@@ -65,15 +65,22 @@ export const Grid = /*#__PURE__*/ React.forwardRef(function Grid({
   }
   const __twcStyles = useScopedStyles(gridId ? `twc-grid-${gridId}` : "twc-grid", css);
 
-  // #637: both ways of setting `maxChildWidth` to no effect are silent in CSS, so each says so once.
-  // Without a `minChildWidth` there is no auto-repeat template for a max to bound, and a max BELOW the
-  // min is floored by the min per the grid spec (measured: minmax(min(22rem,100%), 10rem) laid out as
-  // 352px tracks, i.e. exactly the min) - in both cases the grid renders, it just ignores the prop.
-  // The second check is deliberately narrow: two plain numbers are the only pair comparable without a
-  // unit resolver, so a mismatch written as "22rem"/"200px" is left to the docs.
-  if (maxChildWidth != null && minChildWidth == null)
-    warnOnce("grid-max-without-min", "twico-ui Grid: `maxChildWidth` needs `minChildWidth` — it bounds that template's tracks and does nothing on its own.");
-  if (typeof maxChildWidth === "number" && typeof minChildWidth === "number" && maxChildWidth < minChildWidth)
+  // #637: every way of setting `maxChildWidth` to no effect is silent in CSS, so each says so once.
+  // The predicates test TRUTHINESS, not `!= null`, because that is what the template below tests: a
+  // falsy `minChildWidth` (0, "") skips the whole min/max branch for the fixed-column one, and a falsy
+  // `maxChildWidth` takes the "1fr" arm and stays on auto-fill. Both discard the prop exactly as a
+  // missing one does, and the first version of this guard used `== null` and so said nothing about
+  // either - which made the only diagnostic the feature added absent precisely where a state-driven
+  // `maxChildWidth={cfg.max}` goes wrong. Chained with `else if` so exactly one fires: a 0 max never
+  // reaches the below-min branch, whose message ("the tracks stay at the minimum") is true of a max
+  // the spec floors and false of a falsy one, which lands on 1fr instead.
+  //   The below-min check stays deliberately narrow: two plain numbers are the only pair comparable
+  // without a unit resolver, so a mismatch written as "22rem"/"200px" is left to the docs.
+  if (maxChildWidth != null && !minChildWidth)
+    warnOnce("grid-max-without-min", "twico-ui Grid: `maxChildWidth` needs a truthy `minChildWidth` — it bounds that template's tracks, and without one Grid renders the fixed-column template and ignores it.");
+  else if (maxChildWidth != null && !maxChildWidth)
+    warnOnce("grid-max-falsy", `twico-ui Grid: \`maxChildWidth\` is ${JSON.stringify(maxChildWidth)}, which is not a bound — the tracks stay at \`1fr\` and keep every empty one, exactly as if the prop were absent.`);
+  else if (typeof maxChildWidth === "number" && typeof minChildWidth === "number" && maxChildWidth < minChildWidth)
     warnOnce("grid-max-below-min", `twico-ui Grid: \`maxChildWidth\` (${maxChildWidth}) is below \`minChildWidth\` (${minChildWidth}) — CSS floors the max by the min, so the tracks stay at the minimum.`);
   // #637: `maxChildWidth` bounds the track's MAX, and that is what makes `justifyContent` reachable
   // on a responsive grid at all. `auto-fill` + `1fr` builds tracks that total exactly the container,

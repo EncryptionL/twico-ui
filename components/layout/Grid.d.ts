@@ -11,8 +11,12 @@ export type ResponsiveColumns = { base?: number; sm?: number; md?: number; lg?: 
 export interface GridOwnProps {
   /** Fixed column count, or a responsive object `{ base, sm, md, lg, xl }` (ignored when `minChildWidth` is set). */
   columns?: number | ResponsiveColumns;
-  /** Responsive auto-fill: minimum child width (number = px, or any CSS length). */
-  minChildWidth?: number | string;
+  /**
+   * Responsive auto-fill: minimum child width (number = px, or any CSS length).
+   * `null` is accepted and means "no minimum", which is how a caller hands precedence back to
+   * `columns` — relevant on `CardGrid`, which always supplies a default here.
+   */
+  minChildWidth?: number | string | null;
   /**
    * Upper bound for each track, alongside `minChildWidth` (number = px, or any CSS length).
    * Switching it on also switches the template to `auto-fit`, so tracks no one filled collapse and
