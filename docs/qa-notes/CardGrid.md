@@ -19,9 +19,19 @@ hand-roll the fetch/paginate/sort/loading/empty loop. `CardGrid` is that missing
 - **Client mode reuses `runDatatableQuery`** (imported from `Datatable.jsx`) — the exact same
   quick-search / filter / sort / paging semantics, so client and server results match. `sortOptions`
   with `type: "number"` feed a minimal `columns` array so numeric sort compares numerically.
-- **Composes existing primitives** — `Grid` (`minChildWidth`/`columns`/`gap`), `Pagination`
-  (1-based page ↔ 0-based internal), `Select` (per-page + sort field), `Input` (quick search). No new
-  layout or data logic invented.
+- **Composes existing primitives** — `Grid` (`minChildWidth`/`maxChildWidth`/`columns`/`gap`/
+  `justifyContent`), `Pagination` (1-based page ↔ 0-based internal), `Select` (per-page + sort field),
+  `Input` (quick search). No new layout or data logic invented.
+  - **#637**: `maxChildWidth` and `justifyContent` are pass-throughs added because CardGrid is where that
+    issue actually bites — it *always* supplies a `minChildWidth` (the `"18rem"` default), so a CardGrid
+    holding fewer cards than the row has room for always reserved the rest of it. `justifyContent` comes
+    with the max rather than after it, because a bounded track with nowhere to put the freed space leaves
+    the card hard left. See [responsive-grids.md](../responsive-grids.md).
+  - **Precedence, corrected at #637**: `Grid` ranks `minChildWidth` *above* `columns`, and CardGrid always
+    supplies one — so `columns` alone is **inert** here (measured: `columns={3}` still lays out as
+    `repeat(auto-fill, minmax(min(18rem, 100%), 1fr))`). Pass `minChildWidth={null}` alongside it for a
+    fixed count. `CardGrid.d.ts` claimed the opposite — *"overrides `minChildWidth` when set"* — for the
+    whole life of the prop.
 - **`filters` is a pass-through** — CardGrid has no columns to build filters from, so filter clauses
   come from outside (e.g. a [FilterBar](../qa-notes) — #203) and are applied client-side / forwarded
   server-side. Changing `filters` resets to page 0 (a first-render guard skips the initial reset).

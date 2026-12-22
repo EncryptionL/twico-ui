@@ -1,6 +1,7 @@
 import React from "react";
 import { useScopedStyles } from "../_styles.js";
 import { useSx } from "../_sx.js";
+import { warnOnce } from "../_warn.js";
 
 function space(v) {
   if (v == null) return undefined;
@@ -23,13 +24,15 @@ function safeHref(url) {
 }
 
 /**
- * CSS grid primitive. Pass `minChildWidth` for a responsive auto-fill grid, or
- * `columns` for a fixed column count.
+ * CSS grid primitive. Pass `minChildWidth` for a responsive auto-fill grid — add
+ * `maxChildWidth` to bound the tracks, which switches to `auto-fit` and makes
+ * `justifyContent` effective — or `columns` for a fixed column count.
  */
 export const Grid = /*#__PURE__*/ React.forwardRef(function Grid({
   as: Tag = "div",
   columns,
   minChildWidth,
+  maxChildWidth,
   gap = 4,
   rowGap,
   columnGap,
@@ -62,8 +65,32 @@ export const Grid = /*#__PURE__*/ React.forwardRef(function Grid({
   }
   const __twcStyles = useScopedStyles(gridId ? `twc-grid-${gridId}` : "twc-grid", css);
 
+  // #637: both ways of setting `maxChildWidth` to no effect are silent in CSS, so each says so once.
+  // Without a `minChildWidth` there is no auto-repeat template for a max to bound, and a max BELOW the
+  // min is floored by the min per the grid spec (measured: minmax(min(22rem,100%), 10rem) laid out as
+  // 352px tracks, i.e. exactly the min) - in both cases the grid renders, it just ignores the prop.
+  // The second check is deliberately narrow: two plain numbers are the only pair comparable without a
+  // unit resolver, so a mismatch written as "22rem"/"200px" is left to the docs.
+  if (maxChildWidth != null && minChildWidth == null)
+    warnOnce("grid-max-without-min", "twico-ui Grid: `maxChildWidth` needs `minChildWidth` — it bounds that template's tracks and does nothing on its own.");
+  if (typeof maxChildWidth === "number" && typeof minChildWidth === "number" && maxChildWidth < minChildWidth)
+    warnOnce("grid-max-below-min", `twico-ui Grid: \`maxChildWidth\` (${maxChildWidth}) is below \`minChildWidth\` (${minChildWidth}) — CSS floors the max by the min, so the tracks stay at the minimum.`);
+  // #637: `maxChildWidth` bounds the track's MAX, and that is what makes `justifyContent` reachable
+  // on a responsive grid at all. `auto-fill` + `1fr` builds tracks that total exactly the container,
+  // so there is no free space for `justifyContent` to distribute and the prop is inert: measured in
+  // Chromium at 1536px with minChildWidth="22rem", ONE child and justifyContent="center" still sat at
+  // x=0 with 1170px of empty tracks beside it - the "reserved whitespace" the issue reported. Bounding
+  // the max turns those tracks into real free space, so the existing prop starts working.
+  //   The auto-fill -> auto-fit switch rides along with the max rather than being a prop of its own,
+  // and it is load-bearing, not cosmetic: with a max but still `auto-fill` the empty tracks survive
+  // and one child measured x=120 (the left edge of a centred three-track block) where `auto-fit` put
+  // it at x=560 (centred itself). `auto-fit` is NOT offered without a max, because `auto-fit` + `1fr`
+  // lets the survivors absorb everything - one child measured 1536px wide, worse than the complaint.
+  //   `min(…, 100%)` stays on the floor either way: at a 300px container it still clamps a 22rem
+  // minimum to a single 300px track instead of overflowing. Full track table in docs/responsive-grids.md.
+  const repeatMode = minChildWidth && maxChildWidth ? "auto-fit" : "auto-fill";
   const templateColumns = minChildWidth
-    ? `repeat(auto-fill, minmax(min(${len(minChildWidth)}, 100%), 1fr))`
+    ? `repeat(${repeatMode}, minmax(min(${len(minChildWidth)}, 100%), ${maxChildWidth ? len(maxChildWidth) : "1fr"}))`
     : responsive
       ? `repeat(var(--twc-grid-cols, ${columns.base ?? 1}), minmax(0, 1fr))`
       : `repeat(${columns || 1}, minmax(0, 1fr))`;

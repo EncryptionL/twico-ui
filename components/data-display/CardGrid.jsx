@@ -85,6 +85,12 @@ export function CardGrid(twcProps) {
   renderCard,
   rowKey = "id",
   minChildWidth = "18rem",
+  // #637: both are pure pass-throughs to the Grid below. CardGrid is the component the issue's
+  // repro is actually about - it ALWAYS has a minChildWidth (the default above), so a CardGrid
+  // holding one card always reserved the rest of the row - and `maxChildWidth` is only half a fix
+  // without somewhere to put the freed space, so `justifyContent` comes with it.
+  maxChildWidth,
+  justifyContent,
   gap = 4,
   columns,
   // pagination
@@ -522,7 +528,8 @@ export function CardGrid(twcProps) {
         {pageRows.length === 0 && !loading ? (
           <div className="twc-cardgrid__empty">{emptyState}</div>
         ) : (
-          <Grid className="twc-cardgrid__grid" minChildWidth={minChildWidth} columns={columns} gap={gap}
+          <Grid className="twc-cardgrid__grid" minChildWidth={minChildWidth} maxChildWidth={maxChildWidth}
+            columns={columns} gap={gap} justifyContent={justifyContent}
             role="list" aria-labelledby={label ? `${fieldId}-label` : undefined}>
             {pageRows.map((row, i) => {
               const k = keyOf(row, i);

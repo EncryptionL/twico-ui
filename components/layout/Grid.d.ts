@@ -13,6 +13,14 @@ export interface GridOwnProps {
   columns?: number | ResponsiveColumns;
   /** Responsive auto-fill: minimum child width (number = px, or any CSS length). */
   minChildWidth?: number | string;
+  /**
+   * Upper bound for each track, alongside `minChildWidth` (number = px, or any CSS length).
+   * Switching it on also switches the template to `auto-fit`, so tracks no one filled collapse and
+   * `justifyContent` can place the leftover space — with the default `1fr` max the tracks absorb all
+   * of it and `justifyContent` has nothing to distribute. No effect without `minChildWidth`, and a
+   * value below it is floored by it; both cases warn in development.
+   */
+  maxChildWidth?: number | string;
   /** Gap (both axes) as a spacing-scale step (number) or any CSS length. @default 4 */
   gap?: number | string;
   /** Row gap — falls back to `gap`. */

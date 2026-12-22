@@ -33,7 +33,9 @@ set `serverMode` and consume `{ rows, rowCount, loading }` while handling the em
 ```
 
 The query shape matches `Datatable` (minus columns), so a page can toggle table/card views on one
-model. Props: `renderCard` (required), `rows`, `rowKey`, `minChildWidth`/`columns`/`gap` (Grid), `pageSize`/
+model. Props: `renderCard` (required), `rows`, `rowKey`, `minChildWidth`/`maxChildWidth`/`columns`/`gap`/
+`justifyContent` (all Grid — `maxChildWidth` collapses the tracks a short page does not fill, and
+`justifyContent="center"` then centres what is left), `pageSize`/
 `pageSizeOptions`, `page`/`onPageChange`, `searchable`/`quickFilter`, `filters` (pass FilterBar clauses),
 `sortOptions`/`sort`, `toolbar`, `emptyState`, `label`. Pagination + a per-page selector render in the footer.
 
