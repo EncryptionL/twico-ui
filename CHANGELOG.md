@@ -2,6 +2,17 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+# [1.65.0](https://github.com/EncryptionL/twico-ui/compare/v1.64.0...v1.65.0) (2026-12-22)
+
+### Bug Fixes
+
+* **a11y:** the grid's own sweep missed the two cells it wrote up as a decision ([3f7cb53](https://github.com/EncryptionL/twico-ui/commit/3f7cb53fbd04d8c0a307247b9666666bea04f15e)), closes [#633](https://github.com/EncryptionL/twico-ui/issues/633)
+* **accordion:** inset's own doc recommended the one thing that undoes it ([96418a5](https://github.com/EncryptionL/twico-ui/commit/96418a58b172d13e5983c11cdcfb894414b24ac3)), closes [#634](https://github.com/EncryptionL/twico-ui/issues/634)
+
+### Features
+
+* **multiselect:** F2 expands the +N more pill from the keyboard ([5264e97](https://github.com/EncryptionL/twico-ui/commit/5264e97d67d8f55735512d07c934435b42932aef)), closes [#632](https://github.com/EncryptionL/twico-ui/issues/632)
+
 # [1.64.0](https://github.com/EncryptionL/twico-ui/compare/v1.63.0...v1.64.0) (2026-12-21)
 
 ### Bug Fixes
