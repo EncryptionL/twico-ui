@@ -147,7 +147,14 @@ describe("#626 every exposed cell carries a column index, within the declared co
   // stays a documented decision for reasons that are specific to it (no exact global index exists;
   // see tests/issue-633.test.jsx and docs/datatable.md). What is left is the stronger half, plus the
   // row-axis fact stated separately instead of being welded to it.
-  it("every exposed cell carries aria-colindex, whether or not its row is indexed (#626/#633)", () => {
+  //
+  // The scope is in the title on purpose. "Every exposed cell carries aria-colindex" is FALSE stated
+  // bare: renderPivot's <table role="grid"> declares no aria-colcount and its role="gridcell" cells
+  // carry no aria-colindex (#626 left it untouched deliberately). That is not an exception to the rule
+  // but a case the rule never reaches - with no declared column count there is no coordinate system for
+  // a cell to be incomplete against, which is the same premise the forward arm rests on. An unqualified
+  // slogan replacing a withdrawn biconditional would be the second overclaim in the same paragraph.
+  it("every exposed cell of a grid declaring aria-colcount carries aria-colindex, whether or not its row is indexed (#626/#633)", () => {
     const { container } = render(
       <Datatable columns={COLS} rows={mk(4)} rowKey={(r) => r.id} pageSize={0} rowGrouping={["g"]}
         renderRowDetail={DETAIL} expandedRowIds={[1]} checkboxSelection rowNumbers />

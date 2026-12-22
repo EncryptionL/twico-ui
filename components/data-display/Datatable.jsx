@@ -5696,7 +5696,7 @@ export function Datatable(twcProps) {
               UNREACHABLE today and kept only so the two full-width cells read identically: `renderRowDetail`
               sets `hasRowDetail`, which sets `hasExpandCol`, which puts the chevron column in `leadCols`, so
               a grid that renders a detail row always has at least one column and `totalCols` is never 0.
-              Pinned by tests/issue-633.test.jsx ("a detail row always has at least one column..."), which is
+              Pinned by the "a detail row rendered with no chevron column" guard in tests/issue-633.test.jsx, which is
               what should fail first if the chevron column ever becomes conditional - at which point this
               clamp stops being decoration and starts being the guard the group cell's already is. */}
           <td id={`${gridId}-detail-${ri}`} className="twc-dt__detail-cell" role="gridcell" aria-colindex={1} colSpan={Math.max(1, totalCols)} style={{ maxWidth: "none" }}>{detail}</td>
