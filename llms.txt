@@ -1141,7 +1141,7 @@ Props:
 - `filter` — `boolean | ((option: MultiSelectOption, query: string) => boolean)` — `false` shows `options` as-is (server-ranked passthrough); a function replaces the default label/description matcher. Omit for the built-in local filter.
 - `max` — `number` — Cap the number of selectable values; once reached, unselected options become disabled.
 - `maxTagCount` — `number` — Collapse chips after N into a "+K more" pill — click, tap or press F2 to expand the list in place, and the hidden labels are also in the field's description.
-- `focusableWhenDisabled` — `boolean` · default `false` — Keeps a disabled field focusable via aria-disabled + readonly, so F2 still reaches the "+N more" pill there.
+- `focusableWhenDisabled` — `boolean` · default `false` — Keeps a disabled field focusable via aria-disabled + readonly, so F2 still reaches the "+N more" pill; pair with maxTagCount.
 - `name` — `string` — Form field name submitted with the value.
 - `readOnly` — `boolean` · default `false` — Makes the field non-editable while still focusable/selectable.
 - `autoComplete` — `string` — Browser autocomplete hint (e.g. "email", "off").

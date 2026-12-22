@@ -9973,7 +9973,7 @@ export const components = [
         "type": "boolean",
         "required": false,
         "default": "false",
-        "description": "Keeps a disabled field focusable via aria-disabled + readonly, so F2 still reaches the \"+N more\" pill there."
+        "description": "Keeps a disabled field focusable via aria-disabled + readonly, so F2 still reaches the \"+N more\" pill; pair with maxTagCount."
       },
       {
         "prop": "onFocus",
