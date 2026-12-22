@@ -447,6 +447,49 @@ cheap route to a keyboard-reachable pill — making the pill focusable while dis
 option 3 — is still the one thing §2 rules out, and `focusableWhenDisabled` reaches the same place without
 touching the tab sequence inside the field.
 
+### A tab stop that leads nowhere, and the one case that warns
+
+`hiddenOpts` is derived from `maxTagCount` alone. So `focusableWhenDisabled` **without** `maxTagCount`
+buys a tab stop whose one surviving key can never do anything: there is no pill for `F2` to open, on any
+render, for any value. That is a static misconfiguration, and it warns:
+
+```
+twico-ui MultiSelect: `focusableWhenDisabled` keeps a disabled field in the tab order so `F2` can open
+the `+N more` pill, but without `maxTagCount` there is no pill to open — F2 is inert and the tab stop
+leads nowhere. Set `maxTagCount`, or drop the prop.
+```
+
+The neighbouring case deliberately does **not** warn. A field with `maxTagCount={2}` and two chips has no
+pill *right now*, but is one selection away from needing one — warning on the current value would fire on
+correct code. The guard is keyed on the static prop, not on today's `hiddenOpts.length`, and it is not
+gated on `disabled` either: the missing prop is the error, and it does not stop being one when the field
+is enabled.
+
+With `maxTagCount` set and nothing currently hidden, `F2` is a **safe no-op** rather than an empty pill —
+the branch is gated on `hiddenOpts.length`, so it does not even `preventDefault`, which leaves the key
+free for whatever wraps the field on a render where this one has no use for it.
+
+### Found while auditing this: disabling a field left an open listbox open
+
+Pre-existing, and not something #636 introduced — every route that *opens* the listbox is gated on
+`disabled`, but nothing closed one that was already open when a host flips the prop mid-interaction. A
+form that disables its fields on submit is the ordinary way to reach it. `commit()` has been gated on
+`disabled` since #342, so the value was never at risk; it showed up as a floating, inert popup over a
+dimmed field.
+
+Fixed in the idiom the file already had for this shape (`moreOpen` self-heals the same way when the
+overflow disappears):
+
+```js
+React.useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
+```
+
+`moreOpen` is pointedly left alone. The pill stays readable while disabled — that is the whole of #636 —
+so only the **operable** surface closes, and an expansion the user opened before the field dimmed is
+still on screen. The test for this asserts the chip count, `aria-expanded` and the pill's label rather
+than the pill's existence: the element renders whenever `hiddenOpts` is non-empty, so an existence check
+passes with `setMoreOpen(false)` wrongly added to the effect, and the first draft of that test did.
+
 ---
 
 ## 3. Observing the query (#611)

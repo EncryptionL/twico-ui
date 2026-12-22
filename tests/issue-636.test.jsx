@@ -104,16 +104,50 @@ describe("#636 MultiSelect focusableWhenDisabled: the field becomes reachable", 
   });
 
   it("paints a focus ring, because the one it normally borrows needs the field to be open", () => {
-    // jsdom computes no cascade, so the browser-side numbers live in the header comment above and in
-    // docs/qa-notes/MultiSelect.md. What is checkable here is that the rule reaches the document at all
-    // and that the element it selects is the one holding focus.
+    // jsdom computes no cascade, so the pixels are measured in Chromium instead - see the header above
+    // and docs/qa-notes/MultiSelect.md. Three things ARE checkable here, and the first version of this
+    // test only checked that the SELECTOR existed, which let the declaration doing the work be deleted
+    // silently. So: the rule declares the ring, it is keyed on the soft-disabled INPUT holding focus,
+    // and the input still has no ring of its own (which is why the control needs one at all).
     const { container } = field({ disabled: true, focusableWhenDisabled: true });
     input(container).focus();
     const css = Array.from(document.querySelectorAll("style")).map((s) => s.textContent).join("\n");
-    expect(css).toContain('.twc-ms__control[data-disabled="true"]:focus-within');
+
+    const rule = css.split("\n").find((l) => l.startsWith(".twc-ms__control") && l.includes(":focus") && l.includes("--_ring"));
+    expect(rule, "a focus rule on the control must exist AND declare the ring").toBeTruthy();
+    expect(rule).toContain("box-shadow: var(--_ring)");
+    expect(rule, "keyed on the soft-disabled input, not on focus anywhere in a disabled control")
+      .toContain('.twc-ms__input[aria-disabled="true"]:focus');
+    // The regression this replaced keyed the ring on focus-within of the disabled CONTROL, which also
+    // matches a PLAIN disabled field - clicking the chevron parks focus on it, and measured in Chromium
+    // that painted the full ring on a field that refuses focus, in a state that had no ring before.
+    //   Scoped to real RULES, not the whole sheet: the component's own comment recounts the old selector
+    // in prose, and a substring match over everything would read that back as the bug. (It did, first
+    // time - this assertion caught the comment.)
+    const rules = css.split("\n").filter((l) => l.includes("{") && !l.trimStart().startsWith("/*") && !l.trimStart().startsWith("*"));
+    expect(rules.filter((l) => l.includes('[data-disabled="true"]:focus-within')),
+      "no RULE may key the ring on focus anywhere inside any disabled control").toEqual([]);
+
     expect(control(container).contains(document.activeElement)).toBe(true);
-    // And the input is still ring-less itself, which is why the control needs the rule.
     expect(css).toContain(".twc-ms__input:focus, .twc-ms__input:focus-visible { outline: none; box-shadow: none; }");
+  });
+
+  it("the chevron does not park focus on itself while disabled, in either disabled mode", () => {
+    // The premise the first version of the focus rule leaned on, made true rather than assumed. tabIndex
+    //={-1} removes an element from the TAB sequence only - a click still focuses it - and the chevron
+    // lacked the onMouseDown preventDefault the pill has carried since #624. While `disabled` the
+    // chevron's onClick is gated off, so nothing puts focus back and it stays parked there.
+    for (const extra of [{ disabled: true }, { disabled: true, focusableWhenDisabled: true }]) {
+      cleanup();
+      const { container } = field(extra);
+      const chev = container.querySelector(".twc-ms__chev");
+      expect(fireEvent.mouseDown(chev), `${JSON.stringify(extra)}: mousedown must be prevented`).toBe(false);
+    }
+    // ...and an ENABLED field is untouched: its onClick ends by focusing the input, so there is nothing
+    // to guard against and the default must still run.
+    cleanup();
+    const live = field();
+    expect(fireEvent.mouseDown(live.container.querySelector(".twc-ms__chev")), "enabled: default must survive").toBe(true);
   });
 });
 
@@ -224,11 +258,106 @@ describe("#636 MultiSelect focusableWhenDisabled: a caller can still override th
     expect(el.readOnly).toBe(false);
     // ...and the value is STILL safe, because commit() is gated on `disabled` itself (#342), not on
     // any of these attributes. That is what makes the override survivable rather than a hole.
-    const onChange = vi.fn();
+    //   The handler asserted here is `onInputChange`, NOT `onChange`. `onChange` is the value-COMMIT
+    // handler and typing never reaches it, so asserting it went uncalled after a change event would
+    // pass with or without this gate - it was written that way first and proved nothing. `onInputChange`
+    // fires from exactly one place, the input's own onChange (#611), which is where the gate sits.
+    const onInputChange = vi.fn();
     cleanup();
-    const second = field({ disabled: true, focusableWhenDisabled: true, readOnly: false }, onChange);
+    const second = field({ disabled: true, focusableWhenDisabled: true, readOnly: false, onInputChange });
     fireEvent.change(input(second.container), { target: { value: "Char" } });
     expect(input(second.container).value).toBe("");
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onInputChange, "the softDisabled gate must stop the typing handler").not.toHaveBeenCalled();
+
+    // Positive control: the same event on an ENABLED field does reach it, so the assertion above is a
+    // statement about the gate and not about `fireEvent.change` being inert on this component.
+    cleanup();
+    const live = vi.fn();
+    const third = field({ onInputChange: live });
+    fireEvent.change(input(third.container), { target: { value: "Char" } });
+    expect(live).toHaveBeenCalledWith("Char");
+  });
+});
+
+describe("#636 MultiSelect focusableWhenDisabled: a field with nothing behind a pill", () => {
+  // Fresh registry per case: warnOnce dedupes by key for the life of the module registry, so without
+  // this the second test in the block cannot fail (it would read the first one's already-burnt key).
+  async function freshMS() {
+    vi.resetModules();
+    return (await import("../components/inputs/MultiSelect.jsx")).MultiSelect;
+  }
+
+  it("warns when there is no maxTagCount, because F2 can then never do anything", async () => {
+    const MS = await freshMS();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(<MS label="Tags" options={OPTS} value={OPTS} disabled focusableWhenDisabled />);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0].join(" ")).toMatch(/no pill to open|tab stop leads nowhere/);
+  });
+
+  it("says nothing when maxTagCount is set but the chips do not currently overflow", async () => {
+    const MS = await freshMS();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    // Two chips, maxTagCount={2} - no pill right now, but one selection away from needing F2. Warning
+    // on today's value would fire on correct code, so the guard is keyed on the static config instead.
+    render(<MS label="Tags" options={OPTS} value={["Alpha", "Bravo"]} maxTagCount={2} disabled focusableWhenDisabled />);
+    expect(warn).not.toHaveBeenCalled();
+
+    // Positive control in the same test: the registry is live and this spy does catch the other case,
+    // so the assertion above is about the predicate and not about a dead key or a stale mock.
+    cleanup();
+    render(<MS label="Tags" options={OPTS} value={OPTS} disabled focusableWhenDisabled />);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it("F2 is a safe no-op when nothing is hidden, rather than opening an empty pill", () => {
+    const { container } = field({ value: ["Alpha", "Bravo"], disabled: true, focusableWhenDisabled: true });
+    const el = input(container);
+    el.focus();
+    expect(document.activeElement).toBe(el);
+    expect(pill(container), "no overflow, so no pill").toBeNull();
+    // Not cancelled: the F2 branch is gated on hiddenOpts.length, so it never claims the key here - which
+    // is what lets a host bind F2 for something else on a field that happens not to overflow.
+    expect(fireEvent.keyDown(el, { key: "F2" })).toBe(true);
+    expect(pill(container)).toBeNull();
+    expect(chips(container)).toEqual(["Alpha", "Bravo"]);
+  });
+});
+
+describe("#636 (pre-existing, found while auditing) disabling a field closes an OPEN listbox", () => {
+  // Queried on document.body, not on the render container: MultiSelect portals its popup by default,
+  // so a container-scoped query returns null whether the listbox is open or closed - which is exactly
+  // how the first draft of this test "passed" its own precondition check into a false negative.
+  const listbox = () => document.body.querySelector('[role="listbox"]');
+
+  it("an open listbox closes when disabled flips true, and the pill stays readable", () => {
+    const { container, rerender } = render(
+      <MultiSelect label="Tags" options={OPTS} value={OPTS} maxTagCount={2} />);
+    fireEvent.click(control(container));
+    expect(listbox(), "precondition: the field opened").not.toBeNull();
+
+    // Expand the pill too, so the next assertions can tell the two halves apart. Asserting only that
+    // the pill ELEMENT survives proves nothing - it renders whenever hiddenOpts is non-empty, whatever
+    // `moreOpen` is, so that version of this test passed with `setMoreOpen(false)` added to the effect.
+    fireEvent.click(pill(container));
+    expect(chips(container), "precondition: expanded").toEqual(OPTS);
+
+    rerender(<MultiSelect label="Tags" options={OPTS} value={OPTS} maxTagCount={2} disabled />);
+    expect(listbox(), "a dimmed field must not keep a live popup over it").toBeNull();
+    // The READABLE half is untouched - that distinction is the whole of #636. Only the operable surface
+    // closes, so the expansion the user opened before the field dimmed is still on screen.
+    expect(pill(container)).not.toBeNull();
+    expect(chips(container), "the expanded chips must survive the flip").toEqual(OPTS);
+    expect(pill(container).getAttribute("aria-expanded")).toBe("true");
+    expect(pill(container).textContent).toBe("Show less");
+  });
+
+  it("re-enabling does not re-open it, because the effect only ever closes", () => {
+    const { container, rerender } = render(
+      <MultiSelect label="Tags" options={OPTS} value={OPTS} maxTagCount={2} />);
+    fireEvent.click(control(container));
+    rerender(<MultiSelect label="Tags" options={OPTS} value={OPTS} maxTagCount={2} disabled />);
+    rerender(<MultiSelect label="Tags" options={OPTS} value={OPTS} maxTagCount={2} />);
+    expect(listbox(), "the user must re-open it deliberately").toBeNull();
   });
 });

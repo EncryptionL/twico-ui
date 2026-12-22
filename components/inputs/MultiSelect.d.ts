@@ -68,7 +68,11 @@ export interface MultiSelectProps extends Omit<React.InputHTMLAttributes<HTMLInp
    *  natively disabled input takes no focus, so it receives no keydown, so `F2` — the only route a
    *  sighted keyboard user has to the `+N more` pill's hidden labels — is dead exactly where the pill is
    *  most useful, since "show the selection, don't let it be changed" is the usual reason to disable a
-   *  multi-select. With this on, `F2` works there and nothing else does. @default false */
+   *  multi-select. With this on, `F2` works there and nothing else does.
+   *
+   *  Pair it with `maxTagCount` — without one there is no pill for `F2` to open, so the prop only buys a
+   *  tab stop that leads nowhere, and it warns in development. (With `maxTagCount` set but nothing
+   *  currently hidden, `F2` is a harmless no-op and does not consume the key.) @default false */
   focusableWhenDisabled?: boolean;
   /** Open the menu upward instead of down (e.g. near a viewport bottom). @default "bottom" */
   placement?: "bottom" | "top";

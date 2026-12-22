@@ -27,7 +27,7 @@
   focus at all*, a 2.4.7 failure created by the prop meant to fix a 2.1.1 one. Measured in Chromium
   against the component's real stylesheet: focused soft-disabled paints
   `rgb(99, 102, 241) 0 0 0 3px`, byte-identical to the control's open-state ring, and without the new
-  `:focus-within` rule neither `box-shadow` nor `border-color` changes on focus. The rule sets
+  rule neither `box-shadow` nor `border-color` changes on focus. The rule sets
   `box-shadow` **only** — the open-state rule also tints the border, but it ties with
   `[data-invalid="true"]` on specificity and loses on source order, while this one carries an extra
   pseudo-class and would win that tie, repainting an invalid disabled field's border accent on focus.
@@ -40,6 +40,36 @@
   `aria-disabled`+`aria-readonly` - all pass `aria-allowed-attr`, `aria-required-attr` and
   `aria-valid-attr-value` on the combobox, with the rules confirmed to run rather than be inapplicable,
   and nothing in the report separates them. See [selects.md](../selects.md) section 2d.
+  **Selector, after an adversarial review of the shipped commit:** the rule is keyed on
+  `.twc-ms__control:has(.twc-ms__input[aria-disabled="true"]:focus)`, **not** on the control's own
+  `[data-disabled="true"]:focus-within`, which was the first version. `tabIndex={-1}` removes an element
+  from the TAB sequence only - a click still focuses it - and the chevron had no `onMouseDown`
+  preventDefault (the pill has carried one since #624), so clicking the chevron of a **plain** disabled
+  field parked focus inside the control and painted the full ring on a field that refuses focus. The
+  comment justifying the first selector asserted the opposite, 560 lines above the code that records it,
+  and three of four independent auditors found it. Measured in Edge: old rule correct in 2 of 4 states,
+  new rule 4 of 4. The chevron also gained the missing guard.
+  - fixed 2026-12-22
+
+- [x] **[#636 follow-up] `focusableWhenDisabled` with no `maxTagCount` is a dead tab stop** - `hiddenOpts`
+  derives from `maxTagCount` alone, so without it `F2` can never open anything on any render and the prop
+  buys a tab stop that leads nowhere. Now warns (`multiselect-focusable-without-maxtagcount`), keyed on
+  the **static** prop rather than on the current `hiddenOpts.length`: a field with `maxTagCount={2}` and
+  two chips has no pill right now but is one selection away from needing one, so warning on today's value
+  would fire on correct code. Not gated on `disabled` either. With `maxTagCount` set and nothing hidden,
+  `F2` stays a safe no-op and does not even `preventDefault`, leaving the key to whatever wraps the field.
+  - fixed 2026-12-22
+
+- [x] **[pre-existing, found auditing #636] disabling a field left an open listbox open** - every route
+  that opens the listbox is gated on `disabled`, but nothing closed one already open when a host flips
+  the prop mid-interaction (a form disabling its fields on submit is the ordinary way there). `commit()`
+  has been gated on `disabled` since #342 so the value was never at risk - it showed as a floating, inert
+  popup over a dimmed field. Fixed with `useEffect(() => { if (disabled) setOpen(false); }, [disabled])`,
+  the same idiom the neighbouring `moreOpen` self-heal already uses. `moreOpen` is left alone on purpose:
+  the pill stays readable while disabled, so only the operable surface closes. The test asserts the chip
+  count, `aria-expanded` and the pill's label, not the pill's existence - the element renders whenever
+  `hiddenOpts` is non-empty, so an existence check passes with `setMoreOpen(false)` wrongly added, and the
+  first draft of that test did exactly that.
   - fixed 2026-12-22
 
 - [x] **[#624 follow-up, review] the pill stranded focus, and the expanded state** - two defects in the

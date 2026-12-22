@@ -210,10 +210,13 @@ so the 0.55 dimming has to sit on the **pad** rather than on the label inside it
 
 ### And a text-entry control — `MultiSelect` (#636)
 
-The fifth carrier, and the first that is a text field rather than a toggle or a button. The reason is not a
-tooltip this time: it is `maxTagCount`'s `F2`, the only keyboard route to the `+N more` pill's hidden
-labels, which a natively disabled input cannot receive because it takes no focus. Two things follow from
-being a text field, and a sixth carrier should expect both:
+The sixth carrier (after `Button`, `IconButton`, `Checkbox`, `Radio` and `Switch`), and the first that
+is a text field rather than a toggle or a button. The five are named rather than just counted so the
+number stays checkable against `grep -rl focusableWhenDisabled components/` — the first draft of this
+sentence said "fifth" and nothing in the file contradicted it. The reason is not a tooltip this time: it
+is `maxTagCount`'s `F2`, the only keyboard route to the `+N more` pill's hidden labels, which a natively
+disabled input cannot receive because it takes no focus. Two things follow from
+being a text field, and a seventh carrier should expect both:
 
 - **It also renders `readonly`.** `aria-disabled` is a promise made to assistive tech, and the input is a
   live text field again — paste, drop, IME composition and the browser's own autofill all reach one
