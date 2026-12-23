@@ -2,6 +2,17 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+# [1.67.0](https://github.com/EncryptionL/twico-ui/compare/v1.66.2...v1.67.0) (2026-12-23)
+
+### Bug Fixes
+
+* **inputs:** a caller's aria-describedby replaced the hint link on Select and Combobox ([c8449ed](https://github.com/EncryptionL/twico-ui/commit/c8449ed1855536db9df2f7a80c724c82db0b0d79))
+* **inputs:** RadioGroup overwrote its own hint link too, and a refused Select ran the caller's onClick ([8745517](https://github.com/EncryptionL/twico-ui/commit/8745517201f853886715f40429d14943593e2c14))
+
+### Features
+
+* **inputs:** focusableWhenDisabled reaches the last two form controls ([5277a2f](https://github.com/EncryptionL/twico-ui/commit/5277a2f305060478adf3a56eaeac194d4b1dabe8)), closes [#644](https://github.com/EncryptionL/twico-ui/issues/644)
+
 ## [1.66.2](https://github.com/EncryptionL/twico-ui/compare/v1.66.1...v1.66.2) (2026-12-23)
 
 ### Bug Fixes
