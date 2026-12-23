@@ -52,3 +52,7 @@ labels/descriptions, not the option `value`), so to pre-fill on the current sele
 pass its label (e.g. `"Japan"`, not `"jp"`). `onOpenChange(open)` fires on every open↔close transition — including the
 silent `close()` (chevron, Escape, outside click) that resets the typed query — so the host can withdraw whatever it
 staged when the control drops it.
+
+A caller-supplied `aria-describedby` **merges** with the id of the `hint`/`error` rather than replacing it,
+and an `error` forces `aria-invalid="true"` (#644) — so a `Tooltip` around the field keeps the hint
+announced in both tooltip states, as it always did on `Input` and the other seven controls.

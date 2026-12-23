@@ -400,7 +400,21 @@ export const Select = /*#__PURE__*/ React.forwardRef(function Select({
   const hasOwnName = Boolean(label || rest["aria-label"] || rest["aria-labelledby"]);
   const fallbackName = useFallbackName(triggerRef, hasOwnName) ? placeholder : undefined;
   const descId = `${fieldId}-desc`;
-  const describedBy = error || hint ? descId : undefined;
+  // #644: `aria-describedby` is additive by specification - a space-separated id list - so a caller's
+  // value has to MERGE with the hint/error id rather than stand in for it. Eight of the library's ten
+  // form controls already did; Select and Combobox were the two that did not, and because `{...rest}`
+  // is spread AFTER the explicit key the caller's value did not drop, it WON. The worst shape is a
+  // Tooltip, which clones its child with `[child.props["aria-describedby"], show ? id : undefined]`:
+  // that collapses to undefined while the tooltip is closed, so wrapping a Select that has a hint
+  // detached the hint from the control for assistive tech with nothing at all visibly wrong.
+  const describedBy = [error || hint ? descId : null, rest["aria-describedby"]]
+    .filter(Boolean).join(" ") || undefined;
+  // #644, same cause one attribute over, and #72's rule: a real `error` forces aria-invalid true, and a
+  // consumer value wins only where there is no error. Measured before the fix - `<Select error="Bad"
+  // aria-invalid={false}>` rendered "false" on a visibly invalid control, where Input and MultiSelect
+  // both forced "true". Fixing only the describedby half would have left the other half of one
+  // late-spread defect in the same attribute block.
+  const ariaInvalid = error ? true : (rest["aria-invalid"] ?? undefined);
 
   // #326: renamed from renderOption so the new prop of that name controls the row BODY.
   const renderRow = (o, idx) => {
@@ -534,9 +548,11 @@ export const Select = /*#__PURE__*/ React.forwardRef(function Select({
           role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listboxId : undefined}
           aria-activedescendant={showSearch ? undefined : activeId}
           aria-label={fallbackName}
-          aria-invalid={Boolean(error) || undefined} aria-describedby={describedBy}
           onClick={(e) => { onClick?.(e); if (!e.defaultPrevented) setOpen((o) => !o); }}
-          onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) handleKeyDown(e); }} {...rest}>
+          onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) handleKeyDown(e); }} {...rest}
+          /* #644: these two go AFTER the spread, as they do on the other eight controls. Both values
+             already contain the caller's - letting `rest` re-apply the raw one is the whole defect. */
+          aria-invalid={ariaInvalid} aria-describedby={describedBy}>
           {/* #609: data-placeholder must NOT be set for an unknown value - it paints the text in
               --color-text-subtle, and a real value in placeholder grey reads as "nothing selected",
               which is the bug restated rather than fixed. */}

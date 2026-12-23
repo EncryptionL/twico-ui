@@ -338,7 +338,13 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
   const optionId = (i) => `${fieldId}-opt-${i}`;
   const activeId = open && visible[active] ? optionId(active) : undefined;
   const descId = `${fieldId}-desc`;
-  const describedBy = error || hint ? descId : undefined;
+  // #644: as in Select - `aria-describedby` is a space-separated id list, so a caller's value merges
+  // with the hint/error id instead of replacing it, and the merged value is written AFTER `{...rest}`.
+  // See the longer note in Select.jsx; these two were the only controls of ten that did neither.
+  const describedBy = [error || hint ? descId : null, rest["aria-describedby"]]
+    .filter(Boolean).join(" ") || undefined;
+  // #644/#72: and aria-invalid, which had the identical cause here - a real `error` forces true.
+  const ariaInvalid = error ? true : (rest["aria-invalid"] ?? undefined);
 
   // #326: renamed from renderOption to free that name for the new prop (which controls the row BODY).
   const renderRow = (o, idx) => {
@@ -445,13 +451,14 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
           <input
             ref={setInputRef} id={fieldId} className="twc-cb__input" role="combobox" aria-expanded={open} aria-autocomplete="list"
             aria-controls={open ? listboxId : undefined} aria-activedescendant={activeId}
-            aria-invalid={Boolean(error) || undefined} aria-describedby={describedBy}
             placeholder={shownLabel != null && !open ? shownLabel : placeholder} /* #609: names the input, so it carries the fallback too */
             value={displayValue} disabled={disabled}
             onFocus={(e) => { onFocus?.(e); if (!open) openMenu(); }}
             onChange={(e) => { setQ(e.target.value, "input"); setOpen(true); onInputChange?.(e.target.value); }}
             onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) handleKeyDown(e); }}
             {...rest}
+            /* #644: after the spread, so the merged values win - see the note on `describedBy` above. */
+            aria-invalid={ariaInvalid} aria-describedby={describedBy}
           />
           {clearable && shownLabel != null && !open && !disabled ? (
             <button type="button" className="twc-cb__clear" aria-label="Clear" onClick={(e) => { e.stopPropagation(); commit(null); }}>

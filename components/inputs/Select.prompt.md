@@ -43,3 +43,8 @@ For very long lists set `virtualized` (with optional `overscan`, default 8) to r
 Richer options: an option may add `icon` (leading node) and/or `hint` (trailing muted node). For full control pass
 `renderOption(option, { selected, active }) => node` — twico keeps the row chrome (keyboard nav, ARIA, selected checkmark),
 you own the body. `renderOption` takes precedence over `icon`/`hint` and disables `virtualized` (custom rows aren't a fixed height).
+
+A caller-supplied `aria-describedby` **merges** with the id of the `hint`/`error` rather than replacing it,
+and an `error` forces `aria-invalid="true"` — so wrapping a Select in a `Tooltip` keeps its hint announced
+in both tooltip states (#644). Before that fix it replaced them, and the damage was invisible: a closed
+`Tooltip` clones its child with `aria-describedby: undefined`, which still won.
