@@ -20,16 +20,34 @@
     the case the prop exists to serve was the case with no way to opt in.
   - **`children` — worked, per child only.** `cloneElement` overrides a fixed set and leaves the rest
     alone, so a hand-written `<Radio focusableWhenDisabled />` survived. The neighbours are what mark
-    the gap as an omission rather than a decision: `disabled`, `required`, `size` and `tone` all had a
-    group-level default a child could override.
+    the gap as an omission rather than a decision: on this path `disabled`, `required`, `size` and
+    `tone` all had a group-level default a child could override.
   - **The group itself — went nowhere.** It fell into `...rest`, reached the wrapper `div`, and React
     logged *"does not recognize the `focusableWhenDisabled` prop on a DOM element"* (measured: one
-    `console.error`, and the attribute never landed — React drops it rather than writing it).
+    `console.error`). No attribute landed either, but on its own that proves nothing: React removes a
+    boolean value from any non-data/non-aria attribute, so the wrapper carries no
+    `focusablewhendisabled` whether the prop leaked or not. The warning is the only observable
+    difference, and it is latched per prop name for the life of a module graph — see below.
 
   Now declared on `RadioGroupProps` as a group-level default and on `RadioGroupOption` per option,
-  forwarded on **both** paths with the `child.props.x ?? groupLevel` precedence its neighbours use.
-  `RadioGroup.jsx` — fixed 2026-12-23. See [overlays.md](../overlays.md) → "And a *forwarder*", and
-  `tests/issue-642.test.jsx`.
+  forwarded on **both** paths with a `perItem ?? groupLevel` precedence — an option or child wins in
+  **both** directions. That is the same precedence as its neighbours on `children` and *stronger* than
+  any of them on `options`, where `disabled` only composes (`disabled || o.disabled`) and
+  `required`/`size`/`tone` have no per-option field at all. The first write-up of this flattened the
+  two into "the precedence its neighbours use", which implies a per-option `focusableWhenDisabled: false`
+  is as inert as a per-option `disabled: false` — it is not, and the behaviour is the right one.
+  `RadioGroup.jsx` — fixed 2026-12-23. See [overlays.md](../overlays.md) → "And a *forwarder*",
+  `tests/issue-642.test.jsx`, and `tests/issue-642-wrapper-leak.test.jsx`.
+
+  **A second correction, to this commit's own test.** The wrapper-leak assertions first sat at the end
+  of `tests/issue-642.test.jsx`, after six tests that each render `<RadioGroup … focusableWhenDisabled>`.
+  React latches its *"does not recognize"* warning per prop **name** in a module-global table and vitest
+  isolates module state per **file**, so those six had already spent it. Measured against the exact
+  pre-#642 source: the whole-file run was 5 failed / 3 passed and **both** leak assertions were among
+  the three that passed — green while the leak was live. The injection test that certified them was
+  scoped to that describe with `-t`, which skips the six earlier renders, so the scoping is what made
+  it fail. They now live in their own file as one `it` with two ordered steps (real component first
+  while the latch is cold, then a deliberate leak of the same prop name), both halves injection-tested.
 
   **One correction to the report**, measured both ways: it says the group-level attempt "typechecks".
   For a TypeScript consumer writing it inline it does **not** — an undeclared prop on `RadioGroup` is a

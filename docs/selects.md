@@ -646,10 +646,13 @@ mutability, constraint validation *and* submission, so buying focus costs the su
 > copied from a JSDoc block that was byte-identical on `CheckboxProps`, `RadioProps` and `SwitchProps`,
 > and true of exactly one of them. Withholding `name` **is** the way to buy it back (an input with no
 > name is skipped when the form data set is constructed), and it costs nothing on a `Checkbox` or a
-> `Switch`: neither has a group keyed on the name, two checkboxes sharing one are independent, and
-> neither even destructured the prop. Only `Radio` does, because the browser keys exclusivity *and*
-> Arrow-key membership on it. So `Checkbox` and `Switch` now withhold it and submit nothing, `Radio`
-> keeps its divergence, and the mechanism below is still the right account of why the pickers differ.
+> `Switch`: neither has a group keyed on the name, and two checkboxes sharing one are independent.
+> Only `Radio` has a reason to keep it, because the browser keys exclusivity *and* Arrow-key membership
+> on it. The tell was in the signatures: `Radio` destructured `name` explicitly, while `Checkbox` and
+> `Switch` took it through `...rest` and never touched it — **until #641**, which is when both of them
+> grew the destructure they needed in order to withhold it. So `Checkbox` and `Switch` now withhold it
+> and submit nothing, `Radio` keeps its divergence, and the mechanism below is still the right account
+> of why the pickers differ.
 > See [overlays.md](./overlays.md) → "Form submission: one divergence".
 
 MultiSelect has no such constraint. Its hidden inputs are *separate elements* that were never
@@ -678,6 +681,16 @@ on submit and still expected the values is the realistic case. Two ways out, and
 No `submitWhenDisabled` escape hatch was added. Nobody asked for one, neither `Rating` nor `Slider`
 has ever had one, and MUI's `Select` passes `disabled` straight through to its own native input with
 no way to opt out — a prop whose only job is to restore a spec violation is not worth the surface.
+
+**#641 is the same migration for `Checkbox` and `Switch`**, with one extra consequence the pickers do
+not have, because those two withhold `name` rather than adding `disabled`. A soft-disabled toggle also
+leaves **name-keyed** form lookup: `form.elements.namedItem("tos")` is `null` and `form.tos` is
+`undefined`, so `form.tos.checked` — the ordinary way to read an uncontrolled toggle on submit — throws
+rather than returning a stale value. The control is still in `form.elements` by index, still checked,
+still focusable, and `form.reset()` still restores its default (measured in Edge 159 and pinned in
+`tests/issue-641.test.jsx`). The same two ways out apply, and a controlled toggle is unaffected because
+its state lives in React, not in the form. Only `disabled focusableWhenDisabled` together reach this;
+`disabled` alone is unchanged, and so is `Radio`.
 
 ### `readOnly` is not a substitute, and is not a gate here either
 
@@ -800,9 +813,12 @@ the **current render's** `open`, which is still `true` while the toggle is merel
 > contract and hides that it was only ever checked against one of them. Before copying a reason onto a
 > second component, name the property it appeals to and confirm *that component* has it — `grep` for
 > the mechanism, not for the wording. The tell here was structural and visible in the signatures all
-> along: `Radio` destructures `name` because something is keyed on it; `Checkbox` and `Switch` took it
+> along: `Radio` destructured `name` because something is keyed on it; `Checkbox` and `Switch` took it
 > through `...rest` and never touched it. A guard that fails when any two JSDoc blocks in a family
-> become byte-identical is cheap, and catches the next one.
+> become byte-identical is cheap, and catches the next one — but write it to read **every** declaration
+> in a file, not just the first. `RadioGroup.d.ts` carries two, and the first version of this guard
+> read one per file, so the newest block in the family was the one block it could not see. Measured:
+> with a verbatim clone planted on that second declaration, it reported no duplicates at all.
 
 [#609]: https://github.com/EncryptionL/twico-ui/issues/609
 [#610]: https://github.com/EncryptionL/twico-ui/issues/610

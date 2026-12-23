@@ -75,9 +75,11 @@ export interface MultiSelectProps extends Omit<React.InputHTMLAttributes<HTMLInp
    *  currently hidden, `F2` is a harmless no-op and does not consume the key.)
    *
    *  It does not put the value back in the form payload: a `disabled` field submits nothing either way
-   *  (#639). The `#585` toggles differ — on a real input `disabled` governs focus and submission with
-   *  one attribute, so a focusable one is necessarily submitted; here the hidden fields are separate
-   *  elements that were never focusable. @default false */
+   *  (#639). One `#585` toggle differs, and only one: `Radio`'s shared `name` is what the browser keys
+   *  group exclusivity and Arrow-key membership on, so it cannot withhold the attribute that would gate
+   *  submission, and a *checked* soft-disabled radio is still submitted (#641). `Checkbox` and `Switch`
+   *  withhold `name` and submit nothing. Here the hidden fields are separate elements that were never
+   *  focusable, so the gate costs nothing either way. @default false */
   focusableWhenDisabled?: boolean;
   /** Open the menu upward instead of down (e.g. near a viewport bottom). @default "bottom" */
   placement?: "bottom" | "top";

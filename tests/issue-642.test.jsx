@@ -1,5 +1,5 @@
 import React from "react";
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, afterEach } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import { RadioGroup } from "../components/inputs/RadioGroup.jsx";
 import { Radio } from "../components/inputs/Radio.jsx";
@@ -16,7 +16,10 @@ import { Radio } from "../components/inputs/Radio.jsx";
 //              child can override - which is what made the gap look like an omission.
 //   group      went nowhere. It fell into `...rest`, reached the wrapper div, and React logged
 //              "does not recognize the focusableWhenDisabled prop on a DOM element" (measured: 1
-//              console.error, and the attribute never landed - React drops it rather than writing it).
+//              console.error). No attribute landed either, but that proves nothing on its own: React
+//              removes a boolean value from any non-data/non-aria attribute, so the wrapper has no
+//              `focusablewhendisabled` whether the prop leaked or not. The warning is the only
+//              observable difference - see tests/issue-642-wrapper-leak.test.jsx.
 //
 // One correction to the report, measured both ways: it says the group-level attempt "typechecks".
 // For a TS consumer writing it inline it does NOT - an undeclared prop on RadioGroup is TS2322,
@@ -111,31 +114,10 @@ describe("#642 the children path keeps the child-wins precedence of its neighbou
   });
 });
 
-describe("#642 the prop is forwarded, not leaked onto the wrapper", () => {
-  it("React logs no unrecognized-prop warning, and nothing lands on the radiogroup div", () => {
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const { container } = render(
-      <RadioGroup disabled focusableWhenDisabled value="a" onChange={() => {}}
-        options={[{ value: "a", label: "A" }]} />
-    );
-    const div = container.querySelector('[role="radiogroup"]');
-    expect(div.getAttribute("focusablewhendisabled")).toBeNull();
-    expect(div.getAttribute("focusableWhenDisabled")).toBeNull();
-    const unrecognized = spy.mock.calls.filter((c) => /does not recognize|unrecognized|Invalid DOM property/i.test(String(c[0])));
-    expect(unrecognized, `React complained: ${JSON.stringify(unrecognized[0] ?? null)}`).toEqual([]);
-    spy.mockRestore();
-  });
-
-  it("positive control: the same spy does catch an unrecognized prop", () => {
-    // Without this, the test above passes just as well with a spy that can never fire - which is how
-    // a drift guard quietly stops guarding.
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-    render(
-      <RadioGroup disabled value="a" onChange={() => {}} someUndeclaredCamelProp
-        options={[{ value: "a", label: "A" }]} />
-    );
-    const unrecognized = spy.mock.calls.filter((c) => /does not recognize|unrecognized|Invalid DOM property/i.test(String(c[0])));
-    expect(unrecognized.length).toBeGreaterThan(0);
-    spy.mockRestore();
-  });
-});
+// The third path - the group-level prop reaching the wrapper `div` instead of the radios - is pinned
+// in tests/issue-642-wrapper-leak.test.jsx, NOT here. It cannot be pinned here: React latches its
+// "does not recognize" warning per prop name for the life of a module graph, and the six tests above
+// each render <RadioGroup ... focusableWhenDisabled>, so by the time any assertion in this file ran
+// the warning had already been spent. Measured against the exact pre-#642 source: a whole-file run
+// was 5 failed / 3 passed, and the two tests that used to live here were among the three that passed.
+// That file explains the shape it uses instead.

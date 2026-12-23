@@ -221,12 +221,26 @@ a checked sibling (measured — two filled dots), and it leaves the group a keyb
 through, which is the opposite of what the prop is for. So `Radio` keeps its name and its divergence.
 On the other two there was no cost at all, and `#641` withholds the name there.
 
+Withholding `name` costs one thing beyond the payload, and it is worth stating because it is the half
+that can *throw*: the control also leaves **name-keyed** form lookup. `form.elements.namedItem("tos")`
+returns `null` and `form.tos` is `undefined`, where a *natively* disabled control still resolves through
+both — so `form.tos.checked`, the ordinary way to read an uncontrolled toggle on submit, becomes a
+`TypeError` on a control that previously answered. It stays checked, focusable and present in
+`form.elements` **by index**, and `form.reset()` still restores its default. Measured in Edge 159 and
+pinned in `tests/issue-641.test.jsx`. Only `Radio` is exempt, because it keeps its name.
+
 This paragraph used to say the divergence was *forced* for all three, and the JSDoc said so on all
-three props in **byte-identical** 795-byte blocks — one sentence written for `Radio` and copied onto
-two controls whose structure does not support it. #639's own write-up then repeated it rather than
+three props in **byte-identical** blocks — 9 lines, 801 bytes LF-normalised the way the guard compares
+them (an earlier version of this sentence said "795 bytes", which is that block *trimmed* and counted
+in **characters**; its two em dashes are 3 bytes each). One sentence written for `Radio`, copied onto
+two controls whose structure does not support it, and #639's own write-up then repeated it rather than
 checking which component it was true of. `tests/issue-641.test.jsx` measures both halves, and its
-source guard fails if any two `focusableWhenDisabled` JSDoc blocks in `components/` ever become
-identical again. The picker side is in [selects.md](./selects.md) §4.
+source guard fails if any two `focusableWhenDisabled` JSDoc blocks in `components/` become identical
+again — **every** declaration, not one per file: `RadioGroup.d.ts` carries two (`RadioGroupOption` and
+`RadioGroupProps`), and the guard's first version read only the first, so the newest block in the family
+was the one it could not see. Measured: with a verbatim clone planted on the second declaration, the
+old sweep reported 0 duplicates and the current one names the pair. The picker side is in
+[selects.md](./selects.md) §4.
 
 `Button` and `IconButton` were audited for the same shape and need no change, by a different route: a
 `<button name value>` contributes to the payload only as the form's **submitter**, and the #398 click
@@ -271,7 +285,16 @@ Full write-up, with the Chromium measurements and what axe-core did and did not 
 
 Not a seventh carrier: `RadioGroup` renders no input of its own, it builds or clones `Radio`s. It now
 declares `focusableWhenDisabled` as a **group-level default** and forwards it on both construction
-paths, with the `child.props.x ?? groupLevel` precedence its neighbours already use.
+paths, with a `perItem ?? groupLevel` precedence — an option or child wins in **both** directions.
+
+Which is the same precedence as its neighbours on the `children` path and **stronger** than any of them
+on `options`, a distinction the first draft of this section flattened into "the precedence its neighbours
+already use". On `options`, `disabled` composes (`disabled || o.disabled`, so an option can add a disable
+but never lift the group's) and `required`/`size`/`tone` are forwarded unconditionally with no per-option
+field at all. The behaviour is the right one, but it means a single
+`{ value, disabled: true, focusableWhenDisabled: false }` really does hard-disable one choice — out of
+the tab order, skipped by Arrow keys — inside an otherwise arrow-reachable group, which the flattened
+version implied was a no-op.
 
 Before #642 there were three paths and only one of them worked:
 
@@ -284,8 +307,30 @@ Before #642 there were three paths and only one of them worked:
 The `options` gap is the one that mattered. A `RadioGroup` is usually disabled **as a group** — one
 condition, one `disabled`, often with a `Tooltip` giving the reason — and that is exactly what `options`
 is for, so the case the prop exists to serve was the case with no route to it. The shape of the
-neighbours is what marks it as an omission rather than a decision: `disabled`, `required`, `size` and
-`tone` all had a group default a child could override; this one had neither.
+neighbours is what marks it as an omission rather than a decision: on the `children` path `disabled`,
+`required`, `size` and `tone` all had a group default a child could override; this one had neither.
+
+The third row needed a test file of its own — `tests/issue-642-wrapper-leak.test.jsx` — and the reason
+generalises past this component. React latches its *"does not recognize"* warning per prop **name** in a
+module-global table, and vitest isolates module state per **file**, not per test. The assertion first
+sat at the end of `tests/issue-642.test.jsx`, after six tests that each render
+`<RadioGroup … focusableWhenDisabled>`; measured against the exact pre-#642 source, the whole-file run
+was 5 failed / 3 passed and **both** leak assertions were among the three that passed. The injection
+test that certified them had been scoped to that one describe with `-t`, which skips the six earlier
+renders — so the scoping is what made it fail, and CI, which runs whole files, would never have caught
+the leak. The replacement is one `it` with two ordered steps: render the real component first while the
+latch is cold and require silence, then leak the **same** prop name deliberately and require a warning.
+Step 2 is what makes step 1's silence mean something; a positive control on a *different* prop name, as
+the first version used, is always a first occurrence and cannot detect the latch at all. Both halves
+were injection-tested, including pre-setting the latch before the spy so that step 1 passes and step 2
+is the one that fails.
+
+> **An injection test scoped to one describe can certify a test that cannot fail in CI.** `-t` is the
+> right scope for proving *which* block owns a behaviour, and it is the wrong scope for proving the
+> block still fails — the tests it skips are exactly the ones whose module-global side effects
+> (React's warning latch here; a registry, a cache or a singleton elsewhere) make the assertion inert
+> in a whole-file run. Run both scopes, and treat a case that fails under `-t` but passes whole-file as
+> a failed injection rather than a passed one.
 
 One correction to the report, measured both ways. It says the group-level attempt "typechecks". For a
 TypeScript consumer writing it inline it does **not** — an undeclared prop on `RadioGroup` is a TS2322,

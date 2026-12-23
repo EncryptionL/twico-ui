@@ -1,10 +1,17 @@
 // Compile-only fixture for #77 — RadioGroup value/onChange + options typing.
 //
-// #642 added `focusableWhenDisabled` at both levels. Before that it was not declared anywhere on
-// RadioGroup, so `<RadioGroup disabled focusableWhenDisabled>` type-CHECKED — it fell into the
-// HTMLAttributes index of `...rest`, reached the wrapper div, did nothing, and earned a React
-// "unrecognized prop" warning. A fixture is the only place that failure is visible: a prop that
-// silently compiles cannot be caught by a .jsx runtime test.
+// #642 added `focusableWhenDisabled` at both levels. The issue reports that the group-level attempt
+// "typechecks". Measured, that is not true of the form a TypeScript consumer writes inline: with the
+// prop undeclared, `<RadioGroup disabled focusableWhenDisabled>` is a hard TS2322 — "Property
+// 'focusableWhenDisabled' does not exist on type 'IntrinsicAttributes & RadioGroupProps'". RadioGroupProps
+// extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange">, React.HTMLAttributes carries no
+// [key: string] index signature, and JSX applies excess-property checking, so TypeScript caught it.
+//
+// The two routes that genuinely were silent are a plain JS consumer, and a TS consumer spreading a
+// wider object (`<RadioGroup {...wider} />`) — excess-property checks do not apply through a spread.
+// Neither can be written as a FAILING case in a .tsx fixture, so this file does not pretend to cover
+// them. What it does guard is the declaration itself: the positive usages below stop compiling if
+// `focusableWhenDisabled` is removed from RadioGroupProps or RadioGroupOption again.
 import * as React from "react";
 import { RadioGroup } from "../../components/inputs/RadioGroup";
 import type { RadioGroupOption } from "../../components/inputs/RadioGroup";
@@ -30,7 +37,11 @@ export function radioGroupFixture() {
         focusableWhenDisabled
         options={[{ value: "a", label: "A", disabled: true, focusableWhenDisabled: false }]}
       />
-      {/* @ts-expect-error — it is a boolean, not a string: a declared prop is a checked prop */}
+      {/* What the directive below does NOT prove: it is satisfied by any error on that attribute,
+          "does not exist" included, so it would still be consumed with the declaration deleted. The
+          positive usages above are what pin the declaration. This one guards the declared TYPE
+          against being widened to `boolean | string`. */}
+      {/* @ts-expect-error — the declared type is `boolean`, so a string is rejected */}
       <RadioGroup options={opts} onChange={(v: string) => void v} focusableWhenDisabled="yes" />
     </>
   );

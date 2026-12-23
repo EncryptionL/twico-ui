@@ -33,8 +33,11 @@ handles roving tabindex + Arrow-key selection natively. Props: `value`/`defaultV
 `focusableWhenDisabled` is the group-level default for `Radio`'s prop: with `disabled` it keeps the radios
 in the tab order (`aria-disabled` instead of the native attribute) so a `Tooltip` explaining why the group
 is refused is reachable by keyboard, not only by pointer. It reaches both construction paths — a
-`<Radio focusableWhenDisabled>` child and a per-option `focusableWhenDisabled` each override it, the same
-precedence `disabled`/`required`/`size`/`tone` use.
+`<Radio focusableWhenDisabled>` child and a per-option `focusableWhenDisabled` each override it in **both**
+directions. On the `children` path that is the precedence `disabled`/`required`/`size`/`tone` already use;
+on the `options` path it is stronger than any neighbour, where `disabled` only composes (`disabled ||
+o.disabled`) and `required`/`size`/`tone` have no per-option field at all — so a single
+`{ value, disabled: true, focusableWhenDisabled: false }` really does hard-disable that one choice.
 
 ```jsx
 <Tooltip label="Your plan is fixed for this billing period">

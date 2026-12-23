@@ -10,9 +10,10 @@
   native `disabled` for `aria-disabled`, and with the native attribute goes the only submission gate a
   real input has, so a *checked* soft-disabled checkbox stayed in the payload. The JSDoc defended that
   as forced, "because dropping `name` would break radio-group exclusivity" - a sentence that was
-  **byte-identical** on `CheckboxProps`, `RadioProps` and `SwitchProps` (795 bytes) and true of exactly
+  **byte-identical** on `CheckboxProps`, `RadioProps` and `SwitchProps` (9 lines, 801 bytes LF-normalised;
+  an earlier note said 795, which is the block trimmed and counted in characters) and true of exactly
   one of them. A checkbox has no group keyed on its name: two sharing one are independent, measured, and
-  this component never even destructured the prop - `name` arrived through `...rest`. So the gate was
+  this component had never destructured the prop - `name` arrived through `...rest`. So the gate was
   free all along, and the input now withholds `name` while soft-disabled (after the spread, for the same
   reason `required` is). Hard-disabled is unchanged and keeps its name, matching native shape. `Radio` is
   the one real exception. `Checkbox.jsx` - fixed 2026-12-23. See [overlays.md](../overlays.md) and

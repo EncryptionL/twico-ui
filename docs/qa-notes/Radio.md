@@ -12,7 +12,7 @@
   Withholding it leaves a controlled `checked` radio checked beside a checked sibling (measured: two
   filled dots) and drops it out of the group a keyboard user is navigating - the opposite of what the
   prop is for. What changed is that the JSDoc no longer claims this on `Checkbox` and `Switch`, which
-  carried the same 795-byte block verbatim and have neither property. `Radio.d.ts` - narrowed
+  carried the same 801-byte block verbatim and have neither property. `Radio.d.ts` - narrowed
   2026-12-23. See `tests/issue-641.test.jsx`, which measures the cost rather than asserting it.
 
 None identified.

@@ -2,7 +2,7 @@ import React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, cleanup, fireEvent } from "@testing-library/react";
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { resolve, join } from "node:path";
+import { resolve, join, relative } from "node:path";
 import { Checkbox } from "../components/inputs/Checkbox.jsx";
 import { Switch } from "../components/inputs/Switch.jsx";
 import { Radio } from "../components/inputs/Radio.jsx";
@@ -11,8 +11,10 @@ import { Button } from "../components/buttons/Button.jsx";
 // #641 - follow-on to #639, same class of defect. #639 gated the pickers' hidden inputs on `disabled`
 // and documented the #585 toggles as a *forced* divergence: a checked soft-disabled control stays in
 // the payload "because dropping `name` would break radio-group exclusivity". That sentence was
-// byte-identical on CheckboxProps, RadioProps and SwitchProps - 795 bytes, measured - and is a sound
-// reason on exactly one of them.
+// byte-identical on CheckboxProps, RadioProps and SwitchProps - the same 9-line, 801-byte block,
+// LF-normalised the way the guard at the bottom of this file compares them - and is a sound reason on
+// exactly one of them. (795 is that block TRIMMED and counted in characters, not bytes; its two em
+// dashes are 3 bytes each, so the two figures differ. The first write-up of this used 795 for both.)
 //
 //   Radio destructures `name` explicitly, because the browser keys radio-group exclusivity AND
 // Arrow-key group membership on it. Checkbox and Switch never touched `name` at all - it arrived
@@ -44,9 +46,47 @@ describe("#641 a soft-disabled Checkbox withholds its name and submits nothing",
     expect(pay(container, "tags")).toEqual([]);
   });
 
-  it("positive controls: enabled submits, and hard-disabled keeps its name", () => {
+  it("the one consequence beyond the payload: name-keyed lookup goes too", () => {
+    // Worth pinning rather than only writing down, because this is the half that can THROW:
+    // `form.tos.checked` is the ordinary way to read an uncontrolled toggle on submit, and on a
+    // soft-disabled one it is now a TypeError. Everything else about the element is untouched.
+    // Measured in Edge 159 as well: namedItem -> null and form.tos -> undefined for the nameless
+    // control, both resolving for a natively disabled one, with form.reset() unaffected either way.
+    const soft = render(
+      <form><Checkbox name="tos" value="y" defaultChecked disabled focusableWhenDisabled /></form>
+    );
+    const f = soft.container.querySelector("form");
+    expect(f.elements.namedItem("tos"), "name-keyed lookup stops resolving").toBeNull();
+    expect(f.elements.length, "but it is still in form.elements, by index").toBe(1);
+    expect(f.elements[0].checked, "and still checked").toBe(true);
+    f.elements[0].checked = false;
+    f.reset();
+    expect(f.elements[0].checked, "and form.reset() still restores its default").toBe(true);
+    cleanup();
+    // The contrast: a natively disabled control keeps the attribute, so it still resolves by name -
+    // it is only barred from the payload. This is the gap between the two shapes, in one assertion.
+    const hard = render(<form><Checkbox name="tos" value="y" defaultChecked disabled /></form>);
+    const g = hard.container.querySelector("form");
+    expect(g.elements.namedItem("tos"), "a hard-disabled control still resolves by name").not.toBeNull();
+    expect(pay(hard.container, "tos"), "while submitting nothing, as it always did").toEqual([]);
+  });
+
+  it("positive controls: the other three rows of the truth table are unchanged", () => {
     const enabled = render(<form><Checkbox name="tags" value="alpha" defaultChecked /></form>);
+    expect(enabled.container.querySelector("input").getAttribute("name")).toBe("tags");
     expect(pay(enabled.container, "tags")).toEqual(["alpha"]);
+    cleanup();
+    // The row that pins the gate to `softDisabled` and not to `focusableWhenDisabled` alone. The prop
+    // is a policy and `disabled` is state, so passing the policy unconditionally and toggling the
+    // state is the natural consumer shape - and a live, checked control must still submit. Keyed on
+    // `focusableWhenDisabled` instead this returns [] while the control is fully enabled, and before
+    // this row existed NOTHING in the repo noticed: measured, 2364/2364 green with that mutation.
+    const policy = render(<form><Checkbox name="tags" value="alpha" defaultChecked focusableWhenDisabled /></form>);
+    const live = policy.container.querySelector("input");
+    expect(live.disabled, "precondition: not disabled at all, so the gate must not engage").toBe(false);
+    expect(live.getAttribute("aria-disabled"), "and not soft-disabled either").toBeNull();
+    expect(live.getAttribute("name")).toBe("tags");
+    expect(pay(policy.container, "tags")).toEqual(["alpha"]);
     cleanup();
     // Hard-disabled keeps the attribute and is barred by `disabled` itself - the gate is keyed on
     // softDisabled, not on disabled, so this half must be unchanged. It also matches native shape:
@@ -71,9 +111,26 @@ describe("#641 a soft-disabled Switch withholds its name and submits nothing", (
     expect(pay(container, "sw")).toEqual([]);
   });
 
-  it("positive control: enabled submits", () => {
-    const { container } = render(<form><Switch name="sw" value="on" defaultChecked /></form>);
-    expect(pay(container, "sw")).toEqual(["on"]);
+  it("positive controls: the other three rows of the truth table are unchanged", () => {
+    // The same three rows as Checkbox, because Switch had only the first of them. Without the third,
+    // keying this gate on plain `disabled` survives the whole suite (measured) and a hard-disabled
+    // Switch would silently leave form.elements under its name.
+    const enabled = render(<form><Switch name="sw" value="on" defaultChecked /></form>);
+    expect(enabled.container.querySelector("input").getAttribute("name")).toBe("sw");
+    expect(pay(enabled.container, "sw")).toEqual(["on"]);
+    cleanup();
+    const policy = render(<form><Switch name="sw" value="on" defaultChecked focusableWhenDisabled /></form>);
+    const live = policy.container.querySelector("input");
+    expect(live.disabled).toBe(false);
+    expect(live.getAttribute("aria-disabled")).toBeNull();
+    expect(live.getAttribute("name")).toBe("sw");
+    expect(pay(policy.container, "sw")).toEqual(["on"]);
+    cleanup();
+    const hard = render(<form><Switch name="sw" value="on" checked disabled onChange={() => {}} /></form>);
+    expect(hard.container.querySelector("input").disabled, "precondition: natively disabled").toBe(true);
+    expect(hard.container.querySelector("input").getAttribute("name"),
+      "hard-disabled keeps the attribute - `disabled` is the gate there").toBe("sw");
+    expect(pay(hard.container, "sw")).toEqual([]);
   });
 });
 
@@ -145,7 +202,7 @@ describe("#641 the rest of the #585 family, audited as the issue asked", () => {
     expect(btn.disabled, "precondition: soft-disabled, so natively clickable").toBe(false);
     expect(btn.getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(btn);
-    expect(onSubmit, "the #585 click guard cancels activation, so no submission and no submitter")
+    expect(onSubmit, "the #398 click guard cancels activation, so no submission and no submitter")
       .not.toHaveBeenCalled();
     // Measured in Edge 159 with a trusted Enter keystroke, which is the path this cannot reach:
     // implicit submission does fire a click at the default button (control: submit=1, submitter=
@@ -166,31 +223,43 @@ describe("#641 the rest of the #585 family, audited as the issue asked", () => {
     const blocks = {};
     for (const file of walk(root)) {
       const lines = readFileSync(file, "utf8").replace(/\r\n/g, "\n").split("\n");
-      const i = lines.findIndex((l) => l.includes("focusableWhenDisabled?:") && !l.trim().startsWith("*"));
-      if (i < 0) continue;
-      const block = [];
-      for (let j = i - 1; j >= 0; j--) {
-        const t = lines[j].trim();
-        if (!t.startsWith("*") && !t.startsWith("/**")) break;
-        block.unshift(lines[j]);
-        if (t.startsWith("/**")) break;
-      }
-      blocks[file.split(/[\\/]/).pop()] = block.join("\n");
+      // EVERY declaration in the file, not just the first. RadioGroup.d.ts carries two - one on
+      // RadioGroupOption and one on RadioGroupProps - and a findIndex sweep compared only the option
+      // block, so the newest member of the family was the one block this guard did not cover. Keyed
+      // by path-relative-to-components plus line, so two same-named .d.ts in different group dirs
+      // cannot overwrite each other either.
+      lines.forEach((line, i) => {
+        if (!line.includes("focusableWhenDisabled?:") || line.trim().startsWith("*")) return;
+        const block = [];
+        for (let j = i - 1; j >= 0; j--) {
+          const t = lines[j].trim();
+          if (!t.startsWith("*") && !t.startsWith("/**")) break;
+          block.unshift(lines[j]);
+          if (t.startsWith("/**")) break;
+        }
+        blocks[`${relative(root, file).replace(/\\/g, "/")}:${i + 1}`] = block.join("\n");
+      });
     }
-    // A floor, so the sweep cannot pass by finding nothing: seven components declare the prop.
-    expect(Object.keys(blocks).length).toBeGreaterThanOrEqual(7);
-    const dupes = [];
+    // Floors, so the sweep cannot pass by finding nothing: eight declarations across seven files
+    // (Button, IconButton, Checkbox, MultiSelect, Radio, Switch, and RadioGroup TWICE).
     const names = Object.keys(blocks);
+    expect(names.length, `found: ${names.join(", ")}`).toBeGreaterThanOrEqual(8);
+    expect(new Set(names.map((k) => k.split(":")[0])).size).toBeGreaterThanOrEqual(7);
+    // Named explicitly, because this pair is the gap the first version of this guard had: it read one
+    // declaration per file, so the RadioGroupProps block #642 wrote was never compared with anything.
+    expect(names.filter((k) => k.startsWith("inputs/RadioGroup.d.ts:")).length).toBe(2);
+    const dupes = [];
     let pairs = 0;
     for (let a = 0; a < names.length; a++)
       for (let b = a + 1; b < names.length; b++) {
         pairs++;
         if (blocks[names[a]] === blocks[names[b]]) dupes.push(`${names[a]} == ${names[b]}`);
       }
-    // The loop is live: n(n-1)/2 comparisons actually ran. A guard whose inner loop never executes
-    // reports "no duplicates" forever, which is the same shape of inert check this file exists for.
-    expect(pairs).toBe((names.length * (names.length - 1)) / 2);
-    expect(pairs).toBeGreaterThanOrEqual(21);
+    // THIS is what proves the comparison loop ran: a floor on the count. (`pairs === n(n-1)/2` reads
+    // like a liveness check and is not one - `pairs++` is unconditional in that same loop, so it holds
+    // by construction for every n including 0. It was in the first version of this guard, which is
+    // the exact shape of inert check this file exists to catch.)
+    expect(pairs, "the comparison loop never ran").toBeGreaterThanOrEqual(28);
     expect(dupes).toEqual([]);
   });
 });
