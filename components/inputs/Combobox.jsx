@@ -47,7 +47,15 @@ const COMBO_CSS = `
 .twc-cb__input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: inherit; font-size: var(--text-sm); color: var(--color-text); height: calc(var(--_h) - 2px); cursor: text; }
 .twc-cb__input:focus, .twc-cb__input:focus-visible { outline: none; box-shadow: none; }
 .twc-cb__input::placeholder { color: var(--color-text-subtle); }
-.twc-cb__input:disabled { cursor: not-allowed; }
+.twc-cb__input:disabled, .twc-cb__input[aria-disabled="true"] { cursor: not-allowed; }
+/* #644: the one state in which this field holds focus and is NOT open. Every focus indicator in this
+   component belongs to [data-open="true"] above - the input kills its own outline one rule up, because
+   the ring belongs to the control rather than the box inside it - and a soft-disabled field never opens,
+   so without this rule 'focusableWhenDisabled' would hand a sighted keyboard user a tab stop with no
+   visible focus. Keyed on the INPUT holding focus, not :focus-within: #636 measured that the looser
+   selector paints the ring when the tabIndex={-1} chevron is clicked on a PLAIN disabled field, since
+   tabIndex={-1} removes an element from the tab sequence only and a click still focuses it. */
+.twc-cb__control:has(.twc-cb__input[aria-disabled="true"]:focus) { box-shadow: var(--_ring); }
 .twc-cb__clear, .twc-cb__chev { flex: none; display: inline-grid; place-items: center; border: none; background: transparent; color: var(--color-text-subtle); cursor: pointer; padding: 0; }
 .twc-cb__clear { width: 20px; height: 20px; border-radius: var(--radius-full); }
 .twc-cb__clear:hover { background: var(--color-surface-sunken); color: var(--color-text); }
@@ -121,7 +129,8 @@ function ensureVisible(list, el) {
 export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
   label, hint, error, required = false, size = "md", tone = "primary",
   placeholder = "Select…", options, value, defaultValue = null, defaultQuery,
-  onChange, clearable = false, disabled = false, placement = "bottom", portal = true, minWidth = 0,
+  onChange, clearable = false, disabled = false, focusableWhenDisabled = false,
+  placement = "bottom", portal = true, minWidth = 0,
   onInputChange, onQueryChange, onOpenChange, filter, loading = false, emptyText = "No results found", name,
   virtualized: virtualizedProp = false, overscan = 8, wrapOptions = false, renderOption,
   id, className = "", onFocus, onKeyDown, reserveFooter = false, ...rest
@@ -321,6 +330,9 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
     onChange?.(v); close("select");
   }
   function handleKeyDown(e) {
+    // #644: a natively disabled input receives no keydown at all, so this guard only ever matters once
+    // `focusableWhenDisabled` has taken the attribute off - and then every key must still be refused.
+    if (disabled) return;
     if (e.key === "ArrowDown") { e.preventDefault(); if (!open) { openMenu(); return; } setActive((a) => nextEnabled(a, 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => nextEnabled(a, -1)); }
     else if (e.key === "Enter") { e.preventDefault(); if (open && visible[active]) commit(visible[active].value); }
@@ -345,6 +357,13 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
     .filter(Boolean).join(" ") || undefined;
   // #644/#72: and aria-invalid, which had the identical cause here - a real `error` forces true.
   const ariaInvalid = error ? true : (rest["aria-invalid"] ?? undefined);
+  // #644: `focusableWhenDisabled` reaches the second of the two controls that lacked it, so a `Tooltip`
+  // explaining why a disabled Combobox is refused is reachable from the keyboard. Shaped exactly like
+  // MultiSelect's #636 - this is also a text-entry carrier, so it needs `readOnly` beside the
+  // `aria-disabled`: paste, drop, IME composition and the browser's own autofill all reach a live text
+  // field without passing through a keydown. Every refusal is unchanged, because `openMenu`, `commit`
+  // and the handlers below all test the `disabled` PROP, which the prop does not touch.
+  const softDisabled = disabled && focusableWhenDisabled;
 
   // #326: renamed from renderOption to free that name for the new prop (which controls the row BODY).
   const renderRow = (o, idx) => {
@@ -452,9 +471,17 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
             ref={setInputRef} id={fieldId} className="twc-cb__input" role="combobox" aria-expanded={open} aria-autocomplete="list"
             aria-controls={open ? listboxId : undefined} aria-activedescendant={activeId}
             placeholder={shownLabel != null && !open ? shownLabel : placeholder} /* #609: names the input, so it carries the fallback too */
-            value={displayValue} disabled={disabled}
+            value={displayValue} disabled={disabled && !softDisabled}
+            /* #644: both BEFORE the spread, as in MultiSelect (#636) - a caller passing either directly
+               still wins, and the onChange gate below is what keeps "a disabled field's query cannot
+               change" true when they switch `readOnly` back off. `openMenu` already refuses on the
+               `disabled` prop, so focus does not open a soft-disabled field.
+                 Both attributes carry a state and a screen reader may announce both, which is true of
+               this field; exactly how that sounds in NVDA or VoiceOver is NOT measured here either -
+               axe-core has no rule separating the shapes. Same unverified note as MultiSelect. */
+            aria-disabled={softDisabled || undefined} readOnly={softDisabled || undefined}
             onFocus={(e) => { onFocus?.(e); if (!open) openMenu(); }}
-            onChange={(e) => { setQ(e.target.value, "input"); setOpen(true); onInputChange?.(e.target.value); }}
+            onChange={(e) => { if (softDisabled) return; setQ(e.target.value, "input"); setOpen(true); onInputChange?.(e.target.value); }}
             onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) handleKeyDown(e); }}
             {...rest}
             /* #644: after the spread, so the merged values win - see the note on `describedBy` above. */

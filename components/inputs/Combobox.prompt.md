@@ -32,7 +32,9 @@ Props: `options` (strings / {value,label,description} / {group,options}), `value
 empty input clears the selection. For **async/remote** options pass `onInputChange` (raw query — debounce it),
 `filter={false}` (skip client filtering of server-ranked results), and `loading`. An option may set `disabled`;
 `name` submits the value via a hidden form field, and a `disabled` Combobox submits nothing, as a disabled
-control does natively; `emptyText` customizes the no-results text.
+control does natively; `focusableWhenDisabled` keeps a disabled field in the tab order via `aria-disabled`
+plus `readonly`, so a `Tooltip` giving the reason is reachable by keyboard (the menu still never opens and
+the query cannot change); `emptyText` customizes the no-results text.
 For very long client-side lists set `virtualized` (optional `overscan`, default 8) to render only the visible slice;
 prefer the async `onInputChange` + `filter={false}` path for server-backed sets.
 Set `wrapOptions` to let long labels/descriptions wrap onto multiple lines instead of truncating to one line — handy

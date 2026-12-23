@@ -68,6 +68,18 @@ export interface ComboboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
   /** Show a clear (×) affix when a value is selected. */
   clearable?: boolean;
   disabled?: boolean;
+  /** Keep a `disabled` Combobox in the tab order, rendering `aria-disabled` **and** `readonly` on the
+   *  input instead of the native attribute, so a `Tooltip` explaining **why** it is refused is reachable
+   *  by keyboard and not only by pointer (#644). `readonly` is not decoration: `aria-disabled` is a
+   *  promise to assistive tech, while paste, drop, IME composition and browser autofill all reach a live
+   *  text field without passing through a key handler. Everything else stays refused — the menu does not
+   *  open on focus, click or key, and the query cannot change. The field gains a focus ring of its own,
+   *  because every indicator in the control otherwise hangs off `[data-open="true"]` and a soft-disabled
+   *  field never opens.
+   *
+   *  It does **not** put the value back in the form payload: the hidden field stays `disabled` (#639).
+   *  @default false */
+  focusableWhenDisabled?: boolean;
   /** Open the menu upward instead of down (e.g. near a viewport bottom). @default "bottom" */
   placement?: "bottom" | "top";
   /** Render the dropdown in a portal (position:fixed on document.body) so it is never clipped by a
