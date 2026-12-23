@@ -8,7 +8,7 @@ import { Combobox } from "../components/inputs/Combobox.jsx";
 import { MultiSelect } from "../components/inputs/MultiSelect.jsx";
 import { Rating } from "../components/inputs/Rating.jsx";
 import { Slider } from "../components/inputs/Slider.jsx";
-import { Checkbox } from "../components/inputs/Checkbox.jsx";
+import { Radio } from "../components/inputs/Radio.jsx";
 
 // #639 - `disabled` on a Twico picker did not keep its value out of the form payload.
 //
@@ -125,17 +125,21 @@ describe("#639 focusableWhenDisabled does not put a refused value back in the pa
     expect(payload(container, "fruits")).toEqual([]);
   });
 
-  it("the forced divergence on the #585 toggles is unchanged: a soft-disabled Checkbox submits", () => {
-    // Pinned, not fixed. On a real <input> `disabled` is ONE attribute governing focus and
-    // submission together, so a focusable soft-disabled toggle is necessarily in the payload -
-    // docs/overlays.md records that divergence and why dropping `name` is not the way out (it
-    // breaks radio-group exclusivity). MultiSelect's hidden inputs are separate elements that were
-    // never focusable, so its gate costs nothing. If this ever changes, the doc table changes with
-    // it, and this test is what says so.
+  it("the divergence that is genuinely forced: a soft-disabled Radio is still submitted", () => {
+    // Narrowed by #641, and this test is what said so. The claim it originally made - that a
+    // focusable soft-disabled toggle is NECESSARILY in the payload - was over-general: such a control
+    // is in the payload only while it keeps its `name`, and only Radio must keep it. The browser keys
+    // radio-group exclusivity and Arrow-key membership on that attribute, so withholding it leaves a
+    // controlled `checked` radio checked beside a checked sibling. A Checkbox and a Switch have
+    // neither property, so #641 withholds the name there and they submit nothing - see
+    // tests/issue-641.test.jsx, which measures both halves.
+    //   The over-generalisation came from this file's own commit: it repeated the inherited sentence
+    // on CheckboxProps rather than checking which component it was true of.
     const { container } = render(
-      <form><Checkbox name="tos" value="yes" checked disabled focusableWhenDisabled onChange={() => {}} /></form>
+      <form><Radio name="plan" value="pro" checked disabled focusableWhenDisabled onChange={() => {}} /></form>
     );
-    expect(payload(container, "tos")).toEqual(["yes"]);
+    expect(container.querySelector("input").disabled, "precondition: soft-disabled, not hard").toBe(false);
+    expect(payload(container, "plan")).toEqual(["pro"]);
   });
 });
 

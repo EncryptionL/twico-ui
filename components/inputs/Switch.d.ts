@@ -19,9 +19,13 @@ export interface SwitchProps extends Omit<React.InputHTMLAttributes<HTMLInputEle
    *  keyboard. The toggle is still blocked from pointer and Space, `onChange` never fires, and the
    *  disabled styling is unchanged. The native `required` attribute is dropped with `disabled` (a
    *  disabled control is barred from constraint validation either way) while `aria-required` is
-   *  kept, so assistive tech reports what it always did. One divergence from native `disabled`: a
-   *  *checked* soft-disabled control is still submitted with its form, because dropping `name`
-   *  would break radio-group exclusivity. Same contract as `Button`/`IconButton` (#398).
+   *  kept, so assistive tech reports what it always did. The `name` goes out with the native
+   *  `disabled` too (#641), so a control presented as disabled submits nothing — which is what
+   *  `disabled` means in HTML. Until then this was a documented divergence, resting on a reason
+   *  inherited verbatim from `Radio`: dropping `name` *there* breaks group exclusivity and Arrow-key
+   *  membership. A `Switch` is a checkbox with `role="switch"`, so it has neither, and the gate was
+   *  free here all along. `Radio` is still the exception, and the only control the argument was ever
+   *  true of. Same contract as `Button`/`IconButton` (#398).
    *  @default false */
   focusableWhenDisabled?: boolean;
 }

@@ -13,7 +13,11 @@ Props: `label`, `description`, `size` (sm/md/lg), `focusableWhenDisabled`, plus 
 
 `focusableWhenDisabled` keeps a disabled control in the tab order — it renders `aria-disabled`
 instead of the native attribute — so a `Tooltip` explaining *why* the control is refused can be
-reached by keyboard. The toggle stays blocked from pointer and Space, and `onChange` never fires.
+reached by keyboard. The toggle stays blocked from pointer and Space, and `onChange` never fires. Radio
+is the **one** control that keeps its `name` while soft-disabled, so a *checked* one is still submitted:
+the browser keys radio-group exclusivity and Arrow-key membership on that name, and withholding it would
+leave two radios checked at once. `Checkbox` and `Switch` have neither property and submit nothing.
+Use `RadioGroup`'s own `focusableWhenDisabled` to set this for a whole group.
 
 ```jsx
 <Tooltip label="Archived items cannot be selected">

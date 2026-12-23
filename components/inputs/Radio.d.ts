@@ -17,9 +17,14 @@ export interface RadioProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
    *  keyboard. The toggle is still blocked from pointer and Space, `onChange` never fires, and the
    *  disabled styling is unchanged. The native `required` attribute is dropped with `disabled` (a
    *  disabled control is barred from constraint validation either way) while `aria-required` is
-   *  kept, so assistive tech reports what it always did. One divergence from native `disabled`: a
-   *  *checked* soft-disabled control is still submitted with its form, because dropping `name`
-   *  would break radio-group exclusivity. Same contract as `Button`/`IconButton` (#398).
+   *  kept, so assistive tech reports what it always did. One divergence from native `disabled`, and
+   *  `Radio` is the **only** control that has it: a *checked* soft-disabled radio is still submitted
+   *  with its form. Its `name` is what the browser keys group exclusivity and Arrow-key membership
+   *  on, so withholding it would leave a controlled `checked` radio checked beside a checked sibling
+   *  (measured: two filled dots) and drop it out of the group a keyboard user is navigating — the
+   *  opposite of what this prop is for. `Checkbox` and `Switch` carried this same sentence until
+   *  #641 and have neither property, so they withhold `name` and submit nothing.
+   *  Same contract as `Button`/`IconButton` (#398).
    *  @default false */
   focusableWhenDisabled?: boolean;
 }

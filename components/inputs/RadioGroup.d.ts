@@ -10,6 +10,9 @@ export interface RadioGroupOption {
   description?: React.ReactNode;
   /** Disable just this option. */
   disabled?: boolean;
+  /** Keep just this option in the tab order while disabled (see `RadioGroupProps.focusableWhenDisabled`,
+   *  which this overrides). Use it when one choice is refused and the reason is in a `Tooltip`. */
+  focusableWhenDisabled?: boolean;
 }
 
 /**
@@ -71,6 +74,19 @@ export interface RadioGroupProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   orientation?: "vertical" | "horizontal";
   /** Disable every radio in the group. @default false */
   disabled?: boolean;
+  /** Group-level default for `Radio`'s `focusableWhenDisabled` (#585): keep the disabled radios in the
+   *  tab order, rendering `aria-disabled` instead of the native attribute, so a `Tooltip` explaining
+   *  why the group is refused is reachable by keyboard and not only by pointer. Forwarded on **both**
+   *  paths — a `<Radio focusableWhenDisabled>` child and a `RadioGroupOption.focusableWhenDisabled`
+   *  each override it in **both** directions (`??`). On the `children` path that is the same precedence
+   *  `disabled`/`required`/`size`/`tone` already use; on the `options` path it is *stronger* than any
+   *  neighbour, because there `disabled` only composes (`disabled || o.disabled` — an option can add a
+   *  disable, never lift the group's) and `required`/`size`/`tone` have no per-option field at all. So
+   *  `{ value, disabled: true, focusableWhenDisabled: false }` in a group that sets the prop genuinely
+   *  does hard-disable that one choice, out of the tab order, inside an otherwise arrow-reachable
+   *  group. Before #642 the prop was not declared here at all: it fell into `...rest`, reached the `div`,
+   *  and earned a React "unrecognized prop" warning while doing nothing. @default false */
+  focusableWhenDisabled?: boolean;
   /** Mark the group required (native `required` on the radios + `aria-required`). @default false */
   required?: boolean;
   /** Control size applied to each radio. @default "md" */

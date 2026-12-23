@@ -6,6 +6,12 @@
 
 ## Open issues
 
+- [x] **[#641] same as Checkbox** - a soft-disabled Switch submitted its value, defended by the same
+  byte-identical JSDoc sentence about radio-group exclusivity. A Switch is a checkbox with
+  `role="switch"`: no exclusivity, no Arrow-key group membership, and `name` arrived only through
+  `...rest`. It now withholds `name` while soft-disabled and submits nothing. `Switch.jsx` - fixed
+  2026-12-23. See `tests/issue-641.test.jsx`.
+
 None identified.
 
 - [x] **[#454] the off-state track was 1.49:1 against the surface** - now `--color-control-border` (see Checkbox). `Switch.jsx:35` - fixed 2026-10-07

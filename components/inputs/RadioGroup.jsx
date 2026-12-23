@@ -41,6 +41,12 @@ export function RadioGroup({
   error,
   orientation = "vertical",
   disabled = false,
+  /* #642: group-level default for Radio's #585 prop. Until this existed it fell into `rest`, was
+     spread onto the wrapper div, and React warned about an unrecognised DOM prop - so the natural
+     `<RadioGroup disabled focusableWhenDisabled>` silently did nothing and then complained about
+     something else. The `options` path had no route to it at all, which is the path a group that is
+     disabled wholesale usually uses. */
+  focusableWhenDisabled = false,
   required = false,
   size = "md",
   tone = "primary",
@@ -73,6 +79,7 @@ export function RadioGroup({
           checked={current === o.value}
           onChange={() => select(o.value)}
           disabled={disabled || o.disabled}
+          focusableWhenDisabled={o.focusableWhenDisabled ?? focusableWhenDisabled}
           required={required}
           size={size}
           tone={tone}
@@ -86,6 +93,7 @@ export function RadioGroup({
           checked: child.props.checked ?? (current === v),
           onChange: child.props.onChange ?? (() => select(v)),
           disabled: child.props.disabled ?? disabled,
+          focusableWhenDisabled: child.props.focusableWhenDisabled ?? focusableWhenDisabled,
           required: child.props.required ?? required,
           size: child.props.size ?? size,
           tone: child.props.tone ?? tone,

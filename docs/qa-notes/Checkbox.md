@@ -6,6 +6,19 @@
 
 ## Open issues
 
+- [x] **[#641] a soft-disabled Checkbox still submitted its value** - `focusableWhenDisabled` swaps the
+  native `disabled` for `aria-disabled`, and with the native attribute goes the only submission gate a
+  real input has, so a *checked* soft-disabled checkbox stayed in the payload. The JSDoc defended that
+  as forced, "because dropping `name` would break radio-group exclusivity" - a sentence that was
+  **byte-identical** on `CheckboxProps`, `RadioProps` and `SwitchProps` (9 lines, 801 bytes LF-normalised;
+  an earlier note said 795, which is the block trimmed and counted in characters) and true of exactly
+  one of them. A checkbox has no group keyed on its name: two sharing one are independent, measured, and
+  this component had never destructured the prop - `name` arrived through `...rest`. So the gate was
+  free all along, and the input now withholds `name` while soft-disabled (after the spread, for the same
+  reason `required` is). Hard-disabled is unchanged and keeps its name, matching native shape. `Radio` is
+  the one real exception. `Checkbox.jsx` - fixed 2026-12-23. See [overlays.md](../overlays.md) and
+  `tests/issue-641.test.jsx`.
+
 None identified.
 
 - [x] **[#454] the unchecked box border was 1.49:1** - the boundary is the only indication the control exists, so SC 1.4.11 asks 3:1 of it, and `--color-border-strong` (tuned for card/divider edges) did not deliver. Added `--color-control-border` (4.76:1 on white, 6.96:1 on the dark surface) and used it here. `Checkbox.jsx:36` - fixed 2026-10-07

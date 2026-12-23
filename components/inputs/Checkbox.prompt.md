@@ -15,7 +15,10 @@ plus native checkbox attrs.
 
 `focusableWhenDisabled` keeps a disabled control in the tab order — it renders `aria-disabled`
 instead of the native attribute — so a `Tooltip` explaining *why* the control is refused can be
-reached by keyboard. The toggle stays blocked from pointer and Space, and `onChange` never fires.
+reached by keyboard. The toggle stays blocked from pointer and Space, and `onChange` never fires. The
+`name` goes out with the native `disabled` too, so a soft-disabled checkbox submits nothing — two
+checkboxes sharing a name are independent, so withholding it costs nothing here. (`Radio` is the one
+control that keeps its name, and is still submitted.)
 
 ```jsx
 <Tooltip label="Archived items cannot be selected">

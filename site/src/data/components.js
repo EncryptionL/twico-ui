@@ -4190,7 +4190,7 @@ export const components = [
         "type": "boolean",
         "required": false,
         "default": "false",
-        "description": "Keeps a disabled control in the tab order via aria-disabled, so a Tooltip explaining why it is refused stays keyboard-reachable."
+        "description": "Keeps a disabled control keyboard-reachable via aria-disabled for a refusal Tooltip; its name is withheld, so it submits nothing."
       },
       {
         "prop": "onChange",
@@ -10693,7 +10693,7 @@ export const components = [
         "type": "boolean",
         "required": false,
         "default": "false",
-        "description": "Keeps a disabled control in the tab order via aria-disabled, so a Tooltip explaining why it is refused stays keyboard-reachable."
+        "description": "Keeps a disabled radio keyboard-reachable via aria-disabled for a refusal Tooltip; it keeps its name, so a checked one still submits."
       },
       {
         "prop": "readOnly",
@@ -12224,7 +12224,7 @@ export const components = [
         "type": "boolean",
         "required": false,
         "default": "false",
-        "description": "Keeps a disabled control in the tab order via aria-disabled, so a Tooltip explaining why it is refused stays keyboard-reachable."
+        "description": "Keeps a disabled switch keyboard-reachable via aria-disabled for a refusal Tooltip; like Checkbox it withholds its name and submits nothing."
       },
       {
         "prop": "readOnly",
