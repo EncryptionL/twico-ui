@@ -2,6 +2,13 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+## [1.66.2](https://github.com/EncryptionL/twico-ui/compare/v1.66.1...v1.66.2) (2026-12-23)
+
+### Bug Fixes
+
+* **inputs:** correct the shipped MultiSelect/RadioGroup prop contracts and two guards that could not fail ([1c31aa3](https://github.com/EncryptionL/twico-ui/commit/1c31aa3a1c4aaf28d47817aec3a70e8726ab83cd))
+* **inputs:** soft-disabled Checkbox and Switch stop submitting; RadioGroup forwards the prop ([fa65541](https://github.com/EncryptionL/twico-ui/commit/fa655419a1a076304466911db4cf55f1aa5ef524)), closes [#641](https://github.com/EncryptionL/twico-ui/issues/641) [#642](https://github.com/EncryptionL/twico-ui/issues/642)
+
 ## [1.66.1](https://github.com/EncryptionL/twico-ui/compare/v1.66.0...v1.66.1) (2026-12-23)
 
 ### Bug Fixes
