@@ -675,7 +675,7 @@ Props:
 - `filter` — `boolean | ((option: ComboboxOption, query: string) => boolean)` — Client-side filtering: `false` shows options as-is (server-ranked); a function replaces the default label/description match.
 - `loading` — `boolean` · default `false` — Show a loading row instead of the option list / empty state.
 - `emptyText` — `string` · default `"No results found"` — Text shown when no options match.
-- `name` — `string` — Name for a hidden form field so the value is submitted natively; a disabled Combobox submits nothing.
+- `name` — `string` — Name for a hidden form field so the value is submitted natively; a disabled Combobox submits nothing, focusableWhenDisabled included.
 - `readOnly` — `boolean` · default `false` — Makes the field non-editable while still focusable/selectable.
 - `autoComplete` — `string` — Browser autocomplete hint (e.g. "email", "off").
 - `id` — `string` — Id applied to <input>, handy for labels and aria wiring.
@@ -1272,7 +1272,7 @@ Props:
 - `matchTriggerWidth` — `boolean` · default `true` — Popover is at least the trigger's width and grows to the widest option; false sizes it to content alone, which may be narrower.
 - `loading` — `boolean` · default `false` — Show a loading row instead of the option list / empty state (e.g. while fetching options).
 - `emptyText` — `string` · default `"No results found"` — Text shown when no options match.
-- `name` — `string` — Name for a hidden form field so the value is submitted natively; a disabled Select submits nothing.
+- `name` — `string` — Name for a hidden form field so the value is submitted natively; a disabled Select submits nothing, focusableWhenDisabled included.
 
 ```jsx
 import { Select } from "twico-ui";

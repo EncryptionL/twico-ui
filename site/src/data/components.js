@@ -4832,7 +4832,7 @@ export const components = [
         "type": "string",
         "required": false,
         "default": "—",
-        "description": "Name for a hidden form field so the value is submitted natively; a disabled Combobox submits nothing."
+        "description": "Name for a hidden form field so the value is submitted natively; a disabled Combobox submits nothing, focusableWhenDisabled included."
       },
       {
         "prop": "readOnly",
@@ -11107,7 +11107,7 @@ export const components = [
         "type": "string",
         "required": false,
         "default": "—",
-        "description": "Name for a hidden form field so the value is submitted natively; a disabled Select submits nothing."
+        "description": "Name for a hidden form field so the value is submitted natively; a disabled Select submits nothing, focusableWhenDisabled included."
       },
       {
         "prop": "onClick",

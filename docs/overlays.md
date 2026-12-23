@@ -256,7 +256,8 @@ so the 0.55 dimming has to sit on the **pad** rather than on the label inside it
 
 The sixth carrier (after `Button`, `IconButton`, `Checkbox`, `Radio` and `Switch`), and the first that
 is a text field rather than a toggle or a button. The five are named rather than just counted so the
-number stays checkable against `grep -rl focusableWhenDisabled components/` — the first draft of this
+number stays checkable against `grep -rl 'focusableWhenDisabled = false' components/` (the destructure
+default — the looser grep over-counts by three; see prop-conventions.md) — the first draft of this
 sentence said "fifth" and nothing in the file contradicted it. That grep also matches `RadioGroup`
 since #642, which **forwards** the prop to the `Radio`s it builds rather than carrying one of its own
 (see below), so it is not a seventh here; `Select` and `Combobox` are, from #644. The reason is not a
@@ -284,7 +285,7 @@ turned up a fourth that this list did not anticipate — see the end of the #644
 Full write-up, with the Chromium measurements and what axe-core did and did not settle, in
 [selects.md](./selects.md) §2d.
 
-### And the last two form controls — `Select` and `Combobox` (#644)
+### And two more carriers — `Select` and `Combobox` (#644)
 
 The seventh and eighth carriers, and the reason they came last is instructive: on exactly this pair the
 *other* route to a disabled control's explanation was broken too. A caller's `aria-describedby` replaced the

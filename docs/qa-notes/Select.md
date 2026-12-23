@@ -8,8 +8,10 @@
 
 - [x] **[#644] a caller's `aria-describedby` REPLACED the hint/error link, and `aria-invalid` could be
   overridden on a control showing an error** - `aria-describedby` is a space-separated id list, so the only
-  correct composition is a merge. Eight of the family's ten controls merged `rest["aria-describedby"]` AND
-  wrote the key after `{...rest}`; Select and Combobox did neither, so a caller's value did not drop, it
+  correct composition is a merge. Of the 18 controls in `components/inputs/` that compose a hint/error
+  `descId`, the 11 built on this shape split eight-correct to three-wrong (the other seven spread onto a
+  role-less wrapper - a different, pre-existing defect, see selects.md §5); Select, Combobox and
+  `RadioGroup` were the three, so a caller's value did not drop, it
   won. The invisible shape is a `Tooltip`: it clones its child with
   `[child.props["aria-describedby"], show ? id : undefined]`, which collapses to `undefined` while CLOSED -
   and that still overrode `descId`. Measured, Select in a closed Tooltip: `aria-describedby=null`, the hint

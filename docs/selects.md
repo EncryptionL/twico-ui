@@ -723,19 +723,36 @@ there, and that case is one of the ten injections.
 
 ---
 
-## 5. `aria-describedby` is additive, and two controls were overwriting it (#644)
+## 5. `aria-describedby` is additive, and three controls were overwriting it (#644)
 
 `aria-describedby` takes a **space-separated list of ids**. A component that owns one id and a caller
-who supplies another are both right, so the only correct composition is a merge. Eight of the family's
-ten form controls merged; `Select` and `Combobox` did not — and they compounded it by spreading
-`{...rest}` **after** the explicit key, so the caller's value did not fall on the floor, it won.
+who supplies another are both right, so the only correct composition is a merge.
+
+**The population, stated, because the first draft of this section did not.** It said "eight of the
+family's ten" without defining *family*, and a pre-release review caught the gap: the figure quietly
+excluded `RadioGroup`, which carried the identical defect, and seven further controls of a different
+shape. Measured over `components/**/*.jsx` — 18 components in `components/inputs/` compose a hint/error
+`descId`, and they split in two:
 
 | | merges `rest["aria-describedby"]` | writes the key **after** `{...rest}` |
 | --- | --- | --- |
 | `Checkbox`, `Currency`, `CurrencyField`, `Input`, `MultiSelect`, `Radio`, `Switch`, `Textarea` | yes | yes |
-| **`Select`**, **`Combobox`** | **no** | **no** |
+| **`Select`**, **`Combobox`**, **`RadioGroup`** | **no** | **no** |
 
-Eight for eight on both columns, two for zero. Both halves are load-bearing and neither fixes it alone:
+Eight for eight on both columns, three for zero — and eleven for eleven after this change. The other
+seven (`ColorPicker`, `DatePicker`, `DateRangePicker`, `DateTimePicker`, `FileUpload`, `Slider`,
+`TimePicker`) are **out of this population and not fixed here**: their `{...rest}` lands on a role-less
+wrapper `div` while the `descId` goes on an inner focusable node, so a caller's value is not overwritten,
+it is written somewhere a screen reader never reads it. That is a different defect (#420-class), it is
+pre-existing, and merging in place would not fix it. It is recorded here so the figure above cannot be
+read as "every control in the library".
+
+`RadioGroup` is the one the original count missed. It is in the same directory, takes the same
+`hint`/`error`/`required`, renders the same `descId`, and wrote both keys before `{...rest}` exactly as
+the two selects did — and its own `RadioGroup.d.ts` promised "Error text below the group; sets
+`aria-invalid`", a promise a caller could silently revoke. Fixed in the same shape.
+
+Both halves are load-bearing and neither fixes it alone:
 merging while `rest` is still spread last leaves the raw value re-applied over the merged one, and moving
 the write without merging would discard the *caller's* id instead of the control's. The injection sweep
 catches each half separately for each component.
@@ -804,17 +821,26 @@ They are the library's seventh and eighth carriers, after `Button`/`IconButton` 
 | disabled **appearance** | the rule was keyed on `:disabled`, so it needed `[aria-disabled="true"]` beside it | already keyed on `data-disabled`, computed from the prop |
 | focus ring | `[aria-disabled="true"]:focus` | `:has(.twc-cb__input[aria-disabled="true"]:focus)` |
 
-Every refusal is unchanged because every guard tests the `disabled` **prop**, which the new prop does not
-touch — only the rendered attribute changes. The full four-row truth table is asserted on both components
+Every refusal is unchanged because the guards test the `disabled` **prop**, which the new prop does not
+touch — only the rendered attribute changes. One exception, stated because a review found the sentence
+over-general: `Combobox`'s new `onChange` gate tests `softDisabled`, not `disabled`. That is deliberate
+and it is the MultiSelect (#636) shape — `readOnly` is written *before* the spread so a caller can switch
+it back off, and the gate is what keeps "a disabled field's query cannot change" true when they do. A
+plain `disabled` field has no live input to fire `onChange` at all, so keying that one gate on the prop
+would be dead code. The full four-row truth table is asserted on both components
 (`{enabled, prop alone, hard, soft}`), because the gate is `disabled && focusableWhenDisabled` and keying
 it on either input alone is a live mutation the soft row cannot see by itself.
 
 Two things the shape gets that are not obvious:
 
-- **The appearance hazard is `Select`-only.** Its disabled styling hung off `:disabled`, the native
+- **The appearance hazard is worst on `Select`.** Its disabled styling hung off `:disabled`, the native
   attribute — take that away and a soft-disabled trigger would have looked fully *enabled* while refusing
-  every interaction. `Combobox` and `MultiSelect` never had the hazard because theirs hangs off
-  `data-disabled`, a data attribute computed from the prop. Both states measured.
+  every interaction. `MultiSelect` never had the hazard because its disabled look hangs off
+  `data-disabled`, a data attribute computed from the prop. `Combobox` is in between, which the first
+  draft of this bullet got wrong by lumping it in: its *control* chrome keys on `data-disabled`, but the
+  inner input's `cursor: not-allowed` keyed on `:disabled` alone, so this change had to add
+  `[aria-disabled="true"]` there too — a smaller version of the same hazard, visible in the diff of this
+  very commit. Both states measured on both components.
 - **A refused control must refuse without *consuming*.** Found by injection: with the `handleKeyDown`
   guard removed, every branch still refused — `openMenu` and `commit` both test the prop — but each one
   called `e.preventDefault()` on the way past. Measured, soft-disabled: `Enter`, `ArrowDown`, `ArrowUp`
@@ -823,6 +849,18 @@ Two things the shape gets that are not obvious:
   there cancels implicit submission of the enclosing form. The prop would have created a new problem for
   precisely the user it exists to help. Pinned, with a positive control proving an enabled combobox does
   still own `ArrowDown`.
+- **And it must not run the caller's handler either.** The mirror of the point above, on `Select`, found
+  by the same pre-release review. The first version of the click gate read
+  `onClick?.(e); if (!e.defaultPrevented && !disabled) setOpen(...)` — the open was refused, but the
+  *consumer's* `onClick` ran, on a control that natively would never have fired click at all. All four
+  reference carriers return before calling it: `Button.jsx` (`if (disabled || loading) { …; return; }`)
+  and `Checkbox`/`Switch` (`if (softDisabled) { e.preventDefault(); return; }`). Running it would make
+  the prop change observable **behaviour**, not just reachability, which is the one thing it must not do.
+  Now `if (disabled) { e.preventDefault(); return; }` first, matching them.
+    The line between the two bullets is which event would have happened anyway: `onFocus` **is**
+  forwarded on a soft-disabled control by both `MultiSelect` and `Combobox`, because focus genuinely
+  occurs — that is the whole point of the prop — while a click on a disabled control does not. Forward
+  the real event; swallow the one the attribute would have eaten.
 
 No dev warning was added, and that is a deliberate difference from `MultiSelect`. #636 warns when the prop
 is set without `maxTagCount`, because there the prop buys an in-component affordance (`F2` to the

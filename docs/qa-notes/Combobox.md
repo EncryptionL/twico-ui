@@ -14,8 +14,10 @@
   it renders `readonly` beside the `aria-disabled` for the #636 reason - paste, drop, IME composition and
   autofill all reach a live text field without passing through a key handler - plus a focus ring via
   `:has(.twc-cb__input[aria-disabled="true"]:focus)`, because every indicator in the control hangs off
-  `[data-open="true"]` and a soft-disabled field never opens. `openMenu`, `commit` and the onChange gate all
-  test the `disabled` PROP, so every refusal is unchanged. **Found by injection, not by reading the diff:**
+  `[data-open="true"]` and a soft-disabled field never opens. `openMenu` and `commit` test the `disabled`
+  PROP, so every refusal is unchanged; the new onChange gate tests `softDisabled` instead, deliberately
+  and for MultiSelect's reason - `readOnly` sits before the spread so a caller can switch it off, and the
+  gate is what holds the invariant when they do (a plain disabled field has no live input to fire it). **Found by injection, not by reading the diff:**
   with the new `handleKeyDown` guard removed every branch still *refused* - the mutators are all guarded -
   but each called `e.preventDefault()` on the way past, so a soft-disabled field swallowed `Enter`,
   `ArrowDown`, `ArrowUp` and `Backspace` (measured; `Escape` did not). Swallowing `Enter` on a control the

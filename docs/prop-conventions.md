@@ -89,9 +89,14 @@ standardized 2026-06-18; this doc is the source of truth.)
   from the keyboard, while the activation stays blocked. Eight carriers: `Button`/`IconButton` since
   #398, `Checkbox`/`Radio`/`Switch` since #585, `MultiSelect` since #636, and `Select`/`Combobox` since
   #644 — plus `RadioGroup` since #642, which **forwards** a group-level default to the `Radio`s it builds
-  rather than carrying one of its own. Named rather than counted, so the number stays checkable against
-  `grep -rl focusableWhenDisabled components/`. See `docs/overlays.md` for the full contract and its
-  divergences from native `disabled`.
+  rather than carrying one of its own. Named rather than counted, so the number stays checkable — but
+  check it with `grep -rl 'focusableWhenDisabled = false' components/`, the **destructure default**, which
+  returns exactly these nine files. A review caught the first version of this line citing
+  `grep -rl focusableWhenDisabled components/` instead: that returns 26 files across ten components,
+  because it also matches every `.d.ts` and `.prompt.md`, and `data-display/CardGrid.jsx`, which only
+  mentions the prop in a comment explaining why it does *not* pass it down. A check that over-counts by
+  three components is not a check. See `docs/overlays.md` for the full contract and its divergences from
+  native `disabled`.
   - **MultiSelect is the first text-entry carrier**, and that costs two things the toggles did not need.
     It also renders `readonly`, because `aria-disabled` is a promise to assistive tech while the input
     is a live text field again — paste, drop, IME and autofill all reach one without a keydown. And it
