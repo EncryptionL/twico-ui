@@ -2,6 +2,12 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+## [1.66.1](https://github.com/EncryptionL/twico-ui/compare/v1.66.0...v1.66.1) (2026-12-23)
+
+### Bug Fixes
+
+* **inputs:** a disabled Select, Combobox or MultiSelect no longer submits its value ([8666e25](https://github.com/EncryptionL/twico-ui/commit/8666e254080cc6a855a26d1faa180d2231eb011a)), closes [#639](https://github.com/EncryptionL/twico-ui/issues/639)
+
 # [1.66.0](https://github.com/EncryptionL/twico-ui/compare/v1.65.0...v1.66.0) (2026-12-22)
 
 ### Bug Fixes
