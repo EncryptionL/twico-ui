@@ -62,6 +62,17 @@ export function RadioGroup({
   const descId = `${fieldId}-desc`;
   const groupName = name || `${fieldId}-name`;
   const invalid = Boolean(error);
+  // #644: the same late-spread defect the two selects had, in the same family. `aria-describedby` is
+  // additive by specification - a space-separated id list - so a caller's value has to MERGE with the
+  // group's own hint/error id, and `aria-invalid` is forced true by a real `error`, which is the
+  // contract RadioGroup.d.ts already promised ("Error text below the group; sets `aria-invalid`").
+  // Both keys were written BEFORE `{...rest}`, so a caller's value did not drop, it WON - and the
+  // damaging shape is a CLOSED `Tooltip`, whose clone passes `aria-describedby: undefined`, which
+  // still overrode `descId` and left the group's hint announced by nothing. Measured on the group
+  // element itself. Same shape as Input/Select/Combobox; the keys move after the spread to match.
+  const describedBy = [(error || hint) ? descId : null, rest["aria-describedby"]]
+    .filter(Boolean).join(" ") || undefined;
+  const ariaInvalid = invalid ? true : (rest["aria-invalid"] ?? undefined);
 
   // Hand-rolled controlled/uncontrolled (no hook import), passing the VALUE not the event.
   const [internal, setInternal] = React.useState(defaultValue);
@@ -106,11 +117,13 @@ export function RadioGroup({
      data-reserve-footer={reserveFooter || undefined}
       role="radiogroup"
       aria-labelledby={label ? labelId : undefined}
-      aria-describedby={(error || hint) ? descId : undefined}
-      aria-invalid={invalid || undefined}
       aria-required={required || undefined}
       data-orientation={orientation}
       {...rest}
+      /* #644: after the spread, as on the other nine controls - both values already contain the
+         caller's, and letting `rest` re-apply the raw one is the whole defect. */
+      aria-invalid={ariaInvalid}
+      aria-describedby={describedBy}
     >
       {__twcStyles}
       {label ? (

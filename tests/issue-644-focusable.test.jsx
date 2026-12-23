@@ -4,7 +4,9 @@ import { render, cleanup, fireEvent } from "@testing-library/react";
 import { Select } from "../components/inputs/Select.jsx";
 import { Combobox } from "../components/inputs/Combobox.jsx";
 
-// #644, second half - `focusableWhenDisabled` reaches the last two form controls that lacked it. The
+// #644, second half - `focusableWhenDisabled` reaches Select and Combobox. NOT "the last two form
+// controls": Input, Textarea, Currency and CurrencyField carry no focusableWhenDisabled at all
+// (measured - `grep -c focusableWhenDisabled components/inputs/*.jsx`). The
 // issue filed it alongside the aria-describedby defect because on exactly this pair BOTH routes to a
 // disabled refusal were shut: no tab stop for the keyboard, and the description link replaced for a
 // screen reader. The prop is the library's existing one (#398 Button/IconButton, #585 the toggles,
@@ -62,6 +64,51 @@ describe("#644 Select: focusableWhenDisabled keeps the tab stop and nothing else
     for (const key of ["Enter", " ", "ArrowDown", "b"]) fireEvent.keyDown(el, { key });
     expect(listbox(), "and neither may any key").toBeNull();
     expect(onChange, "type-ahead must not select either").not.toHaveBeenCalled();
+  });
+
+  it("and the caller's own onClick is swallowed, as on every other carrier", () => {
+    // Found by a pre-release review. The first version of the gate ran `onClick?.(e)` before refusing
+    // the open, so a soft-disabled Select called the consumer's handler - on a control that natively
+    // never fires click at all. That makes the prop change observable BEHAVIOUR, not just reachability.
+    // All four reference carriers return first: Button.jsx `if (disabled || loading) { ...; return; }`,
+    // Checkbox/Switch `if (softDisabled) { e.preventDefault(); return; }`.
+    const onClick = vi.fn();
+    const { container, rerender } = render(
+      <Select label="P" options={opts} value="a" onChange={() => {}} onClick={onClick}
+        disabled focusableWhenDisabled />
+    );
+    const el = container.querySelector('[role="combobox"]');
+    expect(shape(el), "precondition: really soft-disabled, or this proves nothing").toEqual(SOFT);
+    fireEvent.click(el);
+    expect(onClick, "a refused control ran the caller's click handler").not.toHaveBeenCalled();
+    // Positive control, same prop, same component: enabled, the handler must still be composed. Without
+    // this the assertion above would pass on a Select that had simply stopped forwarding onClick.
+    rerender(<Select label="P" options={opts} value="a" onChange={() => {}} onClick={onClick} />);
+    fireEvent.click(container.querySelector('[role="combobox"]'));
+    expect(onClick, "an enabled Select must still forward onClick").toHaveBeenCalledTimes(1);
+  });
+
+  it("but it does NOT swallow the keys it refuses - Enter still submits the form", () => {
+    // The mirror of the Combobox row further down, which a review pointed out had no Select twin even
+    // though the docs generalise the lesson. Select's handleKeyDown already returned on `disabled`
+    // BEFORE this change (measured at 2c71b24:components/inputs/Select.jsx:361), so this pins existing
+    // behaviour rather than new - which is exactly why it is worth having: nothing else stops a future
+    // edit from moving that return below the first preventDefault.
+    const onSubmit = vi.fn((e) => e.preventDefault());
+    const { container } = render(
+      <form onSubmit={onSubmit}>
+        <Select label="P" options={opts} value="a" onChange={() => {}} disabled focusableWhenDisabled />
+      </form>
+    );
+    const el = container.querySelector('[role="combobox"]');
+    expect(shape(el), "precondition: really soft-disabled").toEqual(SOFT);
+    const swallowed = [];
+    for (const key of ["Enter", " ", "ArrowDown", "Backspace"]) {
+      const ev = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+      fireEvent(el, ev);
+      if (ev.defaultPrevented) swallowed.push(key);
+    }
+    expect(swallowed, "a refused Select consumed keys it should have let past").toEqual([]);
   });
 
   it("positive control: the same gestures DO work once it is enabled", () => {
@@ -161,9 +208,17 @@ describe("#644 Combobox: the same, plus readonly because it is a text field", ()
   });
 });
 
-describe("#644 the prop does not leak onto the DOM, and the carrier list is complete", () => {
+describe("#644 the prop does not leak onto the DOM", () => {
   it("React logs no unrecognized-prop warning for either component", () => {
-    // A fresh file, so React's per-prop-name warning latch is cold here (see issue-642-wrapper-leak).
+    // NOT a cold latch - an earlier draft of this comment claimed one, and a pre-release review called
+    // the test inert on that basis. Eleven renders precede this one in the file, several of them passing
+    // `focusableWhenDisabled`, so if the prop ever reached the DOM the latch would already be spent
+    // before the spy exists. That does NOT make the test inert: it relocates the failure to the positive
+    // control below, which is why the control is mandatory rather than decoration. MEASURED - injecting
+    // a leak (`focusableWhenDisabled={focusableWhenDisabled}` written onto the trigger) fails this file
+    // at the positive control, "expected 0 to be greater than 0", on a WHOLE-FILE run. A cold-latch
+    // version lives in tests/issue-642-wrapper-leak.test.jsx, which fails on the FIRST assertion
+    // instead; both work, and this one only needed its comment to stop lying about which.
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     const complaints = () => spy.mock.calls.filter(
       (c) => /does not recognize|unrecognized|Invalid DOM property/i.test(String(c[0])) &&
@@ -176,7 +231,9 @@ describe("#644 the prop does not leak onto the DOM, and the carrier list is comp
     // Then prove the spy could still have fired for THAT name - a control on a different name is
     // always a first occurrence and cannot detect the latch.
     render(<div role="group" focusableWhenDisabled />);
-    expect(complaints().length, "the latch was already spent, so the silence above proved nothing")
+    expect(complaints().length,
+      "the prop LEAKED: the latch was spent by one of the renders above, so the silence there proved " +
+      "nothing. This is the assertion that catches a leak in this file - see the note at the top.")
       .toBeGreaterThan(0);
     spy.mockRestore();
   });

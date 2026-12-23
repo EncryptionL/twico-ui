@@ -413,8 +413,10 @@ export const Select = /*#__PURE__*/ React.forwardRef(function Select({
   const fallbackName = useFallbackName(triggerRef, hasOwnName) ? placeholder : undefined;
   const descId = `${fieldId}-desc`;
   // #644: `aria-describedby` is additive by specification - a space-separated id list - so a caller's
-  // value has to MERGE with the hint/error id rather than stand in for it. Eight of the library's ten
-  // form controls already did; Select and Combobox were the two that did not, and because `{...rest}`
+  // value has to MERGE with the hint/error id rather than stand in for it. Of the controls built on this
+  // shape, eight already did; Select, Combobox and RadioGroup were the three that did not (the original
+  // count said "two of ten" and missed RadioGroup - see docs/selects.md §5 for the measured population
+  // and for the seven wrapper-shaped controls it does NOT cover), and because `{...rest}`
   // is spread AFTER the explicit key the caller's value did not drop, it WON. The worst shape is a
   // Tooltip, which clones its child with `[child.props["aria-describedby"], show ? id : undefined]`:
   // that collapses to undefined while the tooltip is closed, so wrapping a Select that has a hint
@@ -571,10 +573,16 @@ export const Select = /*#__PURE__*/ React.forwardRef(function Select({
           role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listboxId : undefined}
           aria-activedescendant={showSearch ? undefined : activeId}
           aria-label={fallbackName}
-          /* #644: the open gate. A natively disabled button never fires click at all, so this guard
-             only ever matters once the attribute is gone - without it the prop would turn a refused
-             control into a working one, which is #398's mistake to avoid rather than repeat. */
-          onClick={(e) => { onClick?.(e); if (!e.defaultPrevented && !disabled) setOpen((o) => !o); }}
+          /* #644: the open gate. A natively disabled button never fires click at all, so these guards
+             only ever matter once the attribute is gone - without them the prop would turn a refused
+             control into a working one, which is #398's mistake to avoid rather than repeat.
+               The consumer handler is swallowed too, not just the open: a natively disabled trigger
+             never ran it, and all four reference carriers return before calling it (Button.jsx, and
+             Checkbox/Switch's `if (softDisabled) { e.preventDefault(); return; }`). Running it here
+             would make the prop change observable BEHAVIOUR rather than only reachability, which is
+             the one thing it must not do. preventDefault matches those carriers; on type="button" it
+             is inert, so it is for consistency rather than effect. */
+          onClick={(e) => { if (disabled) { e.preventDefault(); return; } onClick?.(e); if (!e.defaultPrevented) setOpen((o) => !o); }}
           onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) handleKeyDown(e); }} {...rest}
           /* #644: these two go AFTER the spread, as they do on the other eight controls. Both values
              already contain the caller's - letting `rest` re-apply the raw one is the whole defect. */

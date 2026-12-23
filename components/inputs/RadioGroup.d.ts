@@ -68,7 +68,11 @@ export interface RadioGroupProps extends Omit<React.HTMLAttributes<HTMLDivElemen
    * @default false
    */
   reserveFooter?: boolean;
-  /** Error text below the group; sets `aria-invalid` and is announced once for the whole group. */
+  /** Error text below the group; forces `aria-invalid="true"` on the group and is announced once for
+   *  the whole group. A consumer `aria-invalid` wins only where there is no `error`, and a consumer
+   *  `aria-describedby` **merges** with the message id rather than replacing it (#644) — before that fix
+   *  both keys were written before `{...rest}`, so a caller's value, including the `undefined` a closed
+   *  `Tooltip` clones in, overrode them and this very promise could be silently revoked. */
   error?: React.ReactNode;
   /** Lay the radios in a column or a wrapping row. @default "vertical" */
   orientation?: "vertical" | "horizontal";

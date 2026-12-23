@@ -44,3 +44,8 @@ o.disabled`) and `required`/`size`/`tone` have no per-option field at all — so
   <RadioGroup label="Plan" value={plan} onChange={setPlan} disabled focusableWhenDisabled options={plans} />
 </Tooltip>
 ```
+
+A caller-supplied `aria-describedby` **merges** with the id of the `hint`/`error` rather than replacing it,
+and an `error` forces `aria-invalid="true"` (#644). This matters most for the `Tooltip` example above: while
+the tooltip is **closed** its clone passes `aria-describedby: undefined`, and before the fix that still
+overrode the group's own id — so the documented pattern on this page detached the hint it was showing.

@@ -361,8 +361,11 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
   // explaining why a disabled Combobox is refused is reachable from the keyboard. Shaped exactly like
   // MultiSelect's #636 - this is also a text-entry carrier, so it needs `readOnly` beside the
   // `aria-disabled`: paste, drop, IME composition and the browser's own autofill all reach a live text
-  // field without passing through a keydown. Every refusal is unchanged, because `openMenu`, `commit`
-  // and the handlers below all test the `disabled` PROP, which the prop does not touch.
+  // field without passing through a keydown. Every refusal is unchanged: `openMenu` and `commit` test
+  // the `disabled` PROP, which this prop does not touch. The `onChange` gate below is the one exception
+  // and tests `softDisabled` on purpose - `readOnly` is written before the spread so a caller can switch
+  // it off, and the gate is what holds "a disabled field's query cannot change" when they do; a plain
+  // disabled field has no live input to fire onChange at all, so keying it on the prop would be dead code.
   const softDisabled = disabled && focusableWhenDisabled;
 
   // #326: renamed from renderOption to free that name for the new prop (which controls the row BODY).
