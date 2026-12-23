@@ -12,6 +12,13 @@
 
 ## Enhancements
 
+- **[#639] the submission gate here was correct and untested** - `Slider` passes `disabled` to its hidden
+  form field(s) in both single and range mode, and #639 cites it (with `Rating`) as the precedent the three
+  pickers were missing. Nothing asserted it, so the precedent was resting on nothing: reverting the
+  attribute left the whole suite green. Now pinned by payload tests for both modes - in range mode the two
+  fields share the name and a disabled Slider submits neither - plus a source guard over every hidden input
+  under `components/`. `tests/issue-639.test.jsx`. - verified 2026-12-23
+
 - **[#351] `editable` — typed numeric inputs, synced with the thumbs** — opt-in `editable` renders a numeric
   input in the header (two inputs in range mode) so users can enter an exact value by hand, in addition to
   dragging. Uses `typed[i]` to hold the raw uncommitted string while focused (so partial entry isn't clamped

@@ -606,6 +606,97 @@ Select?", and the answer is no. The real `Select` ask is a `filter` prop; nobody
   column feature. That is a Datatable UX judgement; shipping it inside #611 would smuggle a behaviour
   change for Datatable consumers under a MultiSelect bug fix.
 
+## 4. `disabled` and the form payload (#639)
+
+A `disabled` Select, Combobox or MultiSelect with a `name` still put its value in the submitted form
+data. That is not what `disabled` means: a disabled control is barred from the form data set, so the
+payload carried a field the user could not have set — which reads as the server's bug, not the
+control's, and is found by a payload diff months later.
+
+### The scope is three components, not one — the issue's body and title disagree
+
+Six call sites in the library render an `<input type="hidden">` so a non-native widget's value
+participates in native submission. Read out of the shipped `dist/index.mjs` of 1.66.0:
+
+| Emitted | Count | Component | Gate |
+| --- | --- | --- | --- |
+| `value: current ?? ""` | 2 | `Select`, `Combobox` | **missing** |
+| `value: v` | 1 | `MultiSelect` | **missing** |
+| `value: val, disabled: disabled \|\| void 0` | 2 | `Rating` (its two render branches) | present |
+| `value: v, disabled: disabled \|\| void 0` | 1 | `Slider` | present |
+
+The issue quotes the first gated pair as "Select (x2)" and, on that reading, proposes a
+MultiSelect-only fix. `val` is `Rating`'s variable; `Select`'s is `current`. The issue's **title** has
+the accurate list, and that is the one this follows: the body's fix would have closed the divergence
+under two names and left it live under two others, in the component the title names first.
+
+Worth stating plainly because the suggested patch was correct *as a patch* — applied verbatim it fixes
+MultiSelect and passes review. Nothing about it signals that two siblings need the same line.
+
+### `focusableWhenDisabled` does **not** opt back in
+
+The call the issue leaves open, and it goes the way the issue guessed, for a reason it did not give.
+
+[`docs/overlays.md`](./overlays.md) records a deliberate divergence for the #585 toggles: a *checked*
+soft-disabled `Checkbox`/`Radio`/`Switch` **is** submitted. That is not a semantic anyone chose. On a
+real `<input>`, `disabled` is a single attribute governing focusability, mutability, constraint
+validation *and* submission; buying focus costs the submission gate, and the only way to buy it back
+would be dropping `name`, which breaks radio-group exclusivity. Forced, documented, and pinned by a
+test here so the two cannot drift apart silently.
+
+MultiSelect has no such constraint. Its hidden inputs are *separate elements* that were never
+focusable — the prop swaps the attribute on the **visible** input only. So the gate is free, and the
+prop stays what its own docs say it is: a route to the `+N more` pill for a sighted keyboard user, not
+a switch that makes a refused field live again. A payload that changed with an accessibility
+affordance would be the worse surprise of the two.
+
+The consequence is a documented asymmetry *within* `focusableWhenDisabled`, which is the honest
+outcome: on a native control the prop costs the submission gate, on a widget with a separate hidden
+field it does not. The table in `overlays.md` now says which.
+
+### If you were relying on the old payload
+
+This changes what a form sends, so it is worth naming the migration. A host that disabled its pickers
+on submit and still expected the values is the realistic case. Two ways out, and no new prop:
+
+- Stop disabling the control. If the value is meant to be sent, the field is not disabled — it is
+  read-only to the user, which is the host's own styling decision, not a `disabled` field.
+- Render your own `<input type="hidden">` next to the picker. One line, explicit, and it says in the
+  markup that the value is being sent on purpose.
+
+No `submitWhenDisabled` escape hatch was added. Nobody asked for one, neither `Rating` nor `Slider`
+has ever had one, and MUI's `Select` passes `disabled` straight through to its own native input with
+no way to opt out — a prop whose only job is to restore a spec violation is not worth the surface.
+
+### `readOnly` is not a substitute, and is not a gate here either
+
+`readonly` has no effect on `<input type="hidden">`, and readonly fields submit by design — the
+attribute means "cannot be edited", not "is not part of this form". MultiSelect's soft-disabled input
+carries `readonly` for immutability (§2d) and that is all it does. `Rating readOnly` without
+`disabled` still submits, deliberately, and has a test saying so.
+
+### Measured, not assumed: jsdom implements the rule
+
+These are payload assertions (`new FormData(form).getAll(name)`), not attribute assertions, which is
+only worth doing if the environment actually honours the attribute. Measured first, in a throwaway
+fixture: jsdom omits a disabled hidden input when constructing the form data set, and does not treat
+`readOnly` as a gate. So reverting any one of the six gates turns a payload assertion red on its own —
+confirmed by reverting each, one at a time.
+
+### A source guard, because the behaviour tests name only five components
+
+Five components are covered by name. A sixth picker added next year would not be in that list and
+would ship the same bug with CI green — the blind spot `tests/control-token-call-sites.test.js` was
+written for. So `tests/issue-639.test.jsx` also asserts the **source**: every `<input type="hidden">`
+under `components/` carries a `disabled=` attribute.
+
+It asserts a floor (`found.length >= 6`) as well as the verdict. A guard that scans for a pattern can
+pass by matching *nothing* — rewriting one tag to `type='hidden'` makes the sweep find five sites,
+still finds no offenders, and would report success while blind to a sixth. The floor is what fails
+there, and that case is one of the ten injections.
+
+---
+
 ---
 
 ## Verified in a browser, on the built docs site
@@ -679,6 +770,18 @@ the **current render's** `open`, which is still `true` while the toggle is merel
 > **`.focus()` is a synchronous dispatch, not a scheduling hint.** Calling it inside a handler runs the
 > focus handler before your own returns, so a later unconditional `setState` in that handler silently
 > overrides the one you just queued.
+
+> **A report's quoted evidence can be misattributed and still be right about the bug.** #639 named the
+> wrong two components as the working precedent and proposed a one-line fix for one of the three broken
+> ones; its own title had the accurate list. The quote came from a minified bundle, where two
+> components' emissions differ only by a variable name. Check the claim against the source, not against
+> the quote — and when a title and a body disagree, find out which is right before picking one.
+
+> **An accessibility affordance must not change the payload.** Where a prop trades a native attribute
+> for an ARIA one, ask what else that attribute was doing. On a real input `disabled` also governs
+> submission, so the trade has a cost that has to be documented; on a widget with a separate hidden
+> field it has none, and taking the cost anyway for symmetry would be copying a constraint instead of
+> an intent.
 
 [#609]: https://github.com/EncryptionL/twico-ui/issues/609
 [#610]: https://github.com/EncryptionL/twico-ui/issues/610

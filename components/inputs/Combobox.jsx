@@ -435,7 +435,9 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
   return (
     <div className={`twc-field ${className}`} ref={wrapRef} data-reserve-footer={reserveFooter || undefined}>
       {__twcStyles}
-      {name ? <input type="hidden" name={name} value={current ?? ""} /> : null}
+      {/* #639: as in Select - a disabled control is barred from submission, so the hidden input
+          carrying the value is disabled with it. */}
+      {name ? <input type="hidden" name={name} value={current ?? ""} disabled={disabled || undefined} /> : null}
       {label ? (<label className="twc-field__label" htmlFor={fieldId}>{label}{required ? <span className="twc-field__req">*</span> : null}</label>) : null}
       <div className="twc-cb">
         <div className="twc-cb__control" ref={controlRef} data-size={size} data-tone={tone} data-open={open || undefined} data-invalid={Boolean(error) || undefined} data-disabled={disabled || undefined}

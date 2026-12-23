@@ -523,7 +523,10 @@ export const Select = /*#__PURE__*/ React.forwardRef(function Select({
   return (
     <div className={`twc-field ${className}`} ref={wrapRef} data-reserve-footer={reserveFooter || undefined}>
       {__twcStyles}
-      {name ? <input type="hidden" name={name} value={current ?? ""} /> : null}
+      {/* #639: a disabled control is barred from form submission (the native rule), so the hidden
+          input that carries this value has to carry the attribute too. Rating and Slider always did;
+          Select, Combobox and MultiSelect did not, and submitted a field the user could not set. */}
+      {name ? <input type="hidden" name={name} value={current ?? ""} disabled={disabled || undefined} /> : null}
       {label ? (<label className="twc-field__label" htmlFor={fieldId}>{label}{required ? <span className="twc-field__req">*</span> : null}</label>) : null}
       <div className="twc-sel">
         <button type="button" id={fieldId} ref={setTriggerRef} className="twc-sel__trigger" data-size={size} data-tone={tone}

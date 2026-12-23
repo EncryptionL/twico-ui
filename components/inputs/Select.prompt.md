@@ -27,7 +27,8 @@ A `value` with no matching option renders the raw value rather than falling back
 longer carries, still shows (and `clearable` still clears it). Pass `null` or `""` for "nothing selected".
 
 Options: strings, `{value,label,description}`, or `{group,options}` groups. An option may set
-`disabled` (skipped by keyboard nav, not selectable). More props: `name` (hidden form field),
+`disabled` (skipped by keyboard nav, not selectable). More props: `name` (hidden form field — a
+`disabled` Select submits nothing, as a disabled control does natively),
 `loading` (spinner row), `emptyText`, `matchTriggerWidth={false}` (size the popover to its content alone,
 dropping the trigger-width floor — the menu may end up narrower than the trigger). By default the menu is at
 least as wide as the trigger and grows to the widest option, so a label is never ellipsised in the menu.

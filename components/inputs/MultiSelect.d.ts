@@ -72,7 +72,12 @@ export interface MultiSelectProps extends Omit<React.InputHTMLAttributes<HTMLInp
    *
    *  Pair it with `maxTagCount` — without one there is no pill for `F2` to open, so the prop only buys a
    *  tab stop that leads nowhere, and it warns in development. (With `maxTagCount` set but nothing
-   *  currently hidden, `F2` is a harmless no-op and does not consume the key.) @default false */
+   *  currently hidden, `F2` is a harmless no-op and does not consume the key.)
+   *
+   *  It does not put the value back in the form payload: a `disabled` field submits nothing either way
+   *  (#639). The `#585` toggles differ — on a real input `disabled` governs focus and submission with
+   *  one attribute, so a focusable one is necessarily submitted; here the hidden fields are separate
+   *  elements that were never focusable. @default false */
   focusableWhenDisabled?: boolean;
   /** Open the menu upward instead of down (e.g. near a viewport bottom). @default "bottom" */
   placement?: "bottom" | "top";
@@ -106,7 +111,10 @@ export interface MultiSelectProps extends Omit<React.InputHTMLAttributes<HTMLInp
   /** `false` shows `options` as-is (server-ranked passthrough); a function replaces the default
    *  label/description matcher. Omit for the built-in local filter. */
   filter?: boolean | ((option: MultiSelectOption, query: string) => boolean);
-  /** Name for hidden form fields (one per selected value) for native form submission. */
+  /** Name for hidden form fields (one per selected value) for native form submission. A `disabled`
+   *  MultiSelect submits none of them, `focusableWhenDisabled` included — that prop buys keyboard
+   *  reach to the `+N more` pill, not a live field. Before #639 a disabled field submitted every
+   *  selected value. */
   name?: string;
   /** Cap the number of selectable values; once reached, unselected options become disabled. */
   max?: number;
