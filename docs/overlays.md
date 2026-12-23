@@ -204,6 +204,15 @@ reports does not change. The one real divergence from native `disabled` is form 
 soft-disabled control is still submitted. Dropping `name` would close that gap and break radio-group
 exclusivity — two checked radios in one group — so the name stays and the divergence is documented here.
 
+That divergence is **forced, not chosen**, and #639 is where the distinction earned its keep. On a real
+`<input>`, `disabled` is a single attribute governing focusability, mutability, constraint validation
+*and* submission, so no shape of this prop both takes focus and stays out of the payload. `MultiSelect`
+is the carrier where that is not true — its `name` renders *separate* hidden fields that were never
+focusable — so there the submission gate survives the prop, and a soft-disabled picker submits nothing.
+Copying this row to it for symmetry would have been copying a constraint instead of an intent. Both
+halves are pinned by `tests/issue-639.test.jsx`, so neither can move without the other being noticed;
+the reasoning is in [selects.md](./selects.md) §4.
+
 `CardGrid` keeps its hand-rolled version on purpose. Its pick pad paints a translucent surface of its own,
 so the 0.55 dimming has to sit on the **pad** rather than on the label inside it; passing
 `disabled focusableWhenDisabled` there would dim both and take the pad to 0.30.
@@ -216,7 +225,7 @@ number stays checkable against `grep -rl focusableWhenDisabled components/` — 
 sentence said "fifth" and nothing in the file contradicted it. The reason is not a tooltip this time: it
 is `maxTagCount`'s `F2`, the only keyboard route to the `+N more` pill's hidden labels, which a natively
 disabled input cannot receive because it takes no focus. Two things follow from
-being a text field, and a seventh carrier should expect both:
+being a text field and a third from being a composite widget; a seventh carrier should expect all three:
 
 - **It also renders `readonly`.** `aria-disabled` is a promise made to assistive tech, and the input is a
   live text field again — paste, drop, IME composition and the browser's own autofill all reach one
@@ -227,6 +236,10 @@ being a text field, and a seventh carrier should expect both:
   `.twc-ms__control[data-open="true"]` — the input zeroes its own outline and box-shadow deliberately —
   and a soft-disabled field never opens, so the JS alone would have handed a keyboard user a tab stop
   with no visible focus. A toggle or a button has its own ring and never hits this.
+- **Its form value does not come back with the focus (#639).** The row above — soft-disabled controls
+  are submitted — describes the three native toggles, where one attribute governs focus and submission
+  together. Here `name` renders hidden fields of its own, so they keep the `disabled` gate while the
+  visible input gives up its attribute, and a soft-disabled `MultiSelect` submits nothing.
 
 Full write-up, with the Chromium measurements and what axe-core did and did not settle, in
 [selects.md](./selects.md) §2d.

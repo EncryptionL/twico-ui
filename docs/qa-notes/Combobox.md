@@ -16,6 +16,16 @@
 
 ## Enhancements
 
+- **[#639] a `disabled` Combobox with a `name` still submitted its value** - the hidden form field carried no
+  `disabled`, so the payload included a field the user could not have set, which reads as the server's bug
+  rather than the control's. HTML bars a disabled control from the form data set; `Rating` and `Slider`
+  already passed the attribute and `Select`, `Combobox` and `MultiSelect` did not. One line each. The
+  issue's body proposes a MultiSelect-only fix because it reads Rating's bundle emission as Select's
+  (`value: val` vs `value: current`) - its title has the accurate list. Tests assert the **payload**
+  (`new FormData(form).getAll(name)`), not the attribute, with an enabled positive control in each, plus a
+  source guard over every hidden input under `components/`. `tests/issue-639.test.jsx`. See
+  [selects.md](../selects.md) §4. - fixed 2026-12-23
+
 - **[#609] an unknown value rendered an EMPTY input** - indistinguishable from nothing selected, while
   the value stayed in the host's state. `shownLabel` now falls back to the raw value and feeds all four
   sites: `displayValue`, the `placeholder` (that line exists to *name* the input, so it has to carry the

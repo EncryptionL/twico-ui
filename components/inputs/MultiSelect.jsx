@@ -621,7 +621,16 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
   return (
     <div className={`twc-field ${className}`} ref={wrapRef} data-reserve-footer={reserveFooter || undefined}>
       {__twcStyles}
-      {name ? selected.map((v, i) => <input key={i} type="hidden" name={name} value={v} />) : null}
+      {/* #639: a disabled control is barred from form submission, so the hidden inputs carrying the
+          value are disabled with it - as Rating and Slider already were, and as Select and Combobox
+          now are. Keyed on plain `disabled`, NOT on `disabled && !softDisabled`: the #585 toggles do
+          re-enter the payload when soft-disabled, but only because `disabled` is one native attribute
+          governing focus AND submission there, so buying the focus costs the gate (documented in
+          docs/overlays.md as a forced divergence). These hidden inputs are separate elements that
+          were never focusable, so the gate is free - and `focusableWhenDisabled` stays what its own
+          docs say it is, a route to the `+N more` pill, not a switch that makes a refused field live
+          again. A payload that changed with an accessibility affordance would be the worse surprise. */}
+      {name ? selected.map((v, i) => <input key={i} type="hidden" name={name} value={v} disabled={disabled || undefined} />) : null}
       {label ? (<label className="twc-field__label" htmlFor={fieldId}>{label}{required ? <span className="twc-field__req">*</span> : null}</label>) : null}
       <div className="twc-ms">
         <div className="twc-ms__control" ref={controlRef} data-size={size} data-tone={tone} data-open={open || undefined} data-invalid={Boolean(error) || undefined} data-disabled={disabled || undefined}

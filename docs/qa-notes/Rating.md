@@ -10,6 +10,13 @@
 
 ## Verified OK
 
+- **[#639] the submission gate here was correct and untested** - `Rating` passes `disabled` to its hidden
+  form field in **both** render branches (`readOnly` at the top, interactive below), and #639 cites it as
+  the precedent the three pickers were missing. Nothing asserted it, so reverting either attribute left the
+  whole suite green. Both branches are now pinned by payload tests. `readOnly` without `disabled` still
+  submits, deliberately: readonly means "cannot be edited", not "is not part of this form", and it has no
+  effect at all on `<input type="hidden">`. `tests/issue-639.test.jsx`. - verified 2026-12-23
+
 - Controlled/uncontrolled value (value/defaultValue/onChange)
 - Count prop determines number of stars rendered
 - Hover shows preview of rating before click

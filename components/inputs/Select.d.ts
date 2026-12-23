@@ -82,7 +82,9 @@ export interface SelectProps extends Omit<React.HTMLAttributes<HTMLButtonElement
   loading?: boolean;
   /** Text shown when no options match. @default "No results found" */
   emptyText?: string;
-  /** Name for a hidden form field so the selected value participates in native form submission. */
+  /** Name for a hidden form field so the selected value participates in native form submission.
+   *  A `disabled` Select submits nothing: the hidden field is disabled with the control, which is what
+   *  `disabled` means in HTML. Before #639 it submitted a value the user could not have set. */
   name?: string;
   /** Virtualize the option list — render only the visible slice (plus `overscan`) for long lists. @default false */
   virtualized?: boolean;

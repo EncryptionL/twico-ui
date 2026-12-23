@@ -4825,7 +4825,7 @@ export const components = [
         "type": "string",
         "required": false,
         "default": "—",
-        "description": "Form field name submitted with the value."
+        "description": "Name for a hidden form field so the value is submitted natively; a disabled Combobox submits nothing."
       },
       {
         "prop": "readOnly",
@@ -10001,7 +10001,7 @@ export const components = [
         "type": "string",
         "required": false,
         "default": "—",
-        "description": "Form field name submitted with the value."
+        "description": "Name for one hidden field per selected value; a disabled MultiSelect submits none, focusableWhenDisabled included."
       },
       {
         "prop": "readOnly",
@@ -10823,7 +10823,7 @@ export const components = [
         "type": "string",
         "required": false,
         "default": "—",
-        "description": "Name for a hidden form field so the rating value participates in native form submission."
+        "description": "Name for a hidden field carrying the rating; a disabled Rating submits nothing, readOnly alone still submits."
       },
       {
         "prop": "onChange",
@@ -11093,7 +11093,7 @@ export const components = [
         "type": "string",
         "required": false,
         "default": "—",
-        "description": "Name for a hidden form field so the selected value participates in native form submission."
+        "description": "Name for a hidden form field so the value is submitted natively; a disabled Select submits nothing."
       },
       {
         "prop": "onClick",
@@ -11553,7 +11553,7 @@ export const components = [
         "type": "string",
         "required": false,
         "default": "—",
-        "description": "Name for a hidden form field so the slider value participates in native form submission."
+        "description": "Name for the hidden field(s) carrying the value, two in range mode; a disabled Slider submits neither."
       },
       {
         "prop": "onChange",

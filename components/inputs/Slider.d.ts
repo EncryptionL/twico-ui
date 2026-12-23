@@ -47,7 +47,8 @@ export interface SliderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
   formatValue?: (value: number) => React.ReactNode;
   /** Human-readable value for assistive tech (`aria-valuetext`) — use when `formatValue` returns a node. */
   getAriaValueText?: (value: number) => string;
-  /** Name for hidden form field(s) so the value participates in native form submission. */
+  /** Name for hidden form field(s) so the value participates in native form submission — two in range
+   *  mode, sharing the name. A `disabled` Slider submits neither. */
   name?: string;
   onChange?: (value: number | [number, number]) => void;
 }

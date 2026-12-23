@@ -142,6 +142,18 @@ None identified.
 
 ## Enhancements
 
+- **[#639] a `disabled` MultiSelect submitted every selected value** - one hidden form field per selection
+  and not one of them carried `disabled`. Keyed on plain `disabled`, **not** `disabled && !softDisabled`:
+  `focusableWhenDisabled` deliberately does not opt back in. The #585 toggles do re-enter the payload when
+  soft-disabled, but only because `disabled` is one native attribute governing focus *and* submission
+  there, so buying the focus costs the gate; these hidden fields are separate elements that were never
+  focusable, so the gate is free and the prop stays what it is documented to be - a route to the `+N more`
+  pill, not a switch that makes a refused field live. A payload that changed with an accessibility
+  affordance would be the worse surprise. Also found: the issue's suggested one-line fix is correct **for
+  this component** and leaves `Select` and `Combobox` broken. `tests/issue-639.test.jsx` pins both halves
+  of the asymmetry, including a soft-disabled `Checkbox` that still submits. See
+  [selects.md](../selects.md) §4 and [overlays.md](../overlays.md). - fixed 2026-12-23
+
 - **[#342] `disabled` suppresses per-chip remove + popover open** — only the main "Clear all" ✕ guarded
   `!disabled`; the **per-chip remove ✕** and the **chevron** did not, so a disabled MultiSelect still let you
   remove chips and — via the chevron, which called `setOpen` directly (unlike the `!disabled`-guarded control

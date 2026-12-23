@@ -18,6 +18,7 @@ const [vol, setVol] = React.useState(40);
 Props: `value`/`defaultValue` (a `[number, number]` tuple — or `range` — enables **dual-thumb range mode**),
 `editable` (typed numeric input(s) in the header, synced with the thumbs; commit on blur/Enter, ArrowUp/Down step),
 `min`, `max`, `step`, `pageStep`, `precision`, `showValue`, `showTicks`, `formatValue`, `getAriaValueText`
-(announce a node `formatValue` to AT), `name` (hidden form field), `disabled`.
+(announce a node `formatValue` to AT), `name` (hidden form field — two sharing the name in range mode, and
+a `disabled` Slider submits neither), `disabled`.
 `tone` sets the color intent (primary · success · warning · danger · info · neutral, default primary).
 Values are clamped into `[min, max]`. Keyboard: ←/→/↑/↓ step, PageUp/PageDown large-step, Home/End to ends.

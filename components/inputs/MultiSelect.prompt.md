@@ -30,7 +30,9 @@ Props: `options` (strings / {value,label,description} / {group,options}; an opti
 `value`/`defaultValue` (string[]), `onChange(values)`, `max` (cap selections — over-cap options disable),
 `maxTagCount` (collapse chips to a "+N more" pill — tap or click it to expand the full list in place, press
 `F2` on the focused field to do the same from the keyboard, hover for the `title`, and the whole selection is
-in the field's `aria-describedby`), `name` (hidden form fields), `loading`, `emptyText`,
+in the field's `aria-describedby`), `name` (one hidden form field per value; a `disabled` field submits
+none of them, `focusableWhenDisabled` included — the prop buys keyboard reach to the pill, not a live
+field), `loading`, `emptyText`,
 plus field props. Backspace on empty input removes the last chip; `F2` toggles the `+N more` pill (the pill is
 not a tab stop, so the key is on the input; inert when nothing is hidden, and unavailable while `disabled`,
 where a disabled input takes no focus — add `focusableWhenDisabled` to get it back, which swaps the native
