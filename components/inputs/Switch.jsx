@@ -14,6 +14,8 @@ export const Switch = /*#__PURE__*/ React.forwardRef(function Switch({
   size = "md",
   tone = "primary",
   id,
+  /* #641: destructured out of `rest` so the soft-disabled gate below can withhold it. */
+  name,
   className = "",
   onChange,
   onClick,
@@ -146,6 +148,11 @@ export const Switch = /*#__PURE__*/ React.forwardRef(function Switch({
            left alone, so what assistive tech reports is exactly what it reported before. */
         required={(required && !softDisabled) || undefined}
         aria-required={required || undefined}
+        /* #641: and the `name` goes out with the native `disabled`, so a control presented as disabled
+           submits nothing. A Switch is a checkbox with role="switch": it has no group exclusivity and
+           no Arrow-key group membership, which is the whole of the reason Radio keeps its name, so
+           the gate is free here. After the spread, for the same reason `required` is. */
+        name={softDisabled ? undefined : name}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
       />

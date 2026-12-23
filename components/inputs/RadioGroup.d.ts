@@ -10,6 +10,9 @@ export interface RadioGroupOption {
   description?: React.ReactNode;
   /** Disable just this option. */
   disabled?: boolean;
+  /** Keep just this option in the tab order while disabled (see `RadioGroupProps.focusableWhenDisabled`,
+   *  which this overrides). Use it when one choice is refused and the reason is in a `Tooltip`. */
+  focusableWhenDisabled?: boolean;
 }
 
 /**
@@ -71,6 +74,14 @@ export interface RadioGroupProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   orientation?: "vertical" | "horizontal";
   /** Disable every radio in the group. @default false */
   disabled?: boolean;
+  /** Group-level default for `Radio`'s `focusableWhenDisabled` (#585): keep the disabled radios in the
+   *  tab order, rendering `aria-disabled` instead of the native attribute, so a `Tooltip` explaining
+   *  why the group is refused is reachable by keyboard and not only by pointer. Forwarded on **both**
+   *  paths — a `<Radio focusableWhenDisabled>` child and a `RadioGroupOption.focusableWhenDisabled`
+   *  each override it, the same precedence `disabled`/`required`/`size`/`tone` already use. Before
+   *  #642 this prop was not declared here at all: it fell into `...rest`, reached the wrapper `div`,
+   *  and earned a React "unrecognized prop" warning while doing nothing. @default false */
+  focusableWhenDisabled?: boolean;
   /** Mark the group required (native `required` on the radios + `aria-required`). @default false */
   required?: boolean;
   /** Control size applied to each radio. @default "md" */

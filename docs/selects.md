@@ -637,12 +637,20 @@ MultiSelect and passes review. Nothing about it signals that two siblings need t
 
 The call the issue leaves open, and it goes the way the issue guessed, for a reason it did not give.
 
-[`docs/overlays.md`](./overlays.md) records a deliberate divergence for the #585 toggles: a *checked*
-soft-disabled `Checkbox`/`Radio`/`Switch` **is** submitted. That is not a semantic anyone chose. On a
-real `<input>`, `disabled` is a single attribute governing focusability, mutability, constraint
-validation *and* submission; buying focus costs the submission gate, and the only way to buy it back
-would be dropping `name`, which breaks radio-group exclusivity. Forced, documented, and pinned by a
-test here so the two cannot drift apart silently.
+[`docs/overlays.md`](./overlays.md) records a divergence for the #585 toggles: a *checked* soft-disabled
+control **is** submitted. On a real `<input>`, `disabled` is a single attribute governing focusability,
+mutability, constraint validation *and* submission, so buying focus costs the submission gate.
+
+> **Corrected by #641, and this paragraph is where the error was.** The sentence that stood here said
+> the only way to buy the gate back would be dropping `name`, "which breaks radio-group exclusivity" —
+> copied from a JSDoc block that was byte-identical on `CheckboxProps`, `RadioProps` and `SwitchProps`,
+> and true of exactly one of them. Withholding `name` **is** the way to buy it back (an input with no
+> name is skipped when the form data set is constructed), and it costs nothing on a `Checkbox` or a
+> `Switch`: neither has a group keyed on the name, two checkboxes sharing one are independent, and
+> neither even destructured the prop. Only `Radio` does, because the browser keys exclusivity *and*
+> Arrow-key membership on it. So `Checkbox` and `Switch` now withhold it and submit nothing, `Radio`
+> keeps its divergence, and the mechanism below is still the right account of why the pickers differ.
+> See [overlays.md](./overlays.md) → "Form submission: one divergence".
 
 MultiSelect has no such constraint. Its hidden inputs are *separate elements* that were never
 focusable — the prop swaps the attribute on the **visible** input only. So the gate is free, and the
@@ -650,9 +658,12 @@ prop stays what its own docs say it is: a route to the `+N more` pill for a sigh
 a switch that makes a refused field live again. A payload that changed with an accessibility
 affordance would be the worse surprise of the two.
 
-The consequence is a documented asymmetry *within* `focusableWhenDisabled`, which is the honest
-outcome: on a native control the prop costs the submission gate, on a widget with a separate hidden
-field it does not. The table in `overlays.md` now says which.
+The consequence is a documented asymmetry *within* `focusableWhenDisabled`, and after #641 it is a
+three-way one rather than the two-way one this section first claimed: the prop costs the submission
+gate only where the gate and the focus are the **same** attribute on the **same** element *and* a
+browser-enforced group is keyed on the name — which is `Radio`, and only `Radio`. On `Checkbox` and
+`Switch` the name can simply be withheld; on a widget with separate hidden fields the gate was never
+at risk. The table in `overlays.md` now says which, per component.
 
 ### If you were relying on the old payload
 
@@ -779,9 +790,19 @@ the **current render's** `open`, which is still `true` while the toggle is merel
 
 > **An accessibility affordance must not change the payload.** Where a prop trades a native attribute
 > for an ARIA one, ask what else that attribute was doing. On a real input `disabled` also governs
-> submission, so the trade has a cost that has to be documented; on a widget with a separate hidden
-> field it has none, and taking the cost anyway for symmetry would be copying a constraint instead of
-> an intent.
+> submission, so the trade has a cost; on a widget with a separate hidden field it has none, and taking
+> the cost anyway for symmetry would be copying a constraint instead of an intent. **Amended by #641:**
+> the first version of this entry stopped at "a cost that has to be documented". Documenting a cost is
+> not the same as establishing that it cannot be avoided, and here it could be — withholding `name`
+> buys the gate back, for free on every carrier but one.
+
+> **A shared rationale is not shared evidence.** The same sentence on three props reads as a settled
+> contract and hides that it was only ever checked against one of them. Before copying a reason onto a
+> second component, name the property it appeals to and confirm *that component* has it — `grep` for
+> the mechanism, not for the wording. The tell here was structural and visible in the signatures all
+> along: `Radio` destructures `name` because something is keyed on it; `Checkbox` and `Switch` took it
+> through `...rest` and never touched it. A guard that fails when any two JSDoc blocks in a family
+> become byte-identical is cheap, and catches the next one.
 
 [#609]: https://github.com/EncryptionL/twico-ui/issues/609
 [#610]: https://github.com/EncryptionL/twico-ui/issues/610

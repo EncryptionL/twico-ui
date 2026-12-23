@@ -14,7 +14,10 @@ attrs (role=switch).
 
 `focusableWhenDisabled` keeps a disabled control in the tab order — it renders `aria-disabled`
 instead of the native attribute — so a `Tooltip` explaining *why* the control is refused can be
-reached by keyboard. The toggle stays blocked from pointer and Space, and `onChange` never fires.
+reached by keyboard. The toggle stays blocked from pointer and Space, and `onChange` never fires. The
+`name` goes out with the native `disabled` too, so a soft-disabled switch submits nothing — a Switch is
+a checkbox with `role="switch"` and has no group keyed on its name. (`Radio` is the one control that
+keeps its name, and is still submitted.)
 
 ```jsx
 <Tooltip label="Archived items cannot be selected">

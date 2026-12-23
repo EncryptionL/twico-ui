@@ -183,7 +183,7 @@ All three now take `focusableWhenDisabled`, with the semantics the buttons have 
 | `onChange` fires | no | no |
 | dimmed, `cursor: not-allowed` | yes | yes — `data-disabled` still comes from the prop |
 | native `required` | dropped by the browser | dropped by the component |
-| submitted with its form | no | **yes, when checked and named** |
+| submitted with its form | no | `Radio`: **yes, when checked and named**. `Checkbox`/`Switch`: no — they withhold `name` (#641) |
 
 Two implementation details are deliberate and both are guarded by a test that fails if they are undone.
 
@@ -200,18 +200,39 @@ passes `disabled`, so writing the new attribute after the spread would overwrite
 The native `required` goes out with the native `disabled` because a disabled control is barred from
 constraint validation either way; leaving it on would make the form refuse to submit and aim its validation
 bubble at a control the user is not allowed to check. `aria-required` is untouched, so what assistive tech
-reports does not change. The one real divergence from native `disabled` is form submission: a *checked*
-soft-disabled control is still submitted. Dropping `name` would close that gap and break radio-group
-exclusivity — two checked radios in one group — so the name stays and the divergence is documented here.
+reports does not change.
 
-That divergence is **forced, not chosen**, and #639 is where the distinction earned its keep. On a real
-`<input>`, `disabled` is a single attribute governing focusability, mutability, constraint validation
-*and* submission, so no shape of this prop both takes focus and stays out of the payload. `MultiSelect`
-is the carrier where that is not true — its `name` renders *separate* hidden fields that were never
-focusable — so there the submission gate survives the prop, and a soft-disabled picker submits nothing.
-Copying this row to it for symmetry would have been copying a constraint instead of an intent. Both
-halves are pinned by `tests/issue-639.test.jsx`, so neither can move without the other being noticed;
-the reasoning is in [selects.md](./selects.md) §4.
+#### Form submission: one divergence, and it belongs to `Radio` alone (#641)
+
+The mechanism is real: on a native `<input>`, `disabled` is a **single** attribute governing
+focusability, mutability, constraint validation *and* submission, so dropping it to buy focus also
+drops the submission gate. The remedy is what was mis-stated. The gate can be bought back by
+withholding `name` — an input whose name is null or empty is skipped when the form data set is
+constructed — and whether that costs anything depends on the control:
+
+| | `name` reaches the input via | is a group keyed on it? | soft-disabled submits |
+| --- | --- | --- | --- |
+| `Radio` | an explicit destructured prop | **yes** — exclusivity *and* Arrow-key membership | **yes** |
+| `Checkbox` | `...rest` only, until #641 | no — two sharing a name are independent | no |
+| `Switch` | `...rest` only, until #641 | no — it is a checkbox with `role="switch"` | no |
+
+On `Radio` the cost is total: withhold the name and a controlled `checked` radio stays checked beside
+a checked sibling (measured — two filled dots), and it leaves the group a keyboard user is arrow-keying
+through, which is the opposite of what the prop is for. So `Radio` keeps its name and its divergence.
+On the other two there was no cost at all, and `#641` withholds the name there.
+
+This paragraph used to say the divergence was *forced* for all three, and the JSDoc said so on all
+three props in **byte-identical** 795-byte blocks — one sentence written for `Radio` and copied onto
+two controls whose structure does not support it. #639's own write-up then repeated it rather than
+checking which component it was true of. `tests/issue-641.test.jsx` measures both halves, and its
+source guard fails if any two `focusableWhenDisabled` JSDoc blocks in `components/` ever become
+identical again. The picker side is in [selects.md](./selects.md) §4.
+
+`Button` and `IconButton` were audited for the same shape and need no change, by a different route: a
+`<button name value>` contributes to the payload only as the form's **submitter**, and the #398 click
+guard cancels activation. Measured in Edge 159 with a trusted `Enter` keystroke — implicit submission
+does fire a click at the default button (control: submitted, submitter `action`), the guard cancels it,
+and a natively disabled first submit button receives no click at all. Same outcome either way.
 
 `CardGrid` keeps its hand-rolled version on purpose. Its pick pad paints a translucent surface of its own,
 so the 0.55 dimming has to sit on the **pad** rather than on the label inside it; passing
@@ -222,7 +243,9 @@ so the 0.55 dimming has to sit on the **pad** rather than on the label inside it
 The sixth carrier (after `Button`, `IconButton`, `Checkbox`, `Radio` and `Switch`), and the first that
 is a text field rather than a toggle or a button. The five are named rather than just counted so the
 number stays checkable against `grep -rl focusableWhenDisabled components/` — the first draft of this
-sentence said "fifth" and nothing in the file contradicted it. The reason is not a tooltip this time: it
+sentence said "fifth" and nothing in the file contradicted it. That grep also matches `RadioGroup`
+since #642, which **forwards** the prop to the `Radio`s it builds rather than carrying one of its own
+(see below), so it is not a seventh here. The reason is not a tooltip this time: it
 is `maxTagCount`'s `F2`, the only keyboard route to the `+N more` pill's hidden labels, which a natively
 disabled input cannot receive because it takes no focus. Two things follow from
 being a text field and a third from being a composite widget; a seventh carrier should expect all three:
@@ -236,13 +259,40 @@ being a text field and a third from being a composite widget; a seventh carrier 
   `.twc-ms__control[data-open="true"]` — the input zeroes its own outline and box-shadow deliberately —
   and a soft-disabled field never opens, so the JS alone would have handed a keyboard user a tab stop
   with no visible focus. A toggle or a button has its own ring and never hits this.
-- **Its form value does not come back with the focus (#639).** The row above — soft-disabled controls
-  are submitted — describes the three native toggles, where one attribute governs focus and submission
-  together. Here `name` renders hidden fields of its own, so they keep the `disabled` gate while the
-  visible input gives up its attribute, and a soft-disabled `MultiSelect` submits nothing.
+- **Its form value does not come back with the focus (#639).** Here `name` renders *separate hidden
+  fields* that were never focusable, so they keep the `disabled` gate while the visible input gives up
+  its attribute, and a soft-disabled `MultiSelect` submits nothing. It did not even need the `name`
+  trick the toggles use: the gate and the focus live on different elements.
 
 Full write-up, with the Chromium measurements and what axe-core did and did not settle, in
 [selects.md](./selects.md) §2d.
+
+### And a *forwarder* — `RadioGroup` (#642)
+
+Not a seventh carrier: `RadioGroup` renders no input of its own, it builds or clones `Radio`s. It now
+declares `focusableWhenDisabled` as a **group-level default** and forwards it on both construction
+paths, with the `child.props.x ?? groupLevel` precedence its neighbours already use.
+
+Before #642 there were three paths and only one of them worked:
+
+| path | before | after |
+| --- | --- | --- |
+| `options` | **unreachable** — the group built each `Radio` from a fixed prop set, and `RadioGroupOption` had no such field | forwarded, and overridable per option |
+| `children` | reachable, but only per child — `cloneElement` overrides a fixed set and leaves the rest alone, so a hand-written `<Radio focusableWhenDisabled />` survived | plus a group-level default a child can still override |
+| the group itself | went nowhere: into `...rest`, onto the wrapper `div`, and React logged *"does not recognize the focusableWhenDisabled prop on a DOM element"* | declared and consumed |
+
+The `options` gap is the one that mattered. A `RadioGroup` is usually disabled **as a group** — one
+condition, one `disabled`, often with a `Tooltip` giving the reason — and that is exactly what `options`
+is for, so the case the prop exists to serve was the case with no route to it. The shape of the
+neighbours is what marks it as an omission rather than a decision: `disabled`, `required`, `size` and
+`tone` all had a group default a child could override; this one had neither.
+
+One correction to the report, measured both ways. It says the group-level attempt "typechecks". For a
+TypeScript consumer writing it inline it does **not** — an undeclared prop on `RadioGroup` is a TS2322,
+which is TypeScript correctly saying the prop does not exist. The genuinely silent routes are a
+JavaScript consumer and a TypeScript consumer spreading a wider object, where excess-property checks do
+not apply (both confirmed with throwaway fixtures, both deleted). That changes the symptom, not the
+fix: `options` had no route at all, for anyone.
 
 ## Handler composition: `{...rest}` must not delete an internal handler (#452)
 

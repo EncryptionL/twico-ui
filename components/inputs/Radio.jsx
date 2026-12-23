@@ -119,6 +119,12 @@ export const Radio = /*#__PURE__*/ React.forwardRef(function Radio({
         id={fieldId}
         type="radio"
         className="twc-radio__input"
+        /* #641: Radio is the ONE control that keeps its `name` while soft-disabled, and the only one
+           the exclusivity argument was ever true of. The browser keys radio-group exclusivity and
+           Arrow-key membership on this attribute: withhold it and a controlled `checked` radio stays
+           checked beside a checked sibling - measured, two filled dots - and it leaves the group a
+           keyboard user is navigating, which is the opposite of what focusableWhenDisabled is for.
+           Checkbox and Switch carried the same sentence until #641 and have neither property. */
         name={name}
         value={value}
         checked={checked}

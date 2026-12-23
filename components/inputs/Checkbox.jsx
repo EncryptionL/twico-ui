@@ -16,6 +16,8 @@ export const Checkbox = /*#__PURE__*/ React.forwardRef(function Checkbox({
   size = "md",
   tone = "primary",
   id,
+  /* #641: destructured out of `rest` so the soft-disabled gate below can withhold it. */
+  name,
   className = "",
   onChange,
   onClick,
@@ -142,6 +144,13 @@ export const Checkbox = /*#__PURE__*/ React.forwardRef(function Checkbox({
            left alone, so what assistive tech reports is exactly what it reported before. */
         required={(required && !softDisabled) || undefined}
         aria-required={required || undefined}
+        /* #641: and the `name` goes out with the native `disabled`, so a control presented as disabled
+           submits nothing - which is what `disabled` means in HTML. This used to be a documented
+           divergence, on a reason inherited verbatim from Radio: dropping `name` THERE breaks group
+           exclusivity and Arrow-key membership, because the browser keys both on it. A checkbox has
+           neither - two sharing a name are independent, measured - so the gate was free here all
+           along. After the spread, for the same reason `required` is. */
+        name={softDisabled ? undefined : name}
         aria-checked={mixed ? "mixed" : undefined}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
