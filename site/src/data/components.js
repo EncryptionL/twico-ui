@@ -4734,7 +4734,14 @@ export const components = [
         "type": "boolean",
         "required": false,
         "default": "false",
-        "description": "Blocks typing and selection while dimming the field, indicating the control is currently unavailable."
+        "description": "Blocks typing and selection while dimming the field; see focusableWhenDisabled to keep its tab stop."
+      },
+      {
+        "prop": "focusableWhenDisabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Keeps a disabled field focusable via aria-disabled plus readonly, so a Tooltip giving the reason is keyboard-reachable."
       },
       {
         "prop": "placement",
@@ -11037,7 +11044,14 @@ export const components = [
         "type": "boolean",
         "required": false,
         "default": "false",
-        "description": "Disables the trigger so the popover cannot open and no selection can be made."
+        "description": "Disables the trigger so the popover cannot open and no selection can be made; see focusableWhenDisabled."
+      },
+      {
+        "prop": "focusableWhenDisabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Keeps a disabled trigger in the tab order via aria-disabled, so a Tooltip giving the reason stays keyboard-reachable."
       },
       {
         "prop": "placement",

@@ -723,6 +723,118 @@ there, and that case is one of the ten injections.
 
 ---
 
+## 5. `aria-describedby` is additive, and two controls were overwriting it (#644)
+
+`aria-describedby` takes a **space-separated list of ids**. A component that owns one id and a caller
+who supplies another are both right, so the only correct composition is a merge. Eight of the family's
+ten form controls merged; `Select` and `Combobox` did not — and they compounded it by spreading
+`{...rest}` **after** the explicit key, so the caller's value did not fall on the floor, it won.
+
+| | merges `rest["aria-describedby"]` | writes the key **after** `{...rest}` |
+| --- | --- | --- |
+| `Checkbox`, `Currency`, `CurrencyField`, `Input`, `MultiSelect`, `Radio`, `Switch`, `Textarea` | yes | yes |
+| **`Select`**, **`Combobox`** | **no** | **no** |
+
+Eight for eight on both columns, two for zero. Both halves are load-bearing and neither fixes it alone:
+merging while `rest` is still spread last leaves the raw value re-applied over the merged one, and moving
+the write without merging would discard the *caller's* id instead of the control's. The injection sweep
+catches each half separately for each component.
+
+### The shape that made it invisible: a closed `Tooltip`
+
+`Tooltip` clones its child with
+
+```js
+"aria-describedby": [children.props["aria-describedby"], show ? id : undefined].filter(Boolean).join(" ") || undefined
+```
+
+so while the tooltip is **closed** the whole expression is `undefined` — and `undefined` written after the
+spread still overrides the control's own `descId`. So wrapping a `Select` or `Combobox` *that has a `hint`
+or an `error`* detached that hint from the control for assistive tech, in both tooltip states, and the
+closed state is the one that spends most of its life on screen. Nothing looked wrong: the hint still
+rendered in the right place, it was simply no longer linked to anything.
+
+Measured in jsdom, before and after, against `Input` as the control:
+
+| | before | after |
+| --- | --- | --- |
+| `Select` bare, with a hint | the hint | the hint |
+| `Select` in a **closed** `Tooltip` | **nothing** | the hint |
+| `Combobox` in a **closed** `Tooltip` | **nothing** | the hint |
+| either in an **open** `Tooltip` | the tooltip text only | the hint **and** the tooltip text |
+| `Select` + a caller's `aria-describedby` | the caller's only | both, caller's last |
+| `Input` in a closed `Tooltip` (control) | the hint | the hint |
+
+The tests assert on the **resolved text** of each id rather than on the id string, so an id that points at
+no element fails loudly instead of passing as a plausible-looking list.
+
+### The same cause, one attribute over: `aria-invalid`
+
+#72's rule is that a real `error` forces `aria-invalid="true"` and a consumer value wins only where there
+is no error. On these same two components the late spread broke it in the dangerous direction: measured,
+`<Select error="Bad" aria-invalid={false}>` rendered `aria-invalid="false"` on a control displaying an
+error message, where `Input` and `MultiSelect` both forced `true`. Fixed with the same two-part change,
+because fixing only the attribute in the issue's title would have left the other half of one defect sitting
+in the same attribute block — the mistake [overlays.md](./overlays.md) records for #641.
+
+> **Note which half of a late-spread fix each test actually pins.** The injection sweep found that
+> reverting the `aria-invalid` *merge* on `Combobox` changed nothing observable, because writing the value
+> after the spread already forces `true` on the error case by itself. What the merge buys is the other
+> direction — **no** error plus a consumer value, which the late write would otherwise clobber with
+> `undefined`. `Select` had that row; `Combobox` did not, so one real mutation survived the whole suite
+> until the sweep named it.
+
+### And the second half of the issue: `focusableWhenDisabled` on the pair (#644)
+
+The report filed both together, and the reason is that on exactly these two components *both* routes to a
+disabled control's explanation were shut: no tab stop for a keyboard user, and the description link
+replaced for a screen reader. Neither `SelectProps` nor `ComboboxProps` declared the prop and neither
+component computed a `softDisabled`, so a disabled picker was natively disabled and took no focus at all.
+
+They are the library's seventh and eighth carriers, after `Button`/`IconButton` (#398), the toggles (#585),
+`MultiSelect` (#636) and `RadioGroup` as a forwarder (#642). The shape follows #636 exactly:
+
+| | `Select` | `Combobox` |
+| --- | --- | --- |
+| focusable element | the `<button role="combobox">` trigger | the `<input role="combobox">` |
+| soft-disabled attributes | `aria-disabled` | `aria-disabled` **+ `readonly`** |
+| why `readonly` | — | it is a live text field again, and paste, drop, IME composition and browser autofill all reach one without passing through a key handler |
+| open gate added | `onClick` (a native-disabled button never fires click, so the guard only matters once the attribute is gone) | none needed — `openMenu` already refused on the `disabled` prop |
+| value gate | `handleKeyDown` already returned on `disabled` | `onChange`, plus a top-level `handleKeyDown` return |
+| disabled **appearance** | the rule was keyed on `:disabled`, so it needed `[aria-disabled="true"]` beside it | already keyed on `data-disabled`, computed from the prop |
+| focus ring | `[aria-disabled="true"]:focus` | `:has(.twc-cb__input[aria-disabled="true"]:focus)` |
+
+Every refusal is unchanged because every guard tests the `disabled` **prop**, which the new prop does not
+touch — only the rendered attribute changes. The full four-row truth table is asserted on both components
+(`{enabled, prop alone, hard, soft}`), because the gate is `disabled && focusableWhenDisabled` and keying
+it on either input alone is a live mutation the soft row cannot see by itself.
+
+Two things the shape gets that are not obvious:
+
+- **The appearance hazard is `Select`-only.** Its disabled styling hung off `:disabled`, the native
+  attribute — take that away and a soft-disabled trigger would have looked fully *enabled* while refusing
+  every interaction. `Combobox` and `MultiSelect` never had the hazard because theirs hangs off
+  `data-disabled`, a data attribute computed from the prop. Both states measured.
+- **A refused control must refuse without *consuming*.** Found by injection: with the `handleKeyDown`
+  guard removed, every branch still refused — `openMenu` and `commit` both test the prop — but each one
+  called `e.preventDefault()` on the way past. Measured, soft-disabled: `Enter`, `ArrowDown`, `ArrowUp`
+  and `Backspace` all came back `defaultPrevented`, `Escape` did not. `Enter` is the one that matters,
+  because the prop's whole purpose is to let a keyboard user *reach* this control — and swallowing `Enter`
+  there cancels implicit submission of the enclosing form. The prop would have created a new problem for
+  precisely the user it exists to help. Pinned, with a positive control proving an enabled combobox does
+  still own `ArrowDown`.
+
+No dev warning was added, and that is a deliberate difference from `MultiSelect`. #636 warns when the prop
+is set without `maxTagCount`, because there the prop buys an in-component affordance (`F2` to the
+`+N more` pill) and `maxTagCount` is a precondition the component can check. Here it buys a tab stop whose
+only purpose is a wrapping `Tooltip`, which a component cannot see — so there is no precondition to test
+and a warning would fire on every correct use.
+
+Carried over verbatim from #636 rather than re-litigated: both `aria-disabled` and `readonly` carry a
+state and a screen reader may announce both, which is true of the field. Exactly how that *sounds* in NVDA
+or VoiceOver is **not** measured here either — axe-core has no rule separating the shapes, and nothing in
+this repo drives a real screen reader. Recorded as unverified, not as a weighed trade-off.
+
 ## Verified in a browser, on the built docs site
 
 Two new variations on `/#/components/multiselect` carry #609 and #610, measured in Chromium against

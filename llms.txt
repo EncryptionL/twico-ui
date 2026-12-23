@@ -664,7 +664,8 @@ Props:
 - `defaultQuery` — `string` — Seeds the search text each time the menu opens (caret at the end), silent to onInputChange but reported to onQueryChange as "seed"; matched against option labels/descriptions, so a cell editor pre-fills with the option's label, not its value.
 - `onChange` — `(value: string | null) => void` — Fires with the newly selected value, or null when the selection is cleared, so you can update state.
 - `clearable` — `boolean` · default `false` — Adds a clear button when a value is selected, letting users reset the field back to an empty selection.
-- `disabled` — `boolean` · default `false` — Blocks typing and selection while dimming the field, indicating the control is currently unavailable.
+- `disabled` — `boolean` · default `false` — Blocks typing and selection while dimming the field; see focusableWhenDisabled to keep its tab stop.
+- `focusableWhenDisabled` — `boolean` · default `false` — Keeps a disabled field focusable via aria-disabled plus readonly, so a Tooltip giving the reason is keyboard-reachable.
 - `placement` — `"bottom" | "top"` · default `"bottom"` — Open the menu upward instead of down (e.g. near a viewport bottom).
 - `portal` — `boolean` · default `false` — Render the dropdown in a portal (position:fixed on document.body) so it is never clipped by a scrolling/overflow-hidden ancestor; auto-flips up near the viewport bottom.
 - `minWidth` — `number` · default `0` — Minimum popover width in px when portaled (useful when the control is narrow).
@@ -1262,7 +1263,8 @@ Props:
 - `value` — `string | null` — Controlled selected value, or null for none; a value with no matching option displays the raw value rather than the placeholder.
 - `defaultValue` — `string | null` · default `null` — Initial selected value for uncontrolled usage, defaulting to null so nothing is selected at first.
 - `onChange` — `(value: string) => void` — Fires with the chosen value string when the user selects an option from the popover.
-- `disabled` — `boolean` · default `false` — Disables the trigger so the popover cannot open and no selection can be made.
+- `disabled` — `boolean` · default `false` — Disables the trigger so the popover cannot open and no selection can be made; see focusableWhenDisabled.
+- `focusableWhenDisabled` — `boolean` · default `false` — Keeps a disabled trigger in the tab order via aria-disabled, so a Tooltip giving the reason stays keyboard-reachable.
 - `placement` — `"bottom" | "top"` · default `"bottom"` — Opens the menu downward or upward from the trigger, defaulting to "bottom" for the typical dropdown direction.
 - `portal` — `boolean` · default `false` — Renders the dropdown in a body portal so it is never clipped, auto-flipping when near the viewport bottom.
 - `minWidth` — `number` · default `0` — Sets the minimum popover width in pixels when portaled, ensuring the menu stays at least this wide.

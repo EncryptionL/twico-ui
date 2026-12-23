@@ -6,6 +6,26 @@
 
 ## Open issues
 
+- [x] **[#644] a caller's `aria-describedby` REPLACED the hint/error link, and `aria-invalid` could be
+  overridden on a control showing an error** - `aria-describedby` is a space-separated id list, so the only
+  correct composition is a merge. Eight of the family's ten controls merged `rest["aria-describedby"]` AND
+  wrote the key after `{...rest}`; Select and Combobox did neither, so a caller's value did not drop, it
+  won. The invisible shape is a `Tooltip`: it clones its child with
+  `[child.props["aria-describedby"], show ? id : undefined]`, which collapses to `undefined` while CLOSED -
+  and that still overrode `descId`. Measured, Select in a closed Tooltip: `aria-describedby=null`, the hint
+  rendered and linked to nothing, where `Input` kept its hint. Same cause one attribute over: `<Select
+  error="Bad" aria-invalid={false}>` rendered "false", against #72's rule. Both halves of the fix are needed
+  and the injection sweep separates them. Also in this issue: **`focusableWhenDisabled`** (the prop from
+  #398/#585/#636) reaches Select as the library's seventh carrier - a natively disabled trigger took no
+  focus, so the Tooltip was unreachable by keyboard *and* unlinked for a screen reader, both routes shut on
+  the same pair. One hazard unique to this component: its disabled dimming hung off `:disabled`, the NATIVE
+  attribute, so taking it away would have left a soft-disabled trigger looking fully enabled while refusing
+  everything - the rule now carries `[aria-disabled="true"]` beside it, and a focus ring of its own, because
+  every indicator here otherwise hangs off `[data-open="true"]` and a soft-disabled trigger never opens.
+  `Select.jsx` - fixed 2026-12-23. See [selects.md](../selects.md) §5, [overlays.md](../overlays.md), and
+  `tests/issue-644.test.jsx` + `tests/issue-644-focusable.test.jsx` (20 tests, 15/15 injections caught at
+  whole-file scope).
+
 - [x] **[#389] Escape closing an open Select inside a Dialog also closed the Dialog** — Select now preventDefaults Escape when the listbox is open, so an enclosing Dialog/Drawer stands down. `Select.jsx` — ✓ fixed 2026-09-22
 
 - [x] **[P1] Portal z-index string vs numeric mismatch** — Portal popover uses CSS var `z-index: "var(--z-tooltip)"` (line 263) but this should be just the CSS variable without quotes in the style object. Fix: change to `zIndex: "var(--z-tooltip)"` in camelCase JS prop. `Select.jsx:263`. — ✓ fixed 2026-06-17

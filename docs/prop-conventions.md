@@ -86,15 +86,28 @@ standardized 2026-06-18; this doc is the source of truth.)
   previously only set `aria-required`. No asterisk is drawn when there is no visible `label`.
 - **`focusableWhenDisabled`** is the shared name for "disabled, but still reachable by keyboard": it
   renders `aria-disabled` in place of the native attribute so a `Tooltip` explaining *why* can be read
-  from the keyboard, while the activation stays blocked. `Button`/`IconButton` since #398,
-  Checkbox/Radio/Switch since #585, `MultiSelect` since #636. See `docs/overlays.md` for the full
-  contract and its two divergences from native `disabled`.
+  from the keyboard, while the activation stays blocked. Eight carriers: `Button`/`IconButton` since
+  #398, `Checkbox`/`Radio`/`Switch` since #585, `MultiSelect` since #636, and `Select`/`Combobox` since
+  #644 — plus `RadioGroup` since #642, which **forwards** a group-level default to the `Radio`s it builds
+  rather than carrying one of its own. Named rather than counted, so the number stays checkable against
+  `grep -rl focusableWhenDisabled components/`. See `docs/overlays.md` for the full contract and its
+  divergences from native `disabled`.
   - **MultiSelect is the first text-entry carrier**, and that costs two things the toggles did not need.
     It also renders `readonly`, because `aria-disabled` is a promise to assistive tech while the input
     is a live text field again — paste, drop, IME and autofill all reach one without a keydown. And it
     needs a focus ring of its own: that component borrows its focus indicator from `[data-open="true"]`
     and a soft-disabled field never opens, so the JS alone would have been a tab stop with no visible
-    focus. Any further text-entry carrier should expect the same two. See `docs/selects.md` §2d.
+    focus. `Combobox` (#644) is the second text-entry carrier and needed both, unchanged.
+    See `docs/selects.md` §2d and §5.
+  - **Two more things a carrier audit should check**, both found on `Select`/`Combobox` at #644 and
+    neither visible from the diff. (1) **Where the disabled *appearance* is keyed.** `Select`'s hung off
+    `:disabled`, the native attribute, so taking it away left a soft-disabled trigger looking fully
+    enabled while refusing everything; the others hang off a `data-disabled` computed from the prop, and
+    never had the hazard. (2) **That a refused control refuses without *consuming*.** Every guard can
+    test the `disabled` prop correctly and still call `e.preventDefault()` on the way past — measured on
+    a soft-disabled `Combobox` with its key guard removed, `Enter`, `ArrowDown`, `ArrowUp` and
+    `Backspace` all came back `defaultPrevented`. Swallowing `Enter` on a control the prop just made
+    keyboard-reachable cancels implicit submission of the enclosing form.
 
 ### A row of fields — `reserveFooter` (#494)
 
