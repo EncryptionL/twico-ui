@@ -35,7 +35,7 @@ const SELECT_CSS = `
 }
 .twc-sel__trigger[data-size="sm"] { --_h: var(--control-h-sm); }
 .twc-sel__trigger[data-size="lg"] { --_h: var(--control-h-lg); }
-.twc-sel__trigger:hover:not([data-open="true"]):not(:disabled) { border-color: var(--color-border-strong); }
+.twc-sel__trigger:hover:not([data-open="true"]):not(:disabled):not([aria-disabled="true"]) { border-color: var(--color-border-strong); }
 /* tone → focus/open accent (default primary; reproduces current look). */
 .twc-sel__trigger { --_accent: var(--color-primary); --_ring: var(--ring); }
 .twc-sel__trigger[data-tone="success"] { --_accent: var(--color-success); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-success) 32%, transparent); }
@@ -45,7 +45,18 @@ const SELECT_CSS = `
 .twc-sel__trigger[data-tone="neutral"] { --_accent: var(--color-border-strong); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-text) 14%, transparent); }
 .twc-sel__trigger[data-open="true"] { border-color: var(--_accent); box-shadow: var(--_ring); }
 .twc-sel__trigger[data-invalid="true"] { border-color: var(--color-danger); }
-.twc-sel__trigger:disabled { background: var(--color-surface-sunken); opacity: 0.7; cursor: not-allowed; }
+/* #644: BOTH selectors, because 'focusableWhenDisabled' trades the native attribute for aria-disabled
+   and this rule was keyed on the native one alone - so a soft-disabled trigger would have looked fully
+   enabled while refusing every interaction. MultiSelect/Combobox never had this hazard: their disabled
+   look hangs off data-disabled, a data attribute computed from the prop. Measured both states. */
+.twc-sel__trigger:disabled,
+.twc-sel__trigger[aria-disabled="true"] { background: var(--color-surface-sunken); opacity: 0.7; cursor: not-allowed; }
+/* #644: the one state in which this trigger holds focus and is NOT open. Every focus indicator here
+   belongs to [data-open="true"] below, and a soft-disabled trigger never opens - so without this rule
+   the prop would hand a sighted keyboard user a tab stop with no visible focus, a 2.4.7 failure created
+   by the prop meant to help them. Same shape and same reasoning as MultiSelect's #636 rule; box-shadow
+   only, so an invalid trigger keeps its danger border. */
+.twc-sel__trigger[aria-disabled="true"]:focus { box-shadow: var(--_ring); }
 .twc-sel__value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .twc-sel__value[data-placeholder="true"] { color: var(--color-text-subtle); }
 .twc-sel__chevron { flex: none; color: var(--color-text-subtle); display: inline-flex; transition: transform var(--duration-base) var(--ease-spring); }
@@ -124,7 +135,8 @@ function ensureVisible(list, el) {
 export const Select = /*#__PURE__*/ React.forwardRef(function Select({
   label, hint, error, required = false, size = "md", tone = "primary",
   placeholder = "Select…", searchPlaceholder = "Search…", searchable, options, value, defaultValue = null,
-  onChange, clearable = false, disabled = false, placement = "bottom", portal = true, minWidth = 0,
+  onChange, clearable = false, disabled = false, focusableWhenDisabled = false,
+  placement = "bottom", portal = true, minWidth = 0,
   matchTriggerWidth = true, loading = false, emptyText = "No results found", name,
   virtualized: virtualizedProp = false, overscan = 8, renderOption,
   id, className = "",
@@ -400,7 +412,33 @@ export const Select = /*#__PURE__*/ React.forwardRef(function Select({
   const hasOwnName = Boolean(label || rest["aria-label"] || rest["aria-labelledby"]);
   const fallbackName = useFallbackName(triggerRef, hasOwnName) ? placeholder : undefined;
   const descId = `${fieldId}-desc`;
-  const describedBy = error || hint ? descId : undefined;
+  // #644: `aria-describedby` is additive by specification - a space-separated id list - so a caller's
+  // value has to MERGE with the hint/error id rather than stand in for it. Of the controls built on this
+  // shape, eight already did; Select, Combobox and RadioGroup were the three that did not (the original
+  // count said "two of ten" and missed RadioGroup - see docs/selects.md §5 for the measured population
+  // and for the seven wrapper-shaped controls it does NOT cover), and because `{...rest}`
+  // is spread AFTER the explicit key the caller's value did not drop, it WON. The worst shape is a
+  // Tooltip, which clones its child with `[child.props["aria-describedby"], show ? id : undefined]`:
+  // that collapses to undefined while the tooltip is closed, so wrapping a Select that has a hint
+  // detached the hint from the control for assistive tech with nothing at all visibly wrong.
+  const describedBy = [error || hint ? descId : null, rest["aria-describedby"]]
+    .filter(Boolean).join(" ") || undefined;
+  // #644, same cause one attribute over, and #72's rule: a real `error` forces aria-invalid true, and a
+  // consumer value wins only where there is no error. Measured before the fix - `<Select error="Bad"
+  // aria-invalid={false}>` rendered "false" on a visibly invalid control, where Input and MultiSelect
+  // both forced "true". Fixing only the describedby half would have left the other half of one
+  // late-spread defect in the same attribute block.
+  const ariaInvalid = error ? true : (rest["aria-invalid"] ?? undefined);
+  // #644: `focusableWhenDisabled` (the library prop from #398/#585/#636) reaches the last two form
+  // controls that lacked it. A natively disabled trigger takes no focus, so a `Tooltip` explaining why
+  // the Select is refused was reachable by pointer only - and on exactly this pair the other route was
+  // shut too, because a caller's `aria-describedby` replaced the control's own (above). With the prop,
+  // the trigger renders `aria-disabled` instead of the native attribute and keeps its tab stop; every
+  // refusal still holds, because the guards below all test the `disabled` PROP, which is unchanged.
+  // Unlike MultiSelect (#636) this buys no in-component affordance - there is nothing to open - so
+  // there is no dev warning to give: the precondition is a wrapping Tooltip, which a component cannot
+  // see. Plain `disabled` is untouched.
+  const softDisabled = disabled && focusableWhenDisabled;
 
   // #326: renamed from renderOption so the new prop of that name controls the row BODY.
   const renderRow = (o, idx) => {
@@ -530,13 +568,25 @@ export const Select = /*#__PURE__*/ React.forwardRef(function Select({
       {label ? (<label className="twc-field__label" htmlFor={fieldId}>{label}{required ? <span className="twc-field__req">*</span> : null}</label>) : null}
       <div className="twc-sel">
         <button type="button" id={fieldId} ref={setTriggerRef} className="twc-sel__trigger" data-size={size} data-tone={tone}
-          data-open={open || undefined} data-invalid={Boolean(error) || undefined} disabled={disabled}
+          data-open={open || undefined} data-invalid={Boolean(error) || undefined}
+          disabled={disabled && !softDisabled} aria-disabled={softDisabled || undefined}
           role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listboxId : undefined}
           aria-activedescendant={showSearch ? undefined : activeId}
           aria-label={fallbackName}
-          aria-invalid={Boolean(error) || undefined} aria-describedby={describedBy}
-          onClick={(e) => { onClick?.(e); if (!e.defaultPrevented) setOpen((o) => !o); }}
-          onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) handleKeyDown(e); }} {...rest}>
+          /* #644: the open gate. A natively disabled button never fires click at all, so these guards
+             only ever matter once the attribute is gone - without them the prop would turn a refused
+             control into a working one, which is #398's mistake to avoid rather than repeat.
+               The consumer handler is swallowed too, not just the open: a natively disabled trigger
+             never ran it, and all four reference carriers return before calling it (Button.jsx, and
+             Checkbox/Switch's `if (softDisabled) { e.preventDefault(); return; }`). Running it here
+             would make the prop change observable BEHAVIOUR rather than only reachability, which is
+             the one thing it must not do. preventDefault matches those carriers; on type="button" it
+             is inert, so it is for consistency rather than effect. */
+          onClick={(e) => { if (disabled) { e.preventDefault(); return; } onClick?.(e); if (!e.defaultPrevented) setOpen((o) => !o); }}
+          onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) handleKeyDown(e); }} {...rest}
+          /* #644: these two go AFTER the spread, as they do on the other eight controls. Both values
+             already contain the caller's - letting `rest` re-apply the raw one is the whole defect. */
+          aria-invalid={ariaInvalid} aria-describedby={describedBy}>
           {/* #609: data-placeholder must NOT be set for an unknown value - it paints the text in
               --color-text-subtle, and a real value in placeholder grey reads as "nothing selected",
               which is the bug restated rather than fixed. */}

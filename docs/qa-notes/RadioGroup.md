@@ -11,6 +11,27 @@
 
 ## Open issues
 
+- [x] **[#644] a caller's `aria-describedby` REPLACED the group's hint/error link, and `aria-invalid` could be
+  overridden on a group showing an error** - the same late-spread defect as Select and Combobox, in the same
+  directory, and **missed by the issue's own count**, which said "two of ten". Found by a pre-release review
+  of the Select/Combobox fix. RadioGroup takes the same `hint`/`error`/`required`, renders the same `descId`,
+  and wrote both keys before `{...rest}` - so a caller's value did not drop, it won. Measured: `<RadioGroup
+  hint="Pick one" aria-describedby="mine">` rendered `aria-describedby="mine"` on the `role="radiogroup"`
+  element with the hint span orphaned; and inside a **closed** `Tooltip` the group rendered no
+  `aria-describedby` at all, because the clone passes `undefined` and the late spread still wrote it. That
+  second shape is not hypothetical here - `RadioGroup.prompt.md` ends with exactly that `Tooltip` + soft-
+  disabled example, so the documented pattern on the page detached the hint it was showing. The component's
+  own contract was self-contradicting too: `RadioGroup.d.ts` promised "Error text below the group; sets
+  `aria-invalid`", a promise `aria-invalid={false}` from a caller silently revoked - measured as
+  `aria-invalid="false"` on a group displaying an error. Fixed in the Input/Select/Combobox shape: merge
+  `rest["aria-describedby"]`, force `aria-invalid` from `error`, both keys after the spread.
+  `RadioGroup.jsx` - fixed 2026-12-23. The population is now stated rather than counted - see
+  [selects.md](../selects.md) §5, which also names the seven wrapper-shaped controls that are a
+  *different*, pre-existing defect and are deliberately **not** fixed here. Tests in
+  `tests/issue-644.test.jsx` (3 RadioGroup rows + the family sweep + a rewritten source guard that keys on
+  the defect's surface rather than on `const describedBy`, so a control cannot hide by inlining the
+  ternary, and whose exemption list fails if an entry goes stale).
+
 - [x] **[#642] `focusableWhenDisabled` was neither declared nor forwarded** — `Radio` has taken the
   prop since #585; the group did not pass it on. Three paths, all measured before the fix:
   - **`options` — unreachable.** The group builds each `Radio` itself from a fixed prop set, and

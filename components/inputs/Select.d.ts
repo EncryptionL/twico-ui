@@ -60,6 +60,17 @@ export interface SelectProps extends Omit<React.HTMLAttributes<HTMLButtonElement
   /** Show a clear (×) affix when a value is selected; Delete/Backspace on the closed trigger also clears. @default false */
   clearable?: boolean;
   disabled?: boolean;
+  /** Keep a `disabled` Select in the tab order, rendering `aria-disabled` on the trigger instead of the
+   *  native attribute, so a `Tooltip` explaining **why** it is refused is reachable by keyboard and not
+   *  only by pointer (#644; the same prop as Button/IconButton #398, the toggles #585 and MultiSelect
+   *  #636). Everything the control refuses it still refuses: the menu does not open on click or key, and
+   *  no key can change the value — the guards test the `disabled` prop, which this does not alter. The
+   *  trigger keeps its disabled appearance and gains a focus ring of its own, because every indicator on
+   *  it otherwise hangs off `[data-open="true"]` and a soft-disabled trigger never opens.
+   *
+   *  It does **not** put the value back in the form payload: the hidden field carrying it stays
+   *  `disabled` either way (#639). @default false */
+  focusableWhenDisabled?: boolean;
   /** Composed with the trigger's open/close toggle — your handler runs first; call `event.preventDefault()` to keep the menu from toggling. */
   onClick?: React.MouseEventHandler<HTMLButtonElement>;
   /** Composed with the trigger's keyboard navigation (Enter/Space/Arrows/Escape) — your handler runs first; call `event.preventDefault()` to suppress it. */

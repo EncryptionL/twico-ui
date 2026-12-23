@@ -256,13 +256,17 @@ so the 0.55 dimming has to sit on the **pad** rather than on the label inside it
 
 The sixth carrier (after `Button`, `IconButton`, `Checkbox`, `Radio` and `Switch`), and the first that
 is a text field rather than a toggle or a button. The five are named rather than just counted so the
-number stays checkable against `grep -rl focusableWhenDisabled components/` — the first draft of this
+number stays checkable against `grep -rl 'focusableWhenDisabled = false' components/` (the destructure
+default — the looser grep over-counts by three; see prop-conventions.md) — the first draft of this
 sentence said "fifth" and nothing in the file contradicted it. That grep also matches `RadioGroup`
 since #642, which **forwards** the prop to the `Radio`s it builds rather than carrying one of its own
-(see below), so it is not a seventh here. The reason is not a tooltip this time: it
+(see below), so it is not a seventh here; `Select` and `Combobox` are, from #644. The reason is not a
+tooltip this time: it
 is `maxTagCount`'s `F2`, the only keyboard route to the `+N more` pill's hidden labels, which a natively
 disabled input cannot receive because it takes no focus. Two things follow from
-being a text field and a third from being a composite widget; a seventh carrier should expect all three:
+being a text field and a third from being a composite widget. `Combobox` (#644) is the next text-entry
+carrier and needed the first two unchanged; the third did not apply, because it has no pill. It also
+turned up a fourth that this list did not anticipate — see the end of the #644 section below.
 
 - **It also renders `readonly`.** `aria-disabled` is a promise made to assistive tech, and the input is a
   live text field again — paste, drop, IME composition and the browser's own autofill all reach one
@@ -281,9 +285,36 @@ being a text field and a third from being a composite widget; a seventh carrier 
 Full write-up, with the Chromium measurements and what axe-core did and did not settle, in
 [selects.md](./selects.md) §2d.
 
+### And two more carriers — `Select` and `Combobox` (#644)
+
+The seventh and eighth carriers, and the reason they came last is instructive: on exactly this pair the
+*other* route to a disabled control's explanation was broken too. A caller's `aria-describedby` replaced the
+control's own hint/error id instead of merging with it, so a `Tooltip` around a `Select` detached its hint
+for a screen reader — while the natively disabled trigger took no focus, so the keyboard could not reach
+the tooltip either. One issue, two routes, both shut. The ARIA half and the full shape are in
+[selects.md](./selects.md) §5; the carrier-specific part:
+
+| | `Select` | `Combobox` |
+| --- | --- | --- |
+| soft-disabled attributes | `aria-disabled` on the `<button role="combobox">` | `aria-disabled` **+ `readonly`** on the `<input role="combobox">` |
+| disabled **appearance** | needed `[aria-disabled="true"]` beside `:disabled` — its dimming hung off the *native* attribute, so a soft-disabled trigger would have looked enabled | already on `data-disabled`, computed from the prop |
+| focus ring | `[aria-disabled="true"]:focus` | `:has(.twc-cb__input[aria-disabled="true"]:focus)` |
+
+No dev warning, unlike `MultiSelect`: #636 warns without `maxTagCount` because the prop buys an
+in-component affordance with a checkable precondition. Here it buys a tab stop for a wrapping `Tooltip`,
+which a component cannot see, so a warning would fire on every correct use.
+
+And one rule the audit of this pair produced, which applies to every future carrier: **a refused control
+must refuse without consuming the key.** With `Combobox`'s `handleKeyDown` guard removed, every branch
+still refused — the mutators all test the `disabled` prop — but each called `e.preventDefault()` on the
+way past. Measured, soft-disabled: `Enter`, `ArrowDown`, `ArrowUp` and `Backspace` all came back
+`defaultPrevented`. Swallowing `Enter` on a control the prop just made keyboard-reachable cancels implicit
+submission of the enclosing form, so the prop would have created a new problem for exactly the user it
+exists to help. Found by injection, not by reading the diff.
+
 ### And a *forwarder* — `RadioGroup` (#642)
 
-Not a seventh carrier: `RadioGroup` renders no input of its own, it builds or clones `Radio`s. It now
+Not a carrier at all: `RadioGroup` renders no input of its own, it builds or clones `Radio`s. It now
 declares `focusableWhenDisabled` as a **group-level default** and forwards it on both construction
 paths, with a `perItem ?? groupLevel` precedence — an option or child wins in **both** directions.
 
