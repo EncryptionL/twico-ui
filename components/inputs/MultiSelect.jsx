@@ -33,7 +33,7 @@ const MULTI_CSS = `
 }
 .twc-ms__control[data-size="sm"] { --_h: var(--control-h-sm); }
 .twc-ms__control[data-size="lg"] { --_h: var(--control-h-lg); }
-.twc-ms__control:hover:not([data-open="true"]) { border-color: var(--color-border-strong); }
+.twc-ms__control:hover:not([data-open="true"]):not([data-disabled="true"]) { border-color: var(--color-border-strong); }
 /* tone → focus/open accent + selected-chip color (default primary; reproduces current look). */
 .twc-ms__control { --_accent: var(--color-primary); --_ring: var(--ring); --_accent-subtle: var(--color-primary-subtle); --_accent-subtle-fg: var(--color-primary-subtle-fg); }
 .twc-ms__control[data-tone="success"] { --_accent: var(--color-success); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-success) 32%, transparent); --_accent-subtle: var(--color-success-subtle); --_accent-subtle-fg: var(--color-success-subtle-fg); }
@@ -44,6 +44,11 @@ const MULTI_CSS = `
 .twc-ms__control[data-open="true"] { border-color: var(--_accent); box-shadow: var(--_ring); }
 .twc-ms__control[data-invalid="true"] { border-color: var(--color-danger); }
 .twc-ms__control[data-disabled="true"] { background: var(--color-surface-sunken); opacity: 0.7; cursor: not-allowed; }
+/* #648 (same gap, found by census rather than reported): the control reads not-allowed, but the two
+   children that declare a cursor of their own - the input 'text', the chevron 'pointer' - do not
+   inherit past their own rule, so the chevron a disabled field refuses still looked clickable. This
+   file was the reference the Combobox fix was measured against; it had the same hole one level in. */
+.twc-ms__control[data-disabled="true"] :is(.twc-ms__input, .twc-ms__chev) { cursor: not-allowed; }
 /* #636: the one state in which this field holds focus and is NOT open. Every focus indicator in this
    component belongs to [data-open="true"] above - the input kills its own outline and box-shadow two
    rules down, deliberately, because the ring belongs to the control rather than to the box inside it -
@@ -61,7 +66,11 @@ const MULTI_CSS = `
    painted the full rgb(99, 102, 241) 0 0 0 3px ring on a field that refuses focus, where before this
    rule it painted none. The chevron now carries the same mousedown guard, so the premise is true as
    well as unrelied-upon; the selector no longer depends on it either way.
-     aria-disabled on .twc-ms__input IS the soft-disabled marker, so this needs no new attribute.
+     #646: the disabled half is the control's data-disabled, computed from the PROP. It used to be
+   aria-disabled on .twc-ms__input, which IS the soft-disabled marker and so needed no new attribute -
+   but a caller can forge that attribute through {...rest}, and a forged one must not be able to paint
+   a soft-disabled focus ring onto a working field. The :has(:focus) half is unchanged, and a PLAIN
+   disabled input carries the native attribute, so it can never match :focus at all.
    Measured across the four states that matter - {plain, soft} x {focus the input, click the chevron} -
    this paints the ring in exactly one of them; the :focus-within version painted it in three.
    Numbers in docs/qa-notes/MultiSelect.md.
@@ -71,7 +80,7 @@ const MULTI_CSS = `
    repainting an invalid disabled field's border accent the moment it took focus. The ring is the whole
    focus indicator anyway - measured identical with and without the border declaration - so dropping it
    keeps the invalid border exactly where the open state leaves it. */
-.twc-ms__control:has(.twc-ms__input[aria-disabled="true"]:focus) { box-shadow: var(--_ring); }
+.twc-ms__control[data-disabled="true"]:has(.twc-ms__input:focus) { box-shadow: var(--_ring); }
 .twc-ms__chip {
   display: inline-flex; align-items: center; gap: 5px; padding: 2px 4px 2px 9px; height: 24px;
   background: var(--_accent-subtle); color: var(--_accent-subtle-fg);
@@ -213,6 +222,18 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
   // that separates them. So axe cleared `aria-disabled` on role=combobox; it did not pick between the
   // five. The choice of which is argued at the input element below, not measured.
   const softDisabled = disabled && focusableWhenDisabled;
+  // #646: these two used to sit BEFORE the spread so a caller passing either directly would win. That
+  // let a caller switch them off on a field that refuses everything - measured, `<MultiSelect disabled
+  // focusableWhenDisabled aria-disabled={false}>` announced itself ENABLED to assistive tech while
+  // carrying no native attribute either, on all eight carriers of this prop. Same merge rule as
+  // `ariaInvalid`: twico's own POSITIVE state wins, and a caller's value passes through only where twico
+  // has no state to assert. That keeps the #582 channel open (CardGrid hands a Checkbox a bare
+  // `aria-disabled` for a refused card) and keeps `readOnly` an ordinary prop on an ENABLED field; the
+  // one thing it can no longer do is come off a soft-disabled one. The onChange gate below stays either
+  // way - `readonly` is the platform's refusal and the gate is this component's, and a text field that
+  // paste, drop, IME and autofill all reach without a keydown is worth guarding twice.
+  const ariaDisabled = softDisabled ? true : (rest["aria-disabled"] ?? undefined);
+  const readOnlyAttr = softDisabled ? true : (rest.readOnly ?? undefined);
 
   const groups = React.useMemo(() => normalizeGroups(options), [options]);
   const flat = React.useMemo(() => groups.flatMap((g) => g.options), [groups]);
@@ -671,27 +692,24 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
           <input ref={setInputRef} id={fieldId} className="twc-ms__input" role="combobox" aria-expanded={open} aria-autocomplete="list"
                  aria-controls={open ? listboxId : undefined} aria-activedescendant={activeId}
                  placeholder={selected.length ? "" : placeholder} value={query} disabled={disabled && !softDisabled}
-                 /* #636: the native attribute comes off and aria-disabled takes over, so the field keeps
-                    its tab stop and its keydown. Both of these sit BEFORE the spread, so a caller passing
-                    either directly still wins - as Checkbox does for CardGrid's refused card (#582).
-                      `readOnly` is here because aria-disabled is only a promise made to assistive tech:
-                    this is a live text field again, and typing is not the only way text reaches one.
-                    Paste, drop, IME composition and the browser's own autofill never pass through
-                    handleKeyDown, and autofill can land with no key event at all; `readonly` refuses all
-                    of them in the platform. That does not make the onChange gate below redundant - these
-                    land before {...rest}, so a consumer can switch `readOnly` back off, and the gate is
-                    what still holds "a disabled field's filter text cannot change" when they do.
-                      Both attributes carry a state, so a screen reader may well announce both - and both
-                    are true of this field. What that actually sounds like in NVDA or VoiceOver was NOT
-                    measured: axe-core has no rule that separates these shapes (it passes all five that
-                    were tried), and nothing here drives a real screen reader. Recorded as unverified
-                    rather than written up as a trade-off that was weighed. */
-                 aria-disabled={softDisabled || undefined} readOnly={softDisabled || undefined}
                  aria-label={msFallbackName}
                  onFocus={(e) => { onFocus?.(e); if (!open && !softDisabled) setOpen(true); }} /* guarded: see the chevron below */
                  onChange={(e) => { if (softDisabled) return; setQ(e.target.value, "input"); setOpen(true); onInputChange?.(e.target.value); }}
                  onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) handleKeyDown(e); }} {...rest}
-                 aria-invalid={ariaInvalid} aria-describedby={describedBy} />
+                 /* #636/#646: all four after the spread. The native attribute comes off and aria-disabled
+                    takes over, so the field keeps its tab stop and its keydown; `readOnly` is beside it
+                    because aria-disabled is only a promise made to assistive tech, and this is a live
+                    text field again - paste, drop, IME composition and the browser's own autofill all
+                    reach one without passing through handleKeyDown, and autofill can land with no key
+                    event at all, while `readonly` refuses every one of them in the platform.
+                      Both attributes carry a state, so a screen reader may well announce both - and both
+                    are true of this field. What that actually sounds like in NVDA or VoiceOver is still
+                    NOT measured: axe-core has no rule separating these shapes (it passed all five that
+                    were tried, and in the #646/#647 pass it separated none of the eight tried there),
+                    and nothing here drives a real screen reader. Recorded as unverified rather than
+                    written up as a trade-off that was weighed. */
+                 aria-invalid={ariaInvalid} aria-describedby={describedBy}
+                 aria-disabled={ariaDisabled} readOnly={readOnlyAttr} />
           {clearable && selected.length > 0 && !disabled ? (
             <button type="button" tabIndex={-1} className="twc-ms__clear" aria-label="Clear all" onClick={(e) => { e.stopPropagation(); commit([]); setQ("", "clear"); }}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>

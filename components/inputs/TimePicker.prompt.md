@@ -18,3 +18,8 @@ Closes on outside-click / Esc.
 Set `editable` to type the time as `"HH:MM"` / `"HH:MM:SS"` (optional `am`/`pm`); it commits via
 `parse(text) => Date | null` (defaults to a built-in matcher) on Enter/blur, reverting invalid input.
 `tone` ("primary" | "success" | "warning" | "danger" | "info" | "neutral") sets the focus/open accent.
+
+A caller-supplied `aria-describedby` **merges** with the id of the `hint`/`error`, and both it and
+`aria-invalid` are written on the element that takes **focus** — not on the root that `{...rest}` lands
+on (#647). Before that fix the caller's value reached a `role`-less wrapper where assistive tech never
+read it, and an `error` plus `aria-invalid="false"` put the two values on different elements.

@@ -24,3 +24,9 @@ Use `RadioGroup`'s own `focusableWhenDisabled` to set this for a whole group.
   <Radio label="Select Alpha" disabled focusableWhenDisabled />
 </Tooltip>
 ```
+
+An `error` forces `aria-invalid="true"` and its id **merges** into a caller's `aria-describedby`. With
+no `error`, a caller's `aria-invalid` now passes through instead of being discarded (#647) — before that
+a host could not mark this control invalid from outside at all. `aria-disabled` follows the same rule
+(#646): a soft-disabled control forces `"true"`, and a caller's own value still passes through where
+twico is not refusing, which is what `CardGrid` relies on for a refused card.

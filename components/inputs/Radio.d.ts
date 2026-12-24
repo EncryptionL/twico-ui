@@ -7,7 +7,10 @@ import type { Tone } from "../_types";
 export interface RadioProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "type"> {
   label?: React.ReactNode;
   description?: React.ReactNode;
-  /** Error message shown below the control; tints the dot red and wires `aria-invalid`/`aria-describedby`. @default undefined */
+  /** Error message shown below the control; tints the dot red and forces `aria-invalid="true"`, and its id
+   *  **merges** into a consumer `aria-describedby` rather than replacing it. With no `error`, a consumer
+   *  `aria-invalid` now passes through — before #647 it was discarded, so a host could not mark this
+   *  control invalid from outside at all. @default undefined */
   error?: React.ReactNode;
   size?: "sm" | "md" | "lg";
   /** Color intent. @default "primary" */
@@ -25,7 +28,11 @@ export interface RadioProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
    *  opposite of what this prop is for. `Checkbox` and `Switch` carried this same sentence until
    *  #641 and have neither property, so they withhold `name` and submit nothing.
    *  Same contract as `Button`/`IconButton` (#398).
-   *  @default false */
+   *
+   *  The rendered `aria-disabled` is a MERGE written after `{...rest}` (#646): this state forces `"true"`,
+   *  and a consumer value passes through only where the control is not soft-disabled. Before that fix a
+   *  consumer could pass `aria-disabled={false}` and have a control that refuses every interaction — and
+   *  carries no native attribute either — announce itself ENABLED to assistive tech. @default false */
   focusableWhenDisabled?: boolean;
 }
 

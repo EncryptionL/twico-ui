@@ -60,6 +60,16 @@ export function DateTimePicker({
   id,
   className = "",
   reserveFooter = false,
+  /* #647: pulled OUT of `...rest`, which goes to the ROOT wrapper - a div with no role - while this
+     component's own descId sits on the role="group" row below, so a caller's value landed on a
+     non-focusable ancestor of the group that already owns the description. Merged onto the group
+     instead. Full note in ColorPicker.jsx; population in docs/selects.md §5.
+       aria-invalid is deliberately NOT pulled out here, where it is on the other six: this component
+     asserts no invalid state of its own to merge with. Measured on 1.67.0 - with a real `error` nothing
+     in its tree renders aria-invalid="true" at all, because it recolors both child pickers through
+     `tone` and shows the message once on the wrapper. So there is nothing to contradict and nowhere
+     better to put a caller's value, and it keeps flowing to the root exactly as it did. */
+  "aria-describedby": ariaDescribedBy,
   ...rest
 }) {
   const __twcStyles0 = useScopedStyles("twc-field-styles", FIELD_CSS);
@@ -68,6 +78,8 @@ export function DateTimePicker({
   const autoId = React.useId();
   const fieldId = id || autoId;
   const descId = `${fieldId}-desc`;
+  // #647: aria-describedby is an additive id list, so the caller value concatenates with the group's own.
+  const describedBy = [error || hint ? descId : null, ariaDescribedBy].filter(Boolean).join(" ") || undefined;
   const [internal, setInternal] = React.useState(defaultValue);
   const selected = value !== undefined ? value : internal;
 
@@ -99,7 +111,7 @@ export function DateTimePicker({
           {label}{required ? <span className="twc-field__req">*</span> : null}
         </label>
       ) : null}
-      <div className="twc-dtp__row" role="group" aria-labelledby={label ? `${fieldId}-label` : undefined} aria-describedby={error || hint ? descId : undefined}>
+      <div className="twc-dtp__row" role="group" aria-labelledby={label ? `${fieldId}-label` : undefined} aria-describedby={describedBy}>
         <div className="twc-dtp__date">
           <DatePicker value={selected} onChange={onDateChange} disabled={disabled} tone={childTone} size={size}
             clearable={clearable} min={min} max={max} disabledDate={disabledDate} locale={locale} weekStartsOn={weekStartsOn}

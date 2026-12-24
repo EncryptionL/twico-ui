@@ -80,6 +80,17 @@ export function Slider({
   onChange,
   id,
   className = "",
+  /* #647: pulled OUT of `...rest`: this component spreads `rest` onto the ROOT wrapper, a div with no
+     role, while its own descId sits on the thumb(s) that take focus - so a caller's aria-describedby
+     landed on a non-focusable ancestor and assistive tech never read it, and a caller's aria-invalid
+     contradicted the thumb's own one element up. Full note in ColorPicker.jsx; population in
+     docs/selects.md §5.
+       In range mode `indices.map` renders TWO thumbs and the merged value goes on both, which is what
+     the component already does with its own descId: aria-describedby is read when its own element takes
+     focus, so two thumbs means one announcement each rather than two at once. Putting it on one thumb
+     would leave the other undescribed, which is the defect this fixes. */
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalidProp,
   ...rest
 }) {
   // Guard against invalid range/step props so the component never produces NaN/Infinity.
@@ -209,6 +220,10 @@ export function Slider({
   const labelId = label ? `${fieldId}-label` : undefined;
   const descId = `${fieldId}-desc`;
   const invalid = Boolean(error);
+  // #647: aria-describedby is an additive id list, so the values concatenate; aria-invalid is
+  // single-valued, so twico's own POSITIVE state wins and a caller's passes through where it has none.
+  const describedBy = [error || hint ? descId : null, ariaDescribedBy].filter(Boolean).join(" ") || undefined;
+  const ariaInvalid = invalid ? true : (ariaInvalidProp ?? undefined);
   const headValue = isRange ? `${fmt(clampedVals[0])} – ${fmt(clampedVals[1])}` : fmt(clampedVals[0]);
   const fillLo = ((Math.min(...clampedVals) - min) / (max - min)) * 100;
   const fillHi = ((Math.max(...clampedVals) - min) / (max - min)) * 100;
@@ -282,8 +297,8 @@ export function Slider({
               aria-valuetext={valueTextFor(tv)}
               aria-labelledby={isRange ? undefined : labelId}
               aria-label={thumbLabel}
-              aria-describedby={error || hint ? descId : undefined}
-              aria-invalid={invalid || undefined}
+              aria-describedby={describedBy}
+              aria-invalid={ariaInvalid}
               aria-disabled={disabled || undefined}
               onKeyDown={(e) => onThumbKeyDown(e, i)}
             >

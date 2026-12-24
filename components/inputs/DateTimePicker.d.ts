@@ -41,7 +41,14 @@ export interface DateTimePickerProps extends Omit<React.HTMLAttributes<HTMLDivEl
    * @default false
    */
   reserveFooter?: boolean;
-  /** Error message — recolors both controls and replaces the hint. */
+  /** Error message — recolors both controls (through their `tone`) and replaces the hint. Its id **merges**
+   *  into a consumer `aria-describedby` on the `role="group"` row that owns the description, rather than
+   *  being stranded on the root `{...rest}` lands on (#647).
+   *
+   *  Unlike the other six pickers this component writes no `aria-invalid` of its own — measured, nothing
+   *  in its tree carries `aria-invalid="true"` even with a real `error`, because it recolours the children
+   *  and shows the message once on the wrapper. A consumer `aria-invalid` therefore passes straight
+   *  through to the root, unchanged, since there is no state to merge it with. */
   error?: React.ReactNode;
   /** Marks the field required (adds an asterisk to the label). @default false */
   required?: boolean;

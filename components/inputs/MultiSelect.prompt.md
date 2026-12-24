@@ -45,3 +45,7 @@ Richer options: an option may add `icon` (leading node) and/or `hint` (trailing 
 `renderOption(option, { selected, active }) => node` — twico keeps the row chrome including the selection checkbox,
 you own the body. `renderOption` takes precedence over `icon`/`hint` and disables `virtualized` (custom rows aren't a fixed height).
 Set `tone` (`primary` default, `success`/`warning`/`danger`/`info`/`neutral`) to recolor the focus/open accent.
+
+`aria-disabled` and `readOnly` are merges written after `{...rest}` (#646): `disabled
+focusableWhenDisabled` forces both and a caller cannot switch either off. Until 1.67 a caller could,
+which let a field that refuses every interaction announce itself enabled.

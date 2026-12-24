@@ -35,7 +35,7 @@ const SELECT_CSS = `
 }
 .twc-sel__trigger[data-size="sm"] { --_h: var(--control-h-sm); }
 .twc-sel__trigger[data-size="lg"] { --_h: var(--control-h-lg); }
-.twc-sel__trigger:hover:not([data-open="true"]):not(:disabled):not([aria-disabled="true"]) { border-color: var(--color-border-strong); }
+.twc-sel__trigger:hover:not([data-open="true"]):not([data-disabled="true"]) { border-color: var(--color-border-strong); }
 /* tone → focus/open accent (default primary; reproduces current look). */
 .twc-sel__trigger { --_accent: var(--color-primary); --_ring: var(--ring); }
 .twc-sel__trigger[data-tone="success"] { --_accent: var(--color-success); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-success) 32%, transparent); }
@@ -45,18 +45,29 @@ const SELECT_CSS = `
 .twc-sel__trigger[data-tone="neutral"] { --_accent: var(--color-border-strong); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-text) 14%, transparent); }
 .twc-sel__trigger[data-open="true"] { border-color: var(--_accent); box-shadow: var(--_ring); }
 .twc-sel__trigger[data-invalid="true"] { border-color: var(--color-danger); }
-/* #644: BOTH selectors, because 'focusableWhenDisabled' trades the native attribute for aria-disabled
-   and this rule was keyed on the native one alone - so a soft-disabled trigger would have looked fully
-   enabled while refusing every interaction. MultiSelect/Combobox never had this hazard: their disabled
-   look hangs off data-disabled, a data attribute computed from the prop. Measured both states. */
-.twc-sel__trigger:disabled,
-.twc-sel__trigger[aria-disabled="true"] { background: var(--color-surface-sunken); opacity: 0.7; cursor: not-allowed; }
+/* #646: keyed on data-disabled, computed from the 'disabled' PROP, which no caller can reach.
+   #644 wrote this as ':disabled, [aria-disabled="true"]' because focusableWhenDisabled trades the native
+   attribute for the ARIA one, so keying on the native one alone left a soft-disabled trigger looking
+   fully enabled while it refused everything. That much was right, but it put the disabled APPEARANCE on
+   an attribute '{...rest}' hands to the caller: measured, '<Select aria-disabled="true">' with no
+   'disabled' prop took the sunken background, the 0.7 opacity and the not-allowed cursor, and still
+   opened its listbox on a pointer gesture - a disabled-looking, fully operable control that no single
+   change introduced. One data attribute covers both states, because it is set from the prop whether or
+   not focusableWhenDisabled traded the native attribute away, and it cannot be forged.
+     The claim this comment used to carry about the siblings - "MultiSelect/Combobox never had this
+   hazard" - held only for their background and opacity. Combobox's not-allowed cursor and BOTH
+   controls' soft-disabled focus rings were keyed on aria-disabled too; all of them are on
+   data-disabled now. */
+.twc-sel__trigger[data-disabled="true"] { background: var(--color-surface-sunken); opacity: 0.7; cursor: not-allowed; }
 /* #644: the one state in which this trigger holds focus and is NOT open. Every focus indicator here
    belongs to [data-open="true"] below, and a soft-disabled trigger never opens - so without this rule
    the prop would hand a sighted keyboard user a tab stop with no visible focus, a 2.4.7 failure created
    by the prop meant to help them. Same shape and same reasoning as MultiSelect's #636 rule; box-shadow
-   only, so an invalid trigger keeps its danger border. */
-.twc-sel__trigger[aria-disabled="true"]:focus { box-shadow: var(--_ring); }
+   only, so an invalid trigger keeps its danger border.
+     #646 widened the selector from soft-disabled to any data-disabled trigger, which changes nothing
+   reachable: a plainly disabled trigger carries the native attribute and so can never take focus, and
+   soft-disabled stays the only state that gets here. */
+.twc-sel__trigger[data-disabled="true"]:focus { box-shadow: var(--_ring); }
 .twc-sel__value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .twc-sel__value[data-placeholder="true"] { color: var(--color-text-subtle); }
 .twc-sel__chevron { flex: none; color: var(--color-text-subtle); display: inline-flex; transition: transform var(--duration-base) var(--ease-spring); }
@@ -439,6 +450,22 @@ export const Select = /*#__PURE__*/ React.forwardRef(function Select({
   // there is no dev warning to give: the precondition is a wrapping Tooltip, which a component cannot
   // see. Plain `disabled` is untouched.
   const softDisabled = disabled && focusableWhenDisabled;
+  // #646: the third attribute in this block, and the one 1.67.0 left before the spread while moving the
+  // other two after it. Same merge rule as `ariaInvalid` above, for the same reason: twico's own POSITIVE
+  // state wins, and a caller's value passes through only where twico has no state to assert. That fixes
+  // both directions, which were measured on all eight carriers of this prop:
+  //   forge       - `<Select aria-disabled="true">` with no `disabled` rendered the attribute, and 1.67.0
+  //                 had just made `[aria-disabled="true"]` drive the trigger's background, opacity and
+  //                 cursor, so a caller could hand a Select the disabled LOOK while every guard below
+  //                 (which tests the `disabled` prop) kept it fully operable.
+  //   suppression - `<Select disabled focusableWhenDisabled aria-disabled={false}>` rendered
+  //                 aria-disabled="false" on a control that refuses every interaction and carries no
+  //                 native attribute either: assistive tech was told "enabled" about a refused control.
+  //                 The worse of the two, and neither issue reported it.
+  // The pass-through half is not cosmetic: CardGrid passes a bare `aria-disabled` to a Checkbox for a
+  // refused card (#582), so a rule of "component state always wins" would have broken that channel.
+  // The APPEARANCE no longer hangs off this attribute at all - see the data-disabled note in the CSS.
+  const ariaDisabled = softDisabled ? true : (rest["aria-disabled"] ?? undefined);
 
   // #326: renamed from renderOption so the new prop of that name controls the row BODY.
   const renderRow = (o, idx) => {
@@ -569,7 +596,7 @@ export const Select = /*#__PURE__*/ React.forwardRef(function Select({
       <div className="twc-sel">
         <button type="button" id={fieldId} ref={setTriggerRef} className="twc-sel__trigger" data-size={size} data-tone={tone}
           data-open={open || undefined} data-invalid={Boolean(error) || undefined}
-          disabled={disabled && !softDisabled} aria-disabled={softDisabled || undefined}
+          disabled={disabled && !softDisabled} data-disabled={disabled || undefined}
           role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listboxId : undefined}
           aria-activedescendant={showSearch ? undefined : activeId}
           aria-label={fallbackName}
@@ -584,9 +611,11 @@ export const Select = /*#__PURE__*/ React.forwardRef(function Select({
              is inert, so it is for consistency rather than effect. */
           onClick={(e) => { if (disabled) { e.preventDefault(); return; } onClick?.(e); if (!e.defaultPrevented) setOpen((o) => !o); }}
           onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) handleKeyDown(e); }} {...rest}
-          /* #644: these two go AFTER the spread, as they do on the other eight controls. Both values
-             already contain the caller's - letting `rest` re-apply the raw one is the whole defect. */
-          aria-invalid={ariaInvalid} aria-describedby={describedBy}>
+          /* #644/#646: these three go AFTER the spread, as they do on the other eight controls. Each
+             value already contains the caller's - letting `rest` re-apply the raw one is the whole
+             defect. aria-disabled was the one #644 left behind, on the one attribute #644 simultaneously
+             gave a visual consequence; see the note on `ariaDisabled` above. */
+          aria-invalid={ariaInvalid} aria-describedby={describedBy} aria-disabled={ariaDisabled}>
           {/* #609: data-placeholder must NOT be set for an unknown value - it paints the text in
               --color-text-subtle, and a real value in placeholder grey reads as "nothing selected",
               which is the bug restated rather than fixed. */}

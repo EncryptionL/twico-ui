@@ -140,7 +140,7 @@
     {
       "name": "ESM (full barrel)",
       "path": "dist/index.mjs",
-      "limit": "128 kB"
+      "limit": "130 kB"
     },
     {
       "name": "Button only (tree-shaken)",

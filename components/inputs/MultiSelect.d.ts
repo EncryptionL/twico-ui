@@ -79,7 +79,12 @@ export interface MultiSelectProps extends Omit<React.InputHTMLAttributes<HTMLInp
    *  group exclusivity and Arrow-key membership on, so it cannot withhold the attribute that would gate
    *  submission, and a *checked* soft-disabled radio is still submitted (#641). `Checkbox` and `Switch`
    *  withhold `name` and submit nothing. Here the hidden fields are separate elements that were never
-   *  focusable, so the gate costs nothing either way. @default false */
+   *  focusable, so the gate costs nothing either way.
+   *
+   *  The rendered `aria-disabled` is a MERGE written after `{...rest}` (#646): this state forces `"true"`,
+   *  and a consumer value passes through only where the control is not soft-disabled. Before that fix a
+   *  consumer could pass `aria-disabled={false}` and have a control that refuses every interaction — and
+   *  carries no native attribute either — announce itself ENABLED to assistive tech. `readOnly` follows the same rule. @default false */
   focusableWhenDisabled?: boolean;
   /** Open the menu upward instead of down (e.g. near a viewport bottom). @default "bottom" */
   placement?: "bottom" | "top";

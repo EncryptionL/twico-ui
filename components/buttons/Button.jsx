@@ -182,6 +182,8 @@ export const Button = /*#__PURE__*/ React.forwardRef(function Button({
   // #398: a disabled <button> can stay focusable (aria-disabled instead of native disabled) so a wrapping
   // Tooltip's "why it's disabled" reason is reachable from the keyboard. Click + keyboard activation stay off.
   const softDisabled = disabled && focusableWhenDisabled && !loading && Tag === "button";
+  // #646: see the note at the attribute itself, below the spread.
+  const ariaDisabled = (inert || softDisabled) ? true : (rest["aria-disabled"] ?? undefined);
 
   function handleClick(e) {
     if (disabled || loading) {
@@ -213,7 +215,6 @@ export const Button = /*#__PURE__*/ React.forwardRef(function Button({
       disabled={Tag === "button" ? (disabled || loading) && !softDisabled : undefined}
       type={Tag === "button" ? "button" : undefined}
       href={inert ? undefined : safeHref(href)}
-      aria-disabled={inert || softDisabled || undefined}
       aria-pressed={pressed}
       /* #509: default to `tone`, which is what the prop has always been documented to do. It held for
          five of six: every other tone's pressed rule sets the same accent trio as its unpressed one,
@@ -228,6 +229,19 @@ export const Button = /*#__PURE__*/ React.forwardRef(function Button({
       aria-busy={loading || undefined}
       onClick={handleClick}
       {...rest}
+      /* #646: AFTER the spread, as a merge rather than a raw write. Before, a caller could switch this
+         off on a button that refuses every activation - measured, `<Button disabled focusableWhenDisabled
+         aria-disabled={false}>` announced itself ENABLED to assistive tech while carrying no native
+         attribute either. twico's own POSITIVE state wins; a caller's value still passes through where
+         twico has none to assert, which is the documented channel the [aria-disabled] CSS below serves
+         and which CardGrid uses on a Checkbox for a refused card (#582).
+           The APPEARANCE deliberately stays on this attribute here, unlike Select (#646), because on a
+         button it carries `pointer-events: none` with it: a caller who asserts aria-disabled gets a
+         control that is pointer-inert as well as dimmed, which is a widely-used idiom and not a lie the
+         library invented. Keyboard activation still reaches a forged one - noted in
+         docs/prop-conventions.md ("Two more things a carrier audit should check", point 3) rather than
+         fixed, because fixing it means taking the idiom away. */
+      aria-disabled={ariaDisabled}
     >
       {__twcStyles}
       <span className="twc-btn__content">

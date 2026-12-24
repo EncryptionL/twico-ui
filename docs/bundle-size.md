@@ -14,7 +14,7 @@ brotli'd**, which is what a consumer's network actually pays:
 
 | entry | limit | today |
 | --- | --- | --- |
-| ESM, full barrel (`dist/index.mjs`) | **128 kB** | 126.43 kB |
+| ESM, full barrel (`dist/index.mjs`) | **130 kB** | 128.28 kB |
 | `{ Button }`, tree-shaken | 4.5 kB | 3.17 kB |
 | `{ Card }`, tree-shaken | 3.6 kB | 3.15 kB |
 
@@ -26,9 +26,24 @@ that the 20 kB described below **fails the build if it ever creeps back**.
 and the 1.60 filter work (the recursive condition builder and its engines, the `date` filter type,
 the shared column comparator) cost **2.64 kB** brotli'd — 123.79 kB → 126.43 kB — which took it 428 B
 over. The number to keep in view is that the budget exists to catch the 20 kB CSS-comment regression
-creeping back, not to block feature work: at 128 kB a return of those comments still fails by ~12 kB.
+creeping back, not to block feature work: at 130 kB a return of those comments still fails by ~10 kB.
 Measure before raising it — `git worktree add <tmp> v<last>` then `npm run build && npm run size`
 gives the honest delta for the release, which is what belongs in a commit message.
+
+**Raised to 130 kB in the 646/647/648 fix.** 1.67.0 sat at **127.82 kB** — 180 B under the ceiling, the
+same no-headroom state the 140 kB limit above is criticised for, and it had got there without anyone
+noticing because nothing reports the margin until a run fails. Finishing the ARIA contract across all
+18 form controls (the four-attribute merge, the two keys pulled out of `{...rest}` on the seven
+wrapper-shaped pickers, the re-keyed `data-disabled` appearance rules, the chevron guard and the hover
+and cursor rules the census found) cost **460 B** brotli'd — 127.82 kB → **128.28 kB** — which took it
+284 B over. Measured by the method this section prescribes: `git worktree add --detach <tmp> HEAD`,
+junction `node_modules` in, `npm run build && npx size-limit` there, and compare. Raw bundle delta was
+7,280 B across 18 components, ~26 B of brotli'd code each.
+
+> The CSS comments added alongside it cost **nothing**: `stripCssCommentsPlugin` removes them at build
+> time, which is this document's own subject below. Worth stating because the first response to the
+> failure was to trim 2.2 kB of them, and the budget did not move by a single byte — the overage is
+> real code, and the only honest responses were to raise the ceiling or to drop the fix.
 
 One cost worth naming because `size-limit` does **not** measure it: `Datatable` now imports
 `DatePicker` (the #602 `date` filter value input), so a consumer importing `{ Datatable }` alone pulls

@@ -7,7 +7,10 @@ import type { Tone } from "../_types";
 export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "type"> {
   label?: React.ReactNode;
   description?: React.ReactNode;
-  /** Error message shown below the control; tints the box red and wires `aria-invalid`/`aria-describedby`. @default undefined */
+  /** Error message shown below the control; tints the box red and forces `aria-invalid="true"`, and its id
+   *  **merges** into a consumer `aria-describedby` rather than replacing it. With no `error`, a consumer
+   *  `aria-invalid` now passes through — before #647 it was discarded, so a host could not mark this
+   *  control invalid from outside at all. @default undefined */
   error?: React.ReactNode;
   /** Render the dash (mixed) state. */
   indeterminate?: boolean;
@@ -27,7 +30,12 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
    *  sharing a `name` are independent — so the gate was free here all along. `Radio` is still the
    *  exception, and the only control the argument was ever true of.
    *  Same contract as `Button`/`IconButton` (#398).
-   *  @default false */
+   *
+   *  The rendered `aria-disabled` is a MERGE written after `{...rest}` (#646): this state forces `"true"`,
+   *  and a consumer value passes through only where the control is not soft-disabled. Before that fix a
+   *  consumer could pass `aria-disabled={false}` and have a control that refuses every interaction — and
+   *  carries no native attribute either — announce itself ENABLED to assistive tech. The pass-through is load-bearing: `CardGrid`
+   *  hands this control a bare `aria-disabled` for a refused card (#582). @default false */
   focusableWhenDisabled?: boolean;
 }
 

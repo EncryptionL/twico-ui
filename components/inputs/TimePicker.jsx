@@ -29,7 +29,7 @@ const TIMEPICKER_CSS = `
   background: var(--color-surface); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md);
   cursor: pointer; transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
 }
-.twc-tp__control:hover:not([data-open="true"]) { border-color: var(--color-border-strong); }
+.twc-tp__control:hover:not([data-open="true"]):not([data-disabled="true"]) { border-color: var(--color-border-strong); }
 .twc-tp__control { --_accent: var(--color-primary); --_ring: var(--ring); }
 .twc-tp__control[data-size="sm"] { --_h: var(--control-h-sm); }
 .twc-tp__control[data-size="lg"] { --_h: var(--control-h-lg); }
@@ -114,6 +114,13 @@ export function TimePicker({
   id,
   className = "",
   reserveFooter = false,
+  /* #647: pulled OUT of `...rest`: this component spreads `rest` onto the ROOT wrapper, a div with
+     no role, while its own descId sits on the element that takes focus - so a caller's aria-describedby
+     landed on a non-focusable ancestor and assistive tech never read it, and a caller's aria-invalid
+     contradicted the control's own one element up. Merged onto the control(s) below instead. Full note
+     in ColorPicker.jsx; measured population in docs/selects.md §5. */
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalidProp,
   ...rest
 }) {
   const __twcStyles0 = useScopedStyles("twc-field-styles", FIELD_CSS);
@@ -123,6 +130,10 @@ export function TimePicker({
   const fieldId = id || autoId;
   const descId = `${fieldId}-desc`;
   const invalid = Boolean(error);
+  // #647: aria-describedby is an additive id list, so the values concatenate; aria-invalid is
+  // single-valued, so twico's own POSITIVE state wins and a caller's passes through where it has none.
+  const describedBy = [error || hint ? descId : null, ariaDescribedBy].filter(Boolean).join(" ") || undefined;
+  const ariaInvalid = invalid ? true : (ariaInvalidProp ?? undefined);
   const [internal, setInternal] = React.useState(defaultValue);
   const selected = value !== undefined ? value : internal;
   const [open, setOpen] = React.useState(false);
@@ -313,7 +324,7 @@ export function TimePicker({
               value={editText != null ? editText : (selected ? fmt(selected) : "")}
               aria-haspopup="dialog" aria-expanded={open}
               aria-labelledby={label ? `${fieldId}-label` : undefined}
-              aria-invalid={invalid || undefined} aria-describedby={error || hint ? descId : undefined}
+              aria-invalid={ariaInvalid} aria-describedby={describedBy}
               onChange={(e) => setEditText(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") { e.preventDefault(); commitText(); }
@@ -341,7 +352,7 @@ export function TimePicker({
                  DateRangePicker and ColorPicker already set it on the identical construct. */
               aria-disabled={disabled || undefined}
               aria-labelledby={label ? `${fieldId}-label` : undefined}
-              aria-invalid={invalid || undefined} aria-describedby={error || hint ? descId : undefined}
+              aria-invalid={ariaInvalid} aria-describedby={describedBy}
               onClick={() => !disabled && setOpen((o) => !o)}
               onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && !disabled) { e.preventDefault(); setOpen((o) => !o); } }}>
               <span className="twc-tp__ic" aria-hidden="true">{clockIcon}</span>

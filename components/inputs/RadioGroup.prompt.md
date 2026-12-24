@@ -49,3 +49,6 @@ A caller-supplied `aria-describedby` **merges** with the id of the `hint`/`error
 and an `error` forces `aria-invalid="true"` (#644). This matters most for the `Tooltip` example above: while
 the tooltip is **closed** its clone passes `aria-describedby: undefined`, and before the fix that still
 overrode the group's own id — so the documented pattern on this page detached the hint it was showing.
+
+`focusableWhenDisabled` on the group is a default **forwarded** to the `Radio`s it builds; the group
+writes no `aria-disabled` of its own, so the #646 merge rule applies on each `Radio` rather than here.

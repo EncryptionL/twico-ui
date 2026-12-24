@@ -69,7 +69,14 @@ export interface SelectProps extends Omit<React.HTMLAttributes<HTMLButtonElement
    *  it otherwise hangs off `[data-open="true"]` and a soft-disabled trigger never opens.
    *
    *  It does **not** put the value back in the form payload: the hidden field carrying it stays
-   *  `disabled` either way (#639). @default false */
+   *  `disabled` either way (#639).
+   *
+   *  The rendered `aria-disabled` is a MERGE written after `{...rest}` (#646): this state forces `"true"`,
+   *  and a consumer value passes through only where the control is not soft-disabled. Before that fix a
+   *  consumer could pass `aria-disabled={false}` and have a control that refuses every interaction — and
+   *  carries no native attribute either — announce itself ENABLED to assistive tech. The disabled *appearance* no longer
+   *  keys on that attribute at all; it keys on a `data-disabled` computed from the prop, which a consumer
+   *  cannot reach. @default false */
   focusableWhenDisabled?: boolean;
   /** Composed with the trigger's open/close toggle — your handler runs first; call `event.preventDefault()` to keep the menu from toggling. */
   onClick?: React.MouseEventHandler<HTMLButtonElement>;

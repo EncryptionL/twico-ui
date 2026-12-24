@@ -123,6 +123,8 @@ export const IconButton = /*#__PURE__*/ React.forwardRef(function IconButton({
   // #398: keep a disabled icon button focusable (aria-disabled, not native disabled) so a wrapping Tooltip's
   // reason is keyboard-reachable; block click + keyboard activation. The [aria-disabled] CSS already styles it.
   const softDisabled = disabled && focusableWhenDisabled && Tag === "button";
+  // #646: see the note at the attribute itself, below the spread.
+  const ariaDisabled = (inert || softDisabled) ? true : (rest["aria-disabled"] ?? undefined);
 
   return (
     <Tag
@@ -135,7 +137,6 @@ export const IconButton = /*#__PURE__*/ React.forwardRef(function IconButton({
       disabled={Tag === "button" ? disabled && !softDisabled : undefined}
       type={Tag === "button" ? "button" : undefined}
       href={Tag === "a" && !inert ? safeHref(href) : undefined}
-      aria-disabled={inert || softDisabled || undefined}
       aria-pressed={pressed}
       /* #509: default to `tone`, which is what the prop has always been documented to do. It held for
          five of six: every other tone's pressed rule sets the same accent trio as its unpressed one,
@@ -150,6 +151,9 @@ export const IconButton = /*#__PURE__*/ React.forwardRef(function IconButton({
       aria-label={ariaLabel}
       onClick={softDisabled ? (e) => e.preventDefault() : onClick}
       {...rest}
+      /* #646: AFTER the spread, as a merge rather than a raw write - same reasoning as Button.jsx,
+         including why the appearance stays keyed on this attribute here. */
+      aria-disabled={ariaDisabled}
     >
       {__twcStyles}
       {icon || children}
