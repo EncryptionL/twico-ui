@@ -63,6 +63,8 @@ the barrel, the real numbers were:
 | suppression of an owned state or ARIA attribute | 97 (54 assert something) | **190 state pairs at risk** | 0 |
 | a caller's description reaches the owning element | 97 (34 write one) | 20 merged, **14 stranded**, 0 dropped | 34 merged |
 | a hover rule excludes the disabled state | 96 files | 7 flagged, **3 genuine** | 0 |
+| suppression with ONE state set, not all of them | 97 (70 assert something; 819 of 1,164 pairs) | **1** - `Rating`'s `aria-disabled`, masked by `readOnly`'s earlier return | 0 |
+| no tag writes the same prop twice | 1,547 opening tags | **1** - `Button`, lifted out of a JSX comment by the codemod | 0 |
 
 The 14 stranded were **every chart**: the caller's `aria-describedby` landed on the root
 `div.twc-chart` while the accessible object — the `<svg role="img">` — carried only the chart's own
@@ -198,6 +200,12 @@ else. That probe is the file's seventh suite, and it is the difference between 3
 The all-states suite is kept rather than replaced: it asserts that the two trees have the same element
 count, which the per-state one cannot, because a branching prop is *expected* to change the tree. The
 two answer the same question under opposite assumptions.
+
+A guard that asserts nothing is the failure this file is about, so the per-state suite's own coverage
+was measured rather than assumed: **819 of the 1,164 (component, state) pairs assert at least one
+owned attribute, across 70 of the 97 components.** The all-states suite reaches 54 components and 190
+state pairs. Masking is the whole difference — probing one state at a time does not just catch a case
+the other missed, it covers 16 more components.
 
 Two lessons, both already visible above. A rule stated in a comment is not a rule that ran — the #644
 guard said its exemption list would shrink and it did not, and this codemod said it preserved the

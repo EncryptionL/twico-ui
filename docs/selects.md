@@ -1068,6 +1068,16 @@ none of this ever looked at (#653).
 > one. Both are defensible; only one can be the library's position, and #651 is right that **17 is the
 > number no consistent test produces.**
 
+**#651 is deliberately still open.** Three of the four were placement defects with one correct answer each,
+and they are fixed. This one is a *decision*: whether a description on a `role="radiogroup"` /
+`role="group"` container counts as reaching the user, or whether it must sit on the element that takes
+focus. Picking the strict reading means `RadioGroup` and `DateTimePicker` forward the key to their
+focusable children, and §6.3's census has to be recounted against the strict rule everywhere — including
+the places the lenient reading currently justifies. Picking the lenient one means withdrawing the `Slider`
+two-thumb justification. The guard measures the question without deciding it: 20 merged, **14 stranded**,
+0 dropped, with the two containers in the stranded column. Shipping a fix under one reading while the docs
+argue the other is how §5 and §6 each produced the next issue, so the reading gets settled first.
+
 The replacement is not another census. One rule, enforced over the whole barrel from inputs the library
 itself declares: **[attribute-ownership.md](./attribute-ownership.md)**. Run over 97 components it found 34
 forgeable, 190 suppressible state pairs, 14 stranded descriptions (every chart) and 3 hover gaps — against
