@@ -2,6 +2,12 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+## [1.67.1](https://github.com/EncryptionL/twico-ui/compare/v1.67.0...v1.67.1) (2026-12-24)
+
+### Bug Fixes
+
+* **inputs:** finish the aria contract across the form-control family ([5ac7cb0](https://github.com/EncryptionL/twico-ui/commit/5ac7cb05b75aa7651f8178b75ebf1b5d5c901be2)), closes [#646](https://github.com/EncryptionL/twico-ui/issues/646) [#647](https://github.com/EncryptionL/twico-ui/issues/647) [#648](https://github.com/EncryptionL/twico-ui/issues/648)
+
 # [1.67.0](https://github.com/EncryptionL/twico-ui/compare/v1.66.2...v1.67.0) (2026-12-23)
 
 ### Bug Fixes
