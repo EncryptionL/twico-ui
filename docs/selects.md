@@ -1050,6 +1050,29 @@ claims this section makes had no test that could fail: both headless-`FileUpload
 changed nothing any test could see. The cases were enumerated from the *claims*, not from the diff, which
 is the only reason those two showed up at all.
 
+### 6.6 And it happened again, one layer down (#650, #651, #652, #653)
+
+This section did the same thing §5 did. It fixed the components the issues named.
+
+Re-keying the disabled appearance to `data-disabled` (§6.2) **moved the forge rather than closing it**:
+`data-disabled` is written before `{...rest}` on the same element, so `<Select data-disabled="true">` with
+no `disabled` prop still takes the sunken background, the 0.7 opacity and the not-allowed cursor, and still
+opens — byte-identical to a genuinely disabled trigger (#650). `Rating` and `Slider` were already in that
+position before this release. The §6.4 hover census missed `Currency` and `CurrencyField` (#652); the keys
+§6.3 merged onto a `role="group"` container sit one element above what takes focus on `RadioGroup` and
+`DateTimePicker` (#651); and `Dialog`/`Drawer` carried the original #644 defect the whole time, in a family
+none of this ever looked at (#653).
+
+> The counting claim in §6.3 needs the lenient reading — an ARIA container's description is announced when
+> focus enters a child — while the `Slider` two-thumb justification in the same release needs the strict
+> one. Both are defensible; only one can be the library's position, and #651 is right that **17 is the
+> number no consistent test produces.**
+
+The replacement is not another census. One rule, enforced over the whole barrel from inputs the library
+itself declares: **[attribute-ownership.md](./attribute-ownership.md)**. Run over 97 components it found 34
+forgeable, 190 suppressible state pairs, 14 stranded descriptions (every chart) and 3 hover gaps — against
+the 3, 2 and 2 components these four issues were able to name by hand.
+
 ## Verified in a browser, on the built docs site
 
 Two new variations on `/#/components/multiselect` carry #609 and #610, measured in Chromium against
