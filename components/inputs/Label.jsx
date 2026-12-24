@@ -12,7 +12,7 @@ const LABEL_CSS = `
 export const Label = /*#__PURE__*/ React.forwardRef(function Label({ htmlFor, required = false, size = "md", className = "", children, ...rest }, ref) {
   const __twcStyles = useScopedStyles("twc-label-styles", LABEL_CSS);
   return (
-    <label ref={ref} htmlFor={htmlFor} className={`twc-label ${className}`.trim()} data-size={size} {...rest}>
+    <label ref={ref} htmlFor={htmlFor} className={`twc-label ${className}`.trim()} {...rest} data-size={size}>
       {__twcStyles}
       {children}
       {required ? <span className="twc-label__req" aria-hidden="true">*</span> : null}

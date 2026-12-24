@@ -114,12 +114,12 @@ export function RadioGroup({
   return (
     <div
       className={`twc-field ${className}`}
-     data-reserve-footer={reserveFooter || undefined}
       role="radiogroup"
       aria-labelledby={label ? labelId : undefined}
-      aria-required={required || undefined}
       data-orientation={orientation}
       {...rest}
+      aria-required={required || undefined}
+      data-reserve-footer={reserveFooter || undefined}
       /* #644: after the spread, as on the other nine controls - both values already contain the
          caller's, and letting `rest` re-apply the raw one is the whole defect. */
       aria-invalid={ariaInvalid}

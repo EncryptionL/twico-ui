@@ -494,8 +494,8 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
         <div className="twc-cb__control" ref={controlRef} data-size={size} data-tone={tone} data-open={open || undefined} data-invalid={Boolean(error) || undefined} data-disabled={disabled || undefined}
              onClick={() => { if (!disabled) { inputRef.current?.focus(); if (!open) openMenu(); } }}>
           <input
-            ref={setInputRef} id={fieldId} className="twc-cb__input" role="combobox" aria-expanded={open} aria-autocomplete="list"
-            aria-controls={open ? listboxId : undefined} aria-activedescendant={activeId}
+            ref={setInputRef} id={fieldId} className="twc-cb__input" role="combobox"
+            aria-activedescendant={activeId}
             placeholder={shownLabel != null && !open ? shownLabel : placeholder} /* #609: names the input, so it carries the fallback too */
             value={displayValue} disabled={disabled && !softDisabled}
             onFocus={(e) => { onFocus?.(e); if (!open) openMenu(); }}
@@ -510,6 +510,7 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
                unverified note as MultiSelect. */
             aria-invalid={ariaInvalid} aria-describedby={describedBy}
             aria-disabled={ariaDisabled} readOnly={readOnlyAttr}
+            aria-expanded={open} aria-autocomplete="list" aria-controls={open ? listboxId : undefined}
           />
           {clearable && shownLabel != null && !open && !disabled ? (
             <button type="button" className="twc-cb__clear" aria-label="Clear" onClick={(e) => { e.stopPropagation(); commit(null); }}>

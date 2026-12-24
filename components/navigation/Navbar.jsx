@@ -55,7 +55,7 @@ export function Navbar({
   const __twcStyles = useScopedStyles("twc-navbar-styles", NAVBAR_CSS);
 
   return (
-    <header className={`twc-navbar ${className}`} data-sticky={sticky || undefined} {...rest}>
+    <header className={`twc-navbar ${className}`} {...rest} data-sticky={sticky || undefined}>
       {__twcStyles}
       {onMenuClick ? (
         <button type="button" className="twc-navbar__menu-btn" aria-expanded={menuOpen} aria-controls={menuControls} aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={onMenuClick}>

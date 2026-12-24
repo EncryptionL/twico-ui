@@ -80,9 +80,9 @@ export function ToggleGroup({
       className={`twc-togglegroup ${className}`.trim()}
       role="group"
       aria-label={ariaLabel}
-      data-orientation={orientation === "vertical" ? "vertical" : undefined}
       aria-orientation={roving && orientation === "vertical" ? "vertical" : undefined}
       {...rest}
+      data-orientation={orientation === "vertical" ? "vertical" : undefined}
       onKeyDown={compose(rest.onKeyDown, roving ? onKeyDown : undefined)}
     >
       {__twcStyles}

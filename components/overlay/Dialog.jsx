@@ -76,6 +76,13 @@ export function Dialog({
   const autoId = React.useId();
   const titleId = `${autoId}-title`;
   const descId = `${autoId}-desc`;
+  // #653: both of these are id-reference LISTS, and both used to be written before `{...rest}`, so a
+  // caller supplying either replaced the overlay's own link to its title or description rather than
+  // being added beside it - the #644 defect, in the family that fix never looked at. Merged and
+  // written after the spread, exactly as the field controls do it: the overlay's own id comes first,
+  // the caller's is appended, and with neither present the attribute is absent rather than empty.
+  const labelledBy = [title ? titleId : null, rest["aria-labelledby"]].filter(Boolean).join(" ") || undefined;
+  const dialogDescribedBy = [description ? descId : null, rest["aria-describedby"]].filter(Boolean).join(" ") || undefined;
   const dialogRef = React.useRef(null);
 
   const __twcStyles = useScopedStyles("twc-dialog-styles", DIALOG_CSS);
@@ -121,7 +128,7 @@ export function Dialog({
   const overlay = (
     <div className="twc-dialog__overlay" data-state={state} onMouseDown={(e) => { if (closeOnBackdrop && e.target === e.currentTarget && isTop()) onClose?.(); }}>
       {__twcStyles}
-      <div ref={dialogRef} className={`twc-dialog ${className}`} data-state={state} data-size={size} data-scroll-body={scrollBody ? "true" : undefined} role="dialog" aria-modal="true" tabIndex={-1} aria-labelledby={title ? titleId : undefined} aria-label={!title ? "Dialog" : undefined} aria-describedby={description ? descId : undefined} {...rest}>
+      <div ref={dialogRef} className={`twc-dialog ${className}`} role="dialog" tabIndex={-1} aria-label={!title ? "Dialog" : undefined} {...rest} aria-labelledby={labelledBy} aria-describedby={dialogDescribedBy} aria-modal="true" data-scroll-body={scrollBody ? "true" : undefined} data-size={size} data-state={state}>
         {(title || description || onClose) ? (
           <div className="twc-dialog__header" data-divider={dividers && (title || description) && (children || footer) ? "true" : undefined}>
             <div className="twc-dialog__titles">

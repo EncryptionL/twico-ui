@@ -86,8 +86,8 @@ export const Badge = /*#__PURE__*/ React.forwardRef(function Badge({
   const elType = El === "button" ? "button" : undefined;
 
   return (
-    <El ref={ref} className={`twc-badge ${className}`} data-tone={tone} data-variant={variant} data-size={size}
-      type={elType} {...rest}>
+    <El ref={ref} className={`twc-badge ${className}`}
+      type={elType} {...rest} data-size={size} data-tone={tone} data-variant={variant}>
       {__twcStyles}
       {dot ? <span className="twc-badge__dot" /> : null}
       {children}

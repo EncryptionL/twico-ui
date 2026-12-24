@@ -32,6 +32,7 @@ export function Treemap({
   tableFallback = true,
   caption,
   className = "",
+  "aria-describedby": ariaDescribedby,
   ...rest
 }) {
   const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -67,11 +68,15 @@ export function Treemap({
 
   const g = Math.max(0, gap);
 
+  // #647 class, found by the barrel-wide attribute-ownership guard rather than filed: the caller's
+  // aria-describedby landed on the root div while the accessible object - the <svg role="img"> - carried
+  // only this chart's own link to its data table, so a screen reader reading the image never announced
+  // it. Pulled out of rest and merged onto the svg, the same shape the field controls use.
   return (
     <div ref={containerRef} className={`twc-chart twc-chart--treemap ${className}`.trim()} data-hovering={hovered != null || undefined} data-has-selection={selected != null || undefined} data-clickable={clickable || undefined} {...rest}>
       {baseStyles}
       {styles}
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={svgAriaLabel} aria-describedby={tableId} preserveAspectRatio="none">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={svgAriaLabel} aria-describedby={[tableId, ariaDescribedby].filter(Boolean).join(" ") || undefined} preserveAspectRatio="none">
         {tiles.length === 0 ? (
           <text className="twc-chart__empty" x={W / 2} y={H / 2} textAnchor="middle" dominantBaseline="middle">No data</text>
         ) : (

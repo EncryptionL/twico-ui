@@ -137,7 +137,7 @@ export function CommandPalette({
   const overlay = (
     <div className="twc-cmdk__overlay" data-state={state} onMouseDown={(e) => { if (e.target === e.currentTarget && isTop()) onClose?.(); }}>
       {__twcStyles}
-      <div ref={paletteRef} className={`twc-cmdk ${className}`} data-state={state} role="dialog" aria-modal="true" aria-label="Command palette" tabIndex={-1} {...rest}>
+      <div ref={paletteRef} className={`twc-cmdk ${className}`} role="dialog" aria-label="Command palette" tabIndex={-1} {...rest} aria-modal="true" data-state={state}>
         <div className="twc-cmdk__search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <input ref={inputRef} className="twc-cmdk__input" value={query} placeholder={placeholder}

@@ -163,7 +163,7 @@ export function Tabs({
   }
 
   return (
-    <div className={`twc-tabs ${className}`} data-variant={variant} data-tone={tone} data-orientation={orientation} {...rest}>
+    <div className={`twc-tabs ${className}`} {...rest} data-orientation={orientation} data-tone={tone} data-variant={variant}>
       {__twcStyles}
       <div className="twc-tabs__list" ref={listRef} role="tablist" aria-orientation={orientation} onKeyDown={onListKeyDown}>
         {items.map((it, i) => (

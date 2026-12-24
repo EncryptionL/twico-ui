@@ -41,7 +41,7 @@ export function List({ items, plain = false, emptyMessage, className = "", ...re
     // role="list" before {...rest} so a consumer can still override it (e.g. role="menu");
     // list-style:none + display:contents on the <li> drop the implicit list/listitem roles
     // in some engines, so we set them explicitly (#123).
-    <ul className={`twc-list ${className}`} role="list" data-plain={plain || undefined} {...rest}>
+    <ul className={`twc-list ${className}`} role="list" {...rest} data-plain={plain || undefined}>
       {__twcStyles}
       {items.length === 0 ? (
         <li role="presentation" style={{ display: "contents" }}>

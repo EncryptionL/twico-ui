@@ -105,9 +105,8 @@ export function Toast({
   return (
     <div
       className={`twc-toast ${className}`}
-      data-tone={resolvedTone}
       role={role}
-      {...rest}
+      {...rest} data-tone={resolvedTone}
       onMouseEnter={(e) => { onMouseEnter?.(e); stop(); }}
       onMouseLeave={(e) => { onMouseLeave?.(e); start(); }}
       onFocus={(e) => { onFocus?.(e); stop(); }}

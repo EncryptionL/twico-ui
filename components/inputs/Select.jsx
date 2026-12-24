@@ -594,10 +594,9 @@ export const Select = /*#__PURE__*/ React.forwardRef(function Select({
       {name ? <input type="hidden" name={name} value={current ?? ""} disabled={disabled || undefined} /> : null}
       {label ? (<label className="twc-field__label" htmlFor={fieldId}>{label}{required ? <span className="twc-field__req">*</span> : null}</label>) : null}
       <div className="twc-sel">
-        <button type="button" id={fieldId} ref={setTriggerRef} className="twc-sel__trigger" data-size={size} data-tone={tone}
-          data-open={open || undefined} data-invalid={Boolean(error) || undefined}
-          disabled={disabled && !softDisabled} data-disabled={disabled || undefined}
-          role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listboxId : undefined}
+        <button type="button" id={fieldId} ref={setTriggerRef} className="twc-sel__trigger"
+          disabled={disabled && !softDisabled}
+          role="combobox"
           aria-activedescendant={showSearch ? undefined : activeId}
           aria-label={fallbackName}
           /* #644: the open gate. A natively disabled button never fires click at all, so these guards
@@ -615,7 +614,10 @@ export const Select = /*#__PURE__*/ React.forwardRef(function Select({
              value already contains the caller's - letting `rest` re-apply the raw one is the whole
              defect. aria-disabled was the one #644 left behind, on the one attribute #644 simultaneously
              gave a visual consequence; see the note on `ariaDisabled` above. */
-          aria-invalid={ariaInvalid} aria-describedby={describedBy} aria-disabled={ariaDisabled}>
+          aria-invalid={ariaInvalid} aria-describedby={describedBy} aria-disabled={ariaDisabled}
+          data-size={size} data-tone={tone} data-open={open || undefined}
+          data-invalid={Boolean(error) || undefined} data-disabled={disabled || undefined}
+          aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listboxId : undefined}>
           {/* #609: data-placeholder must NOT be set for an unknown value - it paints the text in
               --color-text-subtle, and a real value in placeholder grey reads as "nothing selected",
               which is the bug restated rather than fixed. */}

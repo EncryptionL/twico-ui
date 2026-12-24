@@ -68,13 +68,13 @@ export function Card({
   return (
     <div
       className={`twc-card ${className}`}
+      data-twc-sx={sxAttr}
+      style={(style || flatStyle) ? { ...style, ...flatStyle } : undefined}
+      {...rest}
       data-variant={variant}
       data-pad={padding}
       data-interactive={interactive || undefined}
       data-full={fullHeight || undefined}
-      data-twc-sx={sxAttr}
-      style={(style || flatStyle) ? { ...style, ...flatStyle } : undefined}
-      {...rest}
     >
       {__twcStyles}
       {styleNode}

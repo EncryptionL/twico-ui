@@ -219,8 +219,7 @@ export const Input = /*#__PURE__*/ React.forwardRef(function Input({
           type={effectiveType}
           disabled={disabled}
           required={required || undefined}
-          aria-required={required || undefined}
-          {...rest}
+          {...rest} aria-required={required || undefined}
           ref={setRef}
           onChange={handleChange}
           aria-invalid={ariaInvalid}

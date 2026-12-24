@@ -250,7 +250,7 @@ export function Sidebar({
   // Desktop rail (default): a plain in-flow <aside>, unchanged.
   if (!overlay) {
     return (
-      <aside className={`twc-sidebar ${className}`} data-collapsed={collapsed || undefined} {...rest}>
+      <aside className={`twc-sidebar ${className}`} {...rest} data-collapsed={collapsed || undefined}>
         {body}
       </aside>
     );
@@ -266,12 +266,11 @@ export function Sidebar({
         ref={panelRef}
         className={`twc-sidebar twc-sidebar--overlay ${className}`}
         data-state={state}
-        data-collapsed={collapsed || undefined}
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
         aria-label={navLabel || "Navigation"}
-        {...rest}
+        {...rest} data-collapsed={collapsed || undefined}
       >
         {body}
       </aside>

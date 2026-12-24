@@ -86,7 +86,7 @@ export const Code = /*#__PURE__*/ React.forwardRef(function Code({
   };
 
   return (
-    <Tag ref={setRootRef} className={`twc-code ${className}`.trim()} data-block={block || undefined} {...rest}>
+    <Tag ref={setRootRef} className={`twc-code ${className}`.trim()} {...rest} data-block={block || undefined}>
       {__twcStyles}
       {copyable ? (
         <button type="button" className="twc-code__copy" aria-label={copied ? copiedLabel : copyLabel} onClick={doCopy}>

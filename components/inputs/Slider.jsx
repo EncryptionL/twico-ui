@@ -230,7 +230,7 @@ export function Slider({
   const fillStyle = isRange ? { left: `${fillLo}%`, width: `${fillHi - fillLo}%` } : { width: `${fillHi}%` };
 
   return (
-    <div className={`twc-slider ${className}`} data-tone={tone} data-size={size} data-disabled={disabled || undefined} {...rest}>
+    <div className={`twc-slider ${className}`} {...rest} data-disabled={disabled || undefined} data-size={size} data-tone={tone}>
       {__twcStyles}
       {/* #82: hidden input(s) so the value participates in native form submission. */}
       {name ? clampedVals.map((v, i) => (

@@ -154,15 +154,10 @@ export const Textarea = /*#__PURE__*/ React.forwardRef(function Textarea({
           ref={setRef}
           id={fieldId}
           className="twc-textarea__el"
-          data-size={size}
-          data-tone={tone}
-          data-autosize={autosize || undefined}
-          data-readonly={rest.readOnly || undefined}
           rows={autosize ? (minRows ?? rows) : rows}
           disabled={disabled}
           required={required || undefined}
-          aria-required={required || undefined}
-          {...rest}
+          {...rest} aria-required={required || undefined} data-autosize={autosize || undefined} data-readonly={rest.readOnly || undefined} data-size={size} data-tone={tone}
           onInput={handleInput}
           onChange={handleChange}
           aria-invalid={ariaInvalid}

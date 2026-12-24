@@ -130,14 +130,9 @@ export const IconButton = /*#__PURE__*/ React.forwardRef(function IconButton({
     <Tag
       ref={ref}
       className={`twc-iconbtn ${className}`}
-      data-variant={variant}
-      data-tone={tone}
-      data-size={size}
-      data-round={round || undefined}
       disabled={Tag === "button" ? disabled && !softDisabled : undefined}
       type={Tag === "button" ? "button" : undefined}
       href={Tag === "a" && !inert ? safeHref(href) : undefined}
-      aria-pressed={pressed}
       /* #509: default to `tone`, which is what the prop has always been documented to do. It held for
          five of six: every other tone's pressed rule sets the same accent trio as its unpressed one,
          so the default was invisible. neutral is the exception and the reason this matters - #430
@@ -146,14 +141,19 @@ export const IconButton = /*#__PURE__*/ React.forwardRef(function IconButton({
          fell through to its unpressed --color-text border: 17.85:1 against the surface, roughly three
          times its neighbours, reading as the loudest button in the row when it means "not yet".
          Only emitted for an actual toggle, so a plain button gains no attribute. */
-      data-pressed-tone={pressedTone ?? (pressed !== undefined ? tone : undefined)}
       tabIndex={inert ? -1 : undefined}
       aria-label={ariaLabel}
       onClick={softDisabled ? (e) => e.preventDefault() : onClick}
       {...rest}
+      data-variant={variant}
+      data-tone={tone}
+      data-size={size}
+      data-round={round || undefined}
+      aria-pressed={pressed}
+      data-pressed-tone={pressedTone ?? (pressed !== undefined ? tone : undefined)}
+      aria-disabled={ariaDisabled}
       /* #646: AFTER the spread, as a merge rather than a raw write - same reasoning as Button.jsx,
          including why the appearance stays keyed on this attribute here. */
-      aria-disabled={ariaDisabled}
     >
       {__twcStyles}
       {icon || children}
