@@ -119,6 +119,16 @@ export function ColorPicker({
   onChange,
   className = "",
   reserveFooter = false,
+  /* #647: both pulled OUT of `...rest` deliberately. This component spreads `rest` onto the ROOT
+     wrapper - a div with no role - while its own descId sits on the inner element that takes focus, so
+     a caller's aria-describedby landed on a non-focusable ancestor where assistive tech never reads it.
+     Measured on 1.67.0: the root carried the caller's id, the trigger carried only its own. Worse for
+     aria-invalid, which is not additive: `error="E" aria-invalid="false"` put "true" on the control and
+     "false" on its own ancestor - #72's contradiction, one element over. Leaving a copy on the root
+     would be dead weight at best, so both come off the spread and are merged onto the control below.
+     Seven controls share this wrapper shape; see docs/selects.md §5 for the measured population. */
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalidProp,
   ...rest
 }) {
   const __twcStyles0 = useScopedStyles("twc-field-styles", FIELD_CSS);
@@ -169,6 +179,11 @@ export function ColorPicker({
   const labelId = React.useId();
   const descId = `${labelId}-desc`;
   const invalid = Boolean(error);
+  // #647: the merge rule the focus-taking controls got in #644/#646, applied to the element that takes
+  // focus here. aria-describedby is a space-separated id list, so the values concatenate; aria-invalid
+  // is single-valued, so twico's own POSITIVE state wins and a caller's passes through where it has none.
+  const describedBy = [error || hint ? descId : null, ariaDescribedBy].filter(Boolean).join(" ") || undefined;
+  const ariaInvalid = invalid ? true : (ariaInvalidProp ?? undefined);
 
   // close the popover if the picker becomes disabled while open
   React.useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
@@ -263,7 +278,7 @@ export function ColorPicker({
       ) : null}
       <div ref={triggerRef} className="twc-cp__trigger" data-open={open || undefined} data-disabled={disabled || undefined} data-invalid={invalid || undefined} data-size={size} role="button" tabIndex={disabled ? -1 : 0}
         aria-haspopup="dialog" aria-expanded={open} aria-disabled={disabled || undefined} aria-labelledby={label ? labelId : undefined}
-        aria-invalid={invalid || undefined} aria-describedby={error || hint ? descId : undefined}
+        aria-invalid={ariaInvalid} aria-describedby={describedBy}
         onClick={() => !disabled && setOpen((o) => !o)} onKeyDown={(e) => { if (!disabled && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setOpen((o) => !o); } }}>
         <span className="twc-cp__swatch" style={{ background: hex }} />
         <span className="twc-cp__value">{hex}</span>

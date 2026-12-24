@@ -45,7 +45,11 @@ export interface DateRangePickerProps extends Omit<React.HTMLAttributes<HTMLDivE
    * @default false
    */
   reserveFooter?: boolean;
-  /** Error message — turns the field red and replaces the hint. */
+  /** Error message — turns the field red and replaces the hint.
+   *  A consumer `aria-invalid` wins only where there is no `error`, and a consumer `aria-describedby`
+   *  **merges** with the message id. Both are written on the element that takes FOCUS, not on the root
+   *  `{...rest}` lands on (#647) — before that fix the caller's value reached a `role`-less wrapper where
+   *  assistive tech never read it. */
   error?: React.ReactNode;
   /** Marks the field required (adds an asterisk to the label). @default false */
   required?: boolean;

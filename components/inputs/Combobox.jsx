@@ -33,7 +33,7 @@ const COMBO_CSS = `
 }
 .twc-cb__control[data-size="sm"] { --_h: var(--control-h-sm); }
 .twc-cb__control[data-size="lg"] { --_h: var(--control-h-lg); }
-.twc-cb__control:hover:not([data-open="true"]) { border-color: var(--color-border-strong); }
+.twc-cb__control:hover:not([data-open="true"]):not([data-disabled="true"]) { border-color: var(--color-border-strong); }
 /* tone → focus/open accent (default primary; reproduces current look). */
 .twc-cb__control { --_accent: var(--color-primary); --_ring: var(--ring); }
 .twc-cb__control[data-tone="success"] { --_accent: var(--color-success); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-success) 32%, transparent); }
@@ -43,19 +43,32 @@ const COMBO_CSS = `
 .twc-cb__control[data-tone="neutral"] { --_accent: var(--color-border-strong); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-text) 14%, transparent); }
 .twc-cb__control[data-open="true"] { border-color: var(--_accent); box-shadow: var(--_ring); }
 .twc-cb__control[data-invalid="true"] { border-color: var(--color-danger); }
-.twc-cb__control[data-disabled="true"] { background: var(--color-surface-sunken); opacity: 0.7; }
+.twc-cb__control[data-disabled="true"] { background: var(--color-surface-sunken); opacity: 0.7; cursor: not-allowed; }
 .twc-cb__input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: inherit; font-size: var(--text-sm); color: var(--color-text); height: calc(var(--_h) - 2px); cursor: text; }
 .twc-cb__input:focus, .twc-cb__input:focus-visible { outline: none; box-shadow: none; }
 .twc-cb__input::placeholder { color: var(--color-text-subtle); }
-.twc-cb__input:disabled, .twc-cb__input[aria-disabled="true"] { cursor: not-allowed; }
+/* #648: the not-allowed cursor used to live on the INPUT alone, so the chevron and the padding beside
+   it still advertised themselves as ordinary (measured: this control read 'auto' where MultiSelect's
+   read 'not-allowed'). It is on the control now, and re-declared on the two children that set a cursor
+   of their own - the input 'text', the chevron 'pointer' - because neither inherits past its own rule.
+     #646: keyed on the control's data-disabled, computed from the PROP, rather than on the input's
+   aria-disabled, which a caller can forge through {...rest}. A forged attribute must not be able to
+   paint a disabled appearance onto a field that still works. */
+.twc-cb__control[data-disabled="true"] :is(.twc-cb__input, .twc-cb__chev) { cursor: not-allowed; }
 /* #644: the one state in which this field holds focus and is NOT open. Every focus indicator in this
    component belongs to [data-open="true"] above - the input kills its own outline one rule up, because
    the ring belongs to the control rather than the box inside it - and a soft-disabled field never opens,
    so without this rule 'focusableWhenDisabled' would hand a sighted keyboard user a tab stop with no
    visible focus. Keyed on the INPUT holding focus, not :focus-within: #636 measured that the looser
    selector paints the ring when the tabIndex={-1} chevron is clicked on a PLAIN disabled field, since
-   tabIndex={-1} removes an element from the tab sequence only and a click still focuses it. */
-.twc-cb__control:has(.twc-cb__input[aria-disabled="true"]:focus) { box-shadow: var(--_ring); }
+   tabIndex={-1} removes an element from the tab sequence only and a click still focuses it. #648 has
+   since given that chevron the mousedown guard, so the premise holds as well as being unrelied-upon.
+     #646: the disabled half is the control's data-disabled, computed from the PROP - it used to be the
+   input's aria-disabled, which a caller can forge through {...rest}, and a forged attribute must not be
+   able to paint a soft-disabled focus ring onto a field that still works. :has(.twc-cb__input:focus)
+   keeps the precision above either way: a PLAIN disabled input carries the native attribute, so it can
+   never match :focus at all. */
+.twc-cb__control[data-disabled="true"]:has(.twc-cb__input:focus) { box-shadow: var(--_ring); }
 .twc-cb__clear, .twc-cb__chev { flex: none; display: inline-grid; place-items: center; border: none; background: transparent; color: var(--color-text-subtle); cursor: pointer; padding: 0; }
 .twc-cb__clear { width: 20px; height: 20px; border-radius: var(--radius-full); }
 .twc-cb__clear:hover { background: var(--color-surface-sunken); color: var(--color-text); }
@@ -367,6 +380,16 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
   // it off, and the gate is what holds "a disabled field's query cannot change" when they do; a plain
   // disabled field has no live input to fire onChange at all, so keying it on the prop would be dead code.
   const softDisabled = disabled && focusableWhenDisabled;
+  // #646: both of these used to sit BEFORE the spread so a caller passing either directly would win,
+  // which also let a caller switch them off on a field that refuses everything - measured, `<Combobox
+  // disabled focusableWhenDisabled aria-disabled={false}>` announced itself ENABLED to assistive tech
+  // while carrying no native attribute either. Same merge rule as `ariaInvalid` above: twico's own
+  // POSITIVE state wins, a caller's value passes through only where twico has no state to assert. See
+  // the longer note in MultiSelect.jsx. The onChange gate below is unchanged and still tests
+  // `softDisabled`: `readonly` is the platform's refusal, the gate is this component's, and a live text
+  // field that paste, drop, IME and autofill all reach without a keydown is worth guarding twice.
+  const ariaDisabled = softDisabled ? true : (rest["aria-disabled"] ?? undefined);
+  const readOnlyAttr = softDisabled ? true : (rest.readOnly ?? undefined);
 
   // #326: renamed from renderOption to free that name for the new prop (which controls the row BODY).
   const renderRow = (o, idx) => {
@@ -475,28 +498,34 @@ export const Combobox = /*#__PURE__*/ React.forwardRef(function Combobox({
             aria-controls={open ? listboxId : undefined} aria-activedescendant={activeId}
             placeholder={shownLabel != null && !open ? shownLabel : placeholder} /* #609: names the input, so it carries the fallback too */
             value={displayValue} disabled={disabled && !softDisabled}
-            /* #644: both BEFORE the spread, as in MultiSelect (#636) - a caller passing either directly
-               still wins, and the onChange gate below is what keeps "a disabled field's query cannot
-               change" true when they switch `readOnly` back off. `openMenu` already refuses on the
-               `disabled` prop, so focus does not open a soft-disabled field.
-                 Both attributes carry a state and a screen reader may announce both, which is true of
-               this field; exactly how that sounds in NVDA or VoiceOver is NOT measured here either -
-               axe-core has no rule separating the shapes. Same unverified note as MultiSelect. */
-            aria-disabled={softDisabled || undefined} readOnly={softDisabled || undefined}
             onFocus={(e) => { onFocus?.(e); if (!open) openMenu(); }}
             onChange={(e) => { if (softDisabled) return; setQ(e.target.value, "input"); setOpen(true); onInputChange?.(e.target.value); }}
             onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) handleKeyDown(e); }}
             {...rest}
-            /* #644: after the spread, so the merged values win - see the note on `describedBy` above. */
+            /* #644/#646: all four after the spread, so the merged values win - see the note on
+               `describedBy` above. `openMenu` already refuses on the `disabled` prop, so focus does not
+               open a soft-disabled field. Both aria-disabled and readOnly carry a state and a screen
+               reader may announce both, which is true of this field; exactly how that sounds in NVDA or
+               VoiceOver is NOT measured here either - axe-core has no rule separating the shapes. Same
+               unverified note as MultiSelect. */
             aria-invalid={ariaInvalid} aria-describedby={describedBy}
+            aria-disabled={ariaDisabled} readOnly={readOnlyAttr}
           />
           {clearable && shownLabel != null && !open && !disabled ? (
             <button type="button" className="twc-cb__clear" aria-label="Clear" onClick={(e) => { e.stopPropagation(); commit(null); }}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </button>
           ) : null}
+          {/* #648: the chevron had no disabled guard of any kind. `openMenu` refuses on the `disabled`
+              prop, so the menu did stay shut - but `focus()` ran unconditionally, and once #644 gave this
+              field a soft-disabled focus ring there was finally something for that call to paint: a refused
+              Combobox answered a chevron click with the same ring as a working one, differing only in that
+              no list appeared. MultiSelect has guarded this exact button since #636 and this is that pair.
+              `onMouseDown` is the half that matters for a pointer - focus lands on mousedown, before click -
+              and tabIndex={-1} removes the button from the tab SEQUENCE only, so a click still focuses it. */}
           <button type="button" className="twc-cb__chev" aria-label="Toggle" tabIndex={-1}
-                  onClick={(e) => { e.stopPropagation(); open ? close() : openMenu(); inputRef.current?.focus(); }}>
+                  onMouseDown={(e) => { if (disabled) e.preventDefault(); }}
+                  onClick={(e) => { e.stopPropagation(); if (!disabled) { open ? close() : openMenu(); inputRef.current?.focus(); } }}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </button>
         </div>

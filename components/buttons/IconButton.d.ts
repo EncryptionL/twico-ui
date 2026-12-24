@@ -27,7 +27,13 @@ export interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEl
   round?: boolean;
   /** #398: when `disabled`, stay focusable (render `aria-disabled` instead of native `disabled`) so a wrapping
    *  `Tooltip` explaining *why* it's disabled is reachable by keyboard. Click and Enter/Space stay blocked and
-   *  the disabled styling still applies. @default false */
+   *  the disabled styling still applies.
+   *
+   *  The rendered `aria-disabled` is a MERGE written after `{...rest}` (#646): this state forces `"true"`,
+   *  and a consumer value passes through only where the control is not soft-disabled. Before that fix a
+   *  consumer could pass `aria-disabled={false}` and have a control that refuses every interaction — and
+   *  carries no native attribute either — announce itself ENABLED to assistive tech. The appearance deliberately still keys on the
+   *  attribute here, because that rule carries `pointer-events: none` with it. @default false */
   focusableWhenDisabled?: boolean;
   /** #405: toggle "on" state — sets `aria-pressed` and shows a soft fill + border in the current `tone`
    *  (works with any `variant`), e.g. a pin/unpin or bold/italic icon toggle. @default undefined */

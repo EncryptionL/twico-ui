@@ -741,11 +741,17 @@ shape. Measured over `components/**/*.jsx` — 18 components in `components/inpu
 
 Eight for eight on both columns, three for zero — and eleven for eleven after this change. The other
 seven (`ColorPicker`, `DatePicker`, `DateRangePicker`, `DateTimePicker`, `FileUpload`, `Slider`,
-`TimePicker`) are **out of this population and not fixed here**: their `{...rest}` lands on a role-less
+`TimePicker`) were **out of this population and not fixed here**: their `{...rest}` lands on a role-less
 wrapper `div` while the `descId` goes on an inner focusable node, so a caller's value is not overwritten,
-it is written somewhere a screen reader never reads it. That is a different defect (#420-class), it is
-pre-existing, and merging in place would not fix it. It is recorded here so the figure above cannot be
-read as "every control in the library".
+it is written somewhere a screen reader never reads it. A different defect (#420-class), pre-existing, and
+merging in place would not have fixed it. It was recorded here so the figure above could not be read as
+"every control in the library".
+
+> **#647 closed that gap, and the figure above is now 18 for 18.** All seven were fixed by pulling the two
+> keys out of `{...rest}` and merging them onto the element that actually takes focus — see
+> [§6](#6-finishing-the-class-646-647-648). The sentence above is kept as written because it is the record
+> of what #644 chose to leave, and because the reason it had to be revisited is the point of §6: a fix
+> that stops at the components named in the issue is a fix that gets re-filed.
 
 `RadioGroup` is the one the original count missed. It is in the same directory, takes the same
 `hint`/`error`/`required`, renders the same `descId`, and wrote both keys before `{...rest}` exactly as
@@ -821,11 +827,19 @@ They are the library's seventh and eighth carriers, after `Button`/`IconButton` 
 | disabled **appearance** | the rule was keyed on `:disabled`, so it needed `[aria-disabled="true"]` beside it | already keyed on `data-disabled`, computed from the prop |
 | focus ring | `[aria-disabled="true"]:focus` | `:has(.twc-cb__input[aria-disabled="true"]:focus)` |
 
+> **Both CSS rows were re-keyed by #646** to `[data-disabled="true"]`, because an `aria-` attribute is one
+> a caller can hand the component through `{...rest}` and a `data-` attribute computed from the prop is
+> not. The table above is left as the #644 record; [§6](#6-finishing-the-class-646-647-648) has the
+> measurement that forced the change.
+
 Every refusal is unchanged because the guards test the `disabled` **prop**, which the new prop does not
 touch — only the rendered attribute changes. One exception, stated because a review found the sentence
 over-general: `Combobox`'s new `onChange` gate tests `softDisabled`, not `disabled`. That is deliberate
-and it is the MultiSelect (#636) shape — `readOnly` is written *before* the spread so a caller can switch
-it back off, and the gate is what keeps "a disabled field's query cannot change" true when they do. A
+and it is the MultiSelect (#636) shape. (At the time, `readOnly` was written *before* the spread so a
+caller could switch it back off, and the gate was what kept "a disabled field's query cannot change" true
+when they did. #646 closed that override — see [§6](#6-finishing-the-class-646-647-648) — so the gate is
+now belt-and-braces rather than the only thing holding the invariant. It stays: `readonly` is the
+platform's refusal and the gate is the component's.) A
 plain `disabled` field has no live input to fire `onChange` at all, so keying that one gate on the prop
 would be dead code. The full four-row truth table is asserted on both components
 (`{enabled, prop alone, hard, soft}`), because the gate is `disabled && focusableWhenDisabled` and keying
@@ -841,6 +855,9 @@ Two things the shape gets that are not obvious:
   inner input's `cursor: not-allowed` keyed on `:disabled` alone, so this change had to add
   `[aria-disabled="true"]` there too — a smaller version of the same hazard, visible in the diff of this
   very commit. Both states measured on both components.
+    `[aria-disabled="true"]` was the wrong place to put it, and #646 moved every one of these rules onto
+  `data-disabled`. The sentence "`MultiSelect` never had the hazard" was also still too generous: its own
+  soft-disabled focus ring keyed on `aria-disabled`, and so did `Combobox`'s. [§6](#6-finishing-the-class-646-647-648).
 - **A refused control must refuse without *consuming*.** Found by injection: with the `handleKeyDown`
   guard removed, every branch still refused — `openMenu` and `commit` both test the prop — but each one
   called `e.preventDefault()` on the way past. Measured, soft-disabled: `Enter`, `ArrowDown`, `ArrowUp`
@@ -872,6 +889,166 @@ Carried over verbatim from #636 rather than re-litigated: both `aria-disabled` a
 state and a screen reader may announce both, which is true of the field. Exactly how that *sounds* in NVDA
 or VoiceOver is **not** measured here either — axe-core has no rule separating the shapes, and nothing in
 this repo drives a real screen reader. Recorded as unverified, not as a weighed trade-off.
+
+## 6. Finishing the class (#646, #647, #648)
+
+Three issues filed against 1.67.0, all follow-ups to §5, all the same underlying mistake: **§5 fixed the
+components the issue named rather than the class the defect belonged to.** This section is the class.
+
+### 6.1 The one rule, on all three attributes
+
+`{...rest}` is a channel the caller owns. Anything the component writes on the same element is either
+*before* the spread (the caller wins, always) or *after* it (the component wins, always). Both absolutes
+are wrong, and §5 picked the right answer for two attributes and left the third behind:
+
+```js
+const describedBy  = [error || hint ? descId : null, rest["aria-describedby"]].filter(Boolean).join(" ") || undefined;
+const ariaInvalid  = error ? true : (rest["aria-invalid"] ?? undefined);
+const ariaDisabled = softDisabled ? true : (rest["aria-disabled"] ?? undefined);   // #646
+const readOnlyAttr = softDisabled ? true : (rest.readOnly ?? undefined);           // #646, text carriers
+```
+
+One sentence covers all four: **the component's own positive state wins; a caller's value passes through
+only where the component has none to assert.** `aria-describedby` concatenates because it is an id
+*reference list*; the other three are single-valued, so the caller's value passes through or it does not.
+
+### 6.2 #646 — the attribute that drives an appearance
+
+1.67.0 moved `aria-describedby` and `aria-invalid` after the spread on `Select` **and**, in the same
+release, made `[aria-disabled="true"]` load-bearing for the trigger's appearance. `aria-disabled` stayed
+before the spread. Measured in Chromium on the shipped bundle, `<Select aria-disabled="true">` with no
+`disabled` prop:
+
+| | forged | plain enabled (control) |
+| --- | --- | --- |
+| native `disabled` | absent | absent |
+| `opacity` | **0.7** | 1 |
+| `cursor` | **not-allowed** | pointer |
+| `background` | **`rgb(241,245,249)`** | `rgb(255,255,255)` |
+| opens on a pointer gesture | **yes** | yes |
+
+A control that looked disabled in all three respects the rule sets, and opened. Neither change introduced
+it; they composed into it.
+
+**The direction nobody reported is worse.** Measuring the forge turned up its mirror, on all eight carriers
+of `focusableWhenDisabled`: `<X disabled focusableWhenDisabled aria-disabled={false}>` rendered
+`aria-disabled="false"` on a control that refuses every interaction and carries no native attribute
+either. Assistive tech was told *enabled* about a refused control — a real failure, where the forge needs
+a caller to assert something false about their own UI. The merge rule in §6.1 fixes both at once, and
+`readOnly` with them: a soft-disabled `Combobox`/`MultiSelect` can no longer be made writable again.
+
+**The appearance moved too, which the merge alone does not fix.** Because a caller's `aria-disabled` still
+passes through where the component asserts none, the attribute can still *reach the DOM* — so anything
+keyed on it is still forgeable. Every disabled-appearance rule in the picker family now keys on
+`data-disabled`, computed from the prop:
+
+| rule | was | now |
+| --- | --- | --- |
+| `Select` trigger, disabled look | `:disabled, [aria-disabled="true"]` | `[data-disabled="true"]` |
+| `Select` trigger, hover | `:not(:disabled):not([aria-disabled="true"])` | `:not([data-disabled="true"])` |
+| `Select` trigger, soft focus ring | `[aria-disabled="true"]:focus` | `[data-disabled="true"]:focus` |
+| `Combobox` not-allowed cursor | `.twc-cb__input[aria-disabled="true"]` | `.twc-cb__control[data-disabled="true"] :is(…)` |
+| `Combobox` / `MultiSelect` soft focus ring | `:has(.twc-xx__input[aria-disabled="true"]:focus)` | `[data-disabled="true"]:has(.twc-xx__input:focus)` |
+
+Re-measured after: the forged `Select` reads `opacity: 1`, `cursor: pointer`, `rgb(255,255,255)` —
+byte-identical to a plain enabled trigger — while both genuinely disabled states keep the full look. The
+`:has(… :focus)` precision #636 was written for survives, because a *plainly* disabled input carries the
+native attribute and so can never match `:focus` at all.
+
+**Two places this was deliberately not applied, each for a measured reason.**
+
+- `Button` / `IconButton` keep their appearance on `[aria-disabled="true"]`, because there the rule
+  carries `pointer-events: none` with it. A caller who asserts `aria-disabled` gets a control that is
+  pointer-inert as well as dimmed — a widely-used idiom, not a lie the library invented. Keyboard
+  activation still reaches a forged one; recorded in
+  [prop-conventions.md](./prop-conventions.md#field-props) rather than fixed, because fixing it
+  means taking the idiom away. The suppression half *was* fixed on both.
+- The toggles' press animation (`.twc-check__input:active:not([aria-disabled="true"])`) also stays on the
+  ARIA attribute, because `CardGrid` passes a bare `aria-disabled` to a `Checkbox` for a refused card
+  (#582) with no `disabled` prop. Re-keying it to `data-disabled` would start the animation on a card
+  `CardGrid` refuses. That same consumer is why the merge rule had to keep the pass-through at all: a rule
+  of "component state always wins" would have broken it, and an injection case pins that.
+
+### 6.3 #647 — the population, re-counted by behaviour
+
+§5's count and the issue's both came from grepping for `const describedBy` — a local that only the
+already-merging controls happen to declare. **The search term defined the population, and the population
+excluded the defect.** Measured instead by rendering all 18 and reading the DOM:
+
+| what the control does with a caller's `aria-describedby` | 1.66.2 | 1.67.0 | now |
+| --- | --- | --- | --- |
+| merges it onto the element that takes focus | 8 | 11 | **18** |
+| writes before `{...rest}` → caller **wins**, hint lost | 3 | 0 | 0 |
+| writes it on an **inner** element while `rest` goes to the root → caller's value **never arrives** | 7 | 7 | **0** |
+
+The seven wrapper-shaped controls now pull both keys out of the destructuring, so nothing is left on the
+role-less root, and merge them onto the focusable element. `aria-invalid` was the same split one line up,
+and in a nastier form: `<DatePicker error="E" aria-invalid="false">` put `"true"` on the control **and**
+`"false"` on its own ancestor — #72's contradiction, one element over.
+
+Three details the shape forced:
+
+- **`Slider` merges onto both thumbs.** In range mode `indices.map` renders two, each already carrying the
+  same `descId`. `aria-describedby` is announced when its own element takes focus, so two thumbs means one
+  announcement each, not two at once; putting it on one thumb would leave the other undescribed.
+- **`FileUpload` needs two different merges.** Its dropzone renders a hint span *and* an error span, both
+  carrying `descId`; its headless `trigger` branch renders the error span only. Referencing `descId` there
+  without an `error` would point `aria-describedby` at an id that is not in the document — the one shape
+  axe-core does flag (`aria-valid-attr-value`). The headless branch forwards onto the caller's trigger,
+  which is the focusable control in that mode, keeping the trigger's own value first.
+- **`DateTimePicker` keeps `aria-invalid` on the root**, alone of the seven. It asserts no invalid state of
+  its own — measured, with a real `error` nothing in its tree renders `aria-invalid="true"`, because it
+  recolours both child pickers through `tone` and shows the message once on the wrapper. There is nothing
+  to contradict and nowhere better to put a caller's value.
+
+**And three toggles dropped `aria-invalid` entirely.** `Checkbox`, `Radio` and `Switch` wrote
+`aria-invalid={invalid || undefined}` *after* the spread, so the component won — and with no `error` that
+value is `undefined`, so a caller's value was discarded and a host could not mark a toggle invalid from
+outside at all. The direction was the safe one (an error can never be suppressed) and that half is
+unchanged; 17 of the 18 now force `true` on a real error, `DateTimePicker` being the one with no invalid
+surface to force.
+
+### 6.4 #648 — the chevron, and three siblings nobody filed
+
+`Combobox`'s chevron had no disabled guard of any kind. `openMenu` refuses on the `disabled` prop so the
+menu stayed shut, but `inputRef.current?.focus()` ran unconditionally — and once §5 gave the field a
+soft-disabled focus ring, that call finally had something to paint. Measured: a refused `Combobox`
+answered a chevron click with the same `rgb(99,102,241) 0 0 0 3px` ring as a working one, differing only in
+that no list appeared. `MultiSelect` has guarded the same button since #636; `Combobox` now carries the
+same pair (`onMouseDown` preventing default on `disabled`, `if (!disabled)` around the body). `onMouseDown`
+is the half that matters for a pointer, because focus lands on mousedown; `tabIndex={-1}` removes a button
+from the tab *sequence* only.
+
+**The census found the same class in three components no issue named.** Of six field controls with a hover
+rule, two already excluded the disabled state and `Select` gained the exclusion in §5 — leaving
+`Combobox` (filed), plus `MultiSelect`, `DatePicker` and `TimePicker` (not filed) brightening their border
+under the pointer while disabled. All four fixed. And the `not-allowed` cursor lived on the *input* alone,
+so the chevron and the padding beside it still advertised themselves as ordinary — including on
+`MultiSelect`, the component #648 holds up as the reference. Both now declare it on the control and
+re-declare it on the two children that set a cursor of their own (`input: text`, `chev: pointer`), because
+neither inherits past its own rule.
+
+### 6.5 What the guard had to become
+
+§5's source guard named those seven wrapper-shaped controls as exemptions and said in its own comment that
+if one were ever fixed the list would have to shrink. All seven are fixed — **and the guard went on
+passing**, because its merge detection looked for the literal `rest["aria-describedby"]` and the seven
+merge through a destructured key instead. A guard that keeps passing while the thing it describes stops
+being true is worse than no guard, and it is the same failure as the census: a check keyed on a spelling
+rather than on a behaviour.
+
+The library-wide sweep is now a **rendered** census (`tests/issue-646-647-648.test.jsx`): every control is
+rendered with a real error and a caller id, the element carrying the control's own id is found *by the
+visible text of the message*, and the caller's id is required to be on that same element and nowhere else.
+Nothing in it is computed from the component's internals, so it cannot agree with itself about an empty
+result. The source guard that remains in `issue-644.test.jsx` is narrowed to the three controls that issue
+was actually about.
+
+39 injected mutations, 39 caught — and the sweep earned its keep twice. It found that **two** of the
+claims this section makes had no test that could fail: both headless-`FileUpload` assertions passed an
+`error`, so reverting the clone condition to `&& error`, or dropping the `error ?` gate on `descId`,
+changed nothing any test could see. The cases were enumerated from the *claims*, not from the diff, which
+is the only reason those two showed up at all.
 
 ## Verified in a browser, on the built docs site
 

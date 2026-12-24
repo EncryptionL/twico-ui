@@ -22,3 +22,8 @@ Props: `value`/`defaultValue` (a `[number, number]` tuple — or `range` — ena
 a `disabled` Slider submits neither), `disabled`.
 `tone` sets the color intent (primary · success · warning · danger · info · neutral, default primary).
 Values are clamped into `[min, max]`. Keyboard: ←/→/↑/↓ step, PageUp/PageDown large-step, Home/End to ends.
+
+A caller-supplied `aria-describedby` **merges** with the id of the `hint`/`error`, and both it and
+`aria-invalid` are written on the element that takes **focus** — not on the root that `{...rest}` lands
+on (#647). Before that fix the caller's value reached a `role`-less wrapper where assistive tech never
+read it, and an `error` plus `aria-invalid="false"` put the two values on different elements.

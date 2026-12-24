@@ -22,7 +22,11 @@ export interface FileUploadProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   label?: React.ReactNode;
   /** Hint line under the prompt (defaults to the accept types). */
   hint?: React.ReactNode;
-  /** Error message shown below the dropzone — turns the border red (sets `aria-invalid`). */
+  /** Error message shown below the dropzone — turns the border red (sets `aria-invalid`).
+   *  A consumer `aria-invalid` wins only where there is no `error`, and a consumer `aria-describedby`
+   *  **merges** with the message id. Both are written on the element that takes FOCUS, not on the root
+   *  `{...rest}` lands on (#647) — before that fix the caller's value reached a `role`-less wrapper where
+   *  assistive tech never read it. */
   error?: React.ReactNode;
   /** Marks the field required (adds an asterisk to the label). @default false */
   required?: boolean;

@@ -6,6 +6,29 @@
 
 ## Open issues
 
+- [x] **[#646] `aria-disabled` was the one attribute #644 left before the spread, and #644 had just given it
+  a visual consequence** - the same release moved `aria-describedby`/`aria-invalid` after `{...rest}` and
+  made `[aria-disabled="true"]` drive the trigger's background, opacity and cursor, so a caller could hand
+  a `Select` the disabled *look* while every guard (all of which test the `disabled` **prop**) kept it
+  operable. Measured in Chromium on the shipped 1.67.0 bundle, `<Select aria-disabled="true">` with no
+  `disabled`: `opacity 0.7`, `cursor: not-allowed`, `background rgb(241,245,249)`, and `data-open="true"`
+  after a pointer gesture - against `1 / pointer / rgb(255,255,255)` for a plain enabled trigger.
+  Re-measured after the fix: `1 / pointer / rgb(255,255,255)`, byte-identical to the control, while
+  `disabled` and `disabled focusableWhenDisabled` both keep the full look. The appearance now keys on
+  `data-disabled`, computed from the prop; the attribute itself is a merge written after the spread
+  (`softDisabled ? true : (rest["aria-disabled"] ?? undefined)`). `Select.jsx:38,61,70,599,618` - fixed 2026-12-24
+- [x] **[#646, measured not reported] the opposite direction was worse: a refused control could be made to
+  announce itself ENABLED** - `<Select disabled focusableWhenDisabled aria-disabled={false}>` rendered
+  `aria-disabled="false"` on a trigger that refuses every interaction and carries no native attribute
+  either. Reproduced on all eight carriers of `focusableWhenDisabled`; nobody filed it. The merge rule
+  fixes both directions at once, and keeps a caller's value passing through where the component asserts
+  none - which `CardGrid` relies on (#582). `Select.jsx:468,618` - fixed 2026-12-24
+- [x] **[#644 regression check, after the #646 re-key] the soft-disabled focus ring still paints** - the
+  2.4.7 guarantee #644 added hangs off the same selector that was re-keyed, so it was re-measured rather
+  than assumed. Chromium, `.focus()` on each state: soft-disabled trigger focusable with
+  `rgba(99,102,241,.98) 0 0 0 2.95px`; plainly disabled trigger takes neither focus nor ring; soft-disabled
+  stays in the tab order, plain disabled carries the native attribute. Same three-way check passed on
+  `Combobox` and `MultiSelect`. - verified 2026-12-24
 - [x] **[#644] a caller's `aria-describedby` REPLACED the hint/error link, and `aria-invalid` could be
   overridden on a control showing an error** - `aria-describedby` is a space-separated id list, so the only
   correct composition is a merge. Of the 18 controls in `components/inputs/` that compose a hint/error

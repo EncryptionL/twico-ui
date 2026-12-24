@@ -180,53 +180,30 @@ describe("#644 the whole family, so the next control cannot drift back out", () 
       ["RadioGroup", ["H", "M"]]]);
   });
 
-  it("(source guard) every control that owns a hint/error id merges a caller's", () => {
-    // Rewritten after a pre-release review: the first version keyed on the literal `const describedBy`,
-    // which is the shape of the controls that ALREADY merged - so the one control that still had the bug
-    // (RadioGroup, which wrote the ternary inline) was invisible to it, and its floor was set to exactly
-    // the number of files it could see, so a new control added in the inline form could never raise it.
-    // This version keys on the DEFECT's surface instead: any component that writes an aria-describedby
-    // built from its own hint/error id. Two consequences that matter - a control cannot escape the guard
-    // by inlining the ternary, and the wrapper-shaped exemptions below are named, so they cannot rot.
+  it("(source guard) the three controls #644 fixed merge through `rest`, after the spread", () => {
+    // Narrowed deliberately. This guard used to sweep every component in the library and carry a named
+    // list of seven wrapper-shaped exemptions, with a note saying that if one were ever fixed the list
+    // would have to shrink. #647 fixed all seven - and this guard went on PASSING, because its merge
+    // detection looked for the literal `rest["aria-describedby"]` and the seven merge through a
+    // destructured key instead. A guard that keeps passing while the thing it describes stops being
+    // true is worse than no guard, which is the same failure mode #647 identified in the census itself:
+    // the search term defined the population. The library-wide sweep now lives in
+    // tests/issue-646-647-648.test.jsx, where it accepts BOTH merge shapes and its exemption list is
+    // empty; what is left here is the narrow claim this issue was actually about.
     const root = resolve(__dirname, "..", "components");
-    const walk = (dir) => readdirSync(dir).flatMap((e) => {
-      const p = join(dir, e);
-      return statSync(p).isDirectory() ? walk(p) : p.endsWith(".jsx") ? [p] : [];
-    });
-
-    // NOT merging, and deliberately not fixed by #644: each spreads {...rest} onto a role-less wrapper
-    // div while its descId goes on an inner focusable node, so a caller's value is not overwritten - it
-    // lands somewhere a screen reader never reads it. A different, pre-existing defect (#420-class);
-    // merging in place would not fix it. docs/selects.md §5 states this population.
-    const WRAPPER_SHAPED = [
-      "inputs/ColorPicker.jsx", "inputs/DatePicker.jsx", "inputs/DateRangePicker.jsx",
-      "inputs/DateTimePicker.jsx", "inputs/FileUpload.jsx", "inputs/Slider.jsx", "inputs/TimePicker.jsx",
-    ];
-    // Tooltip is the SOURCE of a caller value elsewhere, not a consumer of one: it owns no hint/error.
-    // Dialog/Drawer describe themselves from a `description` prop, a different mechanism.
-    const NOT_A_FORM_CONTROL = ["overlay/Tooltip.jsx", "overlay/Dialog.jsx", "overlay/Drawer.jsx"];
-
-    const merging = [], notMerging = [];
-    for (const file of walk(root)) {
-      const src = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
-      const rel = relative(root, file).replace(/\\/g, "/");
-      if (NOT_A_FORM_CONTROL.includes(rel)) continue;
-      // Does this component compose an aria-describedby out of its own hint/error id at all?
-      const ownsDescId = /aria-describedby=\{[^}]*descId/.test(src) || /const describedBy\s*=/.test(src);
-      if (!ownsDescId) continue;
-      (src.includes('rest["aria-describedby"]') ? merging : notMerging).push(rel);
+    for (const rel of ["inputs/Select.jsx", "inputs/Combobox.jsx", "inputs/RadioGroup.jsx"]) {
+      const src = readFileSync(resolve(root, rel), "utf8").replace(/\r\n/g, "\n");
+      expect(src, `${rel}: no longer merges the caller's aria-describedby`)
+        .toContain('rest["aria-describedby"]');
+      expect(src, `${rel}: no longer merges the caller's aria-invalid`)
+        .toContain('rest["aria-invalid"]');
+      // and both keys are written after the spread, which is the other half of the defect
+      const spread = src.indexOf("{...rest}");
+      expect(spread, `${rel}: no spread found`).toBeGreaterThan(-1);
+      for (const key of ["aria-describedby={describedBy}", "aria-invalid={ariaInvalid}"]) {
+        expect(src.indexOf(key), `${rel}: ${key} is missing`).toBeGreaterThan(-1);
+        expect(src.indexOf(key), `${rel}: ${key} is written BEFORE the spread`).toBeGreaterThan(spread);
+      }
     }
-
-    // The guard proper: nothing outside the named exemptions may skip the merge.
-    expect(notMerging.slice().sort(), "a control composes its own descId but drops the caller's id")
-      .toEqual(WRAPPER_SHAPED.slice().sort());
-    // And the exemption list cannot rot: every entry must still exist and still be non-merging. If one
-    // gets fixed, this fails and the list has to shrink - the opposite of a floor that can never rise.
-    expect(WRAPPER_SHAPED.filter((f) => !notMerging.includes(f)), "a listed exemption no longer applies")
-      .toEqual([]);
-    // A floor on the merging side too, so a sweep that matched nothing cannot report success.
-    expect(merging.length, "the sweep found no merging control at all").toBeGreaterThanOrEqual(11);
-    expect(merging, "the three controls #644 fixed must be in the merging set")
-      .toEqual(expect.arrayContaining(["inputs/Select.jsx", "inputs/Combobox.jsx", "inputs/RadioGroup.jsx"]));
   });
 });

@@ -110,6 +110,13 @@ export const FileUpload = /*#__PURE__*/ React.forwardRef(function FileUpload({
   fullHeight = false,
   showList = true,
   children, // #406: destructured so a consumer's children never leak onto the root div via ...rest
+  /* #647: pulled OUT of `...rest` for the same reason `children` is - `rest` goes to the ROOT wrapper,
+     a div with no role, while the focusable control is inside it, so a caller's aria-describedby landed
+     where assistive tech never reads it. This file already showed the fixed shape next to the defect:
+     the headless `trigger` branch merged descId into the trigger's own aria-describedby, the dropzone
+     branch did not. Full note in ColorPicker.jsx; population in docs/selects.md §5. */
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalidProp,
   ...rest
 }, ref) {
   const __twcStyles = useScopedStyles("twc-upload-styles", UPLOAD_CSS);
@@ -151,6 +158,14 @@ export const FileUpload = /*#__PURE__*/ React.forwardRef(function FileUpload({
   const labelId = `${fieldId}-label`; // #415: htmlFor can't target a div/role="button", so name via aria-labelledby
   const titleId = `${fieldId}-title`;
   const invalid = Boolean(error);
+  // #647: two different merges, because the two branches render different ids. The dropzone renders a
+  // hint span AND an error span, both carrying descId; the headless branch renders the error span only,
+  // so referencing descId there without an `error` would point aria-describedby at an id that is not in
+  // the document - the one shape axe does flag (aria-valid-attr-value), and the reason this is not one
+  // expression. aria-invalid is single-valued: twico's own POSITIVE state wins, a caller's passes
+  // through where it has none.
+  const describedBy = [error || hint ? descId : null, ariaDescribedBy].filter(Boolean).join(" ") || undefined;
+  const ariaInvalid = invalid ? true : (ariaInvalidProp ?? undefined);
 
   const set = (next) => { filesRef.current = next; if (value === undefined) setInternal(next); onChange?.(next); };
 
@@ -179,9 +194,18 @@ export const FileUpload = /*#__PURE__*/ React.forwardRef(function FileUpload({
     // #415: forward the error id to the trigger (merging, never clobbering, its own aria) — `htmlFor` can't
     // point at a custom trigger element. We deliberately do NOT add aria-labelledby: a trigger already carries
     // its own accessible name (its text/aria-label), and overriding it with the field label would drop that name.
-    const triggerEl = React.isValidElement(trigger) && error
+    // #647: the clone now also runs for a caller aria-describedby / aria-invalid on FileUpload itself,
+    // not just for an error, because in headless mode the caller's trigger IS the focusable control and
+    // those values belong on it rather than on the wrapper. descId is still gated on `error`: this branch
+    // renders no hint span, so with a hint and no error there is no such id in the document to point at.
+    // aria-invalid is forwarded only when the caller supplied one - twico asserts no invalid state here
+    // (this branch has no dropzone to mark), so an absent value must stay absent rather than become
+    // "false". A value on the trigger itself still wins, as its own aria-describedby already did.
+    const triggerEl = React.isValidElement(trigger) && (error || ariaDescribedBy || ariaInvalidProp != null)
       ? React.cloneElement(trigger, {
-          "aria-describedby": [trigger.props["aria-describedby"], descId].filter(Boolean).join(" ") || undefined,
+          "aria-describedby": [trigger.props["aria-describedby"], error ? descId : null, ariaDescribedBy]
+            .filter(Boolean).join(" ") || undefined,
+          "aria-invalid": trigger.props["aria-invalid"] ?? ariaInvalidProp ?? undefined,
         })
       : trigger;
     return (
@@ -218,9 +242,9 @@ export const FileUpload = /*#__PURE__*/ React.forwardRef(function FileUpload({
         data-invalid={invalid || undefined} data-tone={tone}
         role="button" tabIndex={disabled ? -1 : 0}
         aria-required={required || undefined}
-        aria-invalid={invalid || undefined}
+        aria-invalid={ariaInvalid}
         aria-labelledby={label ? `${labelId} ${titleId}` : undefined}
-        aria-describedby={error || hint ? descId : undefined}
+        aria-describedby={describedBy}
         onClick={() => !disabled && inputRef.current?.click()}
         onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && !disabled) { e.preventDefault(); inputRef.current?.click(); } }}
         onDragOver={(e) => { e.preventDefault(); if (!disabled) setDrag(true); }}

@@ -10,7 +10,11 @@ import type { Tone } from "../_types";
 export interface ColorPickerProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
   /** Field label rendered above the control. */
   label?: React.ReactNode;
-  /** Helper text shown below when there is no error. */
+  /** Helper text shown below when there is no error. A consumer `aria-invalid` wins only where there is no `error`, and a consumer
+   *  `aria-describedby` **merges** with the message id. Both are written on the element that takes
+   *  FOCUS, not on the root `{...rest}` lands on (#647) — before that fix the caller's value reached a
+   *  `role`-less wrapper where assistive tech never read it, and the `aria-invalid` half contradicted
+   *  the control one element up. */
   hint?: React.ReactNode;
   /**
    * #494: always render the footer lane, empty when there is nothing to say, so this field is the

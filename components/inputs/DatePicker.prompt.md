@@ -25,3 +25,8 @@ lenient `Date.parse`); invalid or out-of-range input reverts to the formatted va
 
 Set `tone` ("primary" | "success" | "warning" | "danger" | "info" | "neutral", default "primary")
 to recolor the control's focus/open border and ring.
+
+A caller-supplied `aria-describedby` **merges** with the id of the `hint`/`error`, and both it and
+`aria-invalid` are written on the element that takes **focus** — not on the root that `{...rest}` lands
+on (#647). Before that fix the caller's value reached a `role`-less wrapper where assistive tech never
+read it, and an `error` plus `aria-invalid="false"` put the two values on different elements.

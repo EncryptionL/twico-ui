@@ -109,6 +109,10 @@ export const Switch = /*#__PURE__*/ React.forwardRef(function Switch({
   // same native click and fires it with the already-toggled value - so it is guarded separately.
   // Without that second guard a controlled consumer would flip the state it had just refused.
   const softDisabled = disabled && focusableWhenDisabled;
+  // #646/#647: twico's own POSITIVE state wins; a caller's value passes through only where twico has
+  // none to assert. Same rule on all three attributes of this block now - see the notes at the JSX.
+  const ariaDisabled = softDisabled ? true : (rest["aria-disabled"] ?? undefined);
+  const ariaInvalid = invalid ? true : (rest["aria-invalid"] ?? undefined);
 
   function handleClick(e) {
     if (softDisabled) { e.preventDefault(); return; }
@@ -136,9 +140,6 @@ export const Switch = /*#__PURE__*/ React.forwardRef(function Switch({
         checked={checked}
         defaultChecked={defaultChecked}
         disabled={disabled && !softDisabled}
-        /* Before the spread, so a caller passing aria-disabled directly - as CardGrid does for a
-           refused card (#582) - still wins, exactly as it did before this prop existed. */
-        aria-disabled={softDisabled || undefined}
         onChange={changeHandler}
         onClick={clickHandler}
         {...rest}
@@ -153,8 +154,21 @@ export const Switch = /*#__PURE__*/ React.forwardRef(function Switch({
            no Arrow-key group membership, which is the whole of the reason Radio keeps its name, so
            the gate is free here. After the spread, for the same reason `required` is. */
         name={softDisabled ? undefined : name}
-        aria-invalid={invalid || undefined}
+        /* #647: a MERGE, not a raw write. This sat after the spread already, so twico's value won -
+           and with no `error` that value is undefined, which dropped a caller's `aria-invalid` entirely:
+           a host could not mark a toggle invalid from outside at all, where the eight controls built on
+           the same shape all honour it. The direction was the safe one (an error can never be
+           suppressed) and that half is unchanged - a real `error` still forces "true". */
+        aria-invalid={ariaInvalid}
         aria-describedby={describedBy}
+        /* #646: likewise a merge. It used to sit BEFORE the spread so a caller passing it directly would
+           win - the #582 channel, which CardGrid uses on a refused card's Checkbox - but that also let a
+           caller switch it OFF on a control that refuses every interaction, announcing "enabled" about a
+           refused control. The pass-through keeps #582 working; what it can no longer do is contradict a
+           soft-disabled state. The `:active:not([aria-disabled="true"])` rule in the CSS deliberately
+           still keys on the attribute, BECAUSE #582 sets it with no `disabled` prop: re-keying that to
+           data-disabled would start the press animation on a card CardGrid refuses. Measured. */
+        aria-disabled={ariaDisabled}
       />
       <span className="twc-switch__track" aria-hidden="true">
         <span className="twc-switch__thumb" />

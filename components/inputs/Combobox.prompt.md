@@ -58,3 +58,8 @@ staged when the control drops it.
 A caller-supplied `aria-describedby` **merges** with the id of the `hint`/`error` rather than replacing it,
 and an `error` forces `aria-invalid="true"` (#644) — so a `Tooltip` around the field keeps the hint
 announced in both tooltip states, as it always did on `Input` and the other seven controls.
+
+`aria-disabled` and `readOnly` follow the same rule (#646): `disabled focusableWhenDisabled` forces both
+and a caller cannot switch either off, while `readOnly` still works as an ordinary prop on an enabled
+field. The chevron refuses on `disabled` too — before #648 it focused the field and painted the focus
+ring on a control that refuses everything.

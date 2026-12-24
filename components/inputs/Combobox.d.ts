@@ -78,7 +78,11 @@ export interface ComboboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
    *  field never opens.
    *
    *  It does **not** put the value back in the form payload: the hidden field stays `disabled` (#639).
-   *  @default false */
+   *
+   *  The rendered `aria-disabled` is a MERGE written after `{...rest}` (#646): this state forces `"true"`,
+   *  and a consumer value passes through only where the control is not soft-disabled. Before that fix a
+   *  consumer could pass `aria-disabled={false}` and have a control that refuses every interaction — and
+   *  carries no native attribute either — announce itself ENABLED to assistive tech. `readOnly` follows the same rule. @default false */
   focusableWhenDisabled?: boolean;
   /** Open the menu upward instead of down (e.g. near a viewport bottom). @default "bottom" */
   placement?: "bottom" | "top";

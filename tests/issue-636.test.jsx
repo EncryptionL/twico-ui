@@ -116,8 +116,15 @@ describe("#636 MultiSelect focusableWhenDisabled: the field becomes reachable", 
     const rule = css.split("\n").find((l) => l.startsWith(".twc-ms__control") && l.includes(":focus") && l.includes("--_ring"));
     expect(rule, "a focus rule on the control must exist AND declare the ring").toBeTruthy();
     expect(rule).toContain("box-shadow: var(--_ring)");
-    expect(rule, "keyed on the soft-disabled input, not on focus anywhere in a disabled control")
-      .toContain('.twc-ms__input[aria-disabled="true"]:focus');
+    expect(rule, "keyed on the input holding focus, not on focus anywhere in a disabled control")
+      .toContain(":has(.twc-ms__input:focus)");
+    // #646 moved the DISABLED half of this selector from the input's aria-disabled to the control's
+    // data-disabled, because a caller can forge the ARIA attribute through {...rest} and a forged one
+    // must not paint a soft-disabled ring onto a working field. The precision this test was written to
+    // protect is unchanged and still asserted above: the ring needs the INPUT itself to hold focus, and
+    // a plainly disabled input carries the native attribute so it can never match :focus at all.
+    expect(rule, "the disabled half must be the unforgeable data attribute")
+      .toContain('.twc-ms__control[data-disabled="true"]');
     // The regression this replaced keyed the ring on focus-within of the disabled CONTROL, which also
     // matches a PLAIN disabled field - clicking the chevron parks focus on it, and measured in Chromium
     // that painted the full ring on a field that refuses focus, in a state that had no ring before.
@@ -250,14 +257,22 @@ describe("#636 MultiSelect focusableWhenDisabled: the other three routes are unt
   });
 });
 
-describe("#636 MultiSelect focusableWhenDisabled: a caller can still override the attributes", () => {
-  it("aria-disabled and readOnly are placed before the spread, so a direct prop wins", () => {
-    const { container } = field({ disabled: true, focusableWhenDisabled: true, "aria-disabled": undefined, readOnly: false });
+describe("#646 MultiSelect focusableWhenDisabled: a caller can no longer switch the attributes off", () => {
+  it("a refused field keeps aria-disabled and readOnly however they are passed", () => {
+    // #636 put both attributes BEFORE the spread so a caller passing either directly would win, and
+    // this test asserted exactly that. #646 measured the cost: it let a caller hand a control that
+    // refuses every interaction - and carries no native attribute either - an aria-disabled of "false",
+    // telling assistive tech the control was enabled. The rule is now the one `ariaInvalid` already
+    // used: twico's own POSITIVE state wins, and a caller's value passes through only where twico has
+    // none to assert (tests/issue-646-647-648.test.jsx covers that pass-through half on all eight
+    // carriers, so this file keeps the half it introduced).
+    const { container } = field({ disabled: true, focusableWhenDisabled: true, "aria-disabled": false, readOnly: false });
     const el = input(container);
-    expect(el.getAttribute("aria-disabled")).toBeNull();
-    expect(el.readOnly).toBe(false);
-    // ...and the value is STILL safe, because commit() is gated on `disabled` itself (#342), not on
-    // any of these attributes. That is what makes the override survivable rather than a hole.
+    expect(el.getAttribute("aria-disabled"), "a refused field announced itself enabled").toBe("true");
+    expect(el.readOnly, "a refused text field was made writable again").toBe(true);
+    // ...and the value was ALREADY safe, because commit() is gated on `disabled` itself (#342), not on
+    // any of these attributes. That is what made the old override survivable rather than a hole, and it
+    // is unchanged - the gate below is asserted the same way it always was.
     //   The handler asserted here is `onInputChange`, NOT `onChange`. `onChange` is the value-COMMIT
     // handler and typing never reaches it, so asserting it went uncalled after a change event would
     // pass with or without this gate - it was written that way first and proved nothing. `onInputChange`

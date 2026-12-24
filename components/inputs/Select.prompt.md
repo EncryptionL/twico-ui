@@ -50,3 +50,8 @@ A caller-supplied `aria-describedby` **merges** with the id of the `hint`/`error
 and an `error` forces `aria-invalid="true"` — so wrapping a Select in a `Tooltip` keeps its hint announced
 in both tooltip states (#644). Before that fix it replaced them, and the damage was invisible: a closed
 `Tooltip` clones its child with `aria-describedby: undefined`, which still won.
+
+`aria-disabled` follows the same rule (#646): `disabled focusableWhenDisabled` forces `"true"` and a
+caller cannot switch it off, while a caller's own value still passes through on a control twico is not
+refusing. The disabled *appearance* keys on `data-disabled`, computed from the prop — so passing
+`aria-disabled="true"` by hand no longer makes an operable Select look disabled.

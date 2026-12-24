@@ -12,7 +12,14 @@ export interface SliderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
   label?: React.ReactNode;
   /** Helper text shown below the track when there is no error. */
   hint?: React.ReactNode;
-  /** Error message shown below the track — turns it red (sets `aria-invalid`) and replaces the hint. */
+  /** Error message shown below the track — turns it red (forces `aria-invalid="true"`) and replaces the
+   *  hint. A consumer `aria-invalid` wins only where there is no `error`, and a consumer
+   *  `aria-describedby` **merges** with the message id. Both are written on the element that takes
+   *  FOCUS, not on the root `{...rest}` lands on (#647) — before that fix the caller's value reached a
+   *  `role`-less wrapper where assistive tech never read it, and the `aria-invalid` half contradicted
+   *  the control one element up.
+   *  In range mode both thumbs carry the merged value, because `aria-describedby` is announced when its
+   *  own element takes focus and a single-thumb write would leave the other undescribed. */
   error?: React.ReactNode;
   /** Controlled value. A `[number, number]` tuple enables dual-thumb range mode. Clamped into [min, max]. */
   value?: number | [number, number];

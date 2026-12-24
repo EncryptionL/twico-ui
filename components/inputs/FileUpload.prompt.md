@@ -26,3 +26,8 @@ const ref = React.useRef(null);
 <FileUpload ref={ref} multiple maxFiles={5} showList={false} onChange={setRows} />
 // ref.current.remove(file) | ref.current.clear() | ref.current.files | ref.current.open()
 ```
+
+A caller-supplied `aria-describedby` **merges** with the id of the `hint`/`error`, and both it and
+`aria-invalid` are written on the element that takes **focus** — not on the root that `{...rest}` lands
+on (#647). Before that fix the caller's value reached a `role`-less wrapper where assistive tech never
+read it, and an `error` plus `aria-invalid="false"` put the two values on different elements.

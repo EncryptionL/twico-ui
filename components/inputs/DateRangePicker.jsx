@@ -159,6 +159,13 @@ export function DateRangePicker({
   onChange,
   className = "",
   reserveFooter = false,
+  /* #647: pulled OUT of `...rest`: this component spreads `rest` onto the ROOT wrapper, a div with
+     no role, while its own descId sits on the element that takes focus - so a caller's aria-describedby
+     landed on a non-focusable ancestor and assistive tech never read it, and a caller's aria-invalid
+     contradicted the control's own one element up. Merged onto the control(s) below instead. Full note
+     in ColorPicker.jsx; measured population in docs/selects.md §5. */
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalidProp,
   ...rest
 }) {
   const __twcStyles0 = useScopedStyles("twc-field-styles", FIELD_CSS);
@@ -182,6 +189,10 @@ export function DateRangePicker({
   const labelId = React.useId();
   const descId = `${labelId}-desc`;
   const invalid = Boolean(error);
+  // #647: aria-describedby is an additive id list, so the values concatenate; aria-invalid is
+  // single-valued, so twico's own POSITIVE state wins and a caller's passes through where it has none.
+  const describedBy = [error || hint ? descId : null, ariaDescribedBy].filter(Boolean).join(" ") || undefined;
+  const ariaInvalid = invalid ? true : (ariaInvalidProp ?? undefined);
 
   // close the popover if the picker becomes disabled while open
   React.useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
@@ -385,7 +396,7 @@ export function DateRangePicker({
           <input ref={triggerRef} className="twc-drp__input" type="text" autoComplete="off" disabled={disabled} placeholder={placeholder}
             value={editText != null ? editText : text}
             aria-haspopup="dialog" aria-expanded={open} aria-labelledby={label ? labelId : undefined}
-            aria-invalid={invalid || undefined} aria-describedby={error || hint ? descId : undefined}
+            aria-invalid={ariaInvalid} aria-describedby={describedBy}
             onChange={(e) => setEditText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") { e.preventDefault(); commitText(); }
@@ -407,7 +418,7 @@ export function DateRangePicker({
       ) : (
         <div ref={triggerRef} className="twc-drp__control" data-open={open || undefined} data-disabled={disabled || undefined} data-invalid={invalid || undefined} data-tone={tone} data-size={size} role="button" tabIndex={disabled ? -1 : 0}
           aria-haspopup="dialog" aria-expanded={open} aria-disabled={disabled || undefined} aria-labelledby={label ? labelId : undefined}
-          aria-invalid={invalid || undefined} aria-describedby={error || hint ? descId : undefined}
+          aria-invalid={ariaInvalid} aria-describedby={describedBy}
           onClick={() => !disabled && setOpen((o) => !o)} onKeyDown={(e) => { if (!disabled && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setOpen((o) => !o); } }}>
           <span className="twc-drp__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
           <span className="twc-drp__text" data-placeholder={!range.start || undefined}>{range.start ? text : placeholder}</span>
