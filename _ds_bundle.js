@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":3,"namespace":"TwicoUiDesignSystem_f2f16a","components":[{"name":"Breadcrumb","sourcePath":"components/navigation/Breadcrumb.jsx"},{"name":"Button","sourcePath":"components/buttons/Button.jsx"},{"name":"IconButton","sourcePath":"components/buttons/IconButton.jsx"},{"name":"Carousel","sourcePath":"components/data-display/Carousel.jsx"},{"name":"Chart","sourcePath":"components/data-display/Chart.jsx"},{"name":"ColorPicker","sourcePath":"components/inputs/ColorPicker.jsx"},{"name":"CommandPalette","sourcePath":"components/overlay/CommandPalette.jsx"},{"name":"Avatar","sourcePath":"components/data-display/Avatar.jsx"},{"name":"AvatarMenu","sourcePath":"components/data-display/AvatarMenu.jsx"},{"name":"Badge","sourcePath":"components/data-display/Badge.jsx"},{"name":"Card","sourcePath":"components/data-display/Card.jsx"},{"name":"Tag","sourcePath":"components/data-display/Tag.jsx"},{"name":"Datatable","sourcePath":"components/data-display/Datatable.jsx"},{"name":"DateRangePicker","sourcePath":"components/inputs/DateRangePicker.jsx"},{"name":"DatePicker","sourcePath":"components/inputs/DatePicker.jsx"},{"name":"Divider","sourcePath":"components/layout/Divider.jsx"},{"name":"Drawer","sourcePath":"components/overlay/Drawer.jsx"},{"name":"EmptyState","sourcePath":"components/feedback/EmptyState.jsx"},{"name":"Alert","sourcePath":"components/feedback/Alert.jsx"},{"name":"Progress","sourcePath":"components/feedback/Progress.jsx"},{"name":"Skeleton","sourcePath":"components/feedback/Skeleton.jsx"},{"name":"Spinner","sourcePath":"components/feedback/Spinner.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"ToastViewport","sourcePath":"components/feedback/Toast.jsx"},{"name":"FileUpload","sourcePath":"components/inputs/FileUpload.jsx"},{"name":"CURRENCIES","sourcePath":"components/inputs/Currency.jsx"},{"name":"CURRENCY_OPTIONS","sourcePath":"components/inputs/Currency.jsx"},{"name":"Currency","sourcePath":"components/inputs/Currency.jsx"},{"name":"CurrencyField","sourcePath":"components/inputs/CurrencyField.jsx"},{"name":"Input","sourcePath":"components/inputs/Input.jsx"},{"name":"Textarea","sourcePath":"components/inputs/Textarea.jsx"},{"name":"Kanban","sourcePath":"components/data-display/Kanban.jsx"},{"name":"List","sourcePath":"components/data-display/List.jsx"},{"name":"Navbar","sourcePath":"components/navigation/Navbar.jsx"},{"name":"Accordion","sourcePath":"components/navigation/Accordion.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Dialog","sourcePath":"components/overlay/Dialog.jsx"},{"name":"Menu","sourcePath":"components/overlay/Menu.jsx"},{"name":"Tooltip","sourcePath":"components/overlay/Tooltip.jsx"},{"name":"Popover","sourcePath":"components/overlay/Popover.jsx"},{"name":"Rating","sourcePath":"components/inputs/Rating.jsx"},{"name":"Combobox","sourcePath":"components/inputs/Combobox.jsx"},{"name":"MultiSelect","sourcePath":"components/inputs/MultiSelect.jsx"},{"name":"Select","sourcePath":"components/inputs/Select.jsx"},{"name":"Sidebar","sourcePath":"components/navigation/Sidebar.jsx"},{"name":"Slider","sourcePath":"components/inputs/Slider.jsx"},{"name":"Stat","sourcePath":"components/data-display/Stat.jsx"},{"name":"Stepper","sourcePath":"components/navigation/Stepper.jsx"},{"name":"Pagination","sourcePath":"components/data-display/Pagination.jsx"},{"name":"Table","sourcePath":"components/data-display/Table.jsx"},{"name":"Timeline","sourcePath":"components/data-display/Timeline.jsx"},{"name":"Checkbox","sourcePath":"components/inputs/Checkbox.jsx"},{"name":"Radio","sourcePath":"components/inputs/Radio.jsx"},{"name":"Switch","sourcePath":"components/inputs/Switch.jsx"},{"name":"TreeView","sourcePath":"components/navigation/TreeView.jsx"}],"sourceHashes":{"components/TwicoProvider.jsx":"62b3dee5a483","components/buttons/Button.jsx":"cba4ca6bac13","components/buttons/IconButton.jsx":"9625cb6f6231","components/buttons/ToggleGroup.jsx":"dfd6ec02e607","components/data-display/Avatar.jsx":"19fb80348fc4","components/data-display/AvatarMenu.jsx":"88d8f92a0e72","components/data-display/Badge.jsx":"ed2b004fe902","components/data-display/Boxplot.jsx":"2238629e229e","components/data-display/BubbleChart.jsx":"7e5e9c5f55a8","components/data-display/Candlestick.jsx":"aeb17bb3a03c","components/data-display/Card.jsx":"499b67e4a7cb","components/data-display/CardGrid.jsx":"4e147488dde4","components/data-display/Carousel.jsx":"663301f5f002","components/data-display/Chart.jsx":"ed918e115072","components/data-display/Datatable.jsx":"ffd9ed3646b8","components/data-display/DiffTable.jsx":"556beb2d7089","components/data-display/DonutChart.jsx":"2acda70aae2b","components/data-display/FunnelChart.jsx":"3794f273e39b","components/data-display/Gauge.jsx":"9cf38a78f6c3","components/data-display/Heatmap.jsx":"674d25706b6b","components/data-display/Image.jsx":"79c72470804e","components/data-display/ImageViewer.jsx":"c0e5bd3a59ef","components/data-display/Kanban.jsx":"c1c54a97fa4b","components/data-display/List.jsx":"4b911e7e6211","components/data-display/Pagination.jsx":"d416e6d6435b","components/data-display/PieChart.jsx":"0ba2bb0aceef","components/data-display/PolarAreaChart.jsx":"62e59743dd72","components/data-display/RadarChart.jsx":"47e2064bebc3","components/data-display/RangeChart.jsx":"036f8a9b1ce1","components/data-display/ScatterChart.jsx":"d24f08403615","components/data-display/Sparkline.jsx":"12e9c8142f7d","components/data-display/Stat.jsx":"2fa0e2d767f0","components/data-display/Table.jsx":"a48fdd9c7419","components/data-display/Tag.jsx":"74b31562c55f","components/data-display/Timeline.jsx":"8d43346e2b60","components/data-display/Treemap.jsx":"669553f2c7d3","components/feedback/Alert.jsx":"bfeea0edbf52","components/feedback/EmptyState.jsx":"1e1093812348","components/feedback/Progress.jsx":"24b5c2cca6b0","components/feedback/Skeleton.jsx":"1e6493f826fd","components/feedback/Spinner.jsx":"ac147d577015","components/feedback/Toast.jsx":"09486e872aa9","components/feedback/ToastProvider.jsx":"60da6c16b038","components/inputs/Checkbox.jsx":"eede1afde03f","components/inputs/ColorPicker.jsx":"deae0cb20d21","components/inputs/Combobox.jsx":"d3968fb42513","components/inputs/Currency.jsx":"186e8743dfc7","components/inputs/CurrencyField.jsx":"6117a20400b6","components/inputs/DatePicker.jsx":"e4efd6090473","components/inputs/DateRangePicker.jsx":"d9d283b9e420","components/inputs/DateTimePicker.jsx":"10eb35093dbd","components/inputs/Field.jsx":"ba5ab4960818","components/inputs/FieldRow.jsx":"a44ad0193fe9","components/inputs/FileUpload.jsx":"6aee4f146c5c","components/inputs/FilterBar.jsx":"df6872b9005d","components/inputs/Form.jsx":"36b87e621b74","components/inputs/Input.jsx":"519e936f4099","components/inputs/Label.jsx":"dfdad32670fd","components/inputs/MultiSelect.jsx":"80f938665f32","components/inputs/Radio.jsx":"df198979388d","components/inputs/RadioGroup.jsx":"b6018b2fddd4","components/inputs/Rating.jsx":"eb841fc84469","components/inputs/Select.jsx":"d487ec9826b0","components/inputs/Slider.jsx":"a6937b91154b","components/inputs/Switch.jsx":"915d76f78afd","components/inputs/Textarea.jsx":"6b6f8f5d2642","components/inputs/TimePicker.jsx":"f3c3ee758f8f","components/layout/AppShell.jsx":"6d922b91f5ba","components/layout/Box.jsx":"724003a42299","components/layout/ColorSchemeScript.jsx":"d26533a93034","components/layout/Container.jsx":"baa21c063fe4","components/layout/Divider.jsx":"eb122a52126f","components/layout/Grid.jsx":"ab690829bcc9","components/layout/Portal.jsx":"4760a37d634a","components/layout/Stack.jsx":"b0045c78a736","components/layout/ThemeProvider.jsx":"5939adede045","components/layout/VisuallyHidden.jsx":"57ea77870c8d","components/navigation/Accordion.jsx":"5dd0e3ec3a3a","components/navigation/Anchor.jsx":"e5c9a898a0d7","components/navigation/Breadcrumb.jsx":"81da7c00cd34","components/navigation/Navbar.jsx":"8102bd5a45d7","components/navigation/Sidebar.jsx":"381c26969813","components/navigation/Stepper.jsx":"60ba7ccbd1c8","components/navigation/Tabs.jsx":"c8931a9dc92f","components/navigation/TreeView.jsx":"ea74f166fbe5","components/overlay/CommandPalette.jsx":"9d90aa90091d","components/overlay/Dialog.jsx":"87c40d5fc8ed","components/overlay/Drawer.jsx":"9ee607766262","components/overlay/Menu.jsx":"2c9ec395a8e0","components/overlay/Popover.jsx":"fa5d8e2b7023","components/overlay/Tooltip.jsx":"0c81df406763","components/typography/Code.jsx":"a6a74f93cb2b","components/typography/Heading.jsx":"851279ac7563","components/typography/Kbd.jsx":"ff96e9dbdbe0","components/typography/Pre.jsx":"97379158f0ce","components/typography/Text.jsx":"0c8ada482c42","src/index.ts":"4e1ce43b627d"},"inlinedExternals":[],"builtBy":"scripts/gen-ds-bundle.mjs"} */
+/* @ds-bundle: {"format":3,"namespace":"TwicoUiDesignSystem_f2f16a","components":[{"name":"Breadcrumb","sourcePath":"components/navigation/Breadcrumb.jsx"},{"name":"Button","sourcePath":"components/buttons/Button.jsx"},{"name":"IconButton","sourcePath":"components/buttons/IconButton.jsx"},{"name":"Carousel","sourcePath":"components/data-display/Carousel.jsx"},{"name":"Chart","sourcePath":"components/data-display/Chart.jsx"},{"name":"ColorPicker","sourcePath":"components/inputs/ColorPicker.jsx"},{"name":"CommandPalette","sourcePath":"components/overlay/CommandPalette.jsx"},{"name":"Avatar","sourcePath":"components/data-display/Avatar.jsx"},{"name":"AvatarMenu","sourcePath":"components/data-display/AvatarMenu.jsx"},{"name":"Badge","sourcePath":"components/data-display/Badge.jsx"},{"name":"Card","sourcePath":"components/data-display/Card.jsx"},{"name":"Tag","sourcePath":"components/data-display/Tag.jsx"},{"name":"Datatable","sourcePath":"components/data-display/Datatable.jsx"},{"name":"DateRangePicker","sourcePath":"components/inputs/DateRangePicker.jsx"},{"name":"DatePicker","sourcePath":"components/inputs/DatePicker.jsx"},{"name":"Divider","sourcePath":"components/layout/Divider.jsx"},{"name":"Drawer","sourcePath":"components/overlay/Drawer.jsx"},{"name":"EmptyState","sourcePath":"components/feedback/EmptyState.jsx"},{"name":"Alert","sourcePath":"components/feedback/Alert.jsx"},{"name":"Progress","sourcePath":"components/feedback/Progress.jsx"},{"name":"Skeleton","sourcePath":"components/feedback/Skeleton.jsx"},{"name":"Spinner","sourcePath":"components/feedback/Spinner.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"ToastViewport","sourcePath":"components/feedback/Toast.jsx"},{"name":"FileUpload","sourcePath":"components/inputs/FileUpload.jsx"},{"name":"CURRENCIES","sourcePath":"components/inputs/Currency.jsx"},{"name":"CURRENCY_OPTIONS","sourcePath":"components/inputs/Currency.jsx"},{"name":"Currency","sourcePath":"components/inputs/Currency.jsx"},{"name":"CurrencyField","sourcePath":"components/inputs/CurrencyField.jsx"},{"name":"Input","sourcePath":"components/inputs/Input.jsx"},{"name":"Textarea","sourcePath":"components/inputs/Textarea.jsx"},{"name":"Kanban","sourcePath":"components/data-display/Kanban.jsx"},{"name":"List","sourcePath":"components/data-display/List.jsx"},{"name":"Navbar","sourcePath":"components/navigation/Navbar.jsx"},{"name":"Accordion","sourcePath":"components/navigation/Accordion.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Dialog","sourcePath":"components/overlay/Dialog.jsx"},{"name":"Menu","sourcePath":"components/overlay/Menu.jsx"},{"name":"Tooltip","sourcePath":"components/overlay/Tooltip.jsx"},{"name":"Popover","sourcePath":"components/overlay/Popover.jsx"},{"name":"Rating","sourcePath":"components/inputs/Rating.jsx"},{"name":"Combobox","sourcePath":"components/inputs/Combobox.jsx"},{"name":"MultiSelect","sourcePath":"components/inputs/MultiSelect.jsx"},{"name":"Select","sourcePath":"components/inputs/Select.jsx"},{"name":"Sidebar","sourcePath":"components/navigation/Sidebar.jsx"},{"name":"Slider","sourcePath":"components/inputs/Slider.jsx"},{"name":"Stat","sourcePath":"components/data-display/Stat.jsx"},{"name":"Stepper","sourcePath":"components/navigation/Stepper.jsx"},{"name":"Pagination","sourcePath":"components/data-display/Pagination.jsx"},{"name":"Table","sourcePath":"components/data-display/Table.jsx"},{"name":"Timeline","sourcePath":"components/data-display/Timeline.jsx"},{"name":"Checkbox","sourcePath":"components/inputs/Checkbox.jsx"},{"name":"Radio","sourcePath":"components/inputs/Radio.jsx"},{"name":"Switch","sourcePath":"components/inputs/Switch.jsx"},{"name":"TreeView","sourcePath":"components/navigation/TreeView.jsx"}],"sourceHashes":{"components/TwicoProvider.jsx":"62b3dee5a483","components/buttons/Button.jsx":"1b24b0e3b630","components/buttons/IconButton.jsx":"9fad535a85df","components/buttons/ToggleGroup.jsx":"dfd6ec02e607","components/data-display/Avatar.jsx":"19fb80348fc4","components/data-display/AvatarMenu.jsx":"88d8f92a0e72","components/data-display/Badge.jsx":"ed2b004fe902","components/data-display/Boxplot.jsx":"2238629e229e","components/data-display/BubbleChart.jsx":"7e5e9c5f55a8","components/data-display/Candlestick.jsx":"aeb17bb3a03c","components/data-display/Card.jsx":"499b67e4a7cb","components/data-display/CardGrid.jsx":"4e147488dde4","components/data-display/Carousel.jsx":"663301f5f002","components/data-display/Chart.jsx":"ed918e115072","components/data-display/Datatable.jsx":"ffd9ed3646b8","components/data-display/DiffTable.jsx":"556beb2d7089","components/data-display/DonutChart.jsx":"2acda70aae2b","components/data-display/FunnelChart.jsx":"3794f273e39b","components/data-display/Gauge.jsx":"9cf38a78f6c3","components/data-display/Heatmap.jsx":"674d25706b6b","components/data-display/Image.jsx":"79c72470804e","components/data-display/ImageViewer.jsx":"c0e5bd3a59ef","components/data-display/Kanban.jsx":"c1c54a97fa4b","components/data-display/List.jsx":"4b911e7e6211","components/data-display/Pagination.jsx":"d416e6d6435b","components/data-display/PieChart.jsx":"0ba2bb0aceef","components/data-display/PolarAreaChart.jsx":"62e59743dd72","components/data-display/RadarChart.jsx":"47e2064bebc3","components/data-display/RangeChart.jsx":"036f8a9b1ce1","components/data-display/ScatterChart.jsx":"d24f08403615","components/data-display/Sparkline.jsx":"12e9c8142f7d","components/data-display/Stat.jsx":"2fa0e2d767f0","components/data-display/Table.jsx":"a48fdd9c7419","components/data-display/Tag.jsx":"74b31562c55f","components/data-display/Timeline.jsx":"8d43346e2b60","components/data-display/Treemap.jsx":"669553f2c7d3","components/feedback/Alert.jsx":"bfeea0edbf52","components/feedback/EmptyState.jsx":"1e1093812348","components/feedback/Progress.jsx":"24b5c2cca6b0","components/feedback/Skeleton.jsx":"1e6493f826fd","components/feedback/Spinner.jsx":"ac147d577015","components/feedback/Toast.jsx":"09486e872aa9","components/feedback/ToastProvider.jsx":"60da6c16b038","components/inputs/Checkbox.jsx":"b60f1bf5b08f","components/inputs/ColorPicker.jsx":"6aff0bdacf2c","components/inputs/Combobox.jsx":"aa749714b510","components/inputs/Currency.jsx":"186e8743dfc7","components/inputs/CurrencyField.jsx":"6117a20400b6","components/inputs/DatePicker.jsx":"e3ed8fee0d69","components/inputs/DateRangePicker.jsx":"82fa6732f8ac","components/inputs/DateTimePicker.jsx":"0a39195f9303","components/inputs/Field.jsx":"ba5ab4960818","components/inputs/FieldRow.jsx":"a44ad0193fe9","components/inputs/FileUpload.jsx":"b3730ef742b3","components/inputs/FilterBar.jsx":"df6872b9005d","components/inputs/Form.jsx":"36b87e621b74","components/inputs/Input.jsx":"519e936f4099","components/inputs/Label.jsx":"dfdad32670fd","components/inputs/MultiSelect.jsx":"ea0635ad7422","components/inputs/Radio.jsx":"44482c75fe05","components/inputs/RadioGroup.jsx":"b6018b2fddd4","components/inputs/Rating.jsx":"eb841fc84469","components/inputs/Select.jsx":"c9adfd1ebc8a","components/inputs/Slider.jsx":"0498397ab712","components/inputs/Switch.jsx":"ebbe2ba18e58","components/inputs/Textarea.jsx":"6b6f8f5d2642","components/inputs/TimePicker.jsx":"dca23a237e47","components/layout/AppShell.jsx":"6d922b91f5ba","components/layout/Box.jsx":"724003a42299","components/layout/ColorSchemeScript.jsx":"d26533a93034","components/layout/Container.jsx":"baa21c063fe4","components/layout/Divider.jsx":"eb122a52126f","components/layout/Grid.jsx":"ab690829bcc9","components/layout/Portal.jsx":"4760a37d634a","components/layout/Stack.jsx":"b0045c78a736","components/layout/ThemeProvider.jsx":"5939adede045","components/layout/VisuallyHidden.jsx":"57ea77870c8d","components/navigation/Accordion.jsx":"5dd0e3ec3a3a","components/navigation/Anchor.jsx":"e5c9a898a0d7","components/navigation/Breadcrumb.jsx":"81da7c00cd34","components/navigation/Navbar.jsx":"8102bd5a45d7","components/navigation/Sidebar.jsx":"381c26969813","components/navigation/Stepper.jsx":"60ba7ccbd1c8","components/navigation/Tabs.jsx":"c8931a9dc92f","components/navigation/TreeView.jsx":"ea74f166fbe5","components/overlay/CommandPalette.jsx":"9d90aa90091d","components/overlay/Dialog.jsx":"87c40d5fc8ed","components/overlay/Drawer.jsx":"9ee607766262","components/overlay/Menu.jsx":"2c9ec395a8e0","components/overlay/Popover.jsx":"fa5d8e2b7023","components/overlay/Tooltip.jsx":"0c81df406763","components/typography/Code.jsx":"a6a74f93cb2b","components/typography/Heading.jsx":"851279ac7563","components/typography/Kbd.jsx":"ff96e9dbdbe0","components/typography/Pre.jsx":"97379158f0ce","components/typography/Text.jsx":"0c8ada482c42","src/index.ts":"4e1ce43b627d"},"inlinedExternals":[],"builtBy":"scripts/gen-ds-bundle.mjs"} */
 "use strict";
 "use client";
 var TwicoUiDesignSystem_f2f16a = (() => {
@@ -743,6 +743,7 @@ transform var(--duration-fast) var(--ease-spring);
     const Tag3 = as;
     const inert = Tag3 === "a" && disabled;
     const softDisabled = disabled && focusableWhenDisabled && Tag3 === "button";
+    const ariaDisabled = inert || softDisabled ? true : rest["aria-disabled"] ?? void 0;
     return /* @__PURE__ */ jsxs(
       Tag3,
       {
@@ -755,13 +756,13 @@ transform var(--duration-fast) var(--ease-spring);
         disabled: Tag3 === "button" ? disabled && !softDisabled : void 0,
         type: Tag3 === "button" ? "button" : void 0,
         href: Tag3 === "a" && !inert ? safeHref2(href) : void 0,
-        "aria-disabled": inert || softDisabled || void 0,
         "aria-pressed": pressed,
         "data-pressed-tone": pressedTone ?? (pressed !== void 0 ? tone : void 0),
         tabIndex: inert ? -1 : void 0,
         "aria-label": ariaLabel,
         onClick: softDisabled ? (e) => e.preventDefault() : onClick,
         ...rest,
+        "aria-disabled": ariaDisabled,
         children: [
           __twcStyles,
           icon || children
@@ -2162,6 +2163,7 @@ animation: twico-ripple var(--duration-slow) var(--ease-out) forwards;
     const Tag3 = as;
     const inert = Tag3 === "a" && (disabled || loading);
     const softDisabled = disabled && focusableWhenDisabled && !loading && Tag3 === "button";
+    const ariaDisabled = inert || softDisabled ? true : rest["aria-disabled"] ?? void 0;
     function handleClick(e) {
       if (disabled || loading) {
         if (inert || softDisabled) e.preventDefault();
@@ -2190,13 +2192,13 @@ animation: twico-ripple var(--duration-slow) var(--ease-out) forwards;
         disabled: Tag3 === "button" ? (disabled || loading) && !softDisabled : void 0,
         type: Tag3 === "button" ? "button" : void 0,
         href: inert ? void 0 : safeHref6(href),
-        "aria-disabled": inert || softDisabled || void 0,
         "aria-pressed": pressed,
         "data-pressed-tone": pressedTone ?? (pressed !== void 0 ? tone : void 0),
         tabIndex: inert ? -1 : void 0,
         "aria-busy": loading || void 0,
         onClick: handleClick,
         ...rest,
+        "aria-disabled": ariaDisabled,
         children: [
           __twcStyles,
           /* @__PURE__ */ jsxs("span", { className: "twc-btn__content", children: [
@@ -6162,6 +6164,8 @@ content: "\\00a0"; font-size: var(--text-xs); user-select: none; }
     }
     const describedBy = [rest["aria-describedby"], error ? errId : null].filter(Boolean).join(" ") || void 0;
     const softDisabled = disabled && focusableWhenDisabled;
+    const ariaDisabled = softDisabled ? true : rest["aria-disabled"] ?? void 0;
+    const ariaInvalid = invalid ? true : rest["aria-invalid"] ?? void 0;
     function handleClick(e) {
       if (softDisabled) {
         e.preventDefault();
@@ -6187,7 +6191,6 @@ content: "\\00a0"; font-size: var(--text-xs); user-select: none; }
           checked,
           defaultChecked,
           disabled: disabled && !softDisabled,
-          "aria-disabled": softDisabled || void 0,
           onChange: changeHandler,
           onClick: clickHandler,
           ...rest,
@@ -6195,8 +6198,9 @@ content: "\\00a0"; font-size: var(--text-xs); user-select: none; }
           "aria-required": required || void 0,
           name: softDisabled ? void 0 : name,
           "aria-checked": mixed ? "mixed" : void 0,
-          "aria-invalid": invalid || void 0,
-          "aria-describedby": describedBy
+          "aria-invalid": ariaInvalid,
+          "aria-describedby": describedBy,
+          "aria-disabled": ariaDisabled
         }
       ),
       /* @__PURE__ */ jsx("span", { className: "twc-check__box", "aria-hidden": "true", children: /* @__PURE__ */ jsx("svg", { className: "twc-check__svg", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "3.5", strokeLinecap: "round", strokeLinejoin: "round", children: mixed ? /* @__PURE__ */ jsx("path", { d: "M5 12h14" }) : /* @__PURE__ */ jsx("path", { d: "M20 6 9 17l-5-5" }) }) }),
@@ -6332,6 +6336,16 @@ transition: transform var(--duration-fast) var(--ease-spring); }
     onChange,
     className = "",
     reserveFooter = false,
+    /* #647: both pulled OUT of `...rest` deliberately. This component spreads `rest` onto the ROOT
+       wrapper - a div with no role - while its own descId sits on the inner element that takes focus, so
+       a caller's aria-describedby landed on a non-focusable ancestor where assistive tech never reads it.
+       Measured on 1.67.0: the root carried the caller's id, the trigger carried only its own. Worse for
+       aria-invalid, which is not additive: `error="E" aria-invalid="false"` put "true" on the control and
+       "false" on its own ancestor - #72's contradiction, one element over. Leaving a copy on the root
+       would be dead weight at best, so both come off the spread and are merged onto the control below.
+       Seven controls share this wrapper shape; see docs/selects.md §5 for the measured population. */
+    "aria-describedby": ariaDescribedBy,
+    "aria-invalid": ariaInvalidProp,
     ...rest
   }) {
     const __twcStyles0 = useScopedStyles("twc-field-styles", FIELD_CSS);
@@ -6383,6 +6397,8 @@ transition: transform var(--duration-fast) var(--ease-spring); }
     const labelId = import_react.default.useId();
     const descId = `${labelId}-desc`;
     const invalid = Boolean(error);
+    const describedBy = [error || hint ? descId : null, ariaDescribedBy].filter(Boolean).join(" ") || void 0;
+    const ariaInvalid = invalid ? true : ariaInvalidProp ?? void 0;
     import_react.default.useEffect(() => {
       if (disabled) setOpen(false);
     }, [disabled]);
@@ -6493,8 +6509,8 @@ transition: transform var(--duration-fast) var(--ease-spring); }
           "aria-expanded": open,
           "aria-disabled": disabled || void 0,
           "aria-labelledby": label ? labelId : void 0,
-          "aria-invalid": invalid || void 0,
-          "aria-describedby": error || hint ? descId : void 0,
+          "aria-invalid": ariaInvalid,
+          "aria-describedby": describedBy,
           onClick: () => !disabled && setOpen((o) => !o),
           onKeyDown: (e) => {
             if (!disabled && (e.key === "Enter" || e.key === " ")) {
@@ -6654,7 +6670,7 @@ transition: border-color var(--duration-fast) var(--ease-standard), box-shadow v
 }
 .twc-cb__control[data-size="sm"] { --_h: var(--control-h-sm); }
 .twc-cb__control[data-size="lg"] { --_h: var(--control-h-lg); }
-.twc-cb__control:hover:not([data-open="true"]) { border-color: var(--color-border-strong); }
+.twc-cb__control:hover:not([data-open="true"]):not([data-disabled="true"]) { border-color: var(--color-border-strong); }
 
 .twc-cb__control { --_accent: var(--color-primary); --_ring: var(--ring); }
 .twc-cb__control[data-tone="success"] { --_accent: var(--color-success); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-success) 32%, transparent); }
@@ -6664,13 +6680,14 @@ transition: border-color var(--duration-fast) var(--ease-standard), box-shadow v
 .twc-cb__control[data-tone="neutral"] { --_accent: var(--color-border-strong); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-text) 14%, transparent); }
 .twc-cb__control[data-open="true"] { border-color: var(--_accent); box-shadow: var(--_ring); }
 .twc-cb__control[data-invalid="true"] { border-color: var(--color-danger); }
-.twc-cb__control[data-disabled="true"] { background: var(--color-surface-sunken); opacity: 0.7; }
+.twc-cb__control[data-disabled="true"] { background: var(--color-surface-sunken); opacity: 0.7; cursor: not-allowed; }
 .twc-cb__input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: inherit; font-size: var(--text-sm); color: var(--color-text); height: calc(var(--_h) - 2px); cursor: text; }
 .twc-cb__input:focus, .twc-cb__input:focus-visible { outline: none; box-shadow: none; }
 .twc-cb__input::placeholder { color: var(--color-text-subtle); }
-.twc-cb__input:disabled, .twc-cb__input[aria-disabled="true"] { cursor: not-allowed; }
 
-.twc-cb__control:has(.twc-cb__input[aria-disabled="true"]:focus) { box-shadow: var(--_ring); }
+.twc-cb__control[data-disabled="true"] :is(.twc-cb__input, .twc-cb__chev) { cursor: not-allowed; }
+
+.twc-cb__control[data-disabled="true"]:has(.twc-cb__input:focus) { box-shadow: var(--_ring); }
 .twc-cb__clear, .twc-cb__chev { flex: none; display: inline-grid; place-items: center; border: none; background: transparent; color: var(--color-text-subtle); cursor: pointer; padding: 0; }
 .twc-cb__clear { width: 20px; height: 20px; border-radius: var(--radius-full); }
 .twc-cb__clear:hover { background: var(--color-surface-sunken); color: var(--color-text); }
@@ -6993,6 +7010,8 @@ transition: background-color var(--duration-fast) var(--ease-standard);
     const describedBy = [error || hint ? descId : null, rest["aria-describedby"]].filter(Boolean).join(" ") || void 0;
     const ariaInvalid = error ? true : rest["aria-invalid"] ?? void 0;
     const softDisabled = disabled && focusableWhenDisabled;
+    const ariaDisabled = softDisabled ? true : rest["aria-disabled"] ?? void 0;
+    const readOnlyAttr = softDisabled ? true : rest.readOnly ?? void 0;
     const renderRow = (o, idx) => {
       const isSel = o.value === current;
       return /* @__PURE__ */ jsxs(
@@ -7122,8 +7141,6 @@ transition: background-color var(--duration-fast) var(--ease-standard);
                   placeholder: shownLabel != null && !open ? shownLabel : placeholder,
                   value: displayValue,
                   disabled: disabled && !softDisabled,
-                  "aria-disabled": softDisabled || void 0,
-                  readOnly: softDisabled || void 0,
                   onFocus: (e) => {
                     onFocus?.(e);
                     if (!open) openMenu();
@@ -7140,7 +7157,9 @@ transition: background-color var(--duration-fast) var(--ease-standard);
                   },
                   ...rest,
                   "aria-invalid": ariaInvalid,
-                  "aria-describedby": describedBy
+                  "aria-describedby": describedBy,
+                  "aria-disabled": ariaDisabled,
+                  readOnly: readOnlyAttr
                 }
               ),
               clearable && shownLabel != null && !open && !disabled ? /* @__PURE__ */ jsx("button", { type: "button", className: "twc-cb__clear", "aria-label": "Clear", onClick: (e) => {
@@ -7154,10 +7173,15 @@ transition: background-color var(--duration-fast) var(--ease-standard);
                   className: "twc-cb__chev",
                   "aria-label": "Toggle",
                   tabIndex: -1,
+                  onMouseDown: (e) => {
+                    if (disabled) e.preventDefault();
+                  },
                   onClick: (e) => {
                     e.stopPropagation();
-                    open ? close() : openMenu();
-                    inputRef.current?.focus();
+                    if (!disabled) {
+                      open ? close() : openMenu();
+                      inputRef.current?.focus();
+                    }
                   },
                   children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "m6 9 6 6 6-6" }) })
                 }
@@ -7594,7 +7618,7 @@ transition: border-color var(--duration-fast) var(--ease-standard), box-shadow v
 }
 .twc-sel__trigger[data-size="sm"] { --_h: var(--control-h-sm); }
 .twc-sel__trigger[data-size="lg"] { --_h: var(--control-h-lg); }
-.twc-sel__trigger:hover:not([data-open="true"]):not(:disabled):not([aria-disabled="true"]) { border-color: var(--color-border-strong); }
+.twc-sel__trigger:hover:not([data-open="true"]):not([data-disabled="true"]) { border-color: var(--color-border-strong); }
 
 .twc-sel__trigger { --_accent: var(--color-primary); --_ring: var(--ring); }
 .twc-sel__trigger[data-tone="success"] { --_accent: var(--color-success); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-success) 32%, transparent); }
@@ -7605,10 +7629,9 @@ transition: border-color var(--duration-fast) var(--ease-standard), box-shadow v
 .twc-sel__trigger[data-open="true"] { border-color: var(--_accent); box-shadow: var(--_ring); }
 .twc-sel__trigger[data-invalid="true"] { border-color: var(--color-danger); }
 
-.twc-sel__trigger:disabled,
-.twc-sel__trigger[aria-disabled="true"] { background: var(--color-surface-sunken); opacity: 0.7; cursor: not-allowed; }
+.twc-sel__trigger[data-disabled="true"] { background: var(--color-surface-sunken); opacity: 0.7; cursor: not-allowed; }
 
-.twc-sel__trigger[aria-disabled="true"]:focus { box-shadow: var(--_ring); }
+.twc-sel__trigger[data-disabled="true"]:focus { box-shadow: var(--_ring); }
 .twc-sel__value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .twc-sel__value[data-placeholder="true"] { color: var(--color-text-subtle); }
 .twc-sel__chevron { flex: none; color: var(--color-text-subtle); display: inline-flex; transition: transform var(--duration-base) var(--ease-spring); }
@@ -7950,6 +7973,7 @@ transition: background-color var(--duration-fast) var(--ease-standard);
     const describedBy = [error || hint ? descId : null, rest["aria-describedby"]].filter(Boolean).join(" ") || void 0;
     const ariaInvalid = error ? true : rest["aria-invalid"] ?? void 0;
     const softDisabled = disabled && focusableWhenDisabled;
+    const ariaDisabled = softDisabled ? true : rest["aria-disabled"] ?? void 0;
     const renderRow = (o, idx) => {
       const isSel = o.value === current;
       return /* @__PURE__ */ jsxs(
@@ -8089,7 +8113,7 @@ transition: background-color var(--duration-fast) var(--ease-standard);
             "data-open": open || void 0,
             "data-invalid": Boolean(error) || void 0,
             disabled: disabled && !softDisabled,
-            "aria-disabled": softDisabled || void 0,
+            "data-disabled": disabled || void 0,
             role: "combobox",
             "aria-haspopup": "listbox",
             "aria-expanded": open,
@@ -8111,6 +8135,7 @@ transition: background-color var(--duration-fast) var(--ease-standard);
             ...rest,
             "aria-invalid": ariaInvalid,
             "aria-describedby": describedBy,
+            "aria-disabled": ariaDisabled,
             children: [
               /* @__PURE__ */ jsx("span", { className: "twc-sel__value", "data-placeholder": shownLabel == null || void 0, children: shownLabel == null ? placeholder : shownLabel }),
               clearable && (selected || hasValue) && !disabled ? /* @__PURE__ */ jsx("span", { className: "twc-sel__clear", "aria-hidden": "true", onClick: (e) => {
@@ -8521,7 +8546,7 @@ transition: border-color var(--duration-fast) var(--ease-standard), box-shadow v
 }
 .twc-ms__control[data-size="sm"] { --_h: var(--control-h-sm); }
 .twc-ms__control[data-size="lg"] { --_h: var(--control-h-lg); }
-.twc-ms__control:hover:not([data-open="true"]) { border-color: var(--color-border-strong); }
+.twc-ms__control:hover:not([data-open="true"]):not([data-disabled="true"]) { border-color: var(--color-border-strong); }
 
 .twc-ms__control { --_accent: var(--color-primary); --_ring: var(--ring); --_accent-subtle: var(--color-primary-subtle); --_accent-subtle-fg: var(--color-primary-subtle-fg); }
 .twc-ms__control[data-tone="success"] { --_accent: var(--color-success); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-success) 32%, transparent); --_accent-subtle: var(--color-success-subtle); --_accent-subtle-fg: var(--color-success-subtle-fg); }
@@ -8533,7 +8558,9 @@ transition: border-color var(--duration-fast) var(--ease-standard), box-shadow v
 .twc-ms__control[data-invalid="true"] { border-color: var(--color-danger); }
 .twc-ms__control[data-disabled="true"] { background: var(--color-surface-sunken); opacity: 0.7; cursor: not-allowed; }
 
-.twc-ms__control:has(.twc-ms__input[aria-disabled="true"]:focus) { box-shadow: var(--_ring); }
+.twc-ms__control[data-disabled="true"] :is(.twc-ms__input, .twc-ms__chev) { cursor: not-allowed; }
+
+.twc-ms__control[data-disabled="true"]:has(.twc-ms__input:focus) { box-shadow: var(--_ring); }
 .twc-ms__chip {
 display: inline-flex; align-items: center; gap: 5px; padding: 2px 4px 2px 9px; height: 24px;
 background: var(--_accent-subtle); color: var(--_accent-subtle-fg);
@@ -8669,6 +8696,8 @@ color: var(--color-primary-fg); transition: background-color var(--duration-fast
       warnOnce("multiselect-focusable-without-maxtagcount", "twico-ui MultiSelect: `focusableWhenDisabled` keeps a disabled field in the tab order so `F2` can open the `+N more` pill, but without `maxTagCount` there is no pill to open \u2014 F2 is inert and the tab stop leads nowhere. Set `maxTagCount`, or drop the prop.");
     const virtualized = virtualizedProp && !renderOption;
     const softDisabled = disabled && focusableWhenDisabled;
+    const ariaDisabled = softDisabled ? true : rest["aria-disabled"] ?? void 0;
+    const readOnlyAttr = softDisabled ? true : rest.readOnly ?? void 0;
     const groups = import_react.default.useMemo(() => normalizeGroups3(options), [options]);
     const flat = import_react.default.useMemo(() => groups.flatMap((g) => g.options), [groups]);
     const autoId = import_react.default.useId();
@@ -9046,8 +9075,6 @@ color: var(--color-primary-fg); transition: background-color var(--duration-fast
                   placeholder: selected.length ? "" : placeholder,
                   value: query,
                   disabled: disabled && !softDisabled,
-                  "aria-disabled": softDisabled || void 0,
-                  readOnly: softDisabled || void 0,
                   "aria-label": msFallbackName,
                   onFocus: (e) => {
                     onFocus?.(e);
@@ -9065,7 +9092,9 @@ color: var(--color-primary-fg); transition: background-color var(--duration-fast
                   },
                   ...rest,
                   "aria-invalid": ariaInvalid,
-                  "aria-describedby": describedBy
+                  "aria-describedby": describedBy,
+                  "aria-disabled": ariaDisabled,
+                  readOnly: readOnlyAttr
                 }
               ),
               clearable && selected.length > 0 && !disabled ? /* @__PURE__ */ jsx("button", { type: "button", tabIndex: -1, className: "twc-ms__clear", "aria-label": "Clear all", onClick: (e) => {
@@ -9120,7 +9149,7 @@ display: flex; align-items: center; gap: var(--space-2); --_h: var(--control-h-m
 background: var(--color-surface); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md);
 cursor: pointer; transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
 }
-.twc-dp__control:hover:not([data-open="true"]) { border-color: var(--color-border-strong); }
+.twc-dp__control:hover:not([data-open="true"]):not([data-disabled="true"]) { border-color: var(--color-border-strong); }
 
 .twc-dp__control { --_accent: var(--color-primary); --_ring: var(--ring); }
 .twc-dp__control[data-size="sm"] { --_h: var(--control-h-sm); }
@@ -9233,6 +9262,13 @@ transition: background-color var(--duration-fast) var(--ease-standard), color va
     id,
     className = "",
     reserveFooter = false,
+    /* #647: pulled OUT of `...rest`: this component spreads `rest` onto the ROOT wrapper, a div with
+       no role, while its own descId sits on the element that takes focus - so a caller's aria-describedby
+       landed on a non-focusable ancestor and assistive tech never read it, and a caller's aria-invalid
+       contradicted the control's own one element up. Merged onto the control(s) below instead. Full note
+       in ColorPicker.jsx; measured population in docs/selects.md §5. */
+    "aria-describedby": ariaDescribedBy,
+    "aria-invalid": ariaInvalidProp,
     ...rest
   }) {
     const __twcStyles0 = useScopedStyles("twc-field-styles", FIELD_CSS3);
@@ -9241,6 +9277,8 @@ transition: background-color var(--duration-fast) var(--ease-standard), color va
     const fieldId = id || autoId;
     const descId = `${fieldId}-desc`;
     const invalid = Boolean(error);
+    const describedBy = [error || hint ? descId : null, ariaDescribedBy].filter(Boolean).join(" ") || void 0;
+    const ariaInvalid = invalid ? true : ariaInvalidProp ?? void 0;
     const [internal, setInternal] = import_react.default.useState(defaultValue);
     const selected = value !== void 0 ? value : internal;
     const [open, setOpen] = import_react.default.useState(false);
@@ -9470,8 +9508,8 @@ transition: background-color var(--duration-fast) var(--ease-standard), color va
                   "aria-haspopup": "dialog",
                   "aria-expanded": open,
                   "aria-labelledby": label ? `${fieldId}-label` : void 0,
-                  "aria-invalid": invalid || void 0,
-                  "aria-describedby": error || hint ? descId : void 0,
+                  "aria-invalid": ariaInvalid,
+                  "aria-describedby": describedBy,
                   onChange: (e) => setEditText(e.target.value),
                   onKeyDown: (e) => {
                     if (e.key === "Enter") {
@@ -9537,8 +9575,8 @@ transition: background-color var(--duration-fast) var(--ease-standard), color va
             "aria-expanded": open,
             "aria-disabled": disabled || void 0,
             "aria-labelledby": label ? `${fieldId}-label` : void 0,
-            "aria-invalid": invalid || void 0,
-            "aria-describedby": error || hint ? descId : void 0,
+            "aria-invalid": ariaInvalid,
+            "aria-describedby": describedBy,
             onClick: () => !disabled && setOpen((o) => !o),
             onKeyDown: (e) => {
               if ((e.key === "Enter" || e.key === " ") && !disabled) {
@@ -17065,6 +17103,13 @@ padding: 7px 10px; border-radius: var(--radius-md); cursor: pointer; white-space
     onChange,
     className = "",
     reserveFooter = false,
+    /* #647: pulled OUT of `...rest`: this component spreads `rest` onto the ROOT wrapper, a div with
+       no role, while its own descId sits on the element that takes focus - so a caller's aria-describedby
+       landed on a non-focusable ancestor and assistive tech never read it, and a caller's aria-invalid
+       contradicted the control's own one element up. Merged onto the control(s) below instead. Full note
+       in ColorPicker.jsx; measured population in docs/selects.md §5. */
+    "aria-describedby": ariaDescribedBy,
+    "aria-invalid": ariaInvalidProp,
     ...rest
   }) {
     const __twcStyles0 = useScopedStyles("twc-field-styles", FIELD_CSS4);
@@ -17087,6 +17132,8 @@ padding: 7px 10px; border-radius: var(--radius-md); cursor: pointer; white-space
     const labelId = import_react.default.useId();
     const descId = `${labelId}-desc`;
     const invalid = Boolean(error);
+    const describedBy = [error || hint ? descId : null, ariaDescribedBy].filter(Boolean).join(" ") || void 0;
+    const ariaInvalid = invalid ? true : ariaInvalidProp ?? void 0;
     import_react.default.useEffect(() => {
       if (disabled) setOpen(false);
     }, [disabled]);
@@ -17332,8 +17379,8 @@ padding: 7px 10px; border-radius: var(--radius-md); cursor: pointer; white-space
               "aria-haspopup": "dialog",
               "aria-expanded": open,
               "aria-labelledby": label ? labelId : void 0,
-              "aria-invalid": invalid || void 0,
-              "aria-describedby": error || hint ? descId : void 0,
+              "aria-invalid": ariaInvalid,
+              "aria-describedby": describedBy,
               onChange: (e) => setEditText(e.target.value),
               onKeyDown: (e) => {
                 if (e.key === "Enter") {
@@ -17394,8 +17441,8 @@ padding: 7px 10px; border-radius: var(--radius-md); cursor: pointer; white-space
           "aria-expanded": open,
           "aria-disabled": disabled || void 0,
           "aria-labelledby": label ? labelId : void 0,
-          "aria-invalid": invalid || void 0,
-          "aria-describedby": error || hint ? descId : void 0,
+          "aria-invalid": ariaInvalid,
+          "aria-describedby": describedBy,
           onClick: () => !disabled && setOpen((o) => !o),
           onKeyDown: (e) => {
             if (!disabled && (e.key === "Enter" || e.key === " ")) {
@@ -17553,7 +17600,7 @@ display: flex; align-items: center; gap: var(--space-2); --_h: var(--control-h-m
 background: var(--color-surface); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md);
 cursor: pointer; transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
 }
-.twc-tp__control:hover:not([data-open="true"]) { border-color: var(--color-border-strong); }
+.twc-tp__control:hover:not([data-open="true"]):not([data-disabled="true"]) { border-color: var(--color-border-strong); }
 .twc-tp__control { --_accent: var(--color-primary); --_ring: var(--ring); }
 .twc-tp__control[data-size="sm"] { --_h: var(--control-h-sm); }
 .twc-tp__control[data-size="lg"] { --_h: var(--control-h-lg); }
@@ -17640,6 +17687,13 @@ animation: twico-scale-in var(--duration-fast) var(--ease-spring); transform-ori
     id,
     className = "",
     reserveFooter = false,
+    /* #647: pulled OUT of `...rest`: this component spreads `rest` onto the ROOT wrapper, a div with
+       no role, while its own descId sits on the element that takes focus - so a caller's aria-describedby
+       landed on a non-focusable ancestor and assistive tech never read it, and a caller's aria-invalid
+       contradicted the control's own one element up. Merged onto the control(s) below instead. Full note
+       in ColorPicker.jsx; measured population in docs/selects.md §5. */
+    "aria-describedby": ariaDescribedBy,
+    "aria-invalid": ariaInvalidProp,
     ...rest
   }) {
     const __twcStyles0 = useScopedStyles("twc-field-styles", FIELD_CSS5);
@@ -17648,6 +17702,8 @@ animation: twico-scale-in var(--duration-fast) var(--ease-spring); transform-ori
     const fieldId = id || autoId;
     const descId = `${fieldId}-desc`;
     const invalid = Boolean(error);
+    const describedBy = [error || hint ? descId : null, ariaDescribedBy].filter(Boolean).join(" ") || void 0;
+    const ariaInvalid = invalid ? true : ariaInvalidProp ?? void 0;
     const [internal, setInternal] = import_react.default.useState(defaultValue);
     const selected = value !== void 0 ? value : internal;
     const [open, setOpen] = import_react.default.useState(false);
@@ -17886,8 +17942,8 @@ animation: twico-scale-in var(--duration-fast) var(--ease-spring); transform-ori
                 "aria-haspopup": "dialog",
                 "aria-expanded": open,
                 "aria-labelledby": label ? `${fieldId}-label` : void 0,
-                "aria-invalid": invalid || void 0,
-                "aria-describedby": error || hint ? descId : void 0,
+                "aria-invalid": ariaInvalid,
+                "aria-describedby": describedBy,
                 onChange: (e) => setEditText(e.target.value),
                 onKeyDown: (e) => {
                   if (e.key === "Enter") {
@@ -17949,8 +18005,8 @@ animation: twico-scale-in var(--duration-fast) var(--ease-spring); transform-ori
             "aria-expanded": open,
             "aria-disabled": disabled || void 0,
             "aria-labelledby": label ? `${fieldId}-label` : void 0,
-            "aria-invalid": invalid || void 0,
-            "aria-describedby": error || hint ? descId : void 0,
+            "aria-invalid": ariaInvalid,
+            "aria-describedby": describedBy,
             onClick: () => !disabled && setOpen((o) => !o),
             onKeyDown: (e) => {
               if ((e.key === "Enter" || e.key === " ") && !disabled) {
@@ -18054,6 +18110,16 @@ content: "\\00a0"; font-size: var(--text-xs); user-select: none; }
     id,
     className = "",
     reserveFooter = false,
+    /* #647: pulled OUT of `...rest`, which goes to the ROOT wrapper - a div with no role - while this
+       component's own descId sits on the role="group" row below, so a caller's value landed on a
+       non-focusable ancestor of the group that already owns the description. Merged onto the group
+       instead. Full note in ColorPicker.jsx; population in docs/selects.md §5.
+         aria-invalid is deliberately NOT pulled out here, where it is on the other six: this component
+       asserts no invalid state of its own to merge with. Measured on 1.67.0 - with a real `error` nothing
+       in its tree renders aria-invalid="true" at all, because it recolors both child pickers through
+       `tone` and shows the message once on the wrapper. So there is nothing to contradict and nowhere
+       better to put a caller's value, and it keeps flowing to the root exactly as it did. */
+    "aria-describedby": ariaDescribedBy,
     ...rest
   }) {
     const __twcStyles0 = useScopedStyles("twc-field-styles", FIELD_CSS6);
@@ -18061,6 +18127,7 @@ content: "\\00a0"; font-size: var(--text-xs); user-select: none; }
     const autoId = import_react.default.useId();
     const fieldId = id || autoId;
     const descId = `${fieldId}-desc`;
+    const describedBy = [error || hint ? descId : null, ariaDescribedBy].filter(Boolean).join(" ") || void 0;
     const [internal, setInternal] = import_react.default.useState(defaultValue);
     const selected = value !== void 0 ? value : internal;
     const commitVal = (d) => {
@@ -18085,7 +18152,7 @@ content: "\\00a0"; font-size: var(--text-xs); user-select: none; }
         label,
         required ? /* @__PURE__ */ jsx("span", { className: "twc-field__req", children: "*" }) : null
       ] }) : null,
-      /* @__PURE__ */ jsxs("div", { className: "twc-dtp__row", role: "group", "aria-labelledby": label ? `${fieldId}-label` : void 0, "aria-describedby": error || hint ? descId : void 0, children: [
+      /* @__PURE__ */ jsxs("div", { className: "twc-dtp__row", role: "group", "aria-labelledby": label ? `${fieldId}-label` : void 0, "aria-describedby": describedBy, children: [
         /* @__PURE__ */ jsx("div", { className: "twc-dtp__date", children: /* @__PURE__ */ jsx(
           DatePicker,
           {
@@ -19004,6 +19071,13 @@ background: var(--color-surface-sunken); color: var(--color-text-muted); }
     showList = true,
     children,
     // #406: destructured so a consumer's children never leak onto the root div via ...rest
+    /* #647: pulled OUT of `...rest` for the same reason `children` is - `rest` goes to the ROOT wrapper,
+       a div with no role, while the focusable control is inside it, so a caller's aria-describedby landed
+       where assistive tech never reads it. This file already showed the fixed shape next to the defect:
+       the headless `trigger` branch merged descId into the trigger's own aria-describedby, the dropzone
+       branch did not. Full note in ColorPicker.jsx; population in docs/selects.md §5. */
+    "aria-describedby": ariaDescribedBy,
+    "aria-invalid": ariaInvalidProp,
     ...rest
   }, ref) {
     const __twcStyles = useScopedStyles("twc-upload-styles", UPLOAD_CSS);
@@ -19035,6 +19109,8 @@ background: var(--color-surface-sunken); color: var(--color-text-muted); }
     const labelId = `${fieldId}-label`;
     const titleId = `${fieldId}-title`;
     const invalid = Boolean(error);
+    const describedBy = [error || hint ? descId : null, ariaDescribedBy].filter(Boolean).join(" ") || void 0;
+    const ariaInvalid = invalid ? true : ariaInvalidProp ?? void 0;
     const set = (next) => {
       filesRef.current = next;
       if (value === void 0) setInternal(next);
@@ -19074,8 +19150,9 @@ background: var(--color-surface-sunken); color: var(--color-text-muted); }
       )
     );
     if (trigger) {
-      const triggerEl = import_react.default.isValidElement(trigger) && error ? import_react.default.cloneElement(trigger, {
-        "aria-describedby": [trigger.props["aria-describedby"], descId].filter(Boolean).join(" ") || void 0
+      const triggerEl = import_react.default.isValidElement(trigger) && (error || ariaDescribedBy || ariaInvalidProp != null) ? import_react.default.cloneElement(trigger, {
+        "aria-describedby": [trigger.props["aria-describedby"], error ? descId : null, ariaDescribedBy].filter(Boolean).join(" ") || void 0,
+        "aria-invalid": trigger.props["aria-invalid"] ?? ariaInvalidProp ?? void 0
       }) : trigger;
       return /* @__PURE__ */ jsxs("div", { className: `twc-upload ${className}`, "data-size": size, ...rest, children: [
         __twcStyles,
@@ -19126,9 +19203,9 @@ background: var(--color-surface-sunken); color: var(--color-text-muted); }
           role: "button",
           tabIndex: disabled ? -1 : 0,
           "aria-required": required || void 0,
-          "aria-invalid": invalid || void 0,
+          "aria-invalid": ariaInvalid,
           "aria-labelledby": label ? `${labelId} ${titleId}` : void 0,
-          "aria-describedby": error || hint ? descId : void 0,
+          "aria-describedby": describedBy,
           onClick: () => !disabled && inputRef.current?.click(),
           onKeyDown: (e) => {
             if ((e.key === "Enter" || e.key === " ") && !disabled) {
@@ -19973,6 +20050,8 @@ content: "\\00a0"; font-size: var(--text-xs); user-select: none; }
     }
     const describedBy = [rest["aria-describedby"], error ? errId : null].filter(Boolean).join(" ") || void 0;
     const softDisabled = disabled && focusableWhenDisabled;
+    const ariaDisabled = softDisabled ? true : rest["aria-disabled"] ?? void 0;
+    const ariaInvalid = invalid ? true : rest["aria-invalid"] ?? void 0;
     function handleClick(e) {
       if (softDisabled) {
         e.preventDefault();
@@ -20000,14 +20079,14 @@ content: "\\00a0"; font-size: var(--text-xs); user-select: none; }
           checked,
           defaultChecked,
           disabled: disabled && !softDisabled,
-          "aria-disabled": softDisabled || void 0,
           onChange: changeHandler,
           onClick: clickHandler,
           ...rest,
           required: required && !softDisabled || void 0,
           "aria-required": required || void 0,
-          "aria-invalid": invalid || void 0,
-          "aria-describedby": describedBy
+          "aria-invalid": ariaInvalid,
+          "aria-describedby": describedBy,
+          "aria-disabled": ariaDisabled
         }
       ),
       /* @__PURE__ */ jsx("span", { className: "twc-radio__dot", "aria-hidden": "true" }),
@@ -20627,6 +20706,17 @@ transition: border-color var(--duration-fast) var(--ease-standard), box-shadow v
     onChange,
     id,
     className = "",
+    /* #647: pulled OUT of `...rest`: this component spreads `rest` onto the ROOT wrapper, a div with no
+       role, while its own descId sits on the thumb(s) that take focus - so a caller's aria-describedby
+       landed on a non-focusable ancestor and assistive tech never read it, and a caller's aria-invalid
+       contradicted the thumb's own one element up. Full note in ColorPicker.jsx; population in
+       docs/selects.md §5.
+         In range mode `indices.map` renders TWO thumbs and the merged value goes on both, which is what
+       the component already does with its own descId: aria-describedby is read when its own element takes
+       focus, so two thumbs means one announcement each rather than two at once. Putting it on one thumb
+       would leave the other undescribed, which is the defect this fixes. */
+    "aria-describedby": ariaDescribedBy,
+    "aria-invalid": ariaInvalidProp,
     ...rest
   }) {
     const min = Number.isFinite(minProp) ? minProp : 0;
@@ -20752,6 +20842,8 @@ transition: border-color var(--duration-fast) var(--ease-standard), box-shadow v
     const labelId = label ? `${fieldId}-label` : void 0;
     const descId = `${fieldId}-desc`;
     const invalid = Boolean(error);
+    const describedBy = [error || hint ? descId : null, ariaDescribedBy].filter(Boolean).join(" ") || void 0;
+    const ariaInvalid = invalid ? true : ariaInvalidProp ?? void 0;
     const headValue = isRange ? `${fmt(clampedVals[0])} \u2013 ${fmt(clampedVals[1])}` : fmt(clampedVals[0]);
     const fillLo = (Math.min(...clampedVals) - min) / (max - min) * 100;
     const fillHi = (Math.max(...clampedVals) - min) / (max - min) * 100;
@@ -20818,8 +20910,8 @@ transition: border-color var(--duration-fast) var(--ease-standard), box-shadow v
               "aria-valuetext": valueTextFor(tv),
               "aria-labelledby": isRange ? void 0 : labelId,
               "aria-label": thumbLabel,
-              "aria-describedby": error || hint ? descId : void 0,
-              "aria-invalid": invalid || void 0,
+              "aria-describedby": describedBy,
+              "aria-invalid": ariaInvalid,
               "aria-disabled": disabled || void 0,
               onKeyDown: (e) => onThumbKeyDown(e, i),
               children: /* @__PURE__ */ jsx("span", { className: "twc-slider__bubble", children: fmt(tv) })
@@ -21131,6 +21223,8 @@ content: "\\00a0"; font-size: var(--text-xs); user-select: none; }
     }
     const describedBy = [rest["aria-describedby"], error ? errId : null].filter(Boolean).join(" ") || void 0;
     const softDisabled = disabled && focusableWhenDisabled;
+    const ariaDisabled = softDisabled ? true : rest["aria-disabled"] ?? void 0;
+    const ariaInvalid = invalid ? true : rest["aria-invalid"] ?? void 0;
     function handleClick(e) {
       if (softDisabled) {
         e.preventDefault();
@@ -21157,15 +21251,15 @@ content: "\\00a0"; font-size: var(--text-xs); user-select: none; }
           checked,
           defaultChecked,
           disabled: disabled && !softDisabled,
-          "aria-disabled": softDisabled || void 0,
           onChange: changeHandler,
           onClick: clickHandler,
           ...rest,
           required: required && !softDisabled || void 0,
           "aria-required": required || void 0,
           name: softDisabled ? void 0 : name,
-          "aria-invalid": invalid || void 0,
-          "aria-describedby": describedBy
+          "aria-invalid": ariaInvalid,
+          "aria-describedby": describedBy,
+          "aria-disabled": ariaDisabled
         }
       ),
       /* @__PURE__ */ jsx("span", { className: "twc-switch__track", "aria-hidden": "true", children: /* @__PURE__ */ jsx("span", { className: "twc-switch__thumb" }) }),

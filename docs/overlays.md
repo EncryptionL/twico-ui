@@ -185,6 +185,28 @@ All three now take `focusableWhenDisabled`, with the semantics the buttons have 
 | native `required` | dropped by the browser | dropped by the component |
 | submitted with its form | no | `Radio`: **yes, when checked and named**. `Checkbox`/`Switch`: no — they withhold `name` (#641) |
 
+**The attribute is a merge, not a raw write (#646).** On every carrier the rendered value is
+`softDisabled ? true : (rest["aria-disabled"] ?? undefined)`, placed **after** `{...rest}`. Both halves
+were measured on all eight:
+
+- a caller could previously pass `aria-disabled={false}` to a soft-disabled control and have it render
+  `"false"` — a control that refuses every interaction, carries no native attribute, and tells assistive
+  tech it is enabled. Nobody reported this; it turned up while measuring the forge below.
+- the pass-through is load-bearing and had to survive: `CardGrid` hands a `Checkbox` a bare
+  `aria-disabled` for a refused card (#582), with no `disabled` prop. "Component state always wins" would
+  have broken that, and an injection case pins it.
+
+The mirror direction is the **forge**, and it is a question about CSS rather than about ARIA: anything
+keyed on `[aria-disabled="true"]` can be painted onto a working control by a caller, because that
+attribute is one `{...rest}` hands them. `Select` is where it bit (see `selects.md` §6.2) and the picker
+family now keys every disabled appearance on `data-disabled`, computed from the prop. **Two exceptions,
+both deliberate:** `Button`/`IconButton` keep theirs on the ARIA attribute, because there the rule carries
+`pointer-events: none` with it, so a caller asserting it gets a control that is pointer-inert as well as
+dimmed — a widely-used idiom rather than a lie the library invented (keyboard activation still reaches a
+forged one: recorded, not fixed). And the toggles' press animation
+(`.twc-check__input:active:not([aria-disabled="true"])`) keys on it **because** of #582 above — re-keying
+that one to `data-disabled` would start the animation on a card `CardGrid` refuses.
+
 Two implementation details are deliberate and both are guarded by a test that fails if they are undone.
 
 **The `onChange` guard is load-bearing, not belt-and-braces.** Cancelling the click is what stops the

@@ -6,6 +6,19 @@
 
 ## Open issues
 
+- [x] **[#647] a caller could not mark this control invalid from outside at all** - `aria-invalid={invalid
+  || undefined}` was written *after* the spread, so the component won; and with no `error` that value is
+  `undefined`, so the caller's value was discarded rather than merged. The direction was the safe one - an
+  error can never be suppressed - and that half is unchanged: a real `error` still forces `"true"`. Now
+  `invalid ? true : (rest["aria-invalid"] ?? undefined)`, matching the eight controls that already did it.
+  Not reachable through `Tooltip`, which clones `aria-describedby` only, which is why #644's rule was
+  correctly scoped to that attribute and this half went unnoticed on both sides. `Checkbox.jsx:112,161` - fixed 2026-12-24
+- [x] **[#646] `aria-disabled` could be switched off on a soft-disabled control** - it was written before
+  the spread so a caller passing it directly would win, which is the #582 channel `CardGrid` uses for a
+  refused card. That pass-through is kept; what is gone is the ability to contradict a genuine
+  soft-disabled state. The `:active:not([aria-disabled="true"])` CSS deliberately still keys on the ARIA
+  attribute, **because** #582 sets it with no `disabled` prop: re-keying that one to `data-disabled` would
+  start the press animation on a card `CardGrid` refuses. Measured. `Checkbox.jsx:111,170` - fixed 2026-12-24
 - [x] **[#641] a soft-disabled Checkbox still submitted its value** - `focusableWhenDisabled` swaps the
   native `disabled` for `aria-disabled`, and with the native attribute goes the only submission gate a
   real input has, so a *checked* soft-disabled checkbox stayed in the payload. The JSDoc defended that

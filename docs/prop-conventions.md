@@ -107,8 +107,27 @@ standardized 2026-06-18; this doc is the source of truth.)
   - **Two more things a carrier audit should check**, both found on `Select`/`Combobox` at #644 and
     neither visible from the diff. (1) **Where the disabled *appearance* is keyed.** `Select`'s hung off
     `:disabled`, the native attribute, so taking it away left a soft-disabled trigger looking fully
-    enabled while refusing everything; the others hang off a `data-disabled` computed from the prop, and
-    never had the hazard. (2) **That a refused control refuses without *consuming*.** Every guard can
+    enabled while refusing everything. **This was the wrong conclusion** - #644 fixed it by adding
+    `[aria-disabled="true"]` beside the native selector, and #646 measured what that cost: `aria-disabled`
+    is an attribute a caller hands the component through `{...rest}`, so keying an appearance on it means
+    `<Select aria-disabled="true">` with no `disabled` prop takes the full disabled look (opacity 0.7,
+    not-allowed, sunken background, all measured in Chromium) and still opens. A disabled *appearance*
+    must key on a `data-` attribute computed from the prop - which is also what "the others never had the
+    hazard" was too generous about: `Combobox`'s not-allowed cursor and both text carriers' soft-disabled
+    focus rings keyed on `aria-disabled` too. All re-keyed; see `docs/selects.md` §6.2.
+    (3) **Which direction the attribute can be bent.** #646 found the forge above and, measuring it, its
+    mirror on all eight carriers: a caller could pass `aria-disabled={false}` to a genuinely soft-disabled
+    control and have it announce itself ENABLED while refusing everything and carrying no native attribute
+    either. The rule on every carrier is now the one `aria-invalid` already used -
+    `softDisabled ? true : (rest["aria-disabled"] ?? undefined)`, after the spread - so the component's own
+    positive state cannot be contradicted while a caller's value still passes through where it asserts
+    none. That pass-through is load-bearing: `CardGrid` hands a `Checkbox` a bare `aria-disabled` for a
+    refused card (#582). On the text carriers `readOnly` follows the same rule.
+      `Button`/`IconButton` keep their *appearance* on `[aria-disabled="true"]` deliberately, because
+    there the rule carries `pointer-events: none` with it, so a caller asserting the attribute gets a
+    control that is pointer-inert as well as dimmed - a widely-used idiom rather than a lie the library
+    invented. Keyboard activation still reaches a forged one. Recorded, not fixed: fixing it means taking
+    the idiom away. (4) **That a refused control refuses without *consuming*.** Every guard can
     test the `disabled` prop correctly and still call `e.preventDefault()` on the way past — measured on
     a soft-disabled `Combobox` with its key guard removed, `Enter`, `ArrowDown`, `ArrowUp` and
     `Backspace` all came back `defaultPrevented`. Swallowing `Enter` on a control the prop just made
@@ -236,6 +255,18 @@ and gives a real lane with identical metrics.
   root. The docs site states the real target per component in its prop table, generated from the
   component category by `site/scripts/enrich-props.mjs`. Inline `style` and `className` never override
   component-controlled `data-*`/`aria-*` (those are placed after the spread).
+  - **Seven controls are the other way round, and two ARIA keys are pulled out of `{...rest}` for them**
+    (#647). `ColorPicker`, `DatePicker`, `DateRangePicker`, `DateTimePicker`, `FileUpload`, `Slider` and
+    `TimePicker` spread `rest` onto the **root** wrapper while the element that takes focus is inside it.
+    So `aria-describedby` and `aria-invalid` are destructured out by name and merged onto that inner
+    element instead: on the root they landed on a `role`-less div where assistive tech never read them,
+    and in the `aria-invalid` case contradicted the control one element up. Everything else in `rest`
+    still goes to the root. `docs/selects.md` §6.3 has the rendered census.
+  - **"After the spread" is not the whole rule.** For a value a caller can legitimately supply, the
+    component writes a MERGE after the spread rather than a raw value: `aria-describedby` concatenates
+    (it is an id reference list) and `aria-invalid` / `aria-disabled` / `readOnly` pass a caller value
+    through only where the component asserts no positive state of its own. A raw write after the spread
+    discards the caller silently, which is how three toggles came to drop `aria-invalid` entirely (#647).
 - Polymorphic components take **`as`** (`Box`, `Stack`, `Container`, `Grid`, `Text`, `Heading`, `Code`),
   typed as the exported **`PolymorphicAs`** (`React.ElementType`) so it accepts both a tag name
   (`as="section"`) and a React component (`as={Link}`), whose props flow through `{...rest}`.

@@ -13,6 +13,23 @@
 
 ## Open issues
 
+- [x] **[#646/#648, found by census not by a report] this file was the reference the Combobox fix was
+  measured against, and it had three of the same holes** - #648 holds `MultiSelect` up as the component
+  that guards its chevron twice, which is true. But (1) its hover rule
+  `.twc-ms__control:hover:not([data-open])` had no disabled exclusion, so a disabled control still
+  brightened its border under the pointer; (2) `cursor: not-allowed` sat on the control while
+  `.twc-ms__input` (`text`) and `.twc-ms__chev` (`pointer`) each re-declared their own, so the chevron a
+  disabled field refuses still looked clickable; and (3) the #636 soft-disabled focus ring keyed on the
+  input's `aria-disabled`, an attribute a caller can forge through `{...rest}`. All three fixed; the ring
+  is now `[data-disabled="true"]:has(.twc-ms__input:focus)`, which keeps #636's precision - a plainly
+  disabled input carries the native attribute and so can never match `:focus`. `MultiSelect.jsx:36,46,51,83`
+  - fixed 2026-12-24
+- [x] **[#646] `aria-disabled` and `readOnly` could be switched off on a refused field** - #636 wrote both
+  before the spread deliberately, and `tests/issue-636.test.jsx` asserted exactly that a direct prop wins.
+  Measured cost: a caller could pass `aria-disabled={false}` to a field that refuses every interaction and
+  carries no native attribute either, telling assistive tech it was enabled. Both are merges after the
+  spread now; that test is inverted and its `onInputChange` gate assertions (with their positive control)
+  are unchanged. `MultiSelect.jsx:235-236,712` - fixed 2026-12-24
 - [x] **[#636] `F2` was dead on the one state the `+N more` pill is most for** - #632's `F2` is the only
   route a sighted keyboard user has to the hidden chip labels, and a natively `disabled` input takes no
   focus, so it is also the only one of the pill's four routes that `disabled` closes (hover, tap and

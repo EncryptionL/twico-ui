@@ -6,6 +6,34 @@
 
 ## Open issues
 
+- [x] **[#648] the chevron had no disabled guard, so it focused a refused field and painted the new focus
+  ring** - `openMenu` refuses on the `disabled` prop so the menu stayed shut, but `inputRef.current?.focus()`
+  ran unconditionally. Harmless until #644 gave this field a soft-disabled ring; after that a refused
+  `Combobox` answered a chevron click with the same ring as a working one, differing only in that no list
+  appeared. `MultiSelect` has guarded the same button since #636. Measured in Chromium, click the chevron:
+  soft-disabled `Combobox` focused the input and painted `rgb(99,102,241) 0 0 0 3px`; `MultiSelect`
+  soft-disabled did neither. After the fix both do neither, and an **enabled** `Combobox` still focuses,
+  rings and opens - the positive control, because a guard that killed the enabled path would pass the
+  other two tests just as well. `Combobox.jsx:519-528` - fixed 2026-12-24
+- [x] **[#648] the hover rule had no disabled exclusion at all** - `.twc-cb__control:hover:not([data-open])`
+  set `--color-border-strong` on a disabled control too. Census found the same gap on `MultiSelect`,
+  `DatePicker` and `TimePicker`, which no issue named, while `ColorPicker` and `DateRangePicker` already
+  excluded it. All four fixed; measured in Chromium, all four now hold `rgb(226,232,240)` through a hover.
+  `Combobox.jsx:36` - fixed 2026-12-24
+- [x] **[#648] `cursor: not-allowed` covered the text area only** - it was declared on `.twc-cb__input`, so
+  the chevron and the padding around it advertised themselves as ordinary. Measured: the control read
+  `auto` where `MultiSelect`'s read `not-allowed`. It is on the control now and re-declared on the two
+  children that set a cursor of their own (input `text`, chevron `pointer`), because neither inherits past
+  its own rule - which also fixed `MultiSelect`, the component #648 cites as the reference and which had
+  the identical hole one level in. Chromium after: chevron and control both `not-allowed` on all four
+  disabled cases, `pointer`/`auto` when enabled. `Combobox.jsx:46,50-57,71` - fixed 2026-12-24
+- [x] **[#646] `aria-disabled` and `readOnly` could both be switched off on a refused field** - #636's shape
+  wrote both before the spread so a caller passing either directly would win. Measured: `<Combobox disabled
+  focusableWhenDisabled aria-disabled={false} readOnly={false}>` rendered `aria-disabled="false"` and no
+  `readonly`, on a field that refuses everything. Both are merges written after the spread now
+  (`softDisabled ? true : (caller ?? undefined)`), so the component's positive state cannot be contradicted
+  while `readOnly` still works as an ordinary prop on an enabled field. The `onChange` gate stays: `readonly`
+  is the platform's refusal and the gate is the component's. `Combobox.jsx:391-392,512` - fixed 2026-12-24
 - [x] **[#644] a caller's `aria-describedby` REPLACED the hint/error link, and `aria-invalid` could be
   overridden on a control showing an error** - identical to Select's entry, same cause: no merge of
   `rest["aria-describedby"]`, and the explicit key written before `{...rest}` so the caller's raw value won.
