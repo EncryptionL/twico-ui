@@ -37,6 +37,7 @@ export function PolarAreaChart({
   tableFallback = true,
   caption,
   className = "",
+  "aria-describedby": ariaDescribedby,
   ...rest
 }) {
   const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -86,6 +87,10 @@ export function PolarAreaChart({
     setSelected((s) => (s === i ? null : i)); // selection/explode works standalone too
   };
 
+  // #647 class, found by the barrel-wide attribute-ownership guard rather than filed: the caller's
+  // aria-describedby landed on the root div while the accessible object - the <svg role="img"> - carried
+  // only this chart's own link to its data table, so a screen reader reading the image never announced
+  // it. Pulled out of rest and merged onto the svg, the same shape the field controls use.
   return (
     <div
       ref={containerRef}
@@ -102,7 +107,7 @@ export function PolarAreaChart({
         style={{ height }}
         role="img"
         aria-label={svgAriaLabel}
-        aria-describedby={tableId}
+        aria-describedby={[tableId, ariaDescribedby].filter(Boolean).join(" ") || undefined}
         preserveAspectRatio="xMidYMid meet"
       >
         {/* concentric value rings — each at the radius of an evenly-spaced value */}

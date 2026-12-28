@@ -44,7 +44,7 @@ export function Stat({
   const dir = deltaDirection || (delta != null ? (isNeg ? "down" : "up") : undefined);
 
   return (
-    <div className={`twc-stat ${className}`} data-plain={plain || undefined} {...rest}>
+    <div className={`twc-stat ${className}`} {...rest} data-plain={plain || undefined}>
       {__twcStyles}
       <div className="twc-stat__top">
         <span className="twc-stat__label">{label}</span>

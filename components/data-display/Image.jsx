@@ -39,12 +39,12 @@ export const Image = /*#__PURE__*/ React.forwardRef(function Image({
         alt={alt}
         loading={loading}
         className={`twc-image ${className}`.trim()}
-        data-fit={fit || undefined}
         width={width}
         height={height}
         style={s}
         onError={(e) => { onError?.(e); if (fallback && !failed) setFailed(true); }}
         {...rest}
+        data-fit={fit || undefined}
       />
     </>
   );

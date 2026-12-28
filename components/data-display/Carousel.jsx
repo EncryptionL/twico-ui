@@ -134,8 +134,8 @@ export function Carousel({
 
   return (
     <div className={`twc-carousel ${className}`}
-      role="region" aria-roledescription="carousel"
-      aria-label={ariaLabel} aria-labelledby={ariaLabelledbyProp} {...rest}
+      role="region"
+      aria-label={ariaLabel} aria-labelledby={ariaLabelledbyProp} {...rest} aria-roledescription="carousel"
       onMouseEnter={compose(rest.onMouseEnter, () => setPaused(true))} onMouseLeave={compose(rest.onMouseLeave, () => setPaused(false))}
       onFocusCapture={compose(rest.onFocusCapture, () => setPaused(true))} onBlurCapture={compose(rest.onBlurCapture, () => setPaused(false))}
       onKeyDown={compose(rest.onKeyDown, handleKeyDown)}>

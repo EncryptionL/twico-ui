@@ -36,7 +36,7 @@ export function Divider({
 
   if (children) {
     return (
-      <div className={`twc-divider-label ${className}`} data-align={resolvedAlign} data-orientation={orientation} role="separator" aria-orientation={orientation} {...rest}>
+      <div className={`twc-divider-label ${className}`} data-align={resolvedAlign} role="separator" {...rest} aria-orientation={orientation} data-orientation={orientation}>
         {__twcStyles}
         {children}
       </div>
@@ -47,11 +47,8 @@ export function Divider({
       {__twcStyles}
       <hr
         className={`twc-divider ${className}`}
-        data-orientation={orientation}
-        data-inset={inset || undefined}
         role="separator"
-        aria-orientation={orientation}
-        {...rest}
+        {...rest} aria-orientation={orientation} data-inset={inset || undefined} data-orientation={orientation}
       />
     </>
   );

@@ -42,6 +42,7 @@ export function Sparkline({
   tableFallback = false,
   caption,
   className = "",
+  "aria-describedby": ariaDescribedby,
   ...rest
 }) {
   const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -142,6 +143,10 @@ export function Sparkline({
     });
   };
 
+  // #647 class, found by the barrel-wide attribute-ownership guard rather than filed: the caller's
+  // aria-describedby landed on the root div while the accessible object - the <svg role="img"> - carried
+  // only this chart's own link to its data table, so a screen reader reading the image never announced
+  // it. Pulled out of rest and merged onto the svg, the same shape the field controls use.
   return (
     <div ref={containerRef} className={`twc-chart twc-sparkline twc-chart--${kind} ${className}`.trim()}
       data-clickable={clickable || undefined} data-has-selection={selected != null || undefined} {...rest}>
@@ -153,7 +158,7 @@ export function Sparkline({
         height={H}
         role="img"
         aria-label={svgAriaLabel}
-        aria-describedby={tableId}
+        aria-describedby={[tableId, ariaDescribedby].filter(Boolean).join(" ") || undefined}
       >
         {n === 0 ? null : isBar ? (
           renderBars()

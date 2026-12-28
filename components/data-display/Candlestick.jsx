@@ -34,6 +34,7 @@ export function Candlestick({
   tableFallback = true,
   caption,
   className = "",
+  "aria-describedby": ariaDescribedby,
   ...rest
 }) {
   const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -195,12 +196,16 @@ export function Candlestick({
 
   const dragBand = zoomable && drag && !drag.pan && drag.end !== drag.start;
 
+  // #647 class, found by the barrel-wide attribute-ownership guard rather than filed: the caller's
+  // aria-describedby landed on the root div while the accessible object - the <svg role="img"> - carried
+  // only this chart's own link to its data table, so a screen reader reading the image never announced
+  // it. Pulled out of rest and merged onto the svg, the same shape the field controls use.
   return (
     <div ref={containerRef} className={`twc-chart twc-chart--candlestick ${className}`.trim()}
       data-clickable={clickable || undefined} data-has-selection={selected != null || undefined} {...rest}>
       {baseStyles}
       {styles}
-      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={svgAriaLabel} aria-describedby={tableId} preserveAspectRatio="none">
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={svgAriaLabel} aria-describedby={[tableId, ariaDescribedby].filter(Boolean).join(" ") || undefined} preserveAspectRatio="none">
         {/* value grid + axis */}
         {showGrid ? scale.ticks.map((t, i) => {
           const p = vPos(t);

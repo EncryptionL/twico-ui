@@ -136,12 +136,32 @@ each chart renders the data twice: the visible `<svg role="img" aria-label>` for
 `.twc-chart__sr` `<table>` (built by the shared `ChartTable`) that the SVG points at via
 `aria-describedby`. `valueFormat` formats both the tooltips and the table cells so they always agree.
 
+### A caller's own `aria-describedby` merges with that link (#651-adjacent, found by the #650 guard)
+
+That `aria-describedby` is the only thing the accessible object carried, and `{...rest}` lands on the root
+`<div>`, not on the `<svg>`. So `<PieChart aria-describedby={captionId} />` put the caller's description on a
+`role`-less wrapper that nothing announces, while the image itself kept pointing only at its own data table —
+a screen reader reading the chart never reached the caption. Every chart was affected; no issue has ever
+named one. All thirteen now destructure the key by name and concatenate:
+
+```jsx
+aria-describedby={[tableId, ariaDescribedby].filter(Boolean).join(" ") || undefined}
+```
+
+`BubbleChart` and `DonutChart` delegate to `ScatterChart` and `PieChart`, so they were fixed with them.
+The `|| undefined` matters: with neither id present the attribute must be absent, not `""`. This is the
+same merge the form controls got in #647, and the reason both are merges rather than raw writes after the
+spread is that an id reference list is additive by definition — see
+[attribute-ownership.md](./attribute-ownership.md).
+
 ## Adding a new chart type
 
 1. If it fits the `{label, …series}` cartesian model, extend `Chart` (a new `type` branch); otherwise add
    a dedicated `components/data-display/<Name>.jsx` (+ `.d.ts` + `.prompt.md`).
 2. Import the geometry/scale/palette helpers from `./_chart.js` — don't re-implement scales or arcs.
 3. Give it `role="img"` + `aria-label`, a `ChartTable` fallback, `<title>` tooltips, and token-only styling.
+   Put the `aria-describedby` merge above on the `<svg>`, not the root - `tests/attribute-ownership.test.jsx`
+   fails a new export that strands a caller's description on the wrapper.
 4. Export it (value + types) from `src/index.ts`, add a `tests/` render + degenerate-data case, a
    `site/src/data/components.js` entry (+ `Demo`/`Variations`), and run `gen:ds-bundle` / `gen:llms`.
 

@@ -495,7 +495,6 @@ export const FieldRow = /*#__PURE__*/ React.forwardRef(function FieldRow({
     <div
       ref={ref}
       className={`twc-fieldrow ${className}`.trim()}
-      data-wrap={wrap || undefined}
       /* Deliberately NOT data-reserve-footer (#519): #494's ancestor form is a descendant selector,
          so it would reach every nested field root as well (a CurrencyField's picker Select, a
          DateTimePicker's two pickers, each of a FilterBar's filters) and stack a second lane under
@@ -523,6 +522,7 @@ export const FieldRow = /*#__PURE__*/ React.forwardRef(function FieldRow({
         ...(wrap ? null : { rowGap: 0 }),
       }}
       {...rest}
+      data-wrap={wrap || undefined}
     >
       {__twcStyles}
       {cells.map(({ key, child }) => (

@@ -743,9 +743,9 @@ th.twc-dt__rownum .twc-dt__th-inner { padding-inline: 8px; gap: 2px; justify-con
 .twc-dt__act { display: inline-grid; place-items: center; width: 30px; height: 30px; border: none; background: transparent;
   color: var(--color-text-subtle); cursor: pointer; border-radius: var(--radius-md); text-decoration: none; /* #399: link (<a>) variant */
   transition: background-color var(--duration-fast), color var(--duration-fast), transform var(--duration-fast) var(--ease-spring); }
-.twc-dt__act:hover { background: var(--color-surface-sunken); color: var(--color-text); }
+.twc-dt__act:hover:not([aria-disabled="true"]) { background: var(--color-surface-sunken); color: var(--color-text); }
 .twc-dt__act:active { transform: scale(0.88); }
-.twc-dt__act[data-danger="true"]:hover { background: var(--color-danger-subtle); color: var(--color-danger-subtle-fg); }
+.twc-dt__act[data-danger="true"]:hover:not([aria-disabled="true"]) { background: var(--color-danger-subtle); color: var(--color-danger-subtle-fg); }
 /* #419: a disabled inline action reads as disabled (menu items already do). Pointer-blocking for the
    aria-disabled (with-reason) case comes from the Tooltip wrap. */
 .twc-dt__act:disabled, .twc-dt__act[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; color: var(--color-text-subtle); }
@@ -5811,7 +5811,7 @@ export function Datatable(twcProps) {
   }
 
   return (
-    <div className={`twc-dt ${className}`} ref={rootRef} data-density={density} data-resizing={resizing || undefined} data-editing={editing ? "" : undefined} {...rest}>
+    <div className={`twc-dt ${className}`} ref={rootRef} data-editing={editing ? "" : undefined} {...rest} data-density={density} data-resizing={resizing || undefined}>
       {__twcStyles}
       {/* PIVOT_RENDER_ANCHOR */}
       {/* Toolbar */}

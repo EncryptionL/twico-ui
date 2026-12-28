@@ -1516,6 +1516,17 @@ header ⋮ menu always offered **Wrap text** plus two dead **Move** entries. Thr
   groupable: false, pinnable: false, reorderable: false, wrappable: false } // menu: only Sort + Hide
 ```
 
+## A disabled row action still lit up on hover (#650 guard)
+
+Both of the action button's hover rules — `.twc-dt__act:hover` and the danger variant
+`.twc-dt__act[data-danger="true"]:hover` — painted over the disabled look with no exclusion, so a refused
+action invited a click. The button marks itself with `aria-disabled` rather than the native attribute (it
+stays focusable so its label is reachable), and `[aria-disabled="true"]` is what the dimming keys on, so
+both rules now carry `:not([aria-disabled="true"])`. Neither was reported: they came out of the
+barrel-wide sweep in `tests/attribute-ownership.test.jsx`, which reads every `(class, attribute)` pair the
+component CSS selects on and asks whether each hover rule excludes the disabled one.
+See [attribute-ownership.md](./attribute-ownership.md).
+
 ## ARIA menu semantics for the floating menus
 
 The three `.twc-dt__pop` menus — **column-header menu**, **row-actions overflow menu**, and the

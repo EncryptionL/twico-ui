@@ -92,8 +92,8 @@ export const Tag = /*#__PURE__*/ React.forwardRef(function Tag({
   const elType = El === "button" ? "button" : undefined; // see Badge.jsx - do not submit the form
 
   return (
-    <El ref={ref} className={`twc-tag ${className}`} data-tone={tone} data-variant={variant} data-no-remove={!onRemove || undefined}
-      type={elType} {...rest}>
+    <El ref={ref} className={`twc-tag ${className}`}
+      type={elType} {...rest} data-no-remove={!onRemove || undefined} data-tone={tone} data-variant={variant}>
       {__twcStyles}
       {leftIcon}
       {children}

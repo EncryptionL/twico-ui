@@ -15,7 +15,7 @@ const CURF_CSS = `
 }
 .twc-cur[data-size="sm"] { --_h: var(--control-h-sm); }
 .twc-cur[data-size="lg"] { --_h: var(--control-h-lg); }
-.twc-cur:hover:not(:focus-within) { border-color: var(--color-border-strong); }
+.twc-cur:hover:not(:focus-within):not([data-disabled="true"]) { border-color: var(--color-border-strong); }
 /* tone → focus/open accent (default primary; reproduces current look). */
 .twc-cur { --_accent: var(--color-primary); --_ring: var(--ring); }
 .twc-cur[data-tone="success"] { --_accent: var(--color-success); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-success) 32%, transparent); }

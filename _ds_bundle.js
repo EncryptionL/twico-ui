@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":3,"namespace":"TwicoUiDesignSystem_f2f16a","components":[{"name":"Breadcrumb","sourcePath":"components/navigation/Breadcrumb.jsx"},{"name":"Button","sourcePath":"components/buttons/Button.jsx"},{"name":"IconButton","sourcePath":"components/buttons/IconButton.jsx"},{"name":"Carousel","sourcePath":"components/data-display/Carousel.jsx"},{"name":"Chart","sourcePath":"components/data-display/Chart.jsx"},{"name":"ColorPicker","sourcePath":"components/inputs/ColorPicker.jsx"},{"name":"CommandPalette","sourcePath":"components/overlay/CommandPalette.jsx"},{"name":"Avatar","sourcePath":"components/data-display/Avatar.jsx"},{"name":"AvatarMenu","sourcePath":"components/data-display/AvatarMenu.jsx"},{"name":"Badge","sourcePath":"components/data-display/Badge.jsx"},{"name":"Card","sourcePath":"components/data-display/Card.jsx"},{"name":"Tag","sourcePath":"components/data-display/Tag.jsx"},{"name":"Datatable","sourcePath":"components/data-display/Datatable.jsx"},{"name":"DateRangePicker","sourcePath":"components/inputs/DateRangePicker.jsx"},{"name":"DatePicker","sourcePath":"components/inputs/DatePicker.jsx"},{"name":"Divider","sourcePath":"components/layout/Divider.jsx"},{"name":"Drawer","sourcePath":"components/overlay/Drawer.jsx"},{"name":"EmptyState","sourcePath":"components/feedback/EmptyState.jsx"},{"name":"Alert","sourcePath":"components/feedback/Alert.jsx"},{"name":"Progress","sourcePath":"components/feedback/Progress.jsx"},{"name":"Skeleton","sourcePath":"components/feedback/Skeleton.jsx"},{"name":"Spinner","sourcePath":"components/feedback/Spinner.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"ToastViewport","sourcePath":"components/feedback/Toast.jsx"},{"name":"FileUpload","sourcePath":"components/inputs/FileUpload.jsx"},{"name":"CURRENCIES","sourcePath":"components/inputs/Currency.jsx"},{"name":"CURRENCY_OPTIONS","sourcePath":"components/inputs/Currency.jsx"},{"name":"Currency","sourcePath":"components/inputs/Currency.jsx"},{"name":"CurrencyField","sourcePath":"components/inputs/CurrencyField.jsx"},{"name":"Input","sourcePath":"components/inputs/Input.jsx"},{"name":"Textarea","sourcePath":"components/inputs/Textarea.jsx"},{"name":"Kanban","sourcePath":"components/data-display/Kanban.jsx"},{"name":"List","sourcePath":"components/data-display/List.jsx"},{"name":"Navbar","sourcePath":"components/navigation/Navbar.jsx"},{"name":"Accordion","sourcePath":"components/navigation/Accordion.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Dialog","sourcePath":"components/overlay/Dialog.jsx"},{"name":"Menu","sourcePath":"components/overlay/Menu.jsx"},{"name":"Tooltip","sourcePath":"components/overlay/Tooltip.jsx"},{"name":"Popover","sourcePath":"components/overlay/Popover.jsx"},{"name":"Rating","sourcePath":"components/inputs/Rating.jsx"},{"name":"Combobox","sourcePath":"components/inputs/Combobox.jsx"},{"name":"MultiSelect","sourcePath":"components/inputs/MultiSelect.jsx"},{"name":"Select","sourcePath":"components/inputs/Select.jsx"},{"name":"Sidebar","sourcePath":"components/navigation/Sidebar.jsx"},{"name":"Slider","sourcePath":"components/inputs/Slider.jsx"},{"name":"Stat","sourcePath":"components/data-display/Stat.jsx"},{"name":"Stepper","sourcePath":"components/navigation/Stepper.jsx"},{"name":"Pagination","sourcePath":"components/data-display/Pagination.jsx"},{"name":"Table","sourcePath":"components/data-display/Table.jsx"},{"name":"Timeline","sourcePath":"components/data-display/Timeline.jsx"},{"name":"Checkbox","sourcePath":"components/inputs/Checkbox.jsx"},{"name":"Radio","sourcePath":"components/inputs/Radio.jsx"},{"name":"Switch","sourcePath":"components/inputs/Switch.jsx"},{"name":"TreeView","sourcePath":"components/navigation/TreeView.jsx"}],"sourceHashes":{"components/TwicoProvider.jsx":"62b3dee5a483","components/buttons/Button.jsx":"1b24b0e3b630","components/buttons/IconButton.jsx":"9fad535a85df","components/buttons/ToggleGroup.jsx":"dfd6ec02e607","components/data-display/Avatar.jsx":"19fb80348fc4","components/data-display/AvatarMenu.jsx":"88d8f92a0e72","components/data-display/Badge.jsx":"ed2b004fe902","components/data-display/Boxplot.jsx":"2238629e229e","components/data-display/BubbleChart.jsx":"7e5e9c5f55a8","components/data-display/Candlestick.jsx":"aeb17bb3a03c","components/data-display/Card.jsx":"499b67e4a7cb","components/data-display/CardGrid.jsx":"4e147488dde4","components/data-display/Carousel.jsx":"663301f5f002","components/data-display/Chart.jsx":"ed918e115072","components/data-display/Datatable.jsx":"ffd9ed3646b8","components/data-display/DiffTable.jsx":"556beb2d7089","components/data-display/DonutChart.jsx":"2acda70aae2b","components/data-display/FunnelChart.jsx":"3794f273e39b","components/data-display/Gauge.jsx":"9cf38a78f6c3","components/data-display/Heatmap.jsx":"674d25706b6b","components/data-display/Image.jsx":"79c72470804e","components/data-display/ImageViewer.jsx":"c0e5bd3a59ef","components/data-display/Kanban.jsx":"c1c54a97fa4b","components/data-display/List.jsx":"4b911e7e6211","components/data-display/Pagination.jsx":"d416e6d6435b","components/data-display/PieChart.jsx":"0ba2bb0aceef","components/data-display/PolarAreaChart.jsx":"62e59743dd72","components/data-display/RadarChart.jsx":"47e2064bebc3","components/data-display/RangeChart.jsx":"036f8a9b1ce1","components/data-display/ScatterChart.jsx":"d24f08403615","components/data-display/Sparkline.jsx":"12e9c8142f7d","components/data-display/Stat.jsx":"2fa0e2d767f0","components/data-display/Table.jsx":"a48fdd9c7419","components/data-display/Tag.jsx":"74b31562c55f","components/data-display/Timeline.jsx":"8d43346e2b60","components/data-display/Treemap.jsx":"669553f2c7d3","components/feedback/Alert.jsx":"bfeea0edbf52","components/feedback/EmptyState.jsx":"1e1093812348","components/feedback/Progress.jsx":"24b5c2cca6b0","components/feedback/Skeleton.jsx":"1e6493f826fd","components/feedback/Spinner.jsx":"ac147d577015","components/feedback/Toast.jsx":"09486e872aa9","components/feedback/ToastProvider.jsx":"60da6c16b038","components/inputs/Checkbox.jsx":"b60f1bf5b08f","components/inputs/ColorPicker.jsx":"6aff0bdacf2c","components/inputs/Combobox.jsx":"aa749714b510","components/inputs/Currency.jsx":"186e8743dfc7","components/inputs/CurrencyField.jsx":"6117a20400b6","components/inputs/DatePicker.jsx":"e3ed8fee0d69","components/inputs/DateRangePicker.jsx":"82fa6732f8ac","components/inputs/DateTimePicker.jsx":"0a39195f9303","components/inputs/Field.jsx":"ba5ab4960818","components/inputs/FieldRow.jsx":"a44ad0193fe9","components/inputs/FileUpload.jsx":"b3730ef742b3","components/inputs/FilterBar.jsx":"df6872b9005d","components/inputs/Form.jsx":"36b87e621b74","components/inputs/Input.jsx":"519e936f4099","components/inputs/Label.jsx":"dfdad32670fd","components/inputs/MultiSelect.jsx":"ea0635ad7422","components/inputs/Radio.jsx":"44482c75fe05","components/inputs/RadioGroup.jsx":"b6018b2fddd4","components/inputs/Rating.jsx":"eb841fc84469","components/inputs/Select.jsx":"c9adfd1ebc8a","components/inputs/Slider.jsx":"0498397ab712","components/inputs/Switch.jsx":"ebbe2ba18e58","components/inputs/Textarea.jsx":"6b6f8f5d2642","components/inputs/TimePicker.jsx":"dca23a237e47","components/layout/AppShell.jsx":"6d922b91f5ba","components/layout/Box.jsx":"724003a42299","components/layout/ColorSchemeScript.jsx":"d26533a93034","components/layout/Container.jsx":"baa21c063fe4","components/layout/Divider.jsx":"eb122a52126f","components/layout/Grid.jsx":"ab690829bcc9","components/layout/Portal.jsx":"4760a37d634a","components/layout/Stack.jsx":"b0045c78a736","components/layout/ThemeProvider.jsx":"5939adede045","components/layout/VisuallyHidden.jsx":"57ea77870c8d","components/navigation/Accordion.jsx":"5dd0e3ec3a3a","components/navigation/Anchor.jsx":"e5c9a898a0d7","components/navigation/Breadcrumb.jsx":"81da7c00cd34","components/navigation/Navbar.jsx":"8102bd5a45d7","components/navigation/Sidebar.jsx":"381c26969813","components/navigation/Stepper.jsx":"60ba7ccbd1c8","components/navigation/Tabs.jsx":"c8931a9dc92f","components/navigation/TreeView.jsx":"ea74f166fbe5","components/overlay/CommandPalette.jsx":"9d90aa90091d","components/overlay/Dialog.jsx":"87c40d5fc8ed","components/overlay/Drawer.jsx":"9ee607766262","components/overlay/Menu.jsx":"2c9ec395a8e0","components/overlay/Popover.jsx":"fa5d8e2b7023","components/overlay/Tooltip.jsx":"0c81df406763","components/typography/Code.jsx":"a6a74f93cb2b","components/typography/Heading.jsx":"851279ac7563","components/typography/Kbd.jsx":"ff96e9dbdbe0","components/typography/Pre.jsx":"97379158f0ce","components/typography/Text.jsx":"0c8ada482c42","src/index.ts":"4e1ce43b627d"},"inlinedExternals":[],"builtBy":"scripts/gen-ds-bundle.mjs"} */
+/* @ds-bundle: {"format":3,"namespace":"TwicoUiDesignSystem_f2f16a","components":[{"name":"Breadcrumb","sourcePath":"components/navigation/Breadcrumb.jsx"},{"name":"Button","sourcePath":"components/buttons/Button.jsx"},{"name":"IconButton","sourcePath":"components/buttons/IconButton.jsx"},{"name":"Carousel","sourcePath":"components/data-display/Carousel.jsx"},{"name":"Chart","sourcePath":"components/data-display/Chart.jsx"},{"name":"ColorPicker","sourcePath":"components/inputs/ColorPicker.jsx"},{"name":"CommandPalette","sourcePath":"components/overlay/CommandPalette.jsx"},{"name":"Avatar","sourcePath":"components/data-display/Avatar.jsx"},{"name":"AvatarMenu","sourcePath":"components/data-display/AvatarMenu.jsx"},{"name":"Badge","sourcePath":"components/data-display/Badge.jsx"},{"name":"Card","sourcePath":"components/data-display/Card.jsx"},{"name":"Tag","sourcePath":"components/data-display/Tag.jsx"},{"name":"Datatable","sourcePath":"components/data-display/Datatable.jsx"},{"name":"DateRangePicker","sourcePath":"components/inputs/DateRangePicker.jsx"},{"name":"DatePicker","sourcePath":"components/inputs/DatePicker.jsx"},{"name":"Divider","sourcePath":"components/layout/Divider.jsx"},{"name":"Drawer","sourcePath":"components/overlay/Drawer.jsx"},{"name":"EmptyState","sourcePath":"components/feedback/EmptyState.jsx"},{"name":"Alert","sourcePath":"components/feedback/Alert.jsx"},{"name":"Progress","sourcePath":"components/feedback/Progress.jsx"},{"name":"Skeleton","sourcePath":"components/feedback/Skeleton.jsx"},{"name":"Spinner","sourcePath":"components/feedback/Spinner.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"ToastViewport","sourcePath":"components/feedback/Toast.jsx"},{"name":"FileUpload","sourcePath":"components/inputs/FileUpload.jsx"},{"name":"CURRENCIES","sourcePath":"components/inputs/Currency.jsx"},{"name":"CURRENCY_OPTIONS","sourcePath":"components/inputs/Currency.jsx"},{"name":"Currency","sourcePath":"components/inputs/Currency.jsx"},{"name":"CurrencyField","sourcePath":"components/inputs/CurrencyField.jsx"},{"name":"Input","sourcePath":"components/inputs/Input.jsx"},{"name":"Textarea","sourcePath":"components/inputs/Textarea.jsx"},{"name":"Kanban","sourcePath":"components/data-display/Kanban.jsx"},{"name":"List","sourcePath":"components/data-display/List.jsx"},{"name":"Navbar","sourcePath":"components/navigation/Navbar.jsx"},{"name":"Accordion","sourcePath":"components/navigation/Accordion.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Dialog","sourcePath":"components/overlay/Dialog.jsx"},{"name":"Menu","sourcePath":"components/overlay/Menu.jsx"},{"name":"Tooltip","sourcePath":"components/overlay/Tooltip.jsx"},{"name":"Popover","sourcePath":"components/overlay/Popover.jsx"},{"name":"Rating","sourcePath":"components/inputs/Rating.jsx"},{"name":"Combobox","sourcePath":"components/inputs/Combobox.jsx"},{"name":"MultiSelect","sourcePath":"components/inputs/MultiSelect.jsx"},{"name":"Select","sourcePath":"components/inputs/Select.jsx"},{"name":"Sidebar","sourcePath":"components/navigation/Sidebar.jsx"},{"name":"Slider","sourcePath":"components/inputs/Slider.jsx"},{"name":"Stat","sourcePath":"components/data-display/Stat.jsx"},{"name":"Stepper","sourcePath":"components/navigation/Stepper.jsx"},{"name":"Pagination","sourcePath":"components/data-display/Pagination.jsx"},{"name":"Table","sourcePath":"components/data-display/Table.jsx"},{"name":"Timeline","sourcePath":"components/data-display/Timeline.jsx"},{"name":"Checkbox","sourcePath":"components/inputs/Checkbox.jsx"},{"name":"Radio","sourcePath":"components/inputs/Radio.jsx"},{"name":"Switch","sourcePath":"components/inputs/Switch.jsx"},{"name":"TreeView","sourcePath":"components/navigation/TreeView.jsx"}],"sourceHashes":{"components/TwicoProvider.jsx":"62b3dee5a483","components/buttons/Button.jsx":"927a699bee73","components/buttons/IconButton.jsx":"b10888eb03f8","components/buttons/ToggleGroup.jsx":"b530df10a023","components/data-display/Avatar.jsx":"7e97b23b89ee","components/data-display/AvatarMenu.jsx":"88d8f92a0e72","components/data-display/Badge.jsx":"ddaaa7e0f231","components/data-display/Boxplot.jsx":"c2bb332afd29","components/data-display/BubbleChart.jsx":"7e5e9c5f55a8","components/data-display/Candlestick.jsx":"709409d9bf87","components/data-display/Card.jsx":"11bac0366f6a","components/data-display/CardGrid.jsx":"4e147488dde4","components/data-display/Carousel.jsx":"fa69f3af9098","components/data-display/Chart.jsx":"6b91c4eb5582","components/data-display/Datatable.jsx":"be7767a914ec","components/data-display/DiffTable.jsx":"556beb2d7089","components/data-display/DonutChart.jsx":"2acda70aae2b","components/data-display/FunnelChart.jsx":"049cfe63059c","components/data-display/Gauge.jsx":"fb65367d516b","components/data-display/Heatmap.jsx":"89356c838760","components/data-display/Image.jsx":"2382d476dc43","components/data-display/ImageViewer.jsx":"c0e5bd3a59ef","components/data-display/Kanban.jsx":"c1c54a97fa4b","components/data-display/List.jsx":"3531efb8564b","components/data-display/Pagination.jsx":"d416e6d6435b","components/data-display/PieChart.jsx":"7a1a4725c5a3","components/data-display/PolarAreaChart.jsx":"8bc996c74d69","components/data-display/RadarChart.jsx":"dc5799be6532","components/data-display/RangeChart.jsx":"487b678d28a4","components/data-display/ScatterChart.jsx":"1e057f716e94","components/data-display/Sparkline.jsx":"4d7a58086e2b","components/data-display/Stat.jsx":"fe0d03fd5885","components/data-display/Table.jsx":"a48fdd9c7419","components/data-display/Tag.jsx":"05987090dc1e","components/data-display/Timeline.jsx":"8d43346e2b60","components/data-display/Treemap.jsx":"e2261a9e8607","components/feedback/Alert.jsx":"a5111c5f6f18","components/feedback/EmptyState.jsx":"af63ca617b92","components/feedback/Progress.jsx":"24b5c2cca6b0","components/feedback/Skeleton.jsx":"1e6493f826fd","components/feedback/Spinner.jsx":"ac147d577015","components/feedback/Toast.jsx":"d67f48bf7267","components/feedback/ToastProvider.jsx":"60da6c16b038","components/inputs/Checkbox.jsx":"b60f1bf5b08f","components/inputs/ColorPicker.jsx":"6aff0bdacf2c","components/inputs/Combobox.jsx":"c1895c480439","components/inputs/Currency.jsx":"fcc7c39eb662","components/inputs/CurrencyField.jsx":"d76bffbf573c","components/inputs/DatePicker.jsx":"e3ed8fee0d69","components/inputs/DateRangePicker.jsx":"82fa6732f8ac","components/inputs/DateTimePicker.jsx":"0a39195f9303","components/inputs/Field.jsx":"ba5ab4960818","components/inputs/FieldRow.jsx":"fb58b0062f01","components/inputs/FileUpload.jsx":"d48449be89ae","components/inputs/FilterBar.jsx":"df6872b9005d","components/inputs/Form.jsx":"36b87e621b74","components/inputs/Input.jsx":"87d21337e7a8","components/inputs/Label.jsx":"def03c224675","components/inputs/MultiSelect.jsx":"cadd878d2982","components/inputs/Radio.jsx":"44482c75fe05","components/inputs/RadioGroup.jsx":"3086e684a85d","components/inputs/Rating.jsx":"22a11dda5405","components/inputs/Select.jsx":"b389dc757b1e","components/inputs/Slider.jsx":"3423918495a8","components/inputs/Switch.jsx":"ebbe2ba18e58","components/inputs/Textarea.jsx":"105f31307c8c","components/inputs/TimePicker.jsx":"dca23a237e47","components/layout/AppShell.jsx":"6d922b91f5ba","components/layout/Box.jsx":"724003a42299","components/layout/ColorSchemeScript.jsx":"d26533a93034","components/layout/Container.jsx":"baa21c063fe4","components/layout/Divider.jsx":"8e9ccfa02fc8","components/layout/Grid.jsx":"ab690829bcc9","components/layout/Portal.jsx":"4760a37d634a","components/layout/Stack.jsx":"b0045c78a736","components/layout/ThemeProvider.jsx":"5939adede045","components/layout/VisuallyHidden.jsx":"57ea77870c8d","components/navigation/Accordion.jsx":"c6e82d2e3dd6","components/navigation/Anchor.jsx":"e5c9a898a0d7","components/navigation/Breadcrumb.jsx":"81da7c00cd34","components/navigation/Navbar.jsx":"5f7181300443","components/navigation/Sidebar.jsx":"bc5c5f7a35a9","components/navigation/Stepper.jsx":"6cd95918bf08","components/navigation/Tabs.jsx":"f81cdc1f69a1","components/navigation/TreeView.jsx":"ea74f166fbe5","components/overlay/CommandPalette.jsx":"4b43f0dc8236","components/overlay/Dialog.jsx":"646709252373","components/overlay/Drawer.jsx":"e6c44129dea7","components/overlay/Menu.jsx":"2c9ec395a8e0","components/overlay/Popover.jsx":"fa5d8e2b7023","components/overlay/Tooltip.jsx":"0c81df406763","components/typography/Code.jsx":"dbf92cd622ef","components/typography/Heading.jsx":"851279ac7563","components/typography/Kbd.jsx":"ff96e9dbdbe0","components/typography/Pre.jsx":"97379158f0ce","components/typography/Text.jsx":"0c8ada482c42","src/index.ts":"4e1ce43b627d"},"inlinedExternals":[],"builtBy":"scripts/gen-ds-bundle.mjs"} */
 "use strict";
 "use client";
 var TwicoUiDesignSystem_f2f16a = (() => {
@@ -581,7 +581,7 @@ transition: color var(--duration-fast) var(--ease-standard); }
 `;
   var Label = /* @__PURE__ */ import_react.default.forwardRef(function Label2({ htmlFor, required = false, size = "md", className = "", children, ...rest }, ref) {
     const __twcStyles = useScopedStyles("twc-label-styles", LABEL_CSS);
-    return /* @__PURE__ */ jsxs("label", { ref, htmlFor, className: `twc-label ${className}`.trim(), "data-size": size, ...rest, children: [
+    return /* @__PURE__ */ jsxs("label", { ref, htmlFor, className: `twc-label ${className}`.trim(), ...rest, "data-size": size, children: [
       __twcStyles,
       children,
       required ? /* @__PURE__ */ jsx("span", { className: "twc-label__req", "aria-hidden": "true", children: "*" }) : null
@@ -633,7 +633,6 @@ transition: color var(--duration-fast) var(--ease-standard); }
           alt,
           loading,
           className: `twc-image ${className}`.trim(),
-          "data-fit": fit || void 0,
           width,
           height,
           style: s,
@@ -641,7 +640,8 @@ transition: color var(--duration-fast) var(--ease-standard); }
             onError?.(e);
             if (fallback && !failed) setFailed(true);
           },
-          ...rest
+          ...rest,
+          "data-fit": fit || void 0
         }
       )
     ] });
@@ -749,19 +749,19 @@ transform var(--duration-fast) var(--ease-spring);
       {
         ref,
         className: `twc-iconbtn ${className}`,
-        "data-variant": variant,
-        "data-tone": tone,
-        "data-size": size,
-        "data-round": round || void 0,
         disabled: Tag3 === "button" ? disabled && !softDisabled : void 0,
         type: Tag3 === "button" ? "button" : void 0,
         href: Tag3 === "a" && !inert ? safeHref2(href) : void 0,
-        "aria-pressed": pressed,
-        "data-pressed-tone": pressedTone ?? (pressed !== void 0 ? tone : void 0),
         tabIndex: inert ? -1 : void 0,
         "aria-label": ariaLabel,
         onClick: softDisabled ? (e) => e.preventDefault() : onClick,
         ...rest,
+        "data-variant": variant,
+        "data-tone": tone,
+        "data-size": size,
+        "data-round": round || void 0,
+        "aria-pressed": pressed,
+        "data-pressed-tone": pressedTone ?? (pressed !== void 0 ? tone : void 0),
         "aria-disabled": ariaDisabled,
         children: [
           __twcStyles,
@@ -1319,7 +1319,7 @@ transition: grid-template-rows var(--duration-base) var(--ease-standard), visibi
       e.preventDefault();
       triggers[next].focus();
     }
-    return /* @__PURE__ */ jsxs("div", { ref: rootRef, className: `twc-accordion ${className}`, "data-size": size, "data-variant": variant, "data-inset": inset ? void 0 : "false", onKeyDown: handleKeyDown, ...rest, children: [
+    return /* @__PURE__ */ jsxs("div", { ref: rootRef, className: `twc-accordion ${className}`, onKeyDown: handleKeyDown, ...rest, "data-inset": inset ? void 0 : "false", "data-size": size, "data-variant": variant, children: [
       __twcStyles,
       items.map((it, i) => {
         const isOpen = open.has(it.value);
@@ -1397,7 +1397,7 @@ border-radius: var(--radius-sm); transition: background-color var(--duration-fas
     const __twcStyles = useScopedStyles("twc-alert-styles", ALERT_CSS);
     const resolvedLive = live ?? (tone === "danger" || tone === "warning" ? "assertive" : tone === "success" || tone === "info" ? "polite" : "off");
     const liveProps = resolvedLive === "assertive" ? { role: "alert" } : resolvedLive === "polite" ? { role: "status" } : {};
-    return /* @__PURE__ */ jsxs("div", { className: `twc-alert ${className}`, "data-tone": tone, "data-variant": variant, ...liveProps, ...rest, children: [
+    return /* @__PURE__ */ jsxs("div", { className: `twc-alert ${className}`, ...liveProps, ...rest, "data-tone": tone, "data-variant": variant, children: [
       __twcStyles,
       /* @__PURE__ */ jsx("span", { className: "twc-alert__icon", "aria-hidden": "true", children: icon || /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", children: [
         /* @__PURE__ */ jsx("circle", { cx: "12", cy: "12", r: "10" }),
@@ -1476,11 +1476,11 @@ border-radius: var(--radius-full); border: 2px solid var(--color-surface);
       "span",
       {
         className: `twc-avatar ${ring ? "twc-avatar__ring" : ""} ${className}`,
-        "data-size": size,
-        "data-square": square || void 0,
         role: "img",
         "aria-label": _statusLabel ? `${baseName}, ${_statusLabel}` : baseName,
         ...rest,
+        "data-size": size,
+        "data-square": square || void 0,
         children: [
           __twcStyles,
           showImg ? /* @__PURE__ */ jsx("img", { className: "twc-avatar__img", src: cleanSrc, alt: name || "", onError: () => setErrored(true) }, cleanSrc) : initials(name),
@@ -1930,11 +1930,11 @@ button.twc-badge { font-family: inherit; appearance: none; -webkit-appearance: n
       {
         ref,
         className: `twc-badge ${className}`,
-        "data-tone": tone,
-        "data-variant": variant,
-        "data-size": size,
         type: elType,
         ...rest,
+        "data-size": size,
+        "data-tone": tone,
+        "data-variant": variant,
         children: [
           __twcStyles,
           dot ? /* @__PURE__ */ jsx("span", { className: "twc-badge__dot" }) : null,
@@ -2184,20 +2184,20 @@ animation: twico-ripple var(--duration-slow) var(--ease-out) forwards;
       {
         ref,
         className: `twc-btn ${className}`,
+        disabled: Tag3 === "button" ? (disabled || loading) && !softDisabled : void 0,
+        type: Tag3 === "button" ? "button" : void 0,
+        href: inert ? void 0 : safeHref6(href),
+        tabIndex: inert ? -1 : void 0,
+        onClick: handleClick,
+        ...rest,
+        "aria-busy": loading || void 0,
         "data-variant": variant,
         "data-tone": tone,
         "data-size": size,
         "data-loading": loading || void 0,
         "data-block": fullWidth || void 0,
-        disabled: Tag3 === "button" ? (disabled || loading) && !softDisabled : void 0,
-        type: Tag3 === "button" ? "button" : void 0,
-        href: inert ? void 0 : safeHref6(href),
         "aria-pressed": pressed,
         "data-pressed-tone": pressedTone ?? (pressed !== void 0 ? tone : void 0),
-        tabIndex: inert ? -1 : void 0,
-        "aria-busy": loading || void 0,
-        onClick: handleClick,
-        ...rest,
         "aria-disabled": ariaDisabled,
         children: [
           __twcStyles,
@@ -2449,13 +2449,13 @@ border-color var(--duration-base) var(--ease-standard);
       "div",
       {
         className: `twc-card ${className}`,
+        "data-twc-sx": sxAttr,
+        style: style || flatStyle ? { ...style, ...flatStyle } : void 0,
+        ...rest,
         "data-variant": variant,
         "data-pad": padding,
         "data-interactive": interactive || void 0,
         "data-full": fullHeight || void 0,
-        "data-twc-sx": sxAttr,
-        style: style || flatStyle ? { ...style, ...flatStyle } : void 0,
-        ...rest,
         children: [
           __twcStyles,
           styleNode,
@@ -2592,10 +2592,10 @@ overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowra
       {
         className: `twc-carousel ${className}`,
         role: "region",
-        "aria-roledescription": "carousel",
         "aria-label": ariaLabel,
         "aria-labelledby": ariaLabelledbyProp,
         ...rest,
+        "aria-roledescription": "carousel",
         onMouseEnter: compose(rest.onMouseEnter, () => setPaused(true)),
         onMouseLeave: compose(rest.onMouseLeave, () => setPaused(false)),
         onFocusCapture: compose(rest.onFocusCapture, () => setPaused(true)),
@@ -2953,6 +2953,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
     tableFallback = true,
     caption,
     className = "",
+    "aria-describedby": ariaDescribedby,
     ...rest
   }) {
     const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -3270,7 +3271,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
         children: [
           baseStyles,
           styles,
-          /* @__PURE__ */ jsxs("svg", { ref: svgRef, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": tableId, preserveAspectRatio: "none", children: [
+          /* @__PURE__ */ jsxs("svg", { ref: svgRef, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": [tableId, ariaDescribedby].filter(Boolean).join(" ") || void 0, preserveAspectRatio: "none", children: [
             showGrid ? ticks.map((t, i) => {
               const p = vPos(t);
               return horizontal ? /* @__PURE__ */ jsx("line", { className: "twc-chart__grid", x1: p, y1: padT, x2: p, y2: padT + innerH }, i) : /* @__PURE__ */ jsx("line", { className: "twc-chart__grid", x1: padL, y1: p, x2: W - padR, y2: p }, i);
@@ -3378,6 +3379,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
     tableFallback = true,
     caption,
     className = "",
+    "aria-describedby": ariaDescribedby,
     ...rest
   }) {
     const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -3422,7 +3424,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
     return /* @__PURE__ */ jsxs("div", { ref: containerRef, className: `twc-chart twc-chart--pie ${className}`.trim(), "data-donut": isDonut ? "true" : void 0, "data-has-selection": selected != null || void 0, "data-hovering": emph != null ? "true" : void 0, "data-clickable": clickable || void 0, ...rest, children: [
       baseStyles,
       styles,
-      /* @__PURE__ */ jsx("svg", { viewBox: `0 0 ${H} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": tableId, children: total <= 0 ? /* @__PURE__ */ jsx("text", { className: "twc-chart__empty", x: cx, y: cy, textAnchor: "middle", dominantBaseline: "middle", children: "No data" }) : /* @__PURE__ */ jsxs(Fragment, { children: [
+      /* @__PURE__ */ jsx("svg", { viewBox: `0 0 ${H} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": [tableId, ariaDescribedby].filter(Boolean).join(" ") || void 0, children: total <= 0 ? /* @__PURE__ */ jsx("text", { className: "twc-chart__empty", x: cx, y: cy, textAnchor: "middle", dominantBaseline: "middle", children: "No data" }) : /* @__PURE__ */ jsxs(Fragment, { children: [
         slices.map(({ d, i, v, s0, s1, span, pct, color }) => {
           const pad2 = span > padAngle ? padAngle / 2 : 0;
           const items = [{ color, label: fmt(v), value: `${pct}%` }];
@@ -3532,6 +3534,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
     tableFallback = true,
     caption,
     className = "",
+    "aria-describedby": ariaDescribedby,
     ...rest
   }) {
     const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -3595,7 +3598,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
               height: size,
               role: "img",
               "aria-label": svgAriaLabel,
-              "aria-describedby": tableId,
+              "aria-describedby": [tableId, ariaDescribedby].filter(Boolean).join(" ") || void 0,
               children: [
                 items.map((it, i) => {
                   const radius = ringRadius(i);
@@ -3697,6 +3700,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
     tableFallback = false,
     caption,
     className = "",
+    "aria-describedby": ariaDescribedby,
     ...rest
   }) {
     const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -3798,7 +3802,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
               height: H,
               role: "img",
               "aria-label": svgAriaLabel,
-              "aria-describedby": tableId,
+              "aria-describedby": [tableId, ariaDescribedby].filter(Boolean).join(" ") || void 0,
               children: n === 0 ? null : isBar ? renderBars() : /* @__PURE__ */ jsxs(Fragment, { children: [
                 isArea ? /* @__PURE__ */ jsx("path", { className: "twc-sparkline__area twc-chart__anim-fade", style: { fill: color }, d: areaPath(points, baselineY, pathOpts) }) : null,
                 /* @__PURE__ */ jsx(
@@ -3901,6 +3905,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
     tableFallback = true,
     caption,
     className = "",
+    "aria-describedby": ariaDescribedby,
     ...rest
   }) {
     const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -4120,7 +4125,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
         children: [
           baseStyles,
           styles,
-          /* @__PURE__ */ jsxs("svg", { ref: svgRef, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": tableId, children: [
+          /* @__PURE__ */ jsxs("svg", { ref: svgRef, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": [tableId, ariaDescribedby].filter(Boolean).join(" ") || void 0, children: [
             /* @__PURE__ */ jsx("defs", { children: /* @__PURE__ */ jsx("clipPath", { id: clipId, children: /* @__PURE__ */ jsx("rect", { x: padL, y: padT, width: Math.max(0, innerW), height: Math.max(0, innerH) }) }) }),
             showGrid ? yScale.ticks.map((t, i) => {
               const p = yPos(t);
@@ -4270,6 +4275,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
     tableFallback = true,
     caption,
     className = "",
+    "aria-describedby": ariaDescribedby,
     ...rest
   }) {
     const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -4318,7 +4324,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
               viewBox: `0 0 ${H} ${H}`,
               role: "img",
               "aria-label": svgAriaLabel,
-              "aria-describedby": tableId,
+              "aria-describedby": [tableId, ariaDescribedby].filter(Boolean).join(" ") || void 0,
               style: { maxWidth: H, margin: "0 auto" },
               children: n === 0 ? /* @__PURE__ */ jsx("text", { className: "twc-chart__empty", x: cx, y: cy, textAnchor: "middle", dominantBaseline: "middle", children: "No data" }) : /* @__PURE__ */ jsxs(Fragment, { children: [
                 Array.from({ length: rings }, (_, li) => {
@@ -4424,6 +4430,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
     tableFallback = true,
     caption,
     className = "",
+    "aria-describedby": ariaDescribedby,
     ...rest
   }) {
     const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -4476,7 +4483,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
               style: { height },
               role: "img",
               "aria-label": svgAriaLabel,
-              "aria-describedby": tableId,
+              "aria-describedby": [tableId, ariaDescribedby].filter(Boolean).join(" ") || void 0,
               preserveAspectRatio: "xMidYMid meet",
               children: [
                 Array.from({ length: rings }, (_, i) => {
@@ -4579,6 +4586,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
     tableFallback = true,
     caption,
     className = "",
+    "aria-describedby": ariaDescribedby,
     ...rest
   }) {
     const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -4780,7 +4788,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
     return /* @__PURE__ */ jsxs("div", { ref: containerRef, className: `twc-chart twc-chart--heatmap ${className}`.trim(), "data-hovering": hovered != null || void 0, "data-has-selection": selected != null || void 0, "data-clickable": clickable || void 0, ...rest, children: [
       baseStyles,
       styles,
-      /* @__PURE__ */ jsxs("svg", { ref: svgRef, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": tableId, preserveAspectRatio: "none", children: [
+      /* @__PURE__ */ jsxs("svg", { ref: svgRef, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": [tableId, ariaDescribedby].filter(Boolean).join(" ") || void 0, preserveAspectRatio: "none", children: [
         ys.map(
           (y, ri) => xs.map((x, ci) => {
             const v = cellOf(x, y);
@@ -4919,6 +4927,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
     tableFallback = true,
     caption,
     className = "",
+    "aria-describedby": ariaDescribedby,
     ...rest
   }) {
     const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -5007,10 +5016,10 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
         )) }) : null
       ] }, i);
     });
-    return /* @__PURE__ */ jsxs("div", { ref: containerRef, className: `twc-chart twc-chart--funnel ${className}`.trim(), "data-orientation": horizontal ? "horizontal" : "vertical", "data-hovering": active != null ? "true" : void 0, "data-has-selection": selected != null || void 0, "data-clickable": clickable || void 0, ...rest, children: [
+    return /* @__PURE__ */ jsxs("div", { ref: containerRef, className: `twc-chart twc-chart--funnel ${className}`.trim(), "data-hovering": active != null ? "true" : void 0, "data-has-selection": selected != null || void 0, "data-clickable": clickable || void 0, ...rest, "data-orientation": horizontal ? "horizontal" : "vertical", children: [
       baseStyles,
       styles,
-      /* @__PURE__ */ jsx("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": tableId, preserveAspectRatio: "none", children: renderStages() }),
+      /* @__PURE__ */ jsx("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": [tableId, ariaDescribedby].filter(Boolean).join(" ") || void 0, preserveAspectRatio: "none", children: renderStages() }),
       /* @__PURE__ */ jsx(ChartTooltip, { tip }),
       tableFallback ? /* @__PURE__ */ jsx(
         ChartTable,
@@ -5041,6 +5050,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
     tableFallback = true,
     caption,
     className = "",
+    "aria-describedby": ariaDescribedby,
     ...rest
   }) {
     const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -5063,7 +5073,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
     return /* @__PURE__ */ jsxs("div", { ref: containerRef, className: `twc-chart twc-chart--treemap ${className}`.trim(), "data-hovering": hovered != null || void 0, "data-has-selection": selected != null || void 0, "data-clickable": clickable || void 0, ...rest, children: [
       baseStyles,
       styles,
-      /* @__PURE__ */ jsx("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": tableId, preserveAspectRatio: "none", children: tiles.length === 0 ? /* @__PURE__ */ jsx("text", { className: "twc-chart__empty", x: W / 2, y: H / 2, textAnchor: "middle", dominantBaseline: "middle", children: "No data" }) : tiles.map((t) => {
+      /* @__PURE__ */ jsx("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": [tableId, ariaDescribedby].filter(Boolean).join(" ") || void 0, preserveAspectRatio: "none", children: tiles.length === 0 ? /* @__PURE__ */ jsx("text", { className: "twc-chart__empty", x: W / 2, y: H / 2, textAnchor: "middle", dominantBaseline: "middle", children: "No data" }) : tiles.map((t) => {
         const d = rows[t.i];
         const x = r(t.x + g / 2), y = r(t.y + g / 2);
         const w = r(Math.max(0, t.w - g)), h = r(Math.max(0, t.h - g));
@@ -5203,6 +5213,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
     tableFallback = true,
     caption,
     className = "",
+    "aria-describedby": ariaDescribedby,
     ...rest
   }) {
     const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -5366,7 +5377,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
         children: [
           baseStyles,
           styles,
-          /* @__PURE__ */ jsxs("svg", { ref: svgRef, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": tableId, preserveAspectRatio: "none", children: [
+          /* @__PURE__ */ jsxs("svg", { ref: svgRef, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": [tableId, ariaDescribedby].filter(Boolean).join(" ") || void 0, preserveAspectRatio: "none", children: [
             showGrid ? scale.ticks.map((t, i) => {
               const p = vPos(t);
               return /* @__PURE__ */ jsx("line", { className: "twc-candlestick__grid", x1: padL, y1: p, x2: W - padR, y2: p }, i);
@@ -5506,6 +5517,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
     tableFallback = true,
     caption,
     className = "",
+    "aria-describedby": ariaDescribedby,
     ...rest
   }) {
     const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -5647,7 +5659,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
         children: [
           baseStyles,
           styles,
-          /* @__PURE__ */ jsxs("svg", { ref: svgRef, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": tableId, preserveAspectRatio: "none", children: [
+          /* @__PURE__ */ jsxs("svg", { ref: svgRef, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": [tableId, ariaDescribedby].filter(Boolean).join(" ") || void 0, preserveAspectRatio: "none", children: [
             showGrid ? scale.ticks.map((t, i) => {
               const p = vPos(t);
               return /* @__PURE__ */ jsx("line", { className: "twc-boxplot__grid", x1: padL, y1: p, x2: W - padR, y2: p }, i);
@@ -5773,6 +5785,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
     tableFallback = true,
     caption,
     className = "",
+    "aria-describedby": ariaDescribedby,
     ...rest
   }) {
     const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -6001,7 +6014,7 @@ border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer;
         children: [
           baseStyles,
           styles,
-          /* @__PURE__ */ jsxs("svg", { ref: svgRef, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": tableId, preserveAspectRatio: "none", children: [
+          /* @__PURE__ */ jsxs("svg", { ref: svgRef, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": svgAriaLabel, "aria-describedby": [tableId, ariaDescribedby].filter(Boolean).join(" ") || void 0, preserveAspectRatio: "none", children: [
             showGrid ? scale.ticks.map(
               (t, i) => isArea ? /* @__PURE__ */ jsx("line", { className: "twc-rangechart__grid", x1: padL, y1: yPos(t), x2: W - padR, y2: yPos(t) }, i) : /* @__PURE__ */ jsx("line", { className: "twc-rangechart__grid", x1: xPos(t), y1: padT, x2: xPos(t), y2: padT + innerH }, i)
             ) : null,
@@ -7134,9 +7147,6 @@ transition: background-color var(--duration-fast) var(--ease-standard);
                   id: fieldId,
                   className: "twc-cb__input",
                   role: "combobox",
-                  "aria-expanded": open,
-                  "aria-autocomplete": "list",
-                  "aria-controls": open ? listboxId : void 0,
                   "aria-activedescendant": activeId,
                   placeholder: shownLabel != null && !open ? shownLabel : placeholder,
                   value: displayValue,
@@ -7159,7 +7169,10 @@ transition: background-color var(--duration-fast) var(--ease-standard);
                   "aria-invalid": ariaInvalid,
                   "aria-describedby": describedBy,
                   "aria-disabled": ariaDisabled,
-                  readOnly: readOnlyAttr
+                  readOnly: readOnlyAttr,
+                  "aria-expanded": open,
+                  "aria-autocomplete": "list",
+                  "aria-controls": open ? listboxId : void 0
                 }
               ),
               clearable && shownLabel != null && !open && !disabled ? /* @__PURE__ */ jsx("button", { type: "button", className: "twc-cb__clear", "aria-label": "Clear", onClick: (e) => {
@@ -7328,7 +7341,7 @@ font-family: inherit; font-size: var(--text-sm); color: var(--color-text); text-
       if (e.target === e.currentTarget && isTop()) onClose?.();
     }, children: [
       __twcStyles,
-      /* @__PURE__ */ jsxs("div", { ref: paletteRef, className: `twc-cmdk ${className}`, "data-state": state, role: "dialog", "aria-modal": "true", "aria-label": "Command palette", tabIndex: -1, ...rest, children: [
+      /* @__PURE__ */ jsxs("div", { ref: paletteRef, className: `twc-cmdk ${className}`, role: "dialog", "aria-label": "Command palette", tabIndex: -1, ...rest, "aria-modal": "true", "data-state": state, children: [
         /* @__PURE__ */ jsxs("div", { className: "twc-cmdk__search", children: [
           /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", children: [
             /* @__PURE__ */ jsx("circle", { cx: "11", cy: "11", r: "8" }),
@@ -7445,7 +7458,7 @@ transition: border-color var(--duration-fast) var(--ease-standard), box-shadow v
 }
 .twc-cur[data-size="sm"] { --_h: var(--control-h-sm); }
 .twc-cur[data-size="lg"] { --_h: var(--control-h-lg); }
-.twc-cur:hover:not(:focus-within) { border-color: var(--color-border-strong); }
+.twc-cur:hover:not(:focus-within):not([data-disabled="true"]) { border-color: var(--color-border-strong); }
 
 .twc-cur { --_accent: var(--color-primary); --_ring: var(--ring); }
 .twc-cur[data-tone="success"] { --_accent: var(--color-success); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-success) 32%, transparent); }
@@ -8108,16 +8121,8 @@ transition: background-color var(--duration-fast) var(--ease-standard);
             id: fieldId,
             ref: setTriggerRef,
             className: "twc-sel__trigger",
-            "data-size": size,
-            "data-tone": tone,
-            "data-open": open || void 0,
-            "data-invalid": Boolean(error) || void 0,
             disabled: disabled && !softDisabled,
-            "data-disabled": disabled || void 0,
             role: "combobox",
-            "aria-haspopup": "listbox",
-            "aria-expanded": open,
-            "aria-controls": open ? listboxId : void 0,
             "aria-activedescendant": showSearch ? void 0 : activeId,
             "aria-label": fallbackName,
             onClick: (e) => {
@@ -8136,6 +8141,14 @@ transition: background-color var(--duration-fast) var(--ease-standard);
             "aria-invalid": ariaInvalid,
             "aria-describedby": describedBy,
             "aria-disabled": ariaDisabled,
+            "data-size": size,
+            "data-tone": tone,
+            "data-open": open || void 0,
+            "data-invalid": Boolean(error) || void 0,
+            "data-disabled": disabled || void 0,
+            "aria-haspopup": "listbox",
+            "aria-expanded": open,
+            "aria-controls": open ? listboxId : void 0,
             children: [
               /* @__PURE__ */ jsx("span", { className: "twc-sel__value", "data-placeholder": shownLabel == null || void 0, children: shownLabel == null ? placeholder : shownLabel }),
               clearable && (selected || hasValue) && !disabled ? /* @__PURE__ */ jsx("span", { className: "twc-sel__clear", "aria-hidden": "true", onClick: (e) => {
@@ -8161,7 +8174,7 @@ transition: border-color var(--duration-fast) var(--ease-standard), box-shadow v
 }
 .twc-cur[data-size="sm"] { --_h: var(--control-h-sm); }
 .twc-cur[data-size="lg"] { --_h: var(--control-h-lg); }
-.twc-cur:hover:not(:focus-within) { border-color: var(--color-border-strong); }
+.twc-cur:hover:not(:focus-within):not([data-disabled="true"]) { border-color: var(--color-border-strong); }
 
 .twc-cur { --_accent: var(--color-primary); --_ring: var(--ring); }
 .twc-cur[data-tone="success"] { --_accent: var(--color-success); --_ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--color-success) 32%, transparent); }
@@ -8500,8 +8513,8 @@ font-weight: var(--font-semibold); white-space: nowrap; flex: none; }
             type: effectiveType,
             disabled,
             required: required || void 0,
-            "aria-required": required || void 0,
             ...rest,
+            "aria-required": required || void 0,
             ref: setRef,
             onChange: handleChange,
             "aria-invalid": ariaInvalid,
@@ -9068,9 +9081,6 @@ color: var(--color-primary-fg); transition: background-color var(--duration-fast
                   id: fieldId,
                   className: "twc-ms__input",
                   role: "combobox",
-                  "aria-expanded": open,
-                  "aria-autocomplete": "list",
-                  "aria-controls": open ? listboxId : void 0,
                   "aria-activedescendant": activeId,
                   placeholder: selected.length ? "" : placeholder,
                   value: query,
@@ -9094,7 +9104,10 @@ color: var(--color-primary-fg); transition: background-color var(--duration-fast
                   "aria-invalid": ariaInvalid,
                   "aria-describedby": describedBy,
                   "aria-disabled": ariaDisabled,
-                  readOnly: readOnlyAttr
+                  readOnly: readOnlyAttr,
+                  "aria-expanded": open,
+                  "aria-autocomplete": "list",
+                  "aria-controls": open ? listboxId : void 0
                 }
               ),
               clearable && selected.length > 0 && !disabled ? /* @__PURE__ */ jsx("button", { type: "button", tabIndex: -1, className: "twc-ms__clear", "aria-label": "Clear all", onClick: (e) => {
@@ -10501,9 +10514,9 @@ border-radius: var(--radius-md); outline: none; box-shadow: var(--ring);
 .twc-dt__act { display: inline-grid; place-items: center; width: 30px; height: 30px; border: none; background: transparent;
 color: var(--color-text-subtle); cursor: pointer; border-radius: var(--radius-md); text-decoration: none;
 transition: background-color var(--duration-fast), color var(--duration-fast), transform var(--duration-fast) var(--ease-spring); }
-.twc-dt__act:hover { background: var(--color-surface-sunken); color: var(--color-text); }
+.twc-dt__act:hover:not([aria-disabled="true"]) { background: var(--color-surface-sunken); color: var(--color-text); }
 .twc-dt__act:active { transform: scale(0.88); }
-.twc-dt__act[data-danger="true"]:hover { background: var(--color-danger-subtle); color: var(--color-danger-subtle-fg); }
+.twc-dt__act[data-danger="true"]:hover:not([aria-disabled="true"]) { background: var(--color-danger-subtle); color: var(--color-danger-subtle-fg); }
 
 .twc-dt__act:disabled, .twc-dt__act[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; color: var(--color-text-subtle); }
 .twc-dt__act svg { width: 16px; height: 16px; }
@@ -14966,7 +14979,7 @@ transition: border-color var(--duration-fast), color var(--duration-fast), backg
         ] }) })
       ] }) });
     }
-    return /* @__PURE__ */ jsxs("div", { className: `twc-dt ${className}`, ref: rootRef, "data-density": density, "data-resizing": resizing || void 0, "data-editing": editing ? "" : void 0, ...rest, children: [
+    return /* @__PURE__ */ jsxs("div", { className: `twc-dt ${className}`, ref: rootRef, "data-editing": editing ? "" : void 0, ...rest, "data-density": density, "data-resizing": resizing || void 0, children: [
       __twcStyles,
       /* @__PURE__ */ jsxs("div", { className: "twc-dt__toolbar", "data-compact": compact || void 0, children: [
         (batchActions.length || hasBatchEditor) && selected.size > 0 ? /* @__PURE__ */ jsxs("div", { className: "twc-dt__batch", children: [
@@ -18462,6 +18475,8 @@ border-radius: var(--radius-md); transition: background-color var(--duration-fas
     const autoId = import_react.default.useId();
     const titleId = `${autoId}-title`;
     const descId = `${autoId}-desc`;
+    const labelledBy = [title ? titleId : null, rest["aria-labelledby"]].filter(Boolean).join(" ") || void 0;
+    const dialogDescribedBy = [description ? descId : null, rest["aria-describedby"]].filter(Boolean).join(" ") || void 0;
     const dialogRef = import_react.default.useRef(null);
     const __twcStyles = useScopedStyles("twc-dialog-styles", DIALOG_CSS);
     const renderPortal = usePortal();
@@ -18496,7 +18511,7 @@ border-radius: var(--radius-md); transition: background-color var(--duration-fas
       if (closeOnBackdrop && e.target === e.currentTarget && isTop()) onClose?.();
     }, children: [
       __twcStyles,
-      /* @__PURE__ */ jsxs("div", { ref: dialogRef, className: `twc-dialog ${className}`, "data-state": state, "data-size": size, "data-scroll-body": scrollBody ? "true" : void 0, role: "dialog", "aria-modal": "true", tabIndex: -1, "aria-labelledby": title ? titleId : void 0, "aria-label": !title ? "Dialog" : void 0, "aria-describedby": description ? descId : void 0, ...rest, children: [
+      /* @__PURE__ */ jsxs("div", { ref: dialogRef, className: `twc-dialog ${className}`, role: "dialog", tabIndex: -1, "aria-label": !title ? "Dialog" : void 0, ...rest, "aria-labelledby": labelledBy, "aria-describedby": dialogDescribedBy, "aria-modal": "true", "data-scroll-body": scrollBody ? "true" : void 0, "data-size": size, "data-state": state, children: [
         title || description || onClose ? /* @__PURE__ */ jsxs("div", { className: "twc-dialog__header", "data-divider": dividers && (title || description) && (children || footer) ? "true" : void 0, children: [
           /* @__PURE__ */ jsxs("div", { className: "twc-dialog__titles", children: [
             title ? /* @__PURE__ */ jsx("div", { className: "twc-dialog__title", id: titleId, children: title }) : null,
@@ -18537,7 +18552,7 @@ border-radius: var(--radius-md); transition: background-color var(--duration-fas
     const __twcStyles = useScopedStyles("twc-divider-styles", DIVIDER_CSS);
     const resolvedAlign = align === "left" ? "start" : align === "right" ? "end" : align;
     if (children) {
-      return /* @__PURE__ */ jsxs("div", { className: `twc-divider-label ${className}`, "data-align": resolvedAlign, "data-orientation": orientation, role: "separator", "aria-orientation": orientation, ...rest, children: [
+      return /* @__PURE__ */ jsxs("div", { className: `twc-divider-label ${className}`, "data-align": resolvedAlign, role: "separator", ...rest, "aria-orientation": orientation, "data-orientation": orientation, children: [
         __twcStyles,
         children
       ] });
@@ -18548,11 +18563,11 @@ border-radius: var(--radius-md); transition: background-color var(--duration-fas
         "hr",
         {
           className: `twc-divider ${className}`,
-          "data-orientation": orientation,
-          "data-inset": inset || void 0,
           role: "separator",
+          ...rest,
           "aria-orientation": orientation,
-          ...rest
+          "data-inset": inset || void 0,
+          "data-orientation": orientation
         }
       )
     ] });
@@ -18631,6 +18646,8 @@ display: flex; flex-direction: column; box-shadow: var(--shadow-xl);
     const autoId = import_react.default.useId();
     const titleId = `${autoId}-title`;
     const descId = `${autoId}-desc`;
+    const labelledBy = [title ? titleId : null, rest["aria-labelledby"]].filter(Boolean).join(" ") || void 0;
+    const drawerDescribedBy = [description ? descId : null, rest["aria-describedby"]].filter(Boolean).join(" ") || void 0;
     const panelRef = import_react.default.useRef(null);
     const __twcStyles = useScopedStyles("twc-drawer-styles", DRAWER_CSS);
     const renderPortal = usePortal();
@@ -18669,7 +18686,7 @@ display: flex; flex-direction: column; box-shadow: var(--shadow-xl);
       if (closeOnBackdrop && e.target === e.currentTarget && isTop()) onClose?.();
     }, children: [
       __twcStyles,
-      /* @__PURE__ */ jsxs("div", { ref: panelRef, className: `twc-drawer ${className}`, "data-side": side, "data-state": state, role: "dialog", "aria-modal": "true", tabIndex: -1, "aria-labelledby": title ? titleId : void 0, "aria-label": !title ? "Drawer" : void 0, "aria-describedby": description ? descId : void 0, style: { ...dim ? sizeVar : null, ...style }, ...rest, children: [
+      /* @__PURE__ */ jsxs("div", { ref: panelRef, className: `twc-drawer ${className}`, role: "dialog", tabIndex: -1, "aria-label": !title ? "Drawer" : void 0, style: { ...dim ? sizeVar : null, ...style }, ...rest, "aria-labelledby": labelledBy, "aria-describedby": drawerDescribedBy, "aria-modal": "true", "data-side": side, "data-state": state, children: [
         title || description || onClose ? /* @__PURE__ */ jsxs("div", { className: "twc-drawer__header", "data-divider": dividers && (title || description) ? "true" : void 0, children: [
           /* @__PURE__ */ jsxs("div", { className: "twc-drawer__titles", children: [
             title ? /* @__PURE__ */ jsx("div", { className: "twc-drawer__title", id: titleId, children: title }) : null,
@@ -18709,7 +18726,7 @@ background: var(--color-surface-sunken); color: var(--color-text-subtle); margin
     }
     const hasBorder = border ?? bordered;
     const __twcStyles = useScopedStyles("twc-empty-styles", EMPTY_CSS);
-    return /* @__PURE__ */ jsxs("div", { className: `twc-empty ${className}`, "data-bordered": hasBorder || void 0, ...rest, children: [
+    return /* @__PURE__ */ jsxs("div", { className: `twc-empty ${className}`, ...rest, "data-bordered": hasBorder || void 0, children: [
       __twcStyles,
       icon ? /* @__PURE__ */ jsx("span", { className: "twc-empty__icon", "aria-hidden": "true", children: icon }) : null,
       title ? /* @__PURE__ */ jsx("div", { className: "twc-empty__title", children: title }) : null,
@@ -18929,7 +18946,6 @@ ${FRAG} .twc-field::after { content: none; }
       {
         ref,
         className: `twc-fieldrow ${className}`.trim(),
-        "data-wrap": wrap || void 0,
         style: {
           // #527: a band row has no row axis to gap - its three tracks are label/control/footer and
           // their 6px lives on the parts' margins - so the prop drives column-gap alone there. A
@@ -18953,6 +18969,7 @@ ${FRAG} .twc-field::after { content: none; }
           ...wrap ? null : { rowGap: 0 }
         },
         ...rest,
+        "data-wrap": wrap || void 0,
         children: [
           __twcStyles,
           cells.map(({ key, child }) => /* @__PURE__ */ jsx("div", { className: "twc-fieldrow__cell", children: child }, key))
@@ -19005,7 +19022,7 @@ border: var(--border-medium) dashed var(--color-border-strong); border-radius: v
 background: var(--color-surface); color: var(--color-text-muted);
 transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.twc-upload__zone:hover { border-color: var(--color-primary); background: var(--color-surface-sunken); }
+.twc-upload__zone:hover:not([data-disabled="true"]) { border-color: var(--color-primary); background: var(--color-surface-sunken); }
 
 .twc-upload__zone { flex-grow: 1; }
 
@@ -19154,7 +19171,7 @@ background: var(--color-surface-sunken); color: var(--color-text-muted); }
         "aria-describedby": [trigger.props["aria-describedby"], error ? descId : null, ariaDescribedBy].filter(Boolean).join(" ") || void 0,
         "aria-invalid": trigger.props["aria-invalid"] ?? ariaInvalidProp ?? void 0
       }) : trigger;
-      return /* @__PURE__ */ jsxs("div", { className: `twc-upload ${className}`, "data-size": size, ...rest, children: [
+      return /* @__PURE__ */ jsxs("div", { className: `twc-upload ${className}`, ...rest, "data-size": size, children: [
         __twcStyles,
         label ? /* @__PURE__ */ jsxs("label", { className: "twc-field__label", id: labelId, children: [
           label,
@@ -19185,7 +19202,7 @@ background: var(--color-surface-sunken); color: var(--color-text-muted); }
         error ? /* @__PURE__ */ jsx("span", { id: descId, className: "twc-field__error", children: error }) : null
       ] });
     }
-    return /* @__PURE__ */ jsxs("div", { className: `twc-upload ${className}`, "data-size": size, "data-full": fullHeight || void 0, ...rest, children: [
+    return /* @__PURE__ */ jsxs("div", { className: `twc-upload ${className}`, ...rest, "data-full": fullHeight || void 0, "data-size": size, children: [
       __twcStyles,
       label ? /* @__PURE__ */ jsxs("label", { className: "twc-field__label", id: labelId, onClick: () => !disabled && inputRef.current?.click(), children: [
         label,
@@ -19327,9 +19344,9 @@ background: var(--color-surface-sunken); color: var(--color-text-muted); }
         className: `twc-togglegroup ${className}`.trim(),
         role: "group",
         "aria-label": ariaLabel,
-        "data-orientation": orientation === "vertical" ? "vertical" : void 0,
         "aria-orientation": roving && orientation === "vertical" ? "vertical" : void 0,
         ...rest,
+        "data-orientation": orientation === "vertical" ? "vertical" : void 0,
         onKeyDown: compose(rest.onKeyDown, roving ? onKeyDown : void 0),
         children: [
           __twcStyles,
@@ -19559,7 +19576,7 @@ transition: background-color var(--duration-fast) var(--ease-standard); }
       // role="list" before {...rest} so a consumer can still override it (e.g. role="menu");
       // list-style:none + display:contents on the <li> drop the implicit list/listitem roles
       // in some engines, so we set them explicitly (#123).
-      /* @__PURE__ */ jsxs("ul", { className: `twc-list ${className}`, role: "list", "data-plain": plain || void 0, ...rest, children: [
+      /* @__PURE__ */ jsxs("ul", { className: `twc-list ${className}`, role: "list", ...rest, "data-plain": plain || void 0, children: [
         __twcStyles,
         items.length === 0 ? /* @__PURE__ */ jsx("li", { role: "presentation", style: { display: "contents" }, children: /* @__PURE__ */ jsx("div", { className: "twc-list__empty", children: emptyMessage ?? "Nothing here yet" }) }) : items.map((it, i) => {
           const href = safeHref17(it.href);
@@ -19638,7 +19655,7 @@ color: var(--color-text); cursor: pointer; border-radius: var(--radius-md); tran
     ...rest
   }) {
     const __twcStyles = useScopedStyles("twc-navbar-styles", NAVBAR_CSS);
-    return /* @__PURE__ */ jsxs("header", { className: `twc-navbar ${className}`, "data-sticky": sticky || void 0, ...rest, children: [
+    return /* @__PURE__ */ jsxs("header", { className: `twc-navbar ${className}`, ...rest, "data-sticky": sticky || void 0, children: [
       __twcStyles,
       onMenuClick ? /* @__PURE__ */ jsx("button", { type: "button", className: "twc-navbar__menu-btn", "aria-expanded": menuOpen, "aria-controls": menuControls, "aria-label": menuOpen ? "Close menu" : "Open menu", onClick: onMenuClick, children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "M4 6h16M4 12h16M4 18h16" }) }) }) : null,
       brand ? brandHref ? /* @__PURE__ */ jsx("a", { className: "twc-navbar__brand", href: safeHref9(brandHref), children: brand }) : onBrandClick ? /* @__PURE__ */ jsx("button", { type: "button", className: "twc-navbar__brand", onClick: onBrandClick, children: brand }) : /* @__PURE__ */ jsx("span", { className: "twc-navbar__brand", children: brand }) : null,
@@ -20192,12 +20209,12 @@ content: "\\00a0"; font-size: var(--text-xs); user-select: none; }
       "div",
       {
         className: `twc-field ${className}`,
-        "data-reserve-footer": reserveFooter || void 0,
         role: "radiogroup",
         "aria-labelledby": label ? labelId : void 0,
-        "aria-required": required || void 0,
         "data-orientation": orientation,
         ...rest,
+        "aria-required": required || void 0,
+        "data-reserve-footer": reserveFooter || void 0,
         "aria-invalid": ariaInvalid,
         "aria-describedby": describedBy,
         children: [
@@ -20300,13 +20317,13 @@ transition: transform var(--duration-fast) var(--ease-spring); }
         "div",
         {
           className: `twc-rating ${className}`,
-          "data-size": size,
-          "data-tone": tone,
-          "data-readonly": "true",
           style: color ? { "--_c": color, ...style } : style,
           role: "img",
           "aria-label": `${fmt(val)} out of ${count} stars`,
           ...rest,
+          "data-readonly": "true",
+          "data-size": size,
+          "data-tone": tone,
           children: [
             __twcStyles,
             name ? /* @__PURE__ */ jsx("input", { type: "hidden", name, value: val, disabled: disabled || void 0 }) : null,
@@ -20320,14 +20337,15 @@ transition: transform var(--duration-fast) var(--ease-spring); }
       "div",
       {
         className: `twc-rating ${className}`,
-        "data-size": size,
-        "data-tone": tone,
-        "data-disabled": disabled || void 0,
         style: color ? { "--_c": color, ...style } : style,
         role: "radiogroup",
         "aria-label": "Rating",
-        "aria-disabled": disabled || void 0,
         ...rest,
+        "aria-disabled": disabled || void 0,
+        "data-disabled": disabled || void 0,
+        "data-readonly": readOnly || void 0,
+        "data-size": size,
+        "data-tone": tone,
         children: [
           __twcStyles,
           name ? /* @__PURE__ */ jsx("input", { type: "hidden", name, value: val, disabled: disabled || void 0 }) : null,
@@ -20552,7 +20570,7 @@ transition: background-color var(--duration-fast) var(--ease-standard), color va
       ] }) : null
     ] });
     if (!overlay) {
-      return /* @__PURE__ */ jsx("aside", { className: `twc-sidebar ${className}`, "data-collapsed": collapsed || void 0, ...rest, children: body });
+      return /* @__PURE__ */ jsx("aside", { className: `twc-sidebar ${className}`, ...rest, "data-collapsed": collapsed || void 0, children: body });
     }
     if (!mounted) return null;
     const state = open ? "open" : "closed";
@@ -20564,12 +20582,12 @@ transition: background-color var(--duration-fast) var(--ease-standard), color va
         ref: panelRef,
         className: `twc-sidebar twc-sidebar--overlay ${className}`,
         "data-state": state,
-        "data-collapsed": collapsed || void 0,
         role: "dialog",
         "aria-modal": "true",
         tabIndex: -1,
         "aria-label": navLabel || "Navigation",
         ...rest,
+        "data-collapsed": collapsed || void 0,
         children: body
       }
     ) });
@@ -20848,7 +20866,7 @@ transition: border-color var(--duration-fast) var(--ease-standard), box-shadow v
     const fillLo = (Math.min(...clampedVals) - min) / (max - min) * 100;
     const fillHi = (Math.max(...clampedVals) - min) / (max - min) * 100;
     const fillStyle = isRange ? { left: `${fillLo}%`, width: `${fillHi - fillLo}%` } : { width: `${fillHi}%` };
-    return /* @__PURE__ */ jsxs("div", { className: `twc-slider ${className}`, "data-tone": tone, "data-size": size, "data-disabled": disabled || void 0, ...rest, children: [
+    return /* @__PURE__ */ jsxs("div", { className: `twc-slider ${className}`, ...rest, "data-disabled": disabled || void 0, "data-size": size, "data-tone": tone, children: [
       __twcStyles,
       name ? clampedVals.map((v, i) => /* @__PURE__ */ jsx("input", { type: "hidden", name, value: v, disabled: disabled || void 0 }, i)) : null,
       label || showValue || editable ? /* @__PURE__ */ jsxs("div", { className: "twc-slider__head", children: [
@@ -20995,7 +21013,7 @@ background: var(--color-primary-subtle); color: var(--color-primary-subtle-fg); 
     const __twcStyles = useScopedStyles("twc-stat-styles", STAT_CSS);
     const isNeg = delta != null && String(delta).trim().startsWith("-");
     const dir = deltaDirection || (delta != null ? isNeg ? "down" : "up" : void 0);
-    return /* @__PURE__ */ jsxs("div", { className: `twc-stat ${className}`, "data-plain": plain || void 0, ...rest, children: [
+    return /* @__PURE__ */ jsxs("div", { className: `twc-stat ${className}`, ...rest, "data-plain": plain || void 0, children: [
       __twcStyles,
       /* @__PURE__ */ jsxs("div", { className: "twc-stat__top", children: [
         /* @__PURE__ */ jsx("span", { className: "twc-stat__label", children: label }),
@@ -21077,7 +21095,7 @@ transition: background-color var(--duration-base) var(--ease-standard), border-c
       if (i === active) return "active";
       return "upcoming";
     };
-    return /* @__PURE__ */ jsxs("div", { className: `twc-stepper ${className}`, "data-orientation": orientation, "data-tone": tone, role: "group", "aria-label": "Progress", ...rest, children: [
+    return /* @__PURE__ */ jsxs("div", { className: `twc-stepper ${className}`, role: "group", "aria-label": "Progress", ...rest, "data-orientation": orientation, "data-tone": tone, children: [
       __twcStyles,
       steps.map((step, i) => {
         const state = stateOf(i, step);
@@ -21556,7 +21574,7 @@ top: auto; inset-inline-end: 4px; inset-inline-start: 4px; width: auto;
         btns[i].scrollIntoView?.({ inline: "nearest", block: "nearest" });
       }
     }
-    return /* @__PURE__ */ jsxs("div", { className: `twc-tabs ${className}`, "data-variant": variant, "data-tone": tone, "data-orientation": orientation, ...rest, children: [
+    return /* @__PURE__ */ jsxs("div", { className: `twc-tabs ${className}`, ...rest, "data-orientation": orientation, "data-tone": tone, "data-variant": variant, children: [
       __twcStyles,
       /* @__PURE__ */ jsxs("div", { className: "twc-tabs__list", ref: listRef, role: "tablist", "aria-orientation": orientation, onKeyDown: onListKeyDown, children: [
         items.map((it, i) => /* @__PURE__ */ jsxs(
@@ -21663,11 +21681,11 @@ button.twc-tag { font-family: inherit; line-height: inherit; appearance: none; -
       {
         ref,
         className: `twc-tag ${className}`,
-        "data-tone": tone,
-        "data-variant": variant,
-        "data-no-remove": !onRemove || void 0,
         type: elType,
         ...rest,
+        "data-no-remove": !onRemove || void 0,
+        "data-tone": tone,
+        "data-variant": variant,
         children: [
           __twcStyles,
           leftIcon,
@@ -21815,15 +21833,15 @@ transition: border-color var(--duration-fast) var(--ease-standard), box-shadow v
             ref: setRef,
             id: fieldId,
             className: "twc-textarea__el",
-            "data-size": size,
-            "data-tone": tone,
-            "data-autosize": autosize || void 0,
-            "data-readonly": rest.readOnly || void 0,
             rows: autosize ? minRows ?? rows : rows,
             disabled,
             required: required || void 0,
-            "aria-required": required || void 0,
             ...rest,
+            "aria-required": required || void 0,
+            "data-autosize": autosize || void 0,
+            "data-readonly": rest.readOnly || void 0,
+            "data-size": size,
+            "data-tone": tone,
             onInput: handleInput,
             onChange: handleChange,
             "aria-invalid": ariaInvalid,
@@ -21980,9 +21998,9 @@ bottom: 20px; inset-inline-end: 20px;
       "div",
       {
         className: `twc-toast ${className}`,
-        "data-tone": resolvedTone,
         role,
         ...rest,
+        "data-tone": resolvedTone,
         onMouseEnter: (e) => {
           onMouseEnter?.(e);
           stop();
@@ -22588,7 +22606,7 @@ transition: color var(--duration-fast), background-color var(--duration-fast);
       }
       execFallback();
     };
-    return /* @__PURE__ */ jsxs(Tag3, { ref: setRootRef, className: `twc-code ${className}`.trim(), "data-block": block || void 0, ...rest, children: [
+    return /* @__PURE__ */ jsxs(Tag3, { ref: setRootRef, className: `twc-code ${className}`.trim(), ...rest, "data-block": block || void 0, children: [
       __twcStyles,
       copyable ? /* @__PURE__ */ jsx("button", { type: "button", className: "twc-code__copy", "aria-label": copied ? copiedLabel : copyLabel, onClick: doCopy, children: copied ? /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "m20 6-11 11-5-5" }) }) : /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", children: [
         /* @__PURE__ */ jsx("rect", { x: "9", y: "9", width: "13", height: "13", rx: "2" }),

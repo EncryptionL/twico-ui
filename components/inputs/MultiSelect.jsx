@@ -689,8 +689,8 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
               <span id={tagsId} className="twc-ms__sr">{`${selectedOpts.length} selected: ${selectedOpts.map((o) => o.label).join(", ")}`}</span>
             </>
           ) : null}
-          <input ref={setInputRef} id={fieldId} className="twc-ms__input" role="combobox" aria-expanded={open} aria-autocomplete="list"
-                 aria-controls={open ? listboxId : undefined} aria-activedescendant={activeId}
+          <input ref={setInputRef} id={fieldId} className="twc-ms__input" role="combobox"
+                 aria-activedescendant={activeId}
                  placeholder={selected.length ? "" : placeholder} value={query} disabled={disabled && !softDisabled}
                  aria-label={msFallbackName}
                  onFocus={(e) => { onFocus?.(e); if (!open && !softDisabled) setOpen(true); }} /* guarded: see the chevron below */
@@ -709,7 +709,8 @@ export const MultiSelect = /*#__PURE__*/ React.forwardRef(function MultiSelect({
                     and nothing here drives a real screen reader. Recorded as unverified rather than
                     written up as a trade-off that was weighed. */
                  aria-invalid={ariaInvalid} aria-describedby={describedBy}
-                 aria-disabled={ariaDisabled} readOnly={readOnlyAttr} />
+                 aria-disabled={ariaDisabled} readOnly={readOnlyAttr}
+                 aria-expanded={open} aria-autocomplete="list" aria-controls={open ? listboxId : undefined} />
           {clearable && selected.length > 0 && !disabled ? (
             <button type="button" tabIndex={-1} className="twc-ms__clear" aria-label="Clear all" onClick={(e) => { e.stopPropagation(); commit([]); setQ("", "clear"); }}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>

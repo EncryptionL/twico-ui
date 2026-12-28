@@ -216,3 +216,12 @@ came from there, not from reasoning about the spec.
 
 All sixteen parts of the fix are injection-tested: reverting any one of them individually makes at
 least one assertion fail.
+
+## The dropzone's hover rule ignored `disabled` (#650 guard)
+
+`.twc-upload__zone:hover` raised the border and tinted the background with no disabled exclusion, so a
+refused dropzone still lit up under the cursor — an affordance for a control that will not accept a drop.
+Found by the barrel-wide sweep in `tests/attribute-ownership.test.jsx`, not by a report; it is now
+`.twc-upload__zone:hover:not([data-disabled="true"])`. `pointer-events: none` would have been the other
+valid exclusion and is what `.twc-opt` and `.twc-tab` use — the guard accepts either, and counts a rule
+unreachable by the pointer as already excluded. See [attribute-ownership.md](./attribute-ownership.md).

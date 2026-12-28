@@ -168,7 +168,7 @@ export function Accordion({
   // #625: data-inset is emitted only when inset is OFF. The default IS the inline padding, so a
   // positive attribute would land on every accordion ever rendered for the sake of the exception.
   return (
-    <div ref={rootRef} className={`twc-accordion ${className}`} data-size={size} data-variant={variant} data-inset={inset ? undefined : "false"} onKeyDown={handleKeyDown} {...rest}>
+    <div ref={rootRef} className={`twc-accordion ${className}`} onKeyDown={handleKeyDown} {...rest} data-inset={inset ? undefined : "false"} data-size={size} data-variant={variant}>
       {__twcStyles}
       {items.map((it, i) => {
         const isOpen = open.has(it.value);

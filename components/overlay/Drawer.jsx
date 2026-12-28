@@ -80,6 +80,11 @@ export function Drawer({
   const autoId = React.useId();
   const titleId = `${autoId}-title`;
   const descId = `${autoId}-desc`;
+  // #653: id-reference LISTS, written before `{...rest}` until now, so a caller supplying either
+  // replaced the drawer's own link to its title or description instead of being added beside it.
+  // Same merge and same placement as Dialog and the field controls.
+  const labelledBy = [title ? titleId : null, rest["aria-labelledby"]].filter(Boolean).join(" ") || undefined;
+  const drawerDescribedBy = [description ? descId : null, rest["aria-describedby"]].filter(Boolean).join(" ") || undefined;
   const panelRef = React.useRef(null);
 
   const __twcStyles = useScopedStyles("twc-drawer-styles", DRAWER_CSS);
@@ -129,7 +134,7 @@ export function Drawer({
   const overlay = (
     <div className="twc-drawer__overlay" data-state={state} onMouseDown={(e) => { if (closeOnBackdrop && e.target === e.currentTarget && isTop()) onClose?.(); }}>
       {__twcStyles}
-      <div ref={panelRef} className={`twc-drawer ${className}`} data-side={side} data-state={state} role="dialog" aria-modal="true" tabIndex={-1} aria-labelledby={title ? titleId : undefined} aria-label={!title ? "Drawer" : undefined} aria-describedby={description ? descId : undefined} style={{ ...(dim ? sizeVar : null), ...style }} {...rest}>
+      <div ref={panelRef} className={`twc-drawer ${className}`} role="dialog" tabIndex={-1} aria-label={!title ? "Drawer" : undefined} style={{ ...(dim ? sizeVar : null), ...style }} {...rest} aria-labelledby={labelledBy} aria-describedby={drawerDescribedBy} aria-modal="true" data-side={side} data-state={state}>
         {(title || description || onClose) ? (
           <div className="twc-drawer__header" data-divider={dividers && (title || description) ? "true" : undefined}>
             <div className="twc-drawer__titles">

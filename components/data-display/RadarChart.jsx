@@ -43,6 +43,7 @@ export function RadarChart({
   tableFallback = true,
   caption,
   className = "",
+  "aria-describedby": ariaDescribedby,
   ...rest
 }) {
   const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -87,6 +88,10 @@ export function RadarChart({
     return polarDeg(cx, cy, frac * R, angleOf(i));
   };
 
+  // #647 class, found by the barrel-wide attribute-ownership guard rather than filed: the caller's
+  // aria-describedby landed on the root div while the accessible object - the <svg role="img"> - carried
+  // only this chart's own link to its data table, so a screen reader reading the image never announced
+  // it. Pulled out of rest and merged onto the svg, the same shape the field controls use.
   return (
     <div ref={containerRef} className={`twc-chart twc-chart--radar ${className}`.trim()}
       data-hovering={focus != null || undefined} data-clickable={clickable || undefined}
@@ -97,7 +102,7 @@ export function RadarChart({
         viewBox={`0 0 ${H} ${H}`}
         role="img"
         aria-label={svgAriaLabel}
-        aria-describedby={tableId}
+        aria-describedby={[tableId, ariaDescribedby].filter(Boolean).join(" ") || undefined}
         style={{ maxWidth: H, margin: "0 auto" }}
       >
         {n === 0 ? (

@@ -32,7 +32,7 @@ export function EmptyState({
   const __twcStyles = useScopedStyles("twc-empty-styles", EMPTY_CSS);
 
   return (
-    <div className={`twc-empty ${className}`} data-bordered={hasBorder || undefined} {...rest}>
+    <div className={`twc-empty ${className}`} {...rest} data-bordered={hasBorder || undefined}>
       {__twcStyles}
       {icon ? <span className="twc-empty__icon" aria-hidden="true">{icon}</span> : null}
       {title ? <div className="twc-empty__title">{title}</div> : null}

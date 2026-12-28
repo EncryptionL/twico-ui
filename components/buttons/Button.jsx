@@ -207,15 +207,9 @@ export const Button = /*#__PURE__*/ React.forwardRef(function Button({
     <Tag
       ref={ref}
       className={`twc-btn ${className}`}
-      data-variant={variant}
-      data-tone={tone}
-      data-size={size}
-      data-loading={loading || undefined}
-      data-block={fullWidth || undefined}
       disabled={Tag === "button" ? (disabled || loading) && !softDisabled : undefined}
       type={Tag === "button" ? "button" : undefined}
       href={inert ? undefined : safeHref(href)}
-      aria-pressed={pressed}
       /* #509: default to `tone`, which is what the prop has always been documented to do. It held for
          five of six: every other tone's pressed rule sets the same accent trio as its unpressed one,
          so the default was invisible. neutral is the exception and the reason this matters - #430
@@ -224,11 +218,17 @@ export const Button = /*#__PURE__*/ React.forwardRef(function Button({
          fell through to its unpressed --color-text border: 17.85:1 against the surface, roughly three
          times its neighbours, reading as the loudest button in the row when it means "not yet".
          Only emitted for an actual toggle, so a plain button gains no attribute. */
-      data-pressed-tone={pressedTone ?? (pressed !== undefined ? tone : undefined)}
       tabIndex={inert ? -1 : undefined}
-      aria-busy={loading || undefined}
       onClick={handleClick}
       {...rest}
+      aria-busy={loading || undefined}
+      data-variant={variant}
+      data-tone={tone}
+      data-size={size}
+      data-loading={loading || undefined}
+      data-block={fullWidth || undefined}
+      aria-pressed={pressed}
+      data-pressed-tone={pressedTone ?? (pressed !== undefined ? tone : undefined)}
       /* #646: AFTER the spread, as a merge rather than a raw write. Before, a caller could switch this
          off on a button that refuses every activation - measured, `<Button disabled focusableWhenDisabled
          aria-disabled={false}>` announced itself ENABLED to assistive tech while carrying no native

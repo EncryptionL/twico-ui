@@ -77,7 +77,7 @@ export function Stepper({
   };
 
   return (
-    <div className={`twc-stepper ${className}`} data-orientation={orientation} data-tone={tone} role="group" aria-label="Progress" {...rest}>
+    <div className={`twc-stepper ${className}`} role="group" aria-label="Progress" {...rest} data-orientation={orientation} data-tone={tone}>
       {__twcStyles}
       {steps.map((step, i) => {
         const state = stateOf(i, step);

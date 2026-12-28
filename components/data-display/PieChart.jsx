@@ -40,6 +40,7 @@ export function PieChart({
   tableFallback = true,
   caption,
   className = "",
+  "aria-describedby": ariaDescribedby,
   ...rest
 }) {
   const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -95,11 +96,15 @@ export function PieChart({
   const emph = focus != null ? focus : active;
   const multi = rows.length > 1;
 
+  // #647 class, found by the barrel-wide attribute-ownership guard rather than filed: the caller's
+  // aria-describedby landed on the root div while the accessible object - the <svg role="img"> - carried
+  // only this chart's own link to its data table, so a screen reader reading the image never announced
+  // it. Pulled out of rest and merged onto the svg, the same shape the field controls use.
   return (
     <div ref={containerRef} className={`twc-chart twc-chart--pie ${className}`.trim()} data-donut={isDonut ? "true" : undefined} data-has-selection={selected != null || undefined} data-hovering={emph != null ? "true" : undefined} data-clickable={clickable || undefined} {...rest}>
       {baseStyles}
       {styles}
-      <svg viewBox={`0 0 ${H} ${H}`} role="img" aria-label={svgAriaLabel} aria-describedby={tableId}>
+      <svg viewBox={`0 0 ${H} ${H}`} role="img" aria-label={svgAriaLabel} aria-describedby={[tableId, ariaDescribedby].filter(Boolean).join(" ") || undefined}>
         {total <= 0 ? (
           <text className="twc-chart__empty" x={cx} y={cy} textAnchor="middle" dominantBaseline="middle">No data</text>
         ) : (

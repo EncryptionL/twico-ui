@@ -392,6 +392,27 @@ JavaScript consumer and a TypeScript consumer spreading a wider object, where ex
 not apply (both confirmed with throwaway fixtures, both deleted). That changes the symptom, not the
 fix: `options` had no route at all, for anyone.
 
+### The carrier audit is over — the invariant replaced it (#650, #652, #653)
+
+Eight carriers were found one at a time, each by an issue naming it, and the audit above is the record of
+that. It ended because the method did: #650 showed that fixing `aria-disabled` on `Select` while leaving
+`data-disabled` ahead of the spread had moved the forge rather than closed it, and #653 found the same
+ordering on `Dialog` and `Drawer`, which no carrier audit would ever have looked at because they are not
+controls.
+
+What replaced it is one rule — **an attribute a component derives from its own props is written after
+`{...rest}`** — checked against every renderable export of `src/index.ts`, with the attribute vocabulary
+read out of the component CSS rather than from a list. So a new overlay needs no entry here and no row in
+any table: write its `data-state`, its `aria-modal`, its `aria-expanded` after the spread, and
+`tests/attribute-ownership.test.jsx` covers it the moment it is exported. `Dialog` and `Drawer` also gained
+the merge the carriers got, so a caller's `aria-describedby` now concatenates with the component's
+`description` id instead of replacing it.
+
+Two things that look like exceptions are not. `aria-modal="true"` is a single-valued fact about a modal
+overlay, so it is written after the spread like any other state and a caller cannot deny it. `aria-label` is
+in the guard's caller-owned set, because an overlay's label is the caller's to supply — that is a name, not
+a state. See [attribute-ownership.md](./attribute-ownership.md).
+
 ## Handler composition: `{...rest}` must not delete an internal handler (#452)
 
 Five components attached their own handler to the element they also spread `{...rest}` onto, with the spread
@@ -501,6 +522,8 @@ measurement loop: open each menu, then compare `scrollWidth` with `clientWidth` 
   fakes it).
 - `tests/usePortal.test.jsx` — portals to `<body>`, stable callback identity.
 - `tests/rest-spread-handler-composition.test.jsx` — a consumer handler never deletes an internal one (#452).
+- `tests/attribute-ownership.test.jsx` — and a consumer *attribute* never denies, forges or strands one the
+  component derives from its own props, over all 97 exports (#650, #652, #653).
 - `tests/menu-keyboard-activation.test.jsx` — Space activates the highlighted item (#457); the trigger carries
   no `aria-activedescendant`, focus follows the keyboard highlight, hover does not steal it, focus returns to
   the trigger on close, arrow keys and Escape still work when dispatched on the PORTALED item (React propagates

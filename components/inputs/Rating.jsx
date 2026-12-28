@@ -100,13 +100,10 @@ export function Rating({
     return (
       <div
         className={`twc-rating ${className}`}
-        data-size={size}
-        data-tone={tone}
-        data-readonly="true"
         style={color ? { "--_c": color, ...style } : style}
         role="img"
         aria-label={`${fmt(val)} out of ${count} stars`}
-        {...rest}
+        {...rest} data-readonly="true" data-size={size} data-tone={tone}
       >
         {__twcStyles}
         {name ? <input type="hidden" name={name} value={val} disabled={disabled || undefined} /> : null}
@@ -122,8 +119,12 @@ export function Rating({
 
   // Interactive (or disabled) radiogroup.
   return (
-    <div className={`twc-rating ${className}`} data-size={size} data-tone={tone} data-disabled={disabled || undefined}
-      style={color ? { "--_c": color, ...style } : style} role="radiogroup" aria-label="Rating" aria-disabled={disabled || undefined} {...rest}>
+    <div className={`twc-rating ${className}`}
+      style={color ? { "--_c": color, ...style } : style} role="radiogroup" aria-label="Rating" {...rest}
+      /* #650 guard: after the spread like the rest. It was the one attribute the all-states probe
+         could not see - `readOnly` returns the role="img" branch above before this line is reached,
+         so a probe that sets every state prop at once never renders it. Found one state at a time. */
+      aria-disabled={disabled || undefined} data-disabled={disabled || undefined} data-readonly={readOnly || undefined} data-size={size} data-tone={tone}>
       {__twcStyles}
       {name ? <input type="hidden" name={name} value={val} disabled={disabled || undefined} /> : null}
       <span className="twc-rating__stars" onMouseLeave={() => setHover(0)} onKeyDown={onKeyDown}>

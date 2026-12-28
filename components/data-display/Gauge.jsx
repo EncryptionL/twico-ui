@@ -39,6 +39,7 @@ export function Gauge({
   tableFallback = true,
   caption,
   className = "",
+  "aria-describedby": ariaDescribedby,
   ...rest
 }) {
   const baseStyles = useScopedStyles("twc-chart-base", CHART_BASE_CSS);
@@ -104,6 +105,10 @@ export function Gauge({
   const valueFont = Math.round(size * (isMulti ? 0.11 : 0.17));
   const labelFont = Math.round(size * 0.072);
 
+  // #647 class, found by the barrel-wide attribute-ownership guard rather than filed: the caller's
+  // aria-describedby landed on the root div while the accessible object - the <svg role="img"> - carried
+  // only this chart's own link to its data table, so a screen reader reading the image never announced
+  // it. Pulled out of rest and merged onto the svg, the same shape the field controls use.
   return (
     <div ref={containerRef} className={`twc-gauge twc-chart twc-chart--gauge ${className}`.trim()}
       data-multi={isMulti || undefined}
@@ -119,7 +124,7 @@ export function Gauge({
         height={size}
         role="img"
         aria-label={svgAriaLabel}
-        aria-describedby={tableId}
+        aria-describedby={[tableId, ariaDescribedby].filter(Boolean).join(" ") || undefined}
       >
         {items.map((it, i) => {
           const radius = ringRadius(i);

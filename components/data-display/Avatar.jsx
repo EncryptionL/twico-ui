@@ -81,11 +81,11 @@ export function Avatar({
   return (
     <span
       className={`twc-avatar ${ring ? "twc-avatar__ring" : ""} ${className}`}
-      data-size={size}
-      data-square={square || undefined}
       role="img"
       aria-label={_statusLabel ? `${baseName}, ${_statusLabel}` : baseName}
       {...rest}
+      data-size={size}
+      data-square={square || undefined}
     >
       {__twcStyles}
       {showImg

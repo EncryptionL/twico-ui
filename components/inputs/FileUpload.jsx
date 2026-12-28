@@ -24,7 +24,7 @@ const UPLOAD_CSS = `
   background: var(--color-surface); color: var(--color-text-muted);
   transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.twc-upload__zone:hover { border-color: var(--color-primary); background: var(--color-surface-sunken); }
+.twc-upload__zone:hover:not([data-disabled="true"]) { border-color: var(--color-primary); background: var(--color-surface-sunken); }
 /* #606: the zone absorbs whatever height the root is given, instead of holding its natural height
    with dead space under the dashed border - the drop target ended up SMALLER than the empty area
    around it. Unconditional because it is a no-op wherever the root is content-sized: a column flex
@@ -209,7 +209,7 @@ export const FileUpload = /*#__PURE__*/ React.forwardRef(function FileUpload({
         })
       : trigger;
     return (
-      <div className={`twc-upload ${className}`} data-size={size} {...rest}>
+      <div className={`twc-upload ${className}`} {...rest} data-size={size}>
         {__twcStyles}
         {label ? (<label className="twc-field__label" id={labelId}>{label}{required ? <span className="twc-field__req">*</span> : null}</label>) : null}
         <span
@@ -229,7 +229,7 @@ export const FileUpload = /*#__PURE__*/ React.forwardRef(function FileUpload({
   }
 
   return (
-    <div className={`twc-upload ${className}`} data-size={size} data-full={fullHeight || undefined} {...rest}>
+    <div className={`twc-upload ${className}`} {...rest} data-full={fullHeight || undefined} data-size={size}>
       {__twcStyles}
       {label ? (
         <label className="twc-field__label" id={labelId} onClick={() => !disabled && inputRef.current?.click()}>

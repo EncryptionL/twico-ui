@@ -75,7 +75,7 @@ export function Alert({
   const liveProps = resolvedLive === "assertive" ? { role: "alert" } : resolvedLive === "polite" ? { role: "status" } : {};
 
   return (
-    <div className={`twc-alert ${className}`} data-tone={tone} data-variant={variant} {...liveProps} {...rest}>
+    <div className={`twc-alert ${className}`} {...liveProps} {...rest} data-tone={tone} data-variant={variant}>
       {__twcStyles}
       <span className="twc-alert__icon" aria-hidden="true">
         {icon || (

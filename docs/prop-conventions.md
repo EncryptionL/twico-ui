@@ -254,7 +254,9 @@ and gives a real lane with identical metrics.
   `<Combobox style={{ width: 320 }} />` sizes the `<input>`, not the field. `className` does go to the
   root. The docs site states the real target per component in its prop table, generated from the
   component category by `site/scripts/enrich-props.mjs`. Inline `style` and `className` never override
-  component-controlled `data-*`/`aria-*` (those are placed after the spread).
+  component-controlled `data-*`/`aria-*` (those are placed after the spread). That sentence was true
+  of the components anyone had checked and false of 34 others; it is now enforced for all 97 by
+  `tests/attribute-ownership.test.jsx` rather than asserted here - see `docs/attribute-ownership.md`.
   - **Seven controls are the other way round, and two ARIA keys are pulled out of `{...rest}` for them**
     (#647). `ColorPicker`, `DatePicker`, `DateRangePicker`, `DateTimePicker`, `FileUpload`, `Slider` and
     `TimePicker` spread `rest` onto the **root** wrapper while the element that takes focus is inside it.
@@ -267,6 +269,16 @@ and gives a real lane with identical metrics.
     (it is an id reference list) and `aria-invalid` / `aria-disabled` / `readOnly` pass a caller value
     through only where the component asserts no positive state of its own. A raw write after the spread
     discards the caller silently, which is how three toggles came to drop `aria-invalid` entirely (#647).
+  - **The rule is now enforced over every export, not restated per component (#650, #652, #653).**
+    Three releases fixed the components their issues named and then guarded the list they had just
+    enumerated, so each round found the members that list did not contain - a relocation re-keyed from
+    `aria-disabled` to `data-disabled`, two under-counts, and the whole chart family, which no issue
+    ever named. `tests/attribute-ownership.test.jsx` takes both of its inputs from the library instead:
+    the population is every renderable export of `src/index.ts`, and the vocabulary is every
+    `(class, attribute)` pair the component CSS actually selects on. Before adding a `data-*` or
+    `aria-*` write to a component, you do not need to consult this file - write it after the spread and
+    the guard agrees. The only entries that may precede it are the five deliberate pass-throughs and
+    two caller-overridable defaults the guard names. `docs/attribute-ownership.md` is the record.
 - Polymorphic components take **`as`** (`Box`, `Stack`, `Container`, `Grid`, `Text`, `Heading`, `Code`),
   typed as the exported **`PolymorphicAs`** (`React.ElementType`) so it accepts both a tag name
   (`as="section"`) and a React component (`as={Link}`), whose props flow through `{...rest}`.
@@ -281,8 +293,12 @@ and gives a real lane with identical metrics.
   with composed handlers via `compose()` today: Menu, Tooltip, TreeView, ToggleGroup and Carousel.
   Popover and Select follow the same contract but inline it on a single handler each (they call the
   consumer's handler and bail on `defaultPrevented`) rather than importing the helper.
-  Note the asymmetry with the attribute rule above: non-handler entries in `...rest` still win, so a
-  consumer can still override `role`/`aria-label`.
+  Note the asymmetry with the attribute rule above: a consumer handler composes, while a consumer
+  *attribute* no longer wins by default. It used to - this line read "non-handler entries in
+  `...rest` still win" - and `tests/attribute-ownership.test.jsx` now denies exactly that across
+  the whole barrel. `role` and `aria-label` are still overridable, but by name, as entries in the
+  guard's two exception sets, not because `...rest` happens to come last. See
+  `docs/attribute-ownership.md`.
 
 ### `ref` — forward it with `forwardRef`, never off `...rest` (#488)
 
