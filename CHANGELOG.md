@@ -2,6 +2,13 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+## [1.67.3](https://github.com/EncryptionL/twico-ui/compare/v1.67.2...v1.67.3) (2026-12-28)
+
+### Bug Fixes
+
+* **inputs:** RadioGroup and DateTimePicker describe the element that takes focus ([3b2b92d](https://github.com/EncryptionL/twico-ui/commit/3b2b92dfd445ef8bc6baa1de36ff9bc4656df220)), closes [#651](https://github.com/EncryptionL/twico-ui/issues/651)
+* **inputs:** Rating asserts data-disabled on its read-only branch too ([1926a6d](https://github.com/EncryptionL/twico-ui/commit/1926a6ddd263bb7348cc2163a1b5db971f44dbfc))
+
 ## [1.67.2](https://github.com/EncryptionL/twico-ui/compare/v1.67.1...v1.67.2) (2026-12-28)
 
 ### Bug Fixes
