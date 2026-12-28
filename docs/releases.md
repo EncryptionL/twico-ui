@@ -91,8 +91,41 @@ npm run test:run && …`, per CLAUDE.md §8) rather than re-triggered.
 ## Version sync (repo ↔ npm)
 
 `package.json` holds a **real** version (starts at `0.1.0`). After every release the bot commits the
-bumped `package.json` (+ `CHANGELOG.md`) back to `main`, so **the version on `main` always matches
-the latest npm release** — they never drift. Don't edit the version manually; let the bot own it.
+bumped `package.json` (+ `package-lock.json` + `CHANGELOG.md`) back to `main`, so **the version on
+`main` always matches the latest npm release** — they never drift. Don't edit the version manually;
+let the bot own it.
+
+### The lockfile was left out of that commit, for all 105 releases
+
+`package-lock.json` carries the same version in two places, and `@semantic-release/npm`'s prepare step
+already keeps it correct: it runs `npm version <v> --no-git-tag-version --allow-same-version`, which
+rewrites **both** files (measured on `@semantic-release/npm` 14.0.1 — its log line reads only
+"Write version X to package.json", which is what made this easy to miss). The rewritten lockfile was
+then discarded with the runner, because `@semantic-release/git`'s `assets` named only `package.json`
+and `CHANGELOG.md` — as it had since `.releaserc.json` was created (`b397177`), i.e. for every one of
+the 105 releases tagged since. A hand sync at `0.1.0` (`91c60b2`, "sync lockfile" in its subject) was
+the only time it was ever corrected.
+
+**How stale it got**, measured at the tags rather than assumed: the lockfile said `1.61.0` at
+v1.64.0, v1.65.0, v1.66.0, v1.66.2, v1.67.0 **and** v1.67.1 — six minors behind. It then moved to
+`1.67.1` not because of a release but because a Dependabot bump (`b9bcdcb`) regenerated the file and
+incidentally stamped whatever `package.json` held at that moment. The field records *the version that
+was live the last time anything regenerated this file*, so finding it "one release behind" is a
+coincidence, not the pattern.
+
+**Why nobody noticed:** nothing enforced it. `npm ci` validates that the lockfile satisfies
+`package.json`'s **dependencies**; it never reads the version field, and CI only ever runs `npm ci`.
+The single visible symptom is that `npm install` on a clean clone rewrites the field and leaves the
+working tree dirty for no reason the contributor can see — which is exactly how it surfaced, during
+the v1.67.2 release.
+
+**Fixed two ways:** `package-lock.json` is now in the `@semantic-release/git` assets, and
+[`tests/lockfile-version.test.js`](../tests/lockfile-version.test.js) ties the two files together, so
+dropping that asset again is a red suite on `dev`. The guard is deliberately strict — it fails if
+there is no version field to compare rather than passing vacuously — and it was injection-tested both
+ways (revert the lockfile sync, and remove the asset), at file scope and in the full `test:run`. What
+it cannot do is check that the lockfile's dependency *graph* matches `package.json`; that is still
+`npm ci`'s job, and that gap is precisely why this ran unnoticed for so long.
 
 ## First release baseline
 
@@ -177,6 +210,8 @@ reworded commits were re-checked the same way before the merge.
 ## Configuration
 
 - `.releaserc.json` — plugins: commit-analyzer, release-notes-generator, changelog, npm, github, git.
+  The `git` plugin's `assets` are `package.json`, `package-lock.json` and `CHANGELOG.md`; all three
+  must stay listed (see "The lockfile was left out of that commit" above).
 - `.github/workflows/release.yml` — runs `npx semantic-release` on push to `main`.
 
 ## Requirements
