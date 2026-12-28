@@ -2,6 +2,12 @@
 
 All notable changes to Twico UI are documented here (newest first). This file is generated automatically on each release by [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/) — do not edit it by hand. The same notes appear on each [GitHub Release](https://github.com/EncryptionL/twico-ui/releases).
 
+## [1.67.2](https://github.com/EncryptionL/twico-ui/compare/v1.67.1...v1.67.2) (2026-12-28)
+
+### Bug Fixes
+
+* **components:** one attribute-ownership rule, enforced over the whole barrel ([0df4ae4](https://github.com/EncryptionL/twico-ui/commit/0df4ae426c43f6dda5533e8a2746452307e52e7d)), closes [#650](https://github.com/EncryptionL/twico-ui/issues/650) [#652](https://github.com/EncryptionL/twico-ui/issues/652) [#653](https://github.com/EncryptionL/twico-ui/issues/653)
+
 ## [1.67.1](https://github.com/EncryptionL/twico-ui/compare/v1.67.0...v1.67.1) (2026-12-24)
 
 ### Bug Fixes
