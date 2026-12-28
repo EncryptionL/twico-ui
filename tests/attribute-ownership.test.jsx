@@ -59,8 +59,9 @@ function componentSources() {
 function cssLiterals(src) {
   let out = "";
   const re = /const\s+\w*CSS\w*\s*=\s*`/g;
-  let m;
-  while ((m = re.exec(src))) {
+  // The match itself is never read here - only whether one was found, and the
+  // side effect on re.lastIndex, which the body below takes over by hand.
+  while (re.exec(src)) {
     let i = re.lastIndex;
     while (i < src.length) {
       if (src[i] === "\\") { i += 2; continue; }
@@ -354,6 +355,14 @@ describe("a caller cannot deny a state the component asserts", () => {
   });
 });
 
+// Only the keys that select a BRANCH rather than a presentation value. The full
+// STATES map includes size/tone/variant, which no component branches on. Shared
+// by both one-state-at-a-time sweeps below on purpose: two copies of this list
+// are two populations, and the day one gains a state the other silently stops
+// covering it.
+const BRANCHING = ["disabled", "pressed", "loading", "open", "error", "invalid",
+                   "readOnly", "checked", "selected", "active", "collapsed", "required"];
+
 // ---------------------------------------------------------------------------
 // The same question, one state at a time.
 //
@@ -370,11 +379,6 @@ describe("a caller cannot deny a state the component asserts", () => {
 // state on its own found it, and found nothing else - 97 components x 12 states.
 // ---------------------------------------------------------------------------
 describe("a caller cannot deny a state the component asserts, with that state set alone", () => {
-  // Only the keys that select a BRANCH rather than a presentation value. The
-  // full STATES map includes size/tone/variant, which no component branches on.
-  const BRANCHING = ["disabled", "pressed", "loading", "open", "error", "invalid",
-                     "readOnly", "checked", "selected", "active", "collapsed", "required"];
-
   it.each(COMPONENTS)("%s", (name) => {
     const lost = [];
     for (const key of BRANCHING) {
@@ -417,6 +421,50 @@ describe("a caller cannot deny a state the component asserts, with that state se
       [...new Set(lost)].sort(),
       `${name}: with that ONE state set, a caller's value replaced something the component asserts. ` +
         `The all-states suite can miss this when another state prop takes an earlier return.`
+    ).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The FORGE question, one state at a time - the symmetric gap, and the one this
+// file was still missing.
+//
+// The forge suite above renders each component in its DEFAULT state, which is
+// all a props-only probe reaches without knowing the component. An attribute
+// that a NON-default branch fails to write after the spread is therefore
+// invisible to it - and invisible to both suppression suites as well, because
+// they only compare attributes the component actually asserts, and the whole
+// defect is that in that branch it asserts none.
+//
+// That was real, and CodeQL pulled the thread rather than this file: the
+// js/trivial-conditional alert on Rating's interactive branch sent a probe
+// through the role="img" branch, where `data-disabled` was never written at
+// all. A read-only Rating was never dimmed by `disabled` - which its own `name`
+// prop documents - and `<Rating readOnly data-disabled="true" />` dimmed one
+// that was not disabled. 97 components x 12 states found that one, and nothing
+// else; removing the fix brings it straight back, which is how this suite was
+// shown to have teeth rather than assumed to.
+// ---------------------------------------------------------------------------
+describe("a caller cannot set an attribute the component's own CSS reads, with that state set alone", () => {
+  it.each(COMPONENTS)("%s", (name) => {
+    const hits = [];
+    for (const key of BRANCHING) {
+      const override = STATE_OVERRIDES[name] || {};
+      const one = { [key]: key in override ? override[key] : STATES[key] };
+      let els;
+      try { els = renderAll(name, { ...one, ...forgedProps() }); }
+      catch { cleanup(); continue; }
+      for (const pair of forgedPairs(els)) {
+        if (PASSTHROUGH.has(name + "\u0000" + /\[([a-z-]+)\]/.exec(pair)[1])) continue;
+        hits.push(`[${key}] ${pair}`);
+      }
+      cleanup();
+    }
+    expect(
+      [...new Set(hits)].sort(),
+      `${name}: with that ONE state set, a value passed through {...rest} landed on an element whose ` +
+        `own CSS selects on it. The default-state forge suite cannot see this - the branch it renders ` +
+        `is not the branch that is forgeable. Write the attribute after the spread in THAT branch too.`
     ).toEqual([]);
   });
 });

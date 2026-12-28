@@ -94,6 +94,17 @@ export function RadioGroup({
           required={required}
           size={size}
           tone={tone}
+          /* #651: the merged value also has to reach the element that takes FOCUS. The group's own
+             key sits on the role="radiogroup" container, which is not focusable, so Chrome computes
+             an EMPTY accessible description for every radio - measured over CDP's accessibility
+             tree: 0 of 3 radios carried it, while the container node carried the whole string. The
+             accname algorithm is per-element and never walks up to an ancestor.
+               React Aria does BOTH halves, which is why the container keeps its copy: useRadioGroup
+             spreads the field props onto the role="radiogroup" wrapper, and useRadio merges the
+             group's descriptionId into each input's own aria-describedby. So a screen reader that
+             announces a group's description on entry still gets it, and one that only reads the
+             focused element now gets it too. */
+          aria-describedby={describedBy}
         />
       ))
     : React.Children.map(children, (child) => {
@@ -108,6 +119,9 @@ export function RadioGroup({
           required: child.props.required ?? required,
           size: child.props.size ?? size,
           tone: child.props.tone ?? tone,
+          /* #651, as on the `options` path above - merged rather than assigned, because a child
+             `Radio` may carry an aria-describedby of its own that must not be dropped. */
+          "aria-describedby": [child.props["aria-describedby"], describedBy].filter(Boolean).join(" ") || undefined,
         });
       });
 

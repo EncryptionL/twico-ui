@@ -64,12 +64,22 @@ export function DateTimePicker({
      component's own descId sits on the role="group" row below, so a caller's value landed on a
      non-focusable ancestor of the group that already owns the description. Merged onto the group
      instead. Full note in ColorPicker.jsx; population in docs/selects.md §5.
-       aria-invalid is deliberately NOT pulled out here, where it is on the other six: this component
-     asserts no invalid state of its own to merge with. Measured on 1.67.0 - with a real `error` nothing
-     in its tree renders aria-invalid="true" at all, because it recolors both child pickers through
-     `tone` and shows the message once on the wrapper. So there is nothing to contradict and nowhere
-     better to put a caller's value, and it keeps flowing to the root exactly as it did. */
+       #651: that merge was still one element ABOVE the two that take focus. Measured over Chrome's
+     own accessibility tree (CDP Accessibility.getFullAXTree): both `role="button"` controls computed
+     an EMPTY description while the `role="group"` node carried the whole string. The accname
+     algorithm is per-element and never walks up. Both keys are now handed to the child pickers as
+     well, each of which merges them onto its own focusable control; the group keeps its copy, the
+     way React Aria keeps the group's on a role="radiogroup" wrapper.
+       aria-invalid is pulled out here too now. The note this replaces said it deliberately was not,
+     because "this component asserts no invalid state of its own to merge with" - an accurate reading
+     of the DOM as it stood and the wrong conclusion drawn from it. Measured: a real `error` left
+     NOTHING in the tree carrying aria-invalid="true", and a caller's `aria-invalid={false}` published
+     "false" on the role-less root beside a visible error message. The children already accept the key
+     and already force `true` on an error of their own, so asserting it through them costs nothing,
+     changes no styling (the recolour runs off `data-tone`, not `[aria-invalid]`), and joins this
+     component to the other 17. */
   "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalidProp,
   ...rest
 }) {
   const __twcStyles0 = useScopedStyles("twc-field-styles", FIELD_CSS);
@@ -80,6 +90,10 @@ export function DateTimePicker({
   const descId = `${fieldId}-desc`;
   // #647: aria-describedby is an additive id list, so the caller value concatenates with the group's own.
   const describedBy = [error || hint ? descId : null, ariaDescribedBy].filter(Boolean).join(" ") || undefined;
+  // #651: aria-invalid is single-valued, so the same rule as the other 17 - this component's own
+  // POSITIVE state wins and a caller's passes through only where there is none to assert.
+  const invalid = Boolean(error);
+  const ariaInvalid = invalid ? true : (ariaInvalidProp ?? undefined);
   const [internal, setInternal] = React.useState(defaultValue);
   const selected = value !== undefined ? value : internal;
 
@@ -115,12 +129,19 @@ export function DateTimePicker({
         <div className="twc-dtp__date">
           <DatePicker value={selected} onChange={onDateChange} disabled={disabled} tone={childTone} size={size}
             clearable={clearable} min={min} max={max} disabledDate={disabledDate} locale={locale} weekStartsOn={weekStartsOn}
-            format={dateFormat} placeholder={datePlaceholder} aria-label="Date" />
+            format={dateFormat} placeholder={datePlaceholder} aria-label="Date"
+            /* #651: onto the element that takes focus. DatePicker merges an incoming
+               aria-describedby with its own descId (it has none here) and forces aria-invalid true
+               on its own error (it has none here), so both arrive unchanged on its control. */
+            aria-describedby={describedBy} aria-invalid={ariaInvalid} />
         </div>
         <div className="twc-dtp__time">
           <TimePicker value={selected} onChange={onTimeChange} disabled={disabled} tone={childTone} size={size}
             clearable={false} minuteStep={minuteStep} secondStep={secondStep} granularity={granularity} hourCycle={hourCycle}
-            locale={locale} referenceDate={selected || undefined} format={timeFormat} placeholder={timePlaceholder} aria-label="Time" />
+            locale={locale} referenceDate={selected || undefined} format={timeFormat} placeholder={timePlaceholder} aria-label="Time"
+            /* #651: as on the date half above - this is the second element that takes focus, and a
+               single-control write would have left the other one undescribed. */
+            aria-describedby={describedBy} aria-invalid={ariaInvalid} />
         </div>
       </div>
       {error ? <span id={descId} className="twc-field__error">{error}</span> : hint ? <span id={descId} className="twc-field__hint">{hint}</span> : null}

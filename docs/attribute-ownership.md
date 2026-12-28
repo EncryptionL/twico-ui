@@ -1,7 +1,7 @@
 # Attribute ownership
 
 How the library decides who owns a rendered attribute — the component or the caller — and the
-barrel-wide guard that enforces it (`tests/attribute-ownership.test.jsx`, 492 assertions).
+barrel-wide guard that enforces it (`tests/attribute-ownership.test.jsx`, 589 assertions).
 
 Written after four issues in three releases turned out to be one defect moving one step ahead of
 wherever the last fix looked. Read §1 for the rule, §5 for why the guard takes both of its inputs
@@ -143,7 +143,7 @@ covered, and the exceptions above are explicit, few, and individually argued.
 
 ---
 
-## 6. Four false positives in the measurement, one in the fix, and one in the probe
+## 6. Four false positives in the measurement, one in the fix, and two in the probe
 
 Recorded because each is a way of measuring that *looks* right and is not — and three of them are
 the same mistake the issues were about.
@@ -212,12 +212,50 @@ guard said its exemption list would shrink and it did not, and this codemod said
 multiset while preserving it in the one way that did not help. And a guard that can only see rendered
 output cannot see a write that rendering discards.
 
+### A seventh, in the probe again: the forge half only ever rendered the default state
+
+The fix for the sixth gave the *suppression* question a per-state sweep and left the *forgery*
+question with a single render in the component's default state — which is all a props-only probe
+reaches without knowing the component. So an attribute that a **non-default branch** fails to write
+after the spread was invisible to it, and invisible to both suppression suites as well: those compare
+only the attributes a component actually asserts, and the whole defect is that in that branch it
+asserts none.
+
+`Rating` again, and found from outside this file. CodeQL's `js/trivial-conditional` flagged
+`data-readonly={readOnly || undefined}` on the interactive branch, which can only ever pick
+`undefined` there because `readOnly` takes the `role="img"` return above it. Probing that branch to
+decide whether the write was dead showed that it is not — the suppression is the whole point of the
+write, and deleting it fails this file twice — but the same probe carried on into the `role="img"`
+branch, where `data-disabled` was **never written at all**. Two consequences, both measured against
+the built bundle rather than the source:
+
+- `<Rating readOnly disabled />` was never dimmed. `disabled` is documented as "disable all
+  interaction and dim the control", the dimming is
+  `.twc-rating[data-disabled="true"] { opacity: 0.55 }`, and `readOnly` + `disabled` is a documented
+  combination — the `name` prop's own contract turns on it ("a `disabled` Rating submits nothing;
+  `readOnly` alone still submits, as a readonly field does natively").
+- `<Rating readOnly data-disabled="true" />` dimmed one that is not disabled, which is #650 exactly.
+
+The eighth suite is therefore the forge probe run one state at a time. It shares the `BRANCHING` list
+with the seventh rather than keeping a second copy — two lists are two populations, and the day one
+gains a state the other silently stops covering it. Over 97 components × 12 states it reports that one
+case and nothing else, and removing the fix brings it straight back, which is how it was shown to have
+teeth rather than assumed to. It is the difference between 492 and 589.
+
+No `aria-disabled` was added alongside it: that element is `role="img"`, where the state is not
+supported. The dimming is a style hook, not a widget state — which is also why the CSS-derived
+vocabulary, not the ARIA one, is what catches this.
+
+The pattern worth keeping. This was the fourth round of the same defect, and what found it was not the
+guard written to end the class. It was a *quality* alert about an expression, followed far enough to
+reach the branch next door.
+
 ---
 
 ## 7. Running it
 
 ```bash
-npx vitest run tests/attribute-ownership.test.jsx    # 492 assertions
+npx vitest run tests/attribute-ownership.test.jsx    # 589 assertions
 ```
 
 When it fails it names the component, the element, the attribute and the fix shape. Adding a
@@ -241,6 +279,8 @@ required to produce a failure:
 | the `Accordion` `STATE_OVERRIDES` entry deleted | **1 failed**: *"Accordion threw on the state props, so no suppression check ran against it"* |
 | `aria-disabled={false}` re-added above `Button`'s real one | **1 failed**: *"Button.jsx &lt;Tag&gt; aria-disabled"* |
 | `Rating`'s `aria-disabled` moved back before the spread | **1 failed**: *"[disabled] div.twc-rating[aria-disabled] was \"true\""* — and only in the per-state suite |
+| `Rating`'s `data-disabled` removed from the `role="img"` branch | **1 failed**, and only in the new per-state FORGE suite — the default-state one stays green, which is the gap it exists to close |
+| `Rating`'s `data-readonly={undefined}` deleted as "dead code" | **2 failed**: `.twc-rating[data-readonly]` in the default-state forge suite, 11 pairs in the per-state one |
 
 The last two are the ones that matter for rot. A component that stops rendering is the quiet way a
 guard's population shrinks to nothing while it keeps reporting success - the first draft of the

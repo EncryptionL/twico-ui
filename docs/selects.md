@@ -981,6 +981,15 @@ excluded the defect.** Measured instead by rendering all 18 and reading the DOM:
 | writes before `{...rest}` → caller **wins**, hint lost | 3 | 0 | 0 |
 | writes it on an **inner** element while `rest` goes to the root → caller's value **never arrives** | 7 | 7 | **0** |
 
+> **Correction (#651).** The first row counted the wrong thing until 1.67.2. Its census asserted that
+> every element carrying a control's own description id also carries the caller's — *co-location*, not
+> focus — and two controls satisfy co-location while putting both ids on a container that cannot take
+> focus: `RadioGroup` (its `role="radiogroup"` div) and `DateTimePicker` (its `.twc-dtp__row`
+> `role="group"` div). On the criterion the row actually states, 1.67.1 was **16**, not 18. Measured in
+> Chrome over CDP `Accessibility.getFullAXTree`: every radio and both picker controls computed an
+> **empty** accessible description while the container node carried the whole string. The `18` is true
+> from 1.67.2, where both controls hand the merged list to their focusable children as well — §6.6.
+
 The seven wrapper-shaped controls now pull both keys out of the destructuring, so nothing is left on the
 role-less root, and merge them onto the focusable element. `aria-invalid` was the same split one line up,
 and in a nastier form: `<DatePicker error="E" aria-invalid="false">` put `"true"` on the control **and**
@@ -996,17 +1005,23 @@ Three details the shape forced:
   without an `error` would point `aria-describedby` at an id that is not in the document — the one shape
   axe-core does flag (`aria-valid-attr-value`). The headless branch forwards onto the caller's trigger,
   which is the focusable control in that mode, keeping the trigger's own value first.
-- **`DateTimePicker` keeps `aria-invalid` on the root**, alone of the seven. It asserts no invalid state of
-  its own — measured, with a real `error` nothing in its tree renders `aria-invalid="true"`, because it
-  recolours both child pickers through `tone` and shows the message once on the wrapper. There is nothing
-  to contradict and nowhere better to put a caller's value.
+- **`DateTimePicker` asserts `aria-invalid` through its two children** — changed in 1.67.2. This bullet
+  used to say it keeps a caller's value on the root, alone of the seven, because it "asserts no invalid
+  state of its own". That was an accurate reading of the DOM and the wrong conclusion drawn from it: with
+  a real `error` **nothing** in its tree carried `aria-invalid="true"`, and
+  `<DateTimePicker error="E" aria-invalid={false}>` published `"false"` on the role-less root beside a
+  visible error message — #72's contradiction again, with the positive half simply absent. The child
+  pickers already accept the key and already force `true` on an error of their own, so the component now
+  hands it to both of them. It changes no styling: the recolour runs off `data-tone`, never
+  `[aria-invalid]` (#651).
 
 **And three toggles dropped `aria-invalid` entirely.** `Checkbox`, `Radio` and `Switch` wrote
 `aria-invalid={invalid || undefined}` *after* the spread, so the component won — and with no `error` that
 value is `undefined`, so a caller's value was discarded and a host could not mark a toggle invalid from
 outside at all. The direction was the safe one (an error can never be suppressed) and that half is
-unchanged; 17 of the 18 now force `true` on a real error, `DateTimePicker` being the one with no invalid
-surface to force.
+unchanged; **all 18** now force `true` on a real error. `DateTimePicker` was the single exception until
+1.67.2, when it stopped recolouring in silence and began asserting the state on the two controls that take
+focus (#651).
 
 ### 6.4 #648 — the chevron, and three siblings nobody filed
 
@@ -1063,20 +1078,41 @@ position before this release. The §6.4 hover census missed `Currency` and `Curr
 `DateTimePicker` (#651); and `Dialog`/`Drawer` carried the original #644 defect the whole time, in a family
 none of this ever looked at (#653).
 
-> The counting claim in §6.3 needs the lenient reading — an ARIA container's description is announced when
-> focus enters a child — while the `Slider` two-thumb justification in the same release needs the strict
-> one. Both are defensible; only one can be the library's position, and #651 is right that **17 is the
-> number no consistent test produces.**
+> The counting claim in §6.3 needed the lenient reading — an ARIA container's description is announced
+> when focus enters a child — while the `Slider` two-thumb justification in the same release needed the
+> strict one. Both were defensible; only one can be the library's position, and #651 is right that **17 is
+> the number no consistent test produces.**
 
-**#651 is deliberately still open.** Three of the four were placement defects with one correct answer each,
-and they are fixed. This one is a *decision*: whether a description on a `role="radiogroup"` /
-`role="group"` container counts as reaching the user, or whether it must sit on the element that takes
-focus. Picking the strict reading means `RadioGroup` and `DateTimePicker` forward the key to their
-focusable children, and §6.3's census has to be recounted against the strict rule everywhere — including
-the places the lenient reading currently justifies. Picking the lenient one means withdrawing the `Slider`
-two-thumb justification. The guard measures the question without deciding it: 20 merged, **14 stranded**,
-0 dropped, with the two containers in the stranded column. Shipping a fix under one reading while the docs
-argue the other is how §5 and §6 each produced the next issue, so the reading gets settled first.
+**#651 is settled — strictly — in 1.67.2.** It was held open for one release on purpose: the other three
+were placement defects with one correct answer each, and this one was a *decision*. It was decided by
+measurement rather than by argument.
+
+- **The browser.** Chrome's accessibility tree (CDP `Accessibility.getFullAXTree`) computes an **empty**
+  description for all three radios and for both `role="button"` picker controls, while the container node
+  carries the whole string. The APG's description calculation opens with "the `aria-describedby` property
+  is used if present" and no step walks up to an ancestor.
+- **The library's own position, already in writing.** `Slider.jsx` had the strict reading as the stated
+  reason range mode mirrors the merge onto both thumbs: *"aria-describedby is announced when its own
+  element takes focus."*
+- **The cross-reference.** MUI — checked first, as always here — sets no `aria-describedby` on a
+  RadioGroup at all and gives `FormHelperText` no id, so it cannot settle the question either way.
+  **React Aria does both**, and that is the shape adopted: `useRadioGroup` spreads the field props onto
+  the `role="radiogroup"` wrapper, and `useRadio` merges the group's `descriptionId` into each input's
+  own `aria-describedby`. Read in its source rather than inferred from its docs.
+
+So both placements are kept. The container copy keeps working for a screen reader that announces a group's
+description on entry; the per-child copy is what the accname algorithm actually reads. `DateTimePicker`
+gets the same shape — its two children already merge an incoming `aria-describedby` onto their own
+focusable control, so passing it down costs nothing. `aria-invalid` stays on the `radiogroup` container
+only, also as in React Aria, which carries the error *text* to each input and the invalid *state* on the
+group.
+
+And a fourth number, from my own first probe: **13**, a false negative on `Checkbox`, `Radio` and `Switch`
+— those three link an *error* id and never a hint, so a hint-only fixture found no own description to look
+for. Four counts of one thing: 18 (co-location), 16 (focus), 17 (a selector-keyed list) and 13 (a
+hint-only fixture). That is why [`tests/issue-651.test.jsx`](../tests/issue-651.test.jsx) states exactly
+**one** criterion and derives focusability from HTML — natively focusable tags and `tabindex` — rather than
+from any list of this library's roles or class names.
 
 The replacement is not another census. One rule, enforced over the whole barrel from inputs the library
 itself declares: **[attribute-ownership.md](./attribute-ownership.md)**. Run over 97 components it found 34
