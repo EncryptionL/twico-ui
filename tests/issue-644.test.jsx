@@ -1,8 +1,8 @@
 import React from "react";
 import { describe, it, expect, afterEach } from "vitest";
 import { render, cleanup, fireEvent, act } from "@testing-library/react";
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { resolve, join, relative } from "node:path";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { Select } from "../components/inputs/Select.jsx";
 import { Combobox } from "../components/inputs/Combobox.jsx";
 import { Input } from "../components/inputs/Input.jsx";

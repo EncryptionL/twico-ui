@@ -103,7 +103,15 @@ export function Rating({
         style={color ? { "--_c": color, ...style } : style}
         role="img"
         aria-label={`${fmt(val)} out of ${count} stars`}
-        {...rest} data-readonly="true" data-size={size} data-tone={tone}
+        /* #650 guard, and the half the probe that only ever rendered the DEFAULT state could not
+           see: this branch writes its own state attributes after the spread too. `data-disabled`
+           belongs here because `readOnly` and `disabled` are documented as independent (see the
+           `name` prop: "a `disabled` Rating submits nothing; `readOnly` alone still submits"), and
+           `disabled` is documented to "dim the control" - which is `.twc-rating[data-disabled="true"]
+           { opacity: 0.55 }`. Without the write a read-only + disabled Rating was never dimmed, and
+           a caller could dim one that is not disabled. No `aria-disabled`: this element is role="img",
+           where that state is not supported - the dimming is a style hook, not a widget state. */
+        {...rest} data-readonly="true" data-disabled={disabled || undefined} data-size={size} data-tone={tone}
       >
         {__twcStyles}
         {name ? <input type="hidden" name={name} value={val} disabled={disabled || undefined} /> : null}
@@ -121,10 +129,20 @@ export function Rating({
   return (
     <div className={`twc-rating ${className}`}
       style={color ? { "--_c": color, ...style } : style} role="radiogroup" aria-label="Rating" {...rest}
-      /* #650 guard: after the spread like the rest. It was the one attribute the all-states probe
-         could not see - `readOnly` returns the role="img" branch above before this line is reached,
-         so a probe that sets every state prop at once never renders it. Found one state at a time. */
-      aria-disabled={disabled || undefined} data-disabled={disabled || undefined} data-readonly={readOnly || undefined} data-size={size} data-tone={tone}>
+      /* #650 guard: written after the spread like every other state attribute, so a caller cannot
+         forge a state this component is not in. `data-readonly` is UNCONDITIONALLY undefined here,
+         and that is the point rather than an oversight: `readOnly` returns the role="img" branch
+         above, so this branch is never read-only, and the old `readOnly || undefined` was therefore
+         a conditional that could only ever pick `undefined` (CodeQL js/trivial-conditional - right
+         about the expression). The suppression is what is load-bearing, not the condition: this
+         component's own CSS selects on the attribute - `.twc-rating[data-readonly="true"]
+         .twc-rating__btn` takes the cursor away and the `:not([data-readonly="true"])` rule
+         withholds the hover scale - so dropping the write would not delete dead code, it would let
+         `<Rating data-readonly="true" />` LOOK read-only while every star stays clickable.
+         tests/attribute-ownership.test.jsx fails if it goes. `aria-disabled` is the attribute the
+         all-states probe could not see: `readOnly` masked the disabled branch, so only the
+         one-state-at-a-time sweep ever rendered this line. */
+      aria-disabled={disabled || undefined} data-disabled={disabled || undefined} data-readonly={undefined} data-size={size} data-tone={tone}>
       {__twcStyles}
       {name ? <input type="hidden" name={name} value={val} disabled={disabled || undefined} /> : null}
       <span className="twc-rating__stars" onMouseLeave={() => setHover(0)} onKeyDown={onKeyDown}>

@@ -76,17 +76,18 @@ hit `403`/blocked-asset failures.
 
 ### What the alerts actually are, and how to triage the common one
 
-Across the 53 code-scanning alerts this repo has raised, **45 were dead code, not security**:
-41 `js/unused-local-variable` + 4 `js/useless-assignment-to-local`. Only 6 were ever
-security-relevant (3 × `js/bad-code-sanitization`, `js/incomplete-url-scheme-check`,
-`js/incomplete-sanitization`, `js/http-to-file-access`), plus 2 × `js/file-system-race`.
+Across the 59 code-scanning alerts this repo has raised, **51 were dead code or style, not
+security**: 45 `js/unused-local-variable` + 5 `js/useless-assignment-to-local` + 1
+`js/trivial-conditional`. Only 6 were ever security-relevant (3 × `js/bad-code-sanitization`,
+`js/incomplete-url-scheme-check`, `js/incomplete-sanitization`, `js/http-to-file-access`), plus
+2 × `js/file-system-race`.
 
 That skew has a cause: **there is no linter configured** — no eslint, oxlint or biome in either
 `package.json` — so CodeQL is the only thing that catches an unused import, and the feedback loop
 is a push plus a GitHub alert rather than a local failure. Worth knowing before concluding that a
 new alert is a security problem.
 
-Two rules when one appears:
+Three rules when one appears:
 
 1. **Fix it in the source file.** Never dismiss it on GitHub — if a finding is genuinely not
    actionable, exclude the path in `codeql-config.yml` with a stated reason, as the three entries
@@ -97,6 +98,24 @@ Two rules when one appears:
    alert and left the real gap, which was that the test's claim about `Pre` rested on grepping
    `Pre.jsx` for one spelling of its margin reset, while the behavioural assertion `Text` and
    `Heading` get was absent. The fix was to write that assertion — which uses the import.
+   The inverse also happens and is just as worth checking: alerts 67/68 were four unused `node:fs`
+   and `node:path` imports in `tests/issue-644.test.jsx`, and they were the residue of a
+   library-wide source walk that had been **deliberately** moved to
+   `tests/issue-646-647-648.test.jsx` (which walks, with an empty exemption list). The assertion
+   exists; only the imports were left behind, so deleting them is the whole fix. Read the comment
+   that explains the narrowing before deciding which of the two cases you have.
+3. **A dead-code alert in *shipped* source can be pointing at live behaviour.** The single
+   `js/trivial-conditional` in the tally above (alert 69) was `data-readonly={readOnly || undefined}`
+   on `Rating`'s interactive branch, which can only ever pick `undefined` because `readOnly` takes an
+   earlier return. The expression was trivial; the **write was not**. It is what keeps a caller's
+   `data-readonly="true"` off an element whose own CSS selects on it, and deleting it fails
+   `tests/attribute-ownership.test.jsx` twice — so it became `data-readonly={undefined}` with the
+   reason beside it rather than being removed. Following that branch far enough to decide also turned
+   up a second defect one branch over that no alert named: the `role="img"` branch never wrote
+   `data-disabled`, so a read-only **and** disabled `Rating` was never dimmed, and a caller could dim
+   one that was not disabled. See [`attribute-ownership.md`](./attribute-ownership.md) §6. Of the 51
+   dead-code alerts this is the only one that was load-bearing — which is the reason to check each
+   one in shipped source, not the reason to assume.
 
 `React` default imports in `.jsx` files are a deliberate non-finding: CodeQL does not flag them
 (the classic JSX transform would reference `React`), and 219 files here carry one. Both JSX
