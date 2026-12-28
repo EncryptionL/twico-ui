@@ -214,6 +214,29 @@ cd site
 npm run build     # -> site/dist  (must succeed; it also compiles the library source)
 ```
 
+- **Install the browser first (local runs only).** All four local sweeps — `render-check.mjs`,
+  `interaction-sweep.mjs`, `behavior-check.mjs` and `diff-baselines.mjs` — call `chromium.launch()`
+  with no arguments, and `playwright.config.ts` resolves the same way (`devices["Desktop Chrome"]`
+  carries no `channel`), so Playwright wants the **headless shell** build, not full Chromium:
+
+  ```bash
+  cd site
+  npm install
+  npx playwright install chromium-headless-shell
+  ```
+
+  Use `npm install` here, **not `npm ci`**: if a `vite dev`/`preview` server is still running it holds
+  a native binding (rolldown/esbuild `.node`) open, and `npm ci` removes `node_modules` wholesale
+  *before* it fails on that one file — leaving a half-deleted tree. `npm install` repairs in place.
+
+  The browser revision is pinned per Playwright version, so install **after** bumping
+  `@playwright/test`, never before: 1.66.0 wanted `chromium_headless_shell-1259`, 1.66.1 wants
+  `-1260`. Get that order wrong and every sweep dies with `Executable doesn't exist at …`, which reads
+  like a broken checkout rather than a stale browser. Do **not** work around it by linking a revision
+  you already have to the one Playwright asks for — that survives exactly until the next bump and then
+  silently runs an old browser against the new test code. CI installs the superset
+  (`npx playwright install --with-deps chromium`, which brings the shell with it) in
+  `interaction.yml` and `visual.yml`.
 - **Render-check (the verification bar):** serve `site/dist` (`npm run preview`) and drive it with a
   headless browser, visiting every component page to confirm each demo mounts without throwing
   (no error-boundary fallback, no console/page errors) and that overlays open on interaction.
@@ -256,6 +279,11 @@ npm run build     # -> site/dist  (must succeed; it also compiles the library so
   artifact, and commit the PNGs. Without committed baselines every compare run fails — that is the
   bootstrap step, do it once. Thereafter every PR touching the UI runs `mode=compare` and uploads a
   diff-report artifact on mismatch.
+  Running `npm run test:visual` on a dev machine is still worth one thing — proving the browser
+  launches at all. On Windows it reports roughly **9 of 14 passing**, and the failures are
+  `toHaveScreenshot` pixel diffs rather than `Executable doesn't exist`; that distinction *is* the
+  signal. Never reseed from such a run, and never with `--update-snapshots=all` — it rewrites all 14
+  and the ones that were fine come back as encoding noise.
 - **Deploy:** `.github/workflows/deploy-docs.yml` builds `site/` and publishes to GitHub Pages on push
   to **`main`** only (the release branch) — or via manual dispatch. `enablement: true` lets the workflow
   turn Pages on; if blocked, enable it once under **Settings → Pages → Source = GitHub Actions**. Vite
