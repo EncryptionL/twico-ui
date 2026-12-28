@@ -68,11 +68,18 @@ export interface RadioGroupProps extends Omit<React.HTMLAttributes<HTMLDivElemen
    * @default false
    */
   reserveFooter?: boolean;
-  /** Error text below the group; forces `aria-invalid="true"` on the group and is announced once for
-   *  the whole group. A consumer `aria-invalid` wins only where there is no `error`, and a consumer
-   *  `aria-describedby` **merges** with the message id rather than replacing it (#644) — before that fix
-   *  both keys were written before `{...rest}`, so a caller's value, including the `undefined` a closed
-   *  `Tooltip` clones in, overrode them and this very promise could be silently revoked. */
+  /** Error text below the group; forces `aria-invalid="true"` on the group. A consumer `aria-invalid`
+   *  wins only where there is no `error`, and a consumer `aria-describedby` **merges** with the message
+   *  id rather than replacing it (#644) — before that fix both keys were written before `{...rest}`, so
+   *  a caller's value, including the `undefined` a closed `Tooltip` clones in, overrode them and this
+   *  very promise could be silently revoked.
+   *
+   *  The merged id list reaches **each radio** as well as the `role="radiogroup"` container (#651).
+   *  This doc used to say the message was "announced once for the whole group", which described the
+   *  markup but not what a screen reader got: the container is not focusable, so Chrome computed an
+   *  empty accessible description for every radio and the message reached no focused element at all.
+   *  Both placements are kept, as in React Aria. `aria-invalid` stays on the container only — also as
+   *  in React Aria, which carries the error *text* to each input and the invalid *state* on the group. */
   error?: React.ReactNode;
   /** Lay the radios in a column or a wrapping row. @default "vertical" */
   orientation?: "vertical" | "horizontal";
